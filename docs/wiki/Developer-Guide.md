@@ -21,7 +21,7 @@
 5. The **instrument layer** runs the steps (`write`, `query`, `read`, `delay`) under one lock per instrument, or hands the call to a driver.
 6. Results are written to `runs/` while the run is going (JSON Lines).
 
-Full description: [`docs/engine.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/engine.md). Calls and steps: [`docs/instrument-calls.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/instrument-calls.md).
+Full description: [The engine: how a measurement runs](Engine#the-engine-how-a-measurement-runs). Calls and steps: [Instrument calls, steps and transports](Engine#instrument-calls-steps-and-transports).
 
 ## Rules for contributors
 
@@ -44,7 +44,7 @@ Full description: [`docs/engine.md`](https://github.com/mede-erik/Open-Lab-Autom
 - `ola/prologix.py` drives Prologix-compatible GPIB adapters.
 - `ola/drivers/` holds drivers for instruments without text commands (LiteVNA, Analog Discovery).
 
-Benchmark: `python benchmarks/bench_transport.py`. On loopback a query costs about 35 µs (Rust) or 55 µs (pure Python). The *benchmark mode* ([`docs/benchmark.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/benchmark.md)) tells where the time goes during a real run.
+Benchmark: `python benchmarks/bench_transport.py`. On loopback a query costs about 35 µs (Rust) or 55 µs (pure Python). The *benchmark mode* ([Benchmark mode](Testing-and-CI#benchmark-mode)) tells where the time goes during a real run.
 
 ## Packaging
 
@@ -58,4 +58,4 @@ Packages are built by `.github/workflows/package.yml`: the `nightly` pre-release
 - `ola/golden.py`, `ola/trend.py`, `ola/compare.py`, `ola/assets.py`, `ola/labels.py` the tools of the *Tools* menu, without Qt.
 - `scripts/` command-line tools, `examples/` example projects, `tests/` the test suite, `packaging/` the package recipes.
 
-Next: [Writing a measurement module](Writing-a-Measurement-Module), [Testing and CI](Testing-and-CI).
+Next: [Engine](Engine) (how a run works and how a call becomes bytes), [Writing a measurement module](Writing-a-Measurement-Module), [VNA guide](VNA-Guide), [Testing and CI](Testing-and-CI), [Design proposals](Design-Proposals).

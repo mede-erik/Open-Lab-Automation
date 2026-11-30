@@ -23,5 +23,5 @@ The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on
 
 ## Adapters
 
-- GPIB: Keysight 82357A / 82357B, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIB<n>` board, Prologix GPIB-USB / GPIB-ETHERNET, AR488. See [GPIB adapters](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/gpib-adapters.md). None has been tried on a real adapter yet.
+- GPIB: Keysight 82357A / 82357B, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIB<n>` board, Prologix GPIB-USB / GPIB-ETHERNET, AR488. See [GPIB adapters](Instrument-Setup#gpib-adapters-tools--gpib-adapters). None has been tried on a real adapter yet.
 - LiteVNA: a serial-port VNA with its own binary protocol (driver in `ola/drivers/litevna.py`).

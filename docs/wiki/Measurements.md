@@ -1,50 +1,49 @@
 # Measurements
 
-Every measurement is a **module** in `ola/modules/`. Each has a guide in the repository `docs/` folder, and each can be run with simulated instruments to try it without hardware. None has been run on real hardware yet unless [Software test status](Software-Test-Status) says so.
+Every measurement is a **module** in `ola/modules/`, saved as a file whose extension gives its type. Each can be run with simulated instruments to try it without hardware. None has been run on real hardware yet unless [Software test status](Software-Test-Status) says so.
 
 ## Power
 
-| Measurement | File | What it does | Guide |
-|---|---|---|---|
-| Efficiency | `.eff` | Sweeps parameters of a converter, reads input and output power, computes efficiency with safe formulas (never `eval`). Can capture an oscilloscope waveform at some steps. | [efficiency](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/efficiency.md) |
-| Efficiency, resistive load | `.rfe` | The same, with real power resistors as the load (kept in kits) instead of an electronic load | [resistive-efficiency](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/resistive-efficiency.md) |
-| Line and load regulation | `.reg` | Output against input voltage and against load current; output resistance in mΩ | [regulation](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/regulation.md) |
-| Ripple and noise | `.rpl` | Peak-to-peak, rms, ripple frequency and harmonics, with an oscilloscope; optionally against load current | [ripple](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/ripple.md) |
-| Time log | `.tlg` | One or more values at a fixed interval (temperature, voltage over a night) | [time-log](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/time-log.md) |
+| Measurement | File | What it does |
+|---|---|---|
+| [Efficiency](Power-Measurements#efficiency-measurement-eff) | `.eff` | Sweeps parameters of a converter, reads input and output power, computes the efficiency with safe formulas (never `eval`). Can capture oscilloscope waveforms at some steps. |
+| [Efficiency, resistive load](Power-Measurements#efficiency-with-a-resistive-load-rfe) | `.rfe` | The same with real power resistors as the load, picked from a [kit](Power-Measurements#kits-of-resistors). |
+| [Line and load regulation](Power-Measurements#line-and-load-regulation-reg) | `.reg` | Output against input voltage and against load current; output resistance in mΩ. |
+| [Ripple and noise](Power-Measurements#ripple-and-noise-rpl) | `.rpl` | Peak-to-peak, rms, ripple frequency and harmonics with an oscilloscope; optionally against load current. |
+| [Pulse on an electronic load](Power-Measurements#pulse-on-an-electronic-load-pls) | `.pls` | Current pulses on an electronic load, with the power limits checked before anything is switched on. |
+| [Time log](Power-Measurements#time-log-tlg) | `.tlg` | One or more values at a fixed interval (temperature, voltage over a night). |
 
-## RF (with a vector network analyzer)
+## RF, with a vector network analyzer
 
-| Measurement | File | What it does | Guide |
-|---|---|---|---|
-| S-parameters | `.spm` | Raw S-parameters as complex curves, Touchstone export | [sparameters](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/sparameters.md) |
-| Return loss / VSWR | `.rtl` | S11: return loss, VSWR, impedance, bandwidth of a match | [return-loss](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/return-loss.md) |
-| Filter | `.flt` | Low-pass, high-pass, band-pass, band-stop: insertion loss, edges, Q, ripple, group delay, pass/fail mask | [filter](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/filter.md) |
-| Amplifier | `.amp` | Gain, match, isolation, stability (K, μ), 1 dB compression point; protects amplifier and VNA | [amplifier](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/amplifier.md) |
-| Attenuator | `.att` | Attenuation against frequency, flatness, pass/fail against a tolerance or mask | [attenuator](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/attenuator.md) |
-| Antenna impedance | `.ant` | R + jX against frequency, Smith chart, resonances, matching component | [antenna](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/antenna.md) |
-| Cable characterization | `.cbl` | Loss per metre, group delay, velocity factor, pass/fail limit | [cable](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/cable.md) |
-| Time domain (TDR) | `.tdr` | Where along a cable a fault is, length and velocity factor from the reflection | [tdr](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/tdr.md) |
+First read the [VNA guide](VNA-Guide): calibration, the parameters every VNA measurement shares, and de-embedding.
 
-The VNA must be calibrated by the user before the measurement, or by the guided calibration (*Calibrate VNA...* in the project window). A VNA measurement stops early if the software calibration is for another sweep.
+| Measurement | File | What it does |
+|---|---|---|
+| [S-parameters](RF-Measurements#s-parameters-spm) | `.spm` | Raw S-parameters as complex curves, Touchstone export. |
+| [Return loss / VSWR](RF-Measurements#return-loss--vswr-rtl) | `.rtl` | S11: return loss, VSWR, impedance, bandwidth of a match. |
+| [Filter](RF-Measurements#filter-flt) | `.flt` | Insertion loss, edges, Q, ripple, group delay, pass/fail mask. |
+| [RF amplifier](RF-Measurements#rf-amplifier-amp) | `.amp` | Gain, match, isolation, stability (K, μ), 1 dB compression point. |
+| [Attenuator](RF-Measurements#attenuator-att) | `.att` | Attenuation against frequency, flatness, pass/fail. |
+| [Antenna impedance](RF-Measurements#antenna-impedance-ant) | `.ant` | R + jX, Smith chart, resonances, matching network. |
+| [Component impedance](RF-Measurements#component-impedance-inductors-capacitors-resistors-cmp) | `.cmp` | Inductors, capacitors and resistors: value, Q, self-resonance. |
+| [Quartz crystal](RF-Measurements#quartz-crystal-xtl) | `.xtl` | The equivalent circuit of a crystal and its resonances. |
+| [Cable characterization](RF-Measurements#cable-characterization-cbl) | `.cbl` | Loss per metre, group delay, velocity factor, pass/fail. |
+| [Time domain (TDR)](RF-Measurements#time-domain-tdr-where-along-a-cable-a-fault-is) | `.tdr` | Where along a cable a fault is, length and velocity factor. |
 
-## Frequency response (function generator and oscilloscope)
+## Frequency response, with a generator and an oscilloscope
 
-| Measurement | File | What it does | Guide |
-|---|---|---|---|
-| Bode plot | `.bod` | Gain and phase against frequency; bandwidth, phase margin, gain margin | [bode](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/bode.md) |
+| Measurement | File | What it does |
+|---|---|---|
+| [Bode plot](Bode-Plot) | `.bod` | Gain and phase against frequency; bandwidth, phase margin, gain margin. |
 
-The Bode plot needs a function generator in the library. The Analog Discovery 2 provides one through its driver.
+## Shared by the measurements
 
-## Cross-cutting features
-
-- **Connections**: every measurement has a wiring diagram shown before the start ([wiring](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/wiring.md)).
-- **De-embedding**: a cable, adapter or pad already measured can be taken out of a result ([deembedding](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/deembedding.md)).
-- **Golden samples**: each run can be checked against a known-good unit, with a `PASS`/`FAIL` verdict ([golden](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/golden.md)).
-- **Registry and DUTs**: measured objects get a code and a label; devices under test have their own archive ([assets](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/assets.md), [duts](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/duts.md)).
-- **Waveform capture**: a converter measurement can store an oscilloscope waveform at some steps, in a file of its own ([waveform-files](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/waveform-files.md), checklist for a first run: [waveform-test](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/waveform-test.md)).
-- **Datalogger channels**: range, integration time, zero and input impedance per channel ([datalogger-channels](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/datalogger-channels.md)).
-- **Benchmark mode**: tells where the time goes during a run ([benchmark](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/benchmark.md)).
+- [Wiring diagrams](Wiring-Diagrams): how to connect the instruments, shown before every run.
+- [Waveforms](Waveforms): the oscilloscope captures of a converter measurement.
+- [Comparing results](Comparing-Results): runs side by side, and the golden sample check.
+- [Cables, devices and DUTs](Cables-Devices-and-DUTs): the codes saved with every run.
+- [Benchmark mode](Testing-and-CI#benchmark-mode): where the time goes during a run.
 
 ## Writing your own
 
-Measurements can be added without changing the GUI: see [Writing a measurement module](Writing-a-Measurement-Module). A module can also declare a form (`form.json`) and get an editor with no code of its own.
+Measurements can be added without changing the GUI: see [Writing a measurement module](Writing-a-Measurement-Module).

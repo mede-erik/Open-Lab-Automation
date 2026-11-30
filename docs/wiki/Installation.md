@@ -60,7 +60,7 @@ USB-TMC, GPIB and VXI-11 instruments go through VISA: NI-VISA, or the pure-Pytho
 
 ## Platform notes
 
-- **Linux, GPIB**: the Keysight 82357B and other adapters need their driver. *Tools > GPIB adapters* checks the driver and can run the Linux set-up through `pkexec`. See [GPIB adapters](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/gpib-adapters.md).
+- **Linux, GPIB**: the Keysight 82357B and other adapters need their driver. *Tools > GPIB adapters* checks the driver and can run the Linux set-up through `pkexec`. See [GPIB adapters](Instrument-Setup#gpib-adapters-tools--gpib-adapters).
 - **Linux, USB-TMC**: if the instrument is not listed, see [Troubleshooting](Troubleshooting).
 - **Serial (RS-232)**: the port can be given as a number, as `COM3` or as `/dev/ttyUSB0`. Baud rate and framing come from the library and can be changed per instrument.
 - **Windows**: the instrument shell needs `pyreadline3` for command history (listed in `requirements.txt`).

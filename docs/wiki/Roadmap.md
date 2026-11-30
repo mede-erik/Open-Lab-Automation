@@ -9,8 +9,9 @@ The goals of the first alpha are the issues of the milestone [First Alpha](https
 - **Hardware validation**: one model per category tried end to end on real hardware, and the real GPIB adapter tested on Windows and Linux.
 - **Project format**: the oscilloscope settings file becomes a definition file of the project, a project made with an older version is converted after the user confirms, with a backup.
 - **Waveforms**: an oscilloscope waveform acquired at some steps of the converter measurements.
-- **Pulse generator**: moved from the *Tools* menu to a measurement.
 - **Documentation**: this wiki, and the library's wiki.
+
+Done already: the pulse generator is a measurement (`.pls`), see [Power measurements](Power-Measurements#pulse-on-an-electronic-load-pls).
 - **Tests**: more coverage of the remote control tab and the pulse generator.
 
 ## Later

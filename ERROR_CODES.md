@@ -1,5 +1,33 @@
 # Error Codes - Open Lab Automation
 
+## Resource prefixes
+
+The first part of a code says which part of the software raised it. Click a prefix to go to its section.
+
+| Prefix | Resource | Codes | Range |
+|---|---|---|---|
+| [`AST`](#ast---cables-devices-and-duts-registry-errors-ast-xxx) | Cables, Devices and DUTs Registry Errors | 4 | AST-001 … AST-004 |
+| [`CALL`](#call---instrument-call-errors-call-xxx) | Instrument Call Errors | 7 | CALL-000 … CALL-006 |
+| [`CFG`](#cfg---application-configuration-errors-cfg-xxx) | Application Configuration Errors | 7 | CFG-001 … CFG-007 |
+| [`DATA`](#data---data-acquisition-errors-data-xxx) | Data Acquisition Errors | 8 | DATA-001 … DATA-008 |
+| [`DL`](#dl---datalogger-configuration-errors-dl-xxx) | Datalogger Configuration Errors | 8 | DL-001 … DL-008 |
+| [`FILE`](#file---file-system-errors-file-xxx) | File System Errors | 6 | FILE-001 … FILE-006 |
+| [`GPIB`](#gpib---gpib-adapter-errors-gpib-xxx) | GPIB Adapter Errors | 9 | GPIB-001 … GPIB-009 |
+| [`INST`](#inst---instrument-configuration-errors-inst-xxx) | Instrument Configuration Errors | 11 | INST-001 … INST-011 |
+| [`LIB`](#lib---instrument-library-errors-lib-xxx) | Instrument Library Errors | 8 | LIB-001 … LIB-008 |
+| [`MEAS`](#meas---measurement-errors-meas-xxx) | Measurement Errors | 10 | MEAS-001 … MEAS-010 |
+| [`NET`](#net---network-errors-net-xxx) | Network Errors | 3 | NET-001 … NET-003 |
+| [`PROJ`](#proj---project-errors-proj-xxx) | Project Errors | 10 | PROJ-001 … PROJ-010 |
+| [`SCPI`](#scpi---scpi-command-errors-scpi-xxx) | SCPI Command Errors | 7 | SCPI-001 … SCPI-007 |
+| [`SYS`](#sys---system-errors-sys-xxx) | System Errors | 7 | SYS-001 … SYS-007 |
+| [`TOOL`](#tool---tool-errors-tool-xxx) | Tool Errors | 8 | TOOL-001 … TOOL-008 |
+| [`TRN`](#trn---instrument-transport-errors-trn-xxx) | Instrument Transport Errors | 6 | TRN-001 … TRN-006 |
+| [`UI`](#ui---user-interface-errors-ui-xxx) | User Interface Errors | 3 | UI-001 … UI-003 |
+| [`VALID`](#valid---data-validation-errors-valid-xxx) | Data Validation Errors | 6 | VALID-001 … VALID-006 |
+| [`VISA`](#visa---instrument-communication-errors-visa-xxx) | Instrument Communication Errors | 5 | VISA-001 … VISA-005 |
+
+---
+
 ## Error Code Format
 
 All error codes follow the standardized format:
@@ -2543,43 +2571,24 @@ To add a new error code:
        VISA_NEW_ERROR = "[VISA-006]"
    ```
 4. **Document in this file** following existing format
-5. **Test the new code** with `test_structured_logging.py`
+5. **Run the test** `tests/test_core_errorhandler.py`: it fails if a code used in the source is not documented here
 
 ---
 
 ## Category Summary
 
-| Category | Range | Description |
-|----------|-------|-------------|
-| **VISA** | 001-099 | Instrument communication errors |
-| **FILE** | 001-099 | File system errors |
-| **VALID** | 001-099 | Input validation errors |
-| **NET** | 001-099 | Generic network errors |
-| **UI** | 001-099 | User interface errors |
-| **DL** | 001-099 | Datalogger configuration errors |
-| **TOOL** | 001-099 | Tool-specific errors |
-| **PROJ** | 001-099 | Project file errors |
-| **INST** | 001-099 | Instrument configuration errors |
-| **CFG** | 001-099 | Application configuration errors |
-| **LIB** | 001-099 | Instrument library errors |
-| **SCPI** | 001-099 | SCPI command specific errors |
-| **CALL** | 001-099 | Instrument call (planner/executor) errors |
-| **DATA** | 001-099 | Data acquisition/processing errors |
-| **MEAS** | 001-099 | Measurement files, runs and results |
-| **AST** | 001-099 | Registries of cables, devices and DUTs, labels |
-| **SYS** | 001-099 | System-level errors |
-| **TRN** | 001-099 | Instrument transport (TCP/serial) errors |
-| **GPIB** | 001-099 | GPIB adapter errors (configuration, driver, bus scan) |
+The list of the prefixes, with a link to each section and the number of codes, is at the top of this file: [Resource prefixes](#resource-prefixes). Each prefix numbers its codes from 001 to 099.
 
 ---
 
 ## Version and Changelog
 
-**Version**: 2.0  
-**Date**: February 4, 2026  
+**Version**: 2.2  
+**Date**: November 30, 2026  
 **Author**: Open Lab Automation Team
 
 ### Changelog
+- **v2.2** (November 30, 2026): a list of the resource prefixes at the top, each linked to its section; the Category Summary points to it; links to files that no longer exist removed.
 - **v2.1** (November 18, 2026): every message box of the application shows its code. Added FILE-005, FILE-006, PROJ-009, PROJ-010, INST-009..011, the **MEAS** category (10 codes: measurement files, runs, results) and the **AST** category (3 codes: registries and labels). A message whose exception carries no code is SYS-007.
 - **v2.0** (February 4, 2026): Major expansion with 8 new error categories
   - Added **PROJ** category (8 codes): Project file management errors
@@ -2603,12 +2612,10 @@ To add a new error code:
 
 ## Useful Links
 
-- **Logging Guide**: `STRUCTURED_LOGGING_GUIDE.md`
-- **Implementation**: `STRUCTURED_LOGGING_IMPLEMENTATION.md`
-- **Test Suite**: `test_structured_logging.py`
 - **Error Handler**: `frontend/core/errorhandler.py`
 - **Logger**: `frontend/core/logger.py`
+- **Test of the codes**: `tests/test_core_errorhandler.py`
 
 ---
 
-*Document updated on: February 4, 2026*
+*Document updated on: November 30, 2026*

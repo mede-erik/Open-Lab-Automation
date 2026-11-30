@@ -30,7 +30,7 @@ The full text is in the repository README, section *Troubleshooting*.
 
 ## A GPIB adapter is not found
 
-*Tools > GPIB adapters* checks the driver and scans the bus. On Linux it can run the set-up of linux-gpib (firmware, udev, `/etc/gpib.conf`, `gpib` group) through `pkexec`. After the set-up, unplug and plug the adapter again and log in again. Codes `GPIB-001` to `GPIB-009`. Guide: [GPIB adapters](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/gpib-adapters.md).
+*Tools > GPIB adapters* checks the driver and scans the bus. On Linux it can run the set-up of linux-gpib (firmware, udev, `/etc/gpib.conf`, `gpib` group) through `pkexec`. After the set-up, unplug and plug the adapter again and log in again. Codes `GPIB-001` to `GPIB-009`. Guide: [GPIB adapters](Instrument-Setup#gpib-adapters-tools--gpib-adapters).
 
 ## A command times out
 
