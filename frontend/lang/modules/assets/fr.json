@@ -218,5 +218,9 @@
   "ast_delete_runs": "Supprimer...",
   "ast_delete_help": "Supprime de l'historique les mesures sélectionnées : le fichier de la mesure et ses fichiers de formes d'onde sont supprimés définitivement.",
   "ast_delete_confirm": "Supprimer {n} mesure(s) de l'historique ? Le fichier de la mesure et les fichiers de formes d'onde sont supprimés définitivement :\n{files}",
-  "ast_delete_failed": "Impossible de supprimer {file} : {error}"
+  "ast_delete_failed": "Impossible de supprimer {file} : {error}",
+  "lbl_save_glabels": "Enregistrer le fichier gLabels",
+  "lbl_save_glabels_help": "L'étiquette comme document gLabels (.glabels) : gLabels l'ouvre, et les textes, cadres, lignes et le code QR restent des objets modifiables.",
+  "lbl_save_glabels_templates": "Modèles gLabels...",
+  "lbl_save_glabels_templates_help": "Les dimensions des étiquettes des rouleaux (et de cette étiquette) en fichier .template de gLabels. Placez-le dans ~/.config/libglabels-3.0/templates/ et gLabels les liste sous Open Lab Automation."
 }
