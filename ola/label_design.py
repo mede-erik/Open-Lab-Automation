@@ -97,9 +97,8 @@ DEFAULT_LINES: Dict[str, Tuple[str, ...]] = {
 # labels of a printer can be bigger or smaller than these: any size can be typed.
 STOCKS: Dict[str, Tuple[float, float, int]] = {
     "50 x 80 mm (CLabel, 203 dpi)": (50.0, 80.0, 203),
-    "50 x 40 mm (CLabel, 203 dpi)": (50.0, 40.0, 203),
+    "40 x 30 mm (CLabel, 203 dpi)": (40.0, 30.0, 203),
     "50 x 25 mm": (50.0, 25.0, 300),
-    "40 x 30 mm": (40.0, 30.0, 203),
     "62 x 29 mm (Brother QL)": (62.0, 29.0, 300),
     "62 x 100 mm (Brother QL)": (62.0, 100.0, 300),
     "29 x 90 mm (Brother QL)": (29.0, 90.0, 300),
@@ -128,6 +127,7 @@ class LabelSetup:
         True  # leave the QR code out when it would not fit, instead of printing it small
     )
     dpi: int = 300  # the resolution of the printer: the images are written at it
+    printer_turn: int = 0  # 0/90/180/270: how the printer takes the label (the output is turned)
 
     def to_dict(self) -> Dict[str, Any]:
         """As written in the file."""
@@ -136,6 +136,7 @@ class LabelSetup:
             "margin_mm": self.margin_mm, "qr": self.qr, "border": self.border,
             "cable_diameter_mm": self.cable_diameter_mm, "overlap_mm": self.overlap_mm,
             "wrap_side": self.wrap_side, "qr_auto": self.qr_auto, "dpi": self.dpi,
+            "printer_turn": self.printer_turn,
         }  # fmt: skip
 
     @staticmethod
@@ -148,7 +149,7 @@ class LabelSetup:
                 bool(raw.get("qr", True)), bool(raw.get("border", False)),
                 float(raw.get("cable_diameter_mm", 4.0)), float(raw.get("overlap_mm", 3.0)),
                 str(raw.get("wrap_side", "left")), bool(raw.get("qr_auto", True)),
-                int(raw.get("dpi", 300)),
+                int(raw.get("dpi", 300)), int(raw.get("printer_turn", 0)),
             )  # fmt: skip
         except (AttributeError, TypeError, ValueError) as exc:
             raise DesignError(f"the label size is not valid: {exc}") from exc
@@ -318,6 +319,8 @@ def setup_problems(setup: LabelSetup) -> List[str]:
         found.append(
             f"the printer resolution must be between {DPI_RANGE[0]} and {DPI_RANGE[1]} dpi"
         )
+    if setup.printer_turn not in (0, 90, 180, 270):
+        found.append("the turn for the printer must be 0, 90, 180 or 270 degrees")
     if setup.layout == "cable_flag":
         for label, value, (low, high) in (
             ("cable diameter", setup.cable_diameter_mm, CABLE_RANGE),

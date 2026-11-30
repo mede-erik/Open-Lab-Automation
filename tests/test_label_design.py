@@ -599,7 +599,8 @@ def test_the_label_stocks_are_ready_to_use_and_the_printer_dpi_is_kept(tmp_path)
     from ola.label_design import STOCKS
 
     assert STOCKS["50 x 80 mm (CLabel, 203 dpi)"] == (50.0, 80.0, 203)
-    assert STOCKS["50 x 40 mm (CLabel, 203 dpi)"] == (50.0, 40.0, 203)
+    assert STOCKS["40 x 30 mm (CLabel, 203 dpi)"] == (40.0, 30.0, 203)
+    assert not any("50 x 40" in name for name in STOCKS)
     for name, (width, height, dpi) in STOCKS.items():
         setup = LabelSetup(width_mm=width, height_mm=height, dpi=dpi)
         assert setup_problems(setup) == [], name
@@ -622,3 +623,17 @@ def test_a_cable_flag_drawn_along_x_can_be_turned_for_a_printer_that_feeds_along
     assert [t.text for t in texts(turned)] == [t.text for t in texts(drawing)]
     assert all(t.rotation == 90 for t in texts(turned))
     assert not layout_warnings(turned)
+
+
+def test_the_turn_for_the_printer_is_kept_and_checked(tmp_path):
+    from ola.label_templates import TemplateStore
+
+    setup = LabelSetup(width_mm=40, height_mm=30, dpi=203, printer_turn=270)
+    assert LabelSetup.from_dict(setup.to_dict()) == setup
+    assert LabelSetup.from_dict({"width_mm": 50}).printer_turn == 0  # an old file has none
+    assert setup_problems(LabelSetup(printer_turn=45)) == [
+        "the turn for the printer must be 0, 90, 180 or 270 degrees"
+    ]
+    store = TemplateStore(tmp_path / "labels.json")
+    store.set_setup(setup)
+    assert TemplateStore(tmp_path / "labels.json").setup.printer_turn == 270

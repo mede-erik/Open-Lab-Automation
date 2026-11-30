@@ -25,6 +25,7 @@ printer's own program, at 100 % (no "fit to page").
 Strings: ``frontend/lang/modules/assets/<lang>.json``.
 """
 
+from dataclasses import replace
 from typing import Any, Callable, List, Optional, Sequence
 
 from PyQt6.QtCore import QRectF, Qt
@@ -202,7 +203,9 @@ class LabelDialog(QDialog):
         for degrees in (0, 90, 180, 270):
             self.turn_box.addItem(f"{degrees}\u00b0", degrees)
         self.turn_box.setToolTip(self._t("lbl_turn_help"))
-        self.turn_box.currentIndexChanged.connect(self._redraw)
+        saved_turn = self.templates.setup.printer_turn if self.templates is not None else 0
+        self.turn_box.setCurrentIndex(max(self.turn_box.findData(saved_turn), 0))
+        self.turn_box.currentIndexChanged.connect(self._turn_changed)
         turn_row.addWidget(self.turn_box)
         side.addLayout(turn_row)
         each_row = QHBoxLayout()
@@ -400,6 +403,17 @@ class LabelDialog(QDialog):
         enabled = bool(self.pages)
         for button in (self.pdf_btn, self.png_btn, self.svg_btn, self.each_btn):
             button.setEnabled(enabled)
+
+    def _turn_changed(self, *_args: Any) -> None:
+        """The turn for the printer is kept with the label size, so it is there next time."""
+        if self.templates is not None:
+            turn = int(self.turn_box.currentData() or 0)
+            if turn != self.templates.setup.printer_turn:
+                try:
+                    self.templates.set_setup(replace(self.templates.setup, printer_turn=turn))
+                except (LabelTemplateError, OSError):
+                    pass  # not kept: the turn still applies to this window
+        self._redraw()
 
     def current(self) -> Optional[Drawing]:
         """The drawing on show."""
