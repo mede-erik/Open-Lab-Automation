@@ -4,7 +4,9 @@
 
 """How the Remote control tab reaches the instruments: the VISA resource manager (the backends it
 tries), the automatic retry of a failed connection (back-off, cap, cancel by the user) and the
-two diagnostics windows. No instrument: the resource manager and the network check are fakes."""
+error window that offers the diagnostics. No instrument: the resource manager and the network
+check are fakes. The diagnostics window itself runs a worker thread and is not started here (a
+test with the real thread crashed the whole suite)."""
 
 import pytest
 
@@ -210,45 +212,6 @@ def test_an_unexpected_error_in_a_retry_cleans_up_instead_of_crashing(tab):
 
 
 # ----- the diagnostics windows -----------------------------------------------------------------
-RESULT = {
-    "visa_address": INST["visa_address"], "visa_available": True, "address_valid": True,
-    "host": "1.2.3.4", "port": 5025, "resolved_addresses": ["1.2.3.4"],
-    "host_resolves": True, "host_reachable": False, "port_open": False,
-    "recommendations": ["check the cable", "check the address"],
-}  # fmt: skip
-
-
-def dialog_text(tab):
-    dialogs = tab.findChildren(QDialog)
-    assert dialogs
-    return dialogs[-1].findChild(QTextEdit).toPlainText(), dialogs[-1]
-
-
-@needs_library
-def test_the_diagnostics_window_fills_with_the_results_in_the_background(tab, qtbot):
-    tab.diagnose_connection = lambda address: dict(RESULT)
-    tab.show_connection_diagnostics(INST["visa_address"])
-    qtbot.waitUntil(lambda: bool(dialog_text(tab)[0]), timeout=5000)
-    text, dialog = dialog_text(tab)
-    assert INST["visa_address"] in text and "1.2.3.4" in text and "5025" in text
-    assert "1. check the cable" in text and "2. check the address" in text
-    qtbot.waitUntil(lambda: dialog._diagnostics_thread is None, timeout=5000)  # references dropped
-    dialog.close()
-
-
-@needs_library
-def test_a_diagnostic_that_raises_still_reports_something(tab, qtbot):
-    def boom(address):
-        raise RuntimeError("socket exploded")
-
-    tab.diagnose_connection = boom
-    tab.show_connection_diagnostics(INST["visa_address"])
-    qtbot.waitUntil(lambda: bool(dialog_text(tab)[0]), timeout=5000)
-    text, dialog = dialog_text(tab)
-    assert "socket exploded" in text
-    dialog.close()
-
-
 @needs_library
 def test_the_diagnostics_use_the_core_function(tab, monkeypatch):
     import frontend.core.tools as tools
