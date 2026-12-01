@@ -281,4 +281,4 @@ after asking; opened here directly it is refused with a message.
 
 The measurement modules other than `time_log` and `efficiency`, trying the connection on real instruments, the driver system
 for Analog Discovery and the serial-text step fields for the LiteVNA67 (`until`, `lines`, `size`, `flush`).
-The old C backend has been retired. The plan and the status are in [`PLAN.md`](../PLAN.md).
+The old C backend has been retired. The design is in [`PLAN.md`](../PLAN.md) and the status in [`project-status.md`](project-status.md).

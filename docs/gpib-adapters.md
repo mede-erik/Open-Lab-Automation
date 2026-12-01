@@ -112,4 +112,5 @@ terminator, escaped. It waits at most 3 s between two characters of an answer (`
 timeout, invalid configuration, operation not supported, Linux set-up failed, Secure Boot): see [`ERROR_CODES.md`](../ERROR_CODES.md).
 
 Not tried yet on real hardware: the tests use a simulated VISA library, a simulated Prologix and a
-simulated Linux system (the generated script is checked with `bash -n`).
+simulated Linux system (the generated script is checked with `bash -n`). The checklist to run with a real
+adapter and instrument, step by step, is in [`gpib-testing.md`](gpib-testing.md).
