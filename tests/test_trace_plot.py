@@ -13,12 +13,23 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtCore = pytest.importorskip("PyQt6.QtCore")
-QtTest = pytest.importorskip("PyQt6.QtTest")
+QtGui = pytest.importorskip("PyQt6.QtGui")
 pytest.importorskip("pytestqt")
 
 from frontend.ui.trace_plot import SmithChart, TracePlot, tick_label  # noqa: E402
 
 FREQ = [1e6, 1e7, 1e8, 1e9]
+
+
+def move(widget, point):
+    """A mouse move delivered to the widget itself (QTest.mouseMove goes through the cursor and
+    the window system, and misses when other windows are around)."""
+    event = QtGui.QMouseEvent(
+        QtCore.QEvent.Type.MouseMove, QtCore.QPointF(point),
+        QtCore.QPointF(widget.mapToGlobal(point)), QtCore.Qt.MouseButton.NoButton,
+        QtCore.Qt.MouseButton.NoButton, QtCore.Qt.KeyboardModifier.NoModifier,
+    )  # fmt: skip
+    widget.mouseMoveEvent(event)
 
 
 def picture(widget):
@@ -109,10 +120,10 @@ def test_the_readout_follows_the_mouse_and_goes_when_it_leaves(plot):
     plot.set_curves([("a", FREQ, [1, 2, 3, 4])], x_unit="Hz", xlabel="f", ylabel="V")
     picture(plot)  # draws once: the plot area is known
     centre = plot._plot.center().toPoint()
-    QtTest.QTest.mouseMove(plot, centre)
+    move(plot, centre)
     assert plot._hover is not None
     image, _ = picture(plot)  # drawn with the read-out box
-    QtTest.QTest.mouseMove(plot, QtCore.QPoint(1, 1))  # outside the plot area
+    move(plot, QtCore.QPoint(1, 1))  # outside the plot area
     assert plot._hover is None
     plot._hover = 1e8
     plot.leaveEvent(None)
@@ -121,7 +132,7 @@ def test_the_readout_follows_the_mouse_and_goes_when_it_leaves(plot):
 
 def test_the_mouse_over_an_empty_plot_reads_nothing(plot):
     picture(plot)
-    QtTest.QTest.mouseMove(plot, QtCore.QPoint(100, 100))
+    move(plot, QtCore.QPoint(100, 100))
     assert plot._hover is None and plot._x_at(100) is None
 
 
@@ -142,10 +153,10 @@ def test_the_smith_chart_draws_with_and_without_the_mouse(smith):
     smith.set_curves([("a", [0.1, 0.3, 0.6], [0.2, -0.3, 0.1]), ("b", [0.0], [0.0])])
     picture(smith)
     centre = smith._center.toPoint()
-    QtTest.QTest.mouseMove(smith, centre + QtCore.QPoint(20, 10))
+    move(smith, centre + QtCore.QPoint(20, 10))
     assert smith._hover is not None
     picture(smith)
-    QtTest.QTest.mouseMove(smith, QtCore.QPoint(1, 1))  # far outside the unit circle
+    move(smith, QtCore.QPoint(1, 1))  # far outside the unit circle
     assert smith._hover is None
     smith._hover = (0.1, 0.1)
     smith.leaveEvent(None)
