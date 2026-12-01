@@ -209,7 +209,7 @@ transport  ola/transport.py                          TCP raw socket, serial (Rus
 | `native/` | Rust crate `ola_native` (PyO3): TCP (`TCP_NODELAY`, deadline-bounded buffered reads), serial, IEEE 488.2 blocks. The GIL is released during I/O. |
 | `ola/transport.py`, `ola/_pyconn.py` | Entry point; uses `ola_native` if installed, otherwise a pure-Python implementation with identical behaviour (`OLA_TRANSPORT=python` forces it). |
 | `ola/_visa.py` | pyvisa adapter with the same interface. It never leaves a shared pyvisa resource modified. |
-| `ola/gpib_adapter.py`, `ola/prologix.py`, `ola/gpib_linux.py`, `frontend/ui/GpibAdapterDialog.py` | **GPIB adapters** (*Tools > GPIB adapters*): profiles of the supported adapters (Keysight 82357B / 82357A, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIBn` board, Prologix GPIB-USB / GPIB-ETHERNET, AR488), their configuration, the driver check, the bus scan, IFC / REN and a console. `ola/prologix.py` is the transport for the Prologix-compatible adapters (address `PROLOGIX::<port>::<gpib address>::INSTR`; several instruments share one link). `ola/gpib_linux.py` checks and does the Linux set-up of an adapter driven by linux-gpib (a new Keysight 82357B: linux-gpib, firmware and fxload, udev, `/etc/gpib.conf`, `gpib` group), as administrator through `pkexec`. Guide: [`docs/gpib-adapters.md`](docs/gpib-adapters.md). |
+| `ola/gpib_adapter.py`, `ola/prologix.py`, `ola/gpib_linux.py`, `frontend/ui/GpibAdapterDialog.py` | **GPIB adapters** (*Tools > GPIB adapters*): profiles of the supported adapters (Keysight 82357B / 82357A, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIBn` board, Prologix GPIB-USB / GPIB-ETHERNET, AR488), their configuration, the driver check, the bus scan, IFC / REN and a console. `ola/prologix.py` is the transport for the Prologix-compatible adapters (address `PROLOGIX::<port>::<gpib address>::INSTR`; several instruments share one link). `ola/gpib_linux.py` checks and does the Linux set-up of an adapter driven by linux-gpib (a new Keysight 82357B: linux-gpib, firmware and fxload, udev, `/etc/gpib.conf`, `gpib` group), as administrator through `pkexec`. Guide: [`docs/gpib-adapters.md`](docs/gpib-adapters.md); the checklist to run with a real adapter: [`docs/gpib-testing.md`](docs/gpib-testing.md). |
 | `ola/steps.py`, `ola/instrument.py` | A call is a list of steps (`write`, `query`, `read`, `delay`) run in order; the first failure stops it (`CALL-004` with the step index). `driver` plans (e.g. Analog Discovery via its SDK) are dispatched to a driver object. |
 | `ola/measurement.py`, `ola/runner.py` | `Measurement` base class and the thread runner: `setup`, `run`, and **always** `teardown`; stop, pause/resume, errors with code and traceback. |
 | `ola/registry.py`, `ola/modules/` | Measurement modules, found from their `module.json`. Finding a module never runs its code; a module that is not built in needs explicit permission to load. |
@@ -300,7 +300,7 @@ python benchmarks/bench_engine.py     # whole engine on a simulated instrument (
 python benchmarks/bench_hardware.py --model ID --address VISA   # one real instrument, queries only
 ```
 
-Error codes of the engine are `TRN-xxx` (transport) and `CALL-xxx` (calls); see `ERROR_CODES.md`. The design and the project status are in `PLAN.md`.
+Error codes of the engine are `TRN-xxx` (transport) and `CALL-xxx` (calls); see `ERROR_CODES.md`. The design decisions are in `PLAN.md` and the project status in [`docs/project-status.md`](docs/project-status.md).
 
 ## File List and Description
 
@@ -349,7 +349,8 @@ Error codes of the engine are `TRN-xxx` (transport) and `CALL-xxx` (calls); see 
 - `README.md` — This documentation file
 - `LICENSE` — License information (GPL v3)
 - `ERROR_CODES.md` — Complete reference of standardized error codes
-- `PLAN.md` — Design decisions and development status
+- `PLAN.md` — Design decisions
+- `docs/project-status.md` — Development phases and progress log
 - `CLAUDE.md`, `AGENTS.md` — Guidance for code assistants (commands, architecture, rules)
 - `Instruments_LIB/docs/` — Instrument manuals and documentation
 - `examples/` — Example projects and configuration files
@@ -528,7 +529,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 ## Future features
 
 Things that are planned but not started. They are deliberately left for later, when the measurements work
-and the software reaches a beta state. The detailed plan (in Italian) is in [`PLAN.md`](PLAN.md#6b-misure-rf-e-roadmap).
+and the software reaches a beta state. The detailed plan is in [`PLAN.md`](PLAN.md#6b-rf-measurements-and-roadmap).
 
 - **Measurement report**: an HTML report that can be saved as PDF, built from a template the user can edit
   (project, measurement, instruments, parameters, plots, results). For now the results are exported as CSV
