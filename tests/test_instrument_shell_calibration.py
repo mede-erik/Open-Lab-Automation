@@ -29,6 +29,12 @@ SWEEP = {"start": 1e6, "stop": 2e6, "points": 21}
 LITE = "VNA_Zenko_LiteVNA67"
 
 
+@pytest.fixture(autouse=True)
+def in_a_temporary_folder(tmp_path, monkeypatch):
+    """A calibration without a project is saved in the current folder: not in the repository."""
+    monkeypatch.chdir(tmp_path)
+
+
 @pytest.fixture(scope="module")
 def shell_module():
     path = os.path.join(REPO, "scripts", "instrument_shell.py")
