@@ -292,7 +292,7 @@ after asking; opened here directly it is refused with a message.
 
 The measurement modules other than `time_log` and `efficiency`, trying the connection on real instruments, the driver system
 for Analog Discovery and the serial-text step fields for the LiteVNA67 (`until`, `lines`, `size`, `flush`).
-The old C backend has been retired. The plan and the status are in [`PLAN.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/PLAN.md).
+The old C backend has been retired. The design is in [`PLAN.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/PLAN.md) and the status in [`docs/project-status.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/project-status.md).
 
 ---
 

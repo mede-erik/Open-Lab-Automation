@@ -218,5 +218,9 @@
   "ast_delete_runs": "Eliminar...",
   "ast_delete_help": "Elimina del historial las mediciones seleccionadas: el archivo de la medición y sus archivos de formas de onda se eliminan para siempre.",
   "ast_delete_confirm": "¿Eliminar {n} medición(es) del historial? El archivo de la medición y los archivos de formas de onda se eliminan para siempre:\n{files}",
-  "ast_delete_failed": "No se pudo eliminar {file}: {error}"
+  "ast_delete_failed": "No se pudo eliminar {file}: {error}",
+  "lbl_save_glabels": "Guardar archivo gLabels",
+  "lbl_save_glabels_help": "La etiqueta como documento gLabels (.glabels): gLabels lo abre y los textos, marcos, líneas y el código QR siguen siendo objetos editables.",
+  "lbl_save_glabels_templates": "Plantillas gLabels...",
+  "lbl_save_glabels_templates_help": "Los tamaños de las etiquetas de los rollos (y de esta etiqueta) como archivo .template de gLabels. Colócalo en ~/.config/libglabels-3.0/templates/ y gLabels las lista bajo Open Lab Automation."
 }

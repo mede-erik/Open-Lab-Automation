@@ -274,6 +274,8 @@ class DataloggerInstrumentDialog(QDialog):
             if success:
                 QMessageBox.information(self, self.translator.t("success"), self.translator.t("datalogger_added"))
                 self.accept()
+            else:  # nothing was written: say so instead of staying silent
+                show_problem(self, self.translator.t("error"), self.translator.t("save_instrument_error"), code="LIB-008", level="critical")
                 
         except Exception as e:
             show_problem(self, self.translator.t("error"), f"{self.translator.t('save_instrument_error')} {str(e)}", code="LIB-008", exception=e, level="critical")
@@ -392,8 +394,11 @@ class DataloggerInstrumentDialog(QDialog):
             library_path = get_library_path()
             
             with open(library_path, 'r', encoding='utf-8') as f:
-                library = json.load(f)
-                
+                document = json.load(f)
+            # the series are under "instrument_library" in the library file
+            library = document.setdefault("instrument_library", {}) if "instrument_library" in document \
+                or not any(k.endswith("_series") for k in document) else document
+
             # Se serve creare una nuova serie
             if self.new_series_radio.isChecked():
                 new_series = {
@@ -480,7 +485,7 @@ class DataloggerInstrumentDialog(QDialog):
                     
             # Salva la libreria aggiornata
             with open(library_path, 'w', encoding='utf-8') as f:
-                json.dump(library, f, indent=2, ensure_ascii=False)
+                json.dump(document, f, indent=2, ensure_ascii=False)
                 
             return True
             

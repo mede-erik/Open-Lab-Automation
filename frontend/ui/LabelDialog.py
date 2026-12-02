@@ -49,6 +49,8 @@ from frontend.ui.label_paint import paint_drawing, render_image, text_measure, w
 from frontend.ui.module_translator import CatalogTranslator
 from ola.assets import Asset
 from ola.label_templates import LabelTemplateError, TemplateStore
+from ola.glabels import render_glabels, render_glabels_templates
+from ola.label_design import STOCKS
 from ola.labels import (
     FIELDS,
     PRESETS,
@@ -184,7 +186,13 @@ class LabelDialog(QDialog):
         self.pdf_btn.clicked.connect(self.save_pdf)
         self.png_btn.clicked.connect(self.save_png)
         self.svg_btn.clicked.connect(self.save_svg)
-        for button in (self.pdf_btn, self.png_btn, self.svg_btn):
+        self.glabels_btn = QPushButton(self._t("lbl_save_glabels"))
+        self.glabels_btn.setToolTip(self._t("lbl_save_glabels_help"))
+        self.glabels_btn.clicked.connect(self.save_glabels)
+        self.glabels_tpl_btn = QPushButton(self._t("lbl_save_glabels_templates"))
+        self.glabels_tpl_btn.setToolTip(self._t("lbl_save_glabels_templates_help"))
+        self.glabels_tpl_btn.clicked.connect(self.save_glabels_templates)
+        for button in (self.pdf_btn, self.png_btn, self.svg_btn, self.glabels_btn):
             side.addWidget(button)
         dpi_row = QHBoxLayout()
         dpi_row.addWidget(QLabel(self._t("lbl_dpi")), 1)
@@ -213,11 +221,12 @@ class LabelDialog(QDialog):
         self.each_btn.setToolTip(self._t("lbl_save_each_help"))
         self.each_btn.clicked.connect(self.save_each)
         self.each_format = QComboBox()
-        for fmt in ("svg", "png"):
+        for fmt in ("svg", "png", "glabels"):
             self.each_format.addItem(fmt.upper(), fmt)
         each_row.addWidget(self.each_btn, 1)
         each_row.addWidget(self.each_format)
         side.addLayout(each_row)
+        side.addWidget(self.glabels_tpl_btn)
         root.addLayout(side)
 
         view = QVBoxLayout()
@@ -403,6 +412,7 @@ class LabelDialog(QDialog):
         enabled = bool(self.pages)
         for button in (self.pdf_btn, self.png_btn, self.svg_btn, self.each_btn):
             button.setEnabled(enabled)
+        self.glabels_btn.setEnabled(enabled)
 
     def _turn_changed(self, *_args: Any) -> None:
         """The turn for the printer is kept with the label size, so it is there next time."""
@@ -445,6 +455,25 @@ class LabelDialog(QDialog):
         if path:
             self._do(lambda: open(path, "w", encoding="utf-8").write(render_svg(drawing)), path)
 
+    def save_glabels(self) -> None:
+        """The label on show as a gLabels document (``.glabels``)."""
+        drawing = self.current()
+        pattern = "gLabels (*.glabels)"
+        path = self._ask("lbl_save_glabels", "label.glabels", pattern) if drawing else ""
+        if path:
+            self._do(lambda: open(path, "w", encoding="utf-8").write(render_glabels(drawing)), path)
+
+    def save_glabels_templates(self) -> None:
+        """The label stocks (and the size of the label on show) as a gLabels ``.template`` file."""
+        drawing = self.current()
+        extra = [("current", drawing.width, drawing.height)] if drawing else []
+        path = self._ask(
+            "lbl_save_glabels_templates", "ola.template", "gLabels templates (*.template)"
+        )
+        if path:
+            text = render_glabels_templates(STOCKS, extra)
+            self._do(lambda: open(path, "w", encoding="utf-8").write(text), path)
+
     def dpi(self) -> int:
         """The resolution chosen for the images (the printer's own: 203, 300, 600)."""
         return int(self.dpi_box.currentData() or 300)
@@ -470,9 +499,9 @@ class LabelDialog(QDialog):
         paths = []
         for drawing, name in zip(self.pages, self.file_names(fmt)):
             path = os.path.join(folder, name)
-            if fmt == "svg":
+            if fmt in ("svg", "glabels"):
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(render_svg(drawing))
+                    f.write(render_svg(drawing) if fmt == "svg" else render_glabels(drawing))
             elif not render_image(drawing, self.dpi()).save(path):
                 raise OSError(f"cannot write {path}")
             paths.append(path)
