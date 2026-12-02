@@ -272,6 +272,10 @@ def test_the_label_window_saves_every_label_as_a_file_and_the_chosen_dpi(qtbot, 
     image = QImage(pngs[1])
     assert (image.width(), image.height()) == (round(50 / 25.4 * 203), round(25 / 25.4 * 203))
     assert round(image.dotsPerMeterX() * 0.0254) == 203  # the real size is in the file
+    glabels = window.write_each(str(tmp_path / "gl"), "glabels")
+    assert [p.rsplit("/", 1)[-1] for p in glabels] == ["CAB-0042.glabels", "ATT-0042.glabels"]
+    text = open(glabels[0], encoding="utf-8").read()
+    assert "<Glabels-document" in text and 'part="OLA-50x25"' in text
     sheet = window.format_box.findData("sheet:A4 3x8 (70x37)")
     window.format_box.setCurrentIndex(sheet)
     assert window.file_names("svg") == ["page-1.svg"]
@@ -402,3 +406,18 @@ def test_without_segno_the_label_window_does_not_crash(qtbot, store, monkeypatch
     assert window.pages == [] and "pip install segno" in window.message.text()
     window.qr_box.setChecked(False)
     assert len(window.pages) == 1
+
+
+def test_the_label_window_saves_a_glabels_file_and_templates(qtbot, store, tmp_path, monkeypatch):
+    window = LabelDialog([sample_asset("cable")], None, templates=store)
+    qtbot.addWidget(window)
+    assert window.glabels_btn.isEnabled()
+    target = tmp_path / "label.glabels"
+    monkeypatch.setattr(window, "_ask", lambda *args: str(target))
+    window.save_glabels()
+    assert "<Glabels-document" in target.read_text(encoding="utf-8")
+    templates = tmp_path / "ola.template"
+    monkeypatch.setattr(window, "_ask", lambda *args: str(templates))
+    window.save_glabels_templates()
+    text = templates.read_text(encoding="utf-8")
+    assert "<Glabels-templates" in text and 'part="OLA-50x80"' in text

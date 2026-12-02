@@ -218,5 +218,9 @@
   "ast_delete_runs": "Delete...",
   "ast_delete_help": "Delete the selected measurements from the history: the run file and its waveform files are deleted for good.",
   "ast_delete_confirm": "Delete {n} measurement(s) from the history? The run file and the waveform files are deleted for good:\n{files}",
-  "ast_delete_failed": "Could not delete {file}: {error}"
+  "ast_delete_failed": "Could not delete {file}: {error}",
+  "lbl_save_glabels": "Save gLabels file",
+  "lbl_save_glabels_help": "The label as a gLabels document (.glabels): gLabels opens it, and the texts, frames, lines and the QR code stay objects you can edit.",
+  "lbl_save_glabels_templates": "gLabels templates...",
+  "lbl_save_glabels_templates_help": "The label sizes of the stocks (and of this label) as a gLabels .template file. Put it in ~/.config/libglabels-3.0/templates/ and gLabels lists them under Open Lab Automation."
 }

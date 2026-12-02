@@ -218,5 +218,9 @@
   "ast_delete_runs": "Löschen...",
   "ast_delete_help": "Löscht die ausgewählten Messungen aus dem Verlauf: die Messdatei und ihre Wellenformdateien werden endgültig gelöscht.",
   "ast_delete_confirm": "{n} Messung(en) aus dem Verlauf löschen? Die Messdatei und die Wellenformdateien werden endgültig gelöscht:\n{files}",
-  "ast_delete_failed": "{file} konnte nicht gelöscht werden: {error}"
+  "ast_delete_failed": "{file} konnte nicht gelöscht werden: {error}",
+  "lbl_save_glabels": "gLabels-Datei speichern",
+  "lbl_save_glabels_help": "Das Etikett als gLabels-Dokument (.glabels): gLabels öffnet es, und Texte, Rahmen, Linien und der QR-Code bleiben bearbeitbare Objekte.",
+  "lbl_save_glabels_templates": "gLabels-Vorlagen...",
+  "lbl_save_glabels_templates_help": "Die Etikettengrößen der Rollen (und dieses Etiketts) als gLabels-.template-Datei. Lege sie in ~/.config/libglabels-3.0/templates/ ab, dann listet gLabels sie unter Open Lab Automation."
 }

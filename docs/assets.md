@@ -162,11 +162,19 @@ The program does not drive printers; it writes files that other programs print:
   **Inkscape**, LibreOffice Draw and any SVG editor, where a label can be touched up; rotated texts are ordinary `rotate()` transforms.
 * **PNG** at the dpi of your printer (203, 300 or 600; the real size in millimetres is written in the file): the images the command-line
   printing programs take, such as `brother_ql` for the Brother QL printers and `ptouch-print` for the P-touch ones.
-* **Save every label as a file** (SVG or PNG) writes one file per label in a folder, named with its code (`CBL-0042.png`), for
-  programs that take one image per label. Sheets are written one file per page.
+* **gLabels** (*Save gLabels file*): a `.glabels` document of gLabels 3 (https://github.com/jimevins/glabels). It has its own
+  template (a roll label of the size of the label, part number `OLA-<width>x<height>`), so nothing has to be installed in gLabels,
+  and the texts, frames and lines are objects you can still move and edit there. The QR code is made of filled squares (one per run
+  of dark modules), so it is the same code the program shows. Text boxes are placed so the text lands where it does in the PDF
+  (within about 0.4 mm: gLabels uses its own font, *Sans*); a turned text is turned by gLabels' own matrix. gLabels 3 has no dashed
+  lines: the fold marks of a flag label are written solid and keep their place. *gLabels templates...* writes the label stocks (the
+  sizes in the list of the tool and the label on show) as a `.template` file: put it in `~/.config/libglabels-3.0/templates/` and
+  gLabels lists them under *Open Lab Automation* in its *New label* dialog.
+* **Save every label as a file** (SVG, PNG or gLabels) writes one file per label in a folder, named with its code (`CBL-0042.png`),
+  for programs that take one image per label. Sheets are written one file per page.
 
-These are the file formats those programs read; the program has not been tried with them yet (see the test list in the README).
-The templates of gLabels or of a printer's own software are not written.
+The gLabels files are checked in the tests against the DTD of gLabels 3.4 and printed with `glabels-3-batch` (both when installed);
+the other formats are the ones those programs read and have not been tried with them yet (see the test list in the README).
 
 ## The label for a cable (flag)
 
