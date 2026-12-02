@@ -8,7 +8,7 @@ are in [`gpib-adapters.md`](gpib-adapters.md); this page is only the test.
 
 | Platform | Adapter | Status |
 |---|---|---|
-| Windows | Keysight 82357B (Keysight IO Libraries) | **Works**: bus scan and console tested by the author. Measurement in a project still to be tested. |
+| Windows | Keysight 82357B (Keysight IO Libraries) | **Works**: bus scan and console tested with a Keysight 34970A (datalogger). Measurement in a project still to be tested. |
 | Linux | Keysight 82357B (linux-gpib) | **Not verified.** The tester hit driver problems on his own Linux set-up, which are not in the program. The steps below are ready for the next attempt. |
 
 Only the results written here are known. Everything else in the tool was tested with the simulated
