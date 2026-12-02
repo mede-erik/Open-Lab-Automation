@@ -131,7 +131,7 @@ def test_the_templates_file_has_one_label_per_size():
     assert tag(root) == "Glabels-templates"
     parts = [t.get("part") for t in root.findall(NS + "Template")]
     assert parts == sorted(set(parts))  # no size twice (50 x 25 is a stock and the current one)
-    assert {"OLA-50x80", "OLA-50x40", "OLA-62x29", "OLA-33x11"} <= set(parts)
+    assert {"OLA-50x80", "OLA-40x30", "OLA-62x29", "OLA-33x11"} <= set(parts)
     assert all(t.get("brand") == "Open Lab Automation" for t in root.findall(NS + "Template"))
 
 

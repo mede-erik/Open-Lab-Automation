@@ -408,6 +408,23 @@ def test_without_segno_the_label_window_does_not_crash(qtbot, store, monkeypatch
     assert len(window.pages) == 1
 
 
+def test_the_turn_for_the_printer_is_in_the_tool_and_the_window_remembers_it(qtbot, store):
+    tool = LabelDesignDialog(store)
+    qtbot.addWidget(tool)
+    tool.turn_box.setCurrentIndex(tool.turn_box.findData(90))
+    tool.save()
+    assert store.setup.printer_turn == 90
+    window = LabelDialog([sample_asset("cable")], None, templates=store)
+    qtbot.addWidget(window)
+    assert window.turn_box.currentData() == 90  # as the tool left it
+    assert (window.current().width, window.current().height) == (25, 50)  # the 50 x 25 label turned
+    window.turn_box.setCurrentIndex(window.turn_box.findData(270))
+    assert store.setup.printer_turn == 270  # kept for the next time
+    window2 = LabelDialog([sample_asset("cable")], None, templates=store)
+    qtbot.addWidget(window2)
+    assert window2.turn_box.currentData() == 270
+
+
 def test_the_label_window_saves_a_glabels_file_and_templates(qtbot, store, tmp_path, monkeypatch):
     window = LabelDialog([sample_asset("cable")], None, templates=store)
     qtbot.addWidget(window)
