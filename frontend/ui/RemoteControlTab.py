@@ -153,6 +153,8 @@ class RemoteControlTab(QWidget):
         self.current_channel_widgets = []  # Stores references to current channel widgets
         # Initialize VISA resource manager with lazy loading to avoid segmentation fault
         self.rm = None
+        self._rm_is_system = False  # True when self.rm is the system VISA library (NI, Keysight)
+        self._py_rm = None  # pyvisa-py manager, created only when the system VISA cannot open
         self._visa_init_attempted = False
         self.visa_connections = {}  # Stores active VISA connections
         self.meas_labels = {}  # Stores measurement labels for dataloggers
@@ -345,7 +347,7 @@ class RemoteControlTab(QWidget):
             if visa_addr in self.visa_connections:
                 instr = self.visa_connections[visa_addr]
             else:
-                instr = self.rm.open_resource(visa_addr)
+                instr = self._open_resource(visa_addr)
                 self._configure_serial(instr, visa_addr, osc_inst)
                 self.visa_connections[visa_addr] = instr
         except Exception as e:
@@ -469,20 +471,23 @@ class RemoteControlTab(QWidget):
 
         try:
             print("starting the VISA resource manager...")
-            # Prova prima con backend sicuro @py
+            # The system VISA library (NI-VISA, Keysight) first, like the measurements
+            # (ola.tester.open_visa): it is the one that drives a GPIB adapter on Windows.
+            # pyvisa-py is the fallback, also per resource (see _open_resource).
             try:
-                self.rm = pyvisa.ResourceManager('@py')
-                print("✓ VISA resource manager started with the @py backend")
+                self.rm = pyvisa.ResourceManager()
+                self._rm_is_system = True
+                print("✓ VISA resource manager started with the default backend")
                 return True
             except Exception as e:
-                print(f"@py backend failed: {e}")
-                # Fallback al backend di default
+                print(f"default backend failed: {e}")
                 try:
-                    self.rm = pyvisa.ResourceManager()
-                    print("✓ VISA resource manager started with the default backend")
+                    self.rm = pyvisa.ResourceManager('@py')
+                    self._rm_is_system = False
+                    print("✓ VISA resource manager started with the @py backend")
                     return True
                 except Exception as e2:
-                    print(f"default backend failed: {e2}")
+                    print(f"@py backend failed: {e2}")
 
         except Exception as e:
             print(f"✗ starting VISA failed: {e}")
@@ -490,6 +495,22 @@ class RemoteControlTab(QWidget):
         self.rm = None
         print("instrument control disabled: PyVISA problems")
         return False
+
+    def _open_resource(self, visa_addr):
+        """Open a VISA resource. When the system VISA library does not know the resource (a
+        VisaIOError), pyvisa-py gets a try, as in ``ola.tester.open_visa``. If both fail, the
+        error of the system library is raised: it says more than "install gpib-ctypes"."""
+        try:
+            return self.rm.open_resource(visa_addr)
+        except Exception as first:
+            if not (self._rm_is_system and isinstance(first, pyvisa.errors.VisaIOError)):
+                raise
+            try:
+                if self._py_rm is None:
+                    self._py_rm = pyvisa.ResourceManager('@py')
+                return self._py_rm.open_resource(visa_addr)
+            except Exception:
+                raise first
 
     def safe_retry_connection(self, inst, btn, timer_key):
         """
@@ -549,7 +570,7 @@ class RemoteControlTab(QWidget):
                             show_dialog=False
                         )
                     self.visa_connections.pop(visa_addr, None)
-                instr = self.rm.open_resource(visa_addr)
+                instr = self._open_resource(visa_addr)
                 self._configure_serial(instr, visa_addr, inst)
                 self.visa_connections[visa_addr] = instr
                 btn.setStyleSheet('border: 2px solid green;')
@@ -1151,7 +1172,7 @@ class RemoteControlTab(QWidget):
                                     show_dialog=False
                                 )
                             self.visa_connections.pop(visa_addr, None)
-                        instr = self.rm.open_resource(visa_addr)
+                        instr = self._open_resource(visa_addr)
                         self._configure_serial(instr, visa_addr, inst)
                         self.visa_connections[visa_addr] = instr
                         btn.setStyleSheet('border: 2px solid green;')
@@ -1861,7 +1882,7 @@ class RemoteControlTab(QWidget):
 
         print(f"[DEBUG] opening a connection to {visa_addr}")
         try:
-            instr = self.rm.open_resource(visa_addr)
+            instr = self._open_resource(visa_addr)
             self._configure_serial(instr, visa_addr, inst)
             self.visa_connections[visa_addr] = instr
             self._open_error = None

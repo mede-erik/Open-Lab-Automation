@@ -98,9 +98,9 @@ def test_visa_missing_disables_the_control(tab, monkeypatch):
 @needs_library
 @pytest.mark.parametrize(
     "works, tried, ok",
-    [({"@py"}, ["@py"], True), ({None}, ["@py", None], True), (set(), ["@py", None], False)],
+    [({None}, [None], True), ({"@py"}, [None, "@py"], True), (set(), [None, "@py"], False)],
 )
-def test_the_py_backend_is_tried_first_then_the_default(tab, monkeypatch, works, tried, ok):
+def test_the_system_visa_is_tried_first_then_the_py_backend(tab, monkeypatch, works, tried, ok):
     import frontend.ui.RemoteControlTab as module
 
     fake = FakeVisa(works)
@@ -111,6 +111,74 @@ def test_the_py_backend_is_tried_first_then_the_default(tab, monkeypatch, works,
     assert fake.tried == tried and (tab.rm is not None) is ok
     assert tab._ensure_visa_initialized() is ok  # the second call does not start it again
     assert fake.tried == tried
+
+
+class SystemAndPy:
+    """The ``pyvisa`` module with a system library that refuses a resource and pyvisa-py."""
+
+    class errors:  # noqa: N801
+        class VisaIOError(Exception):
+            pass
+
+    def __init__(self, system_error=None, py_error=None):
+        self.system = Manager(error=system_error)
+        self.py = Manager(error=py_error)
+        self.tried = []
+
+    def ResourceManager(self, backend=None):  # noqa: N802
+        self.tried.append(backend)
+        return self.py if backend == "@py" else self.system
+
+
+@needs_library
+def test_a_resource_the_system_visa_refuses_is_tried_with_pyvisa_py(tab, monkeypatch):
+    import frontend.ui.RemoteControlTab as module
+
+    fake = SystemAndPy(system_error=SystemAndPy.errors.VisaIOError("VI_ERROR_RSRC_NFOUND"))
+    monkeypatch.setattr(module, "PYVISA_AVAILABLE", True)
+    monkeypatch.setattr(module, "pyvisa", fake)
+    tab.rm = None
+    assert tab._ensure_visa_initialized()
+    assert tab._open_resource("USB0::1::2::3::INSTR") is not None
+    assert fake.tried == [None, "@py"] and fake.py.opened == ["USB0::1::2::3::INSTR"]
+    tab._open_resource("USB0::1::2::4::INSTR")
+    assert fake.tried == [None, "@py"]  # the pyvisa-py manager is made once
+
+
+@needs_library
+def test_when_both_libraries_refuse_the_error_of_the_system_library_is_raised(tab, monkeypatch):
+    import frontend.ui.RemoteControlTab as module
+
+    system_error = SystemAndPy.errors.VisaIOError("system: not found")
+    fake = SystemAndPy(system_error=system_error, py_error=OSError("No module named 'gpib'"))
+    monkeypatch.setattr(module, "PYVISA_AVAILABLE", True)
+    monkeypatch.setattr(module, "pyvisa", fake)
+    tab.rm = None
+    assert tab._ensure_visa_initialized()
+    with pytest.raises(SystemAndPy.errors.VisaIOError) as raised:
+        tab._open_resource("GPIB0::5::INSTR")
+    assert raised.value is system_error
+
+
+@needs_library
+def test_a_failure_that_is_not_a_visa_error_is_not_retried(tab, monkeypatch):
+    import frontend.ui.RemoteControlTab as module
+
+    fake = SystemAndPy(system_error=OSError("boom"))
+    monkeypatch.setattr(module, "PYVISA_AVAILABLE", True)
+    monkeypatch.setattr(module, "pyvisa", fake)
+    tab.rm = None
+    assert tab._ensure_visa_initialized()
+    with pytest.raises(OSError):
+        tab._open_resource("GPIB0::5::INSTR")
+    assert fake.tried == [None]
+
+
+@needs_library
+def test_with_pyvisa_py_as_the_only_library_there_is_no_second_try(tab):
+    tab.rm = Manager(error=OSError("VI_ERROR_RSRC_NFOUND"))  # _rm_is_system stays False
+    with pytest.raises(OSError):
+        tab._open_resource("GPIB0::5::INSTR")
 
 
 # ----- the automatic retry ---------------------------------------------------------------------

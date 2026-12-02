@@ -409,6 +409,9 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 - [ ] USB-GPIB adapter (Agilent/Keysight 82357B) through the GPIB adapter tool, test guide in [`docs/gpib-testing.md`](docs/gpib-testing.md)
   - [x] on Windows (Connection Expert output): bus scan and console working, instrument Keysight 34970A (datalogger); the measurement in a project is not tested yet
   - [ ] on Linux (kernel and `linux-gpib` setup): not verified, the tester hit driver problems on his own set-up (not in the program)
+- [ ] USB-GPIB adapter (NI GPIB-USB-HS) through the GPIB adapter tool, test guide in [`docs/gpib-testing.md`](docs/gpib-testing.md)
+  - [ ] on Windows (NI-488.2 and NI-VISA): the adapter and the HP 34970A work in NI MAX and in the NI-488.2 Communicator, and the instrument is seen from the tool (tester's report); the readings in the Remote control tab must be tested again after it was changed to use the system VISA library first
+  - [ ] on Linux: not working with the tester's unit, `linux-gpib` 4.3.7 reports `unexpected data: buffer[6]=0x15` and USB timeouts (the adapter works on Windows; it may be a unit that `linux-gpib` does not support)
 - [ ] LAN (LXI), USB-TMC and serial connections from the instrument editor
 - [ ] Serial settings overridden per instrument (baud, parity, stop bits, flow control)
 
