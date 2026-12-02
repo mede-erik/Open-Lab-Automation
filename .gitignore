@@ -243,3 +243,6 @@ check_*.py
 dist-package/
 build-package/
 dist-release/
+
+# calibration records written in the current folder by the guided calibration
+/*.cal.json
