@@ -11,11 +11,12 @@ Parameters (``.amp`` file)::
                "power_dbm": -30},                       # the VNA source power: keep it LOW
      "input_attenuation_db": 0, "max_input_dbm": 0,      # optional protection (below)
      "passband": {"from_hz": 820e6, "to_hz": 920e6},     # optional, the whole sweep by default
-     "gain_edge_db": 3,                                  # optional
+     "edge_db": 3,                                       # optional
      "frequencies_of_interest": [868e6],                 # optional
      "compression": {"frequency_hz": 868e6, "start_dbm": -40, "stop_dbm": -10, "step_db": 1,
                      "compression_db": 1},               # optional: the compression point
      "limits": {"min": 18},                              # optional: a mask on the gain in dB
+     "also_reverse": true,                               # optional: false on a forward-only VNA
      "averages": 1, "confirm_setup": true}
 
 The amplifier goes between port 1 and port 2 of the VNA, calibrated beforehand by the user *with
@@ -25,6 +26,10 @@ reverse isolation is ``-S12`` in dB, and the **stability** comes from the four t
 (``ola.rf.two_port_stability``): the Rollett factor K, |delta| and the geometric factor mu. A value
 of mu above 1 at every frequency (equivalently K above 1 and |delta| below 1) means that the
 amplifier cannot oscillate with any passive source and load, *inside the sweep*.
+
+**A forward-only VNA** (the LiteVNA measures S11 and S21 only): with ``also_reverse`` false only
+S21 and S11 are read, so the gain, the band and the input return loss are measured, and the output
+return loss, the isolation and the stability are not (they need S12 and S22). The log says so.
 
 **Protection.** A VNA source can overdrive an amplifier and an amplifier can overdrive a VNA
 port. ``sweep.power_dbm`` is the source power; with ``input_attenuation_db`` (an attenuator in front
@@ -48,8 +53,11 @@ from ola.efficiency_spec import Problem
 from ola.limits import parse_limits
 from ola.measurement import Measurement, MeasurementContext, MeasurementError
 from ola.run_view import format_si
+from ola.deembed import DeembedError
+from ola.fixtures import check_fixtures, losses_at
 from ola.vna_common import (
     acquire,
+    ask_forward_again,
     ask_setup,
     check_asset,
     check_common,
@@ -58,6 +66,9 @@ from ola.vna_common import (
     frequency_label,
     is_number,
     set_sweep,
+    apply_fixtures,
+    upgrade_params as _upgrade,
+    upgraded,
 )
 
 DEFAULT_EDGE_DB = 3.0
@@ -73,7 +84,7 @@ def default_params() -> Dict[str, Any]:
             "start_hz": 1e6, "stop_hz": 3e9, "points": 401, "scale": "linear", "power_dbm": -30,
         },  # fmt: skip
         "input_attenuation_db": 0,
-        "gain_edge_db": DEFAULT_EDGE_DB,
+        "edge_db": DEFAULT_EDGE_DB,
         "frequencies_of_interest": [],
         "averages": 1,
         "confirm_setup": True,
@@ -134,16 +145,34 @@ def check_params(params: Dict[str, Any]) -> List[Problem]:
             out.append(Problem("passband", "needs from_hz below to_hz (Hz)"))
         elif start is not None and stop is not None and (low < start or high > stop):
             out.append(Problem("passband", "must be inside the sweep"))
-    if "gain_edge_db" in params and (
-        not is_number(params["gain_edge_db"]) or params["gain_edge_db"] <= 0
-    ):
-        out.append(Problem("gain_edge_db", "must be a number of dB above 0 (3 is usual)"))
+    if "edge_db" in params and (not is_number(params["edge_db"]) or params["edge_db"] <= 0):
+        out.append(Problem("edge_db", "must be a number of dB above 0 (3 is usual)"))
 
     comp = params.get("compression")
     if comp is not None:
         out += _check_compression(comp, start, stop, attenuation, limit)
     check_asset(params, "device", out)
-    check_common(params, out, start, stop)
+    check_fixtures(params, out, Problem)  # cables, pads or adapters on the ports, taken out
+    if (
+        params.get("also_reverse") is False
+        and (params.get("correction") or {}).get("model") == "full"
+    ):
+        out.append(
+            Problem(
+                "correction.model",
+                "the full model needs all four S-parameters: leave also_reverse on, or use the "
+                "matched model",
+            )
+        )
+    check_common(params, out, start, stop, booleans=("also_reverse", "confirm_setup"))
+    if params.get("also_reverse") is False and params.get("manual_reversal") is True:
+        out.append(
+            Problem(
+                "manual_reversal",
+                "turning the device round reads S12 and S22, which also_reverse false leaves out: "
+                "leave also_reverse on, or untick this",
+            )
+        )
     check_golden_param(params, out)
     return out
 
@@ -206,36 +235,41 @@ def compute_amplifier(
     freq: List[float], s: Dict[str, List[complex]], params: Dict[str, Any]
 ) -> Dict[str, Any]:
     """Gain, match, isolation and stability from the four S-parameters. No I/O. ``missing`` lists
-    what could not be found (a band edge outside the sweep)."""
+    what could not be found (a band edge outside the sweep). Without ``S12`` and ``S22`` (a
+    forward-only measurement) the output return loss, the isolation and the stability are left
+    out: their curves are None and they are not in the summary."""
     band = params.get("passband")
-    edge_db = float(params.get("gain_edge_db", DEFAULT_EDGE_DB))
+    edge_db = float(params.get("edge_db", DEFAULT_EDGE_DB))
     gain = rf.magnitude_db(s["S21"])
     inside = [i for i, f in enumerate(freq) if not band or band["from_hz"] <= f <= band["to_hz"]]
     peak = max(range(len(freq)), key=lambda i: gain[i])
-    input_rl, output_rl = rf.return_loss_db(s["S11"]), rf.return_loss_db(s["S22"])
-    isolation = [-v for v in rf.magnitude_db(s["S12"])]
-    stability = rf.two_port_stability(s["S11"], s["S21"], s["S12"], s["S22"])
+    input_rl = rf.return_loss_db(s["S11"])
     summary: Dict[str, Any] = {
         "points": len(freq),
         "peak_gain_db": gain[peak],
         "peak_at_hz": freq[peak],
         "gain_flatness_db": max(gain[i] for i in inside) - min(gain[i] for i in inside),
         "worst_input_return_loss_db": min(input_rl[i] for i in inside),
-        "worst_output_return_loss_db": min(output_rl[i] for i in inside),
-        "min_isolation_db": min(isolation[i] for i in inside),
-        "min_k": min(stability["k"]),
-        "min_mu": min(stability["mu"]),
-        "min_mu_prime": min(stability["mu_prime"]),
     }
-    stable = all(m > 1 for m in stability["mu"]) and all(m > 1 for m in stability["mu_prime"])
-    summary["unconditionally_stable"] = "yes" if stable else "no"
-    unstable = rf.bands_where(
-        freq, [min(a, b) for a, b in zip(stability["mu"], stability["mu_prime"])], 1.0
-    )
-    if unstable and not stable:
-        summary["unstable_bands"] = "; ".join(
-            f"{format_si(a, 'Hz')} to {format_si(b, 'Hz')}" for a, b in unstable
+    output_rl = isolation = stability = None
+    if "S12" in s and "S22" in s:
+        output_rl = rf.return_loss_db(s["S22"])
+        isolation = [-v for v in rf.magnitude_db(s["S12"])]
+        stability = rf.two_port_stability(s["S11"], s["S21"], s["S12"], s["S22"])
+        summary["worst_output_return_loss_db"] = min(output_rl[i] for i in inside)
+        summary["min_isolation_db"] = min(isolation[i] for i in inside)
+        summary["min_k"] = min(stability["k"])
+        summary["min_mu"] = min(stability["mu"])
+        summary["min_mu_prime"] = min(stability["mu_prime"])
+        stable = all(m > 1 for m in stability["mu"]) and all(m > 1 for m in stability["mu_prime"])
+        summary["unconditionally_stable"] = "yes" if stable else "no"
+        unstable = rf.bands_where(
+            freq, [min(a, b) for a, b in zip(stability["mu"], stability["mu_prime"])], 1.0
         )
+        if unstable and not stable:
+            summary["unstable_bands"] = "; ".join(
+                f"{format_si(a, 'Hz')} to {format_si(b, 'Hz')}" for a, b in unstable
+            )
     edges = rf.level_crossings(freq, gain, gain[peak] - edge_db)
     low = [f for f, d in edges if d == "rising" and f <= freq[peak]]
     high = [f for f, d in edges if d == "falling" and f >= freq[peak]]
@@ -281,8 +315,17 @@ def compression_point(
     }
 
 
+def upgrade_params(params: Dict[str, Any]) -> bool:
+    """Give a file written before the common names of the VNA measurements its new names, in
+    place (the editor calls it when it opens a file); True if anything changed."""
+    return _upgrade(params)
+
+
 class AmplifierResponse(Measurement):
     """An RF amplifier with a VNA; see the module docstring."""
+
+    def __init__(self, params: Dict[str, Any]):
+        super().__init__(upgraded(params))  # the old names of the parameters are read too
 
     def check(self) -> List[Problem]:
         """The problems of the parameters with the path of each field (for the editor)."""
@@ -307,12 +350,43 @@ class AmplifierResponse(Measurement):
                 "to set it: leave the compression out, or use a VNA that can set its power"
             )
         if p.get("confirm_setup", True):
-            ask_setup(ctx, self._connect_text(), p["sweep"], mode="transmission")
-        freq, traces = acquire(
-            ctx, handle, p["sweep"], ["S21", "S11", "S12", "S22"], int(p.get("averages", 1))
+            max_dbm = p.get("max_input_dbm")
+            ask_setup(
+                ctx,
+                self._connect_text(),
+                p["sweep"],
+                connect_key=(
+                    "run_connect_amplifier_max" if max_dbm is not None else "run_connect_amplifier"
+                ),
+                connect_args={"max": f"{max_dbm:g}"} if max_dbm is not None else {},
+                mode="transmission",
+            )
+        reverse = bool(p.get("also_reverse", True))
+        turning = reverse and bool(p.get("manual_reversal", False))  # a VNA that drives port 1 only
+        if not reverse:
+            ctx.log(
+                "forward only (also_reverse is false): S21 and S11 are read; the output return "
+                "loss, the isolation and the stability need S12 and S22 and are not measured",
+                "warning",
+            )
+        freq, raw = acquire(
+            ctx,
+            handle,
+            p["sweep"],
+            ["S21", "S11", "S12", "S22"] if reverse else ["S21", "S11"],
+            int(p.get("averages", 1)),
+            require_calibration=bool(p.get("require_calibration", False)),
+            # turning the device round gives S12 and S22 on a VNA that drives port 1 only
+            manual_reversal=turning,
         )
+        traces, info = apply_fixtures(ctx, p, freq, raw)  # the amplifier alone
         self._report(ctx, freq, traces)
+        if info:  # the measurement as it came, to compare with the amplifier alone
+            base = {"xlabel": "Frequency", "x_unit": "Hz", "hidden": True}
+            ctx.emit_trace("S21_raw", freq, raw["S21"], kind="complex", **base)
         if p.get("compression"):
+            if turning:  # the amplifier was left turned round: the compression is forward
+                ask_forward_again(ctx)
             self._compression(ctx, handle)
 
     def teardown(self, ctx: MeasurementContext) -> None:
@@ -344,35 +418,36 @@ class AmplifierResponse(Measurement):
             meta["limits"] = {"view": "magnitude_db", **limits.lines(freq)}
         ctx.emit_trace("S21", freq, s["S21"], kind="complex", **meta)
         for name in ("S11", "S22", "S12"):
-            ctx.emit_trace(name, freq, s[name], kind="complex", hidden=True, **base)
+            if name in s:
+                ctx.emit_trace(name, freq, s[name], kind="complex", hidden=True, **base)
         stability = result["stability"]
-        ctx.emit_trace(
-            "stability_mu",
-            freq,
-            stability["mu"],
-            hidden=True,
-            **dict(base, ylabel="mu (stable above 1)"),
-        )
-        ctx.emit_trace(
-            "stability_k",
-            freq,
-            stability["k"],
-            hidden=True,
-            **dict(base, ylabel="K (stable above 1)"),
-        )
-        for i, f in enumerate(freq):  # the whole sweep as a table, for the CSV export
-            ctx.emit_point(
-                {
-                    "frequency_hz": f,
-                    "gain_db": result["gain_db"][i],
-                    "input_return_loss_db": result["input_return_loss_db"][i],
-                    "output_return_loss_db": result["output_return_loss_db"][i],
-                    "isolation_db": result["isolation_db"][i],
-                    "k": stability["k"][i],
-                    "mu": stability["mu"][i],
-                },
-                table="sweep",
+        if stability is not None:
+            ctx.emit_trace(
+                "stability_mu",
+                freq,
+                stability["mu"],
+                hidden=True,
+                **dict(base, ylabel="mu (stable above 1)"),
             )
+            ctx.emit_trace(
+                "stability_k",
+                freq,
+                stability["k"],
+                hidden=True,
+                **dict(base, ylabel="K (stable above 1)"),
+            )
+        for i, f in enumerate(freq):  # the whole sweep as a table, for the CSV export
+            row = {
+                "frequency_hz": f,
+                "gain_db": result["gain_db"][i],
+                "input_return_loss_db": result["input_return_loss_db"][i],
+            }
+            if stability is not None:
+                row["output_return_loss_db"] = result["output_return_loss_db"][i]
+                row["isolation_db"] = result["isolation_db"][i]
+                row["k"] = stability["k"][i]
+                row["mu"] = stability["mu"][i]
+            ctx.emit_point(row, table="sweep")
         self._summary = {"device": label, **result["summary"]}
         if not limits.empty:
             verdict = limits.check(freq, result["gain_db"])
@@ -382,7 +457,7 @@ class AmplifierResponse(Measurement):
         for what in result["missing"]:
             ctx.log(f"could not find {what} of the band: widen the sweep", "warning")
         top = result["summary"]
-        if top["unconditionally_stable"] == "no":
+        if top.get("unconditionally_stable") == "no":
             where = top.get("unstable_bands", "")
             ctx.log(
                 f"the amplifier is not unconditionally stable ({where}): it could oscillate",
@@ -392,7 +467,7 @@ class AmplifierResponse(Measurement):
         ctx.log(
             f"amplifier{named}: peak gain {top['peak_gain_db']:.3g} dB at "
             f"{format_si(top['peak_at_hz'], 'Hz')}, flatness {top['gain_flatness_db']:.3g} dB, "
-            f"stable: {top['unconditionally_stable']}"
+            f"stable: {top.get('unconditionally_stable', 'not measured')}"
         )
         if not p.get("compression"):
             ctx.emit_point(self._summary)
@@ -405,6 +480,18 @@ class AmplifierResponse(Measurement):
         f0 = float(comp["frequency_hz"])
         nominal = [f0 * (1 - NARROW_SPAN), f0, f0 * (1 + NARROW_SPAN)]
         powers = power_steps(comp)
+        # the fixtures as losses at f0: the one on port 1 lowers the power at the input, both
+        # lower the gain that is read (the gain of the amplifier alone is reported)
+        try:
+            fixture_db = losses_at(p, f0)
+        except DeembedError as exc:
+            raise MeasurementError(f"fixture correction: {exc}") from exc
+        before, after = fixture_db.get("left", 0.0), fixture_db.get("right", 0.0)
+        if fixture_db:
+            ctx.log(
+                f"compression: the fixtures are taken out as losses at {format_si(f0, 'Hz')} "
+                f"({before:.3g} dB before the amplifier, {after:.3g} dB after it)"
+            )
         pin: List[float] = []
         gain: List[float] = []
         self._power_changed = True
@@ -420,8 +507,8 @@ class AmplifierResponse(Measurement):
             values = got["S21"]
             if len(values) != 3:
                 raise MeasurementError("the compression test needs the 3 points it asked for")
-            pin.append(power - attenuation)
-            gain.append(rf.db20(values[1]))
+            pin.append(power - attenuation - before)
+            gain.append(rf.db20(values[1]) + before + after)
             ctx.progress(n, len(powers), f"power {power:g} dBm ({n} of {len(powers)})")
         drop = float(comp.get("compression_db", 1.0))
         point = compression_point(pin, gain, drop)

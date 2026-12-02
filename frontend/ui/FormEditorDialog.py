@@ -50,6 +50,7 @@ from PyQt6.QtWidgets import (
 
 from frontend.ui.efficiency_widgets import mark_widget, text_color
 from frontend.ui.module_translator import CatalogTranslator
+from frontend.ui.VariantTable import VariantTable
 from ola.form_model import (
     FormField,
     FormModel,
@@ -59,7 +60,6 @@ from ola.form_model import (
 )
 from ola.assets import normalize_code
 from ola.duts import upgrade_params
-from ola.variants import format_lines, parse_lines
 from ola.run_view import format_si, parse_si
 from frontend.core.errorhandler import show_problem
 
@@ -82,6 +82,17 @@ def default_params_of(registry: Any, type_id: str) -> Dict[str, Any]:
     return dict(function()) if callable(function) else {}
 
 
+def upgrade_params_of(registry: Any, type_id: str, params: Dict[str, Any]) -> bool:
+    """Give the parameters of a file written before a rename of a built-in module their new names
+    (its ``upgrade_params(params)``, in place); True if anything changed."""
+    info = registry.get(type_id)
+    if not info.builtin:
+        return False
+    module = sys.modules.get(registry.load_class(type_id).__module__)
+    function = getattr(module, "upgrade_params", None)
+    return bool(function(params)) if callable(function) else False
+
+
 class FormEditorDialog(QDialog):
     """Editor of a ``.cbl``-like file with live validation."""
 
@@ -99,6 +110,7 @@ class FormEditorDialog(QDialog):
     ):
         super().__init__(parent)
         self.tr_ = CatalogTranslator("form", translator)
+        self._variant_t = CatalogTranslator("variants", translator).t
         self._t = self.tr_.t
         self.lang = self.tr_.lang
         self.file_path, self.registry, self.type_id = file_path, registry, type_id
@@ -136,6 +148,7 @@ class FormEditorDialog(QDialog):
         upgrade_params(
             self.model.params, duts
         )  # a file made before the archive: dut_id, not asset_id
+        upgrade_params_of(registry, type_id, self.model.params)  # keys renamed since the file
         if not self.model.params:
             self.model.params = default_params_of(registry, type_id)
         self.setWindowTitle(f"{info.name} - {os.path.basename(file_path)}")
@@ -259,10 +272,8 @@ class FormEditorDialog(QDialog):
             widget.lineEdit().setPlaceholderText(self._t("form_version_placeholder"))
             widget.currentTextChanged.connect(lambda _t, f=field: self._edited(f))
         elif field.kind == "variant":
-            widget = QPlainTextEdit()  # one ``name = value`` per line
-            widget.setMaximumHeight(80)
-            widget.setPlaceholderText(self._t("form_variant_placeholder"))
-            widget.textChanged.connect(lambda f=field: self._edited(f))
+            widget = VariantTable(self._variant_t)  # a table of names and values
+            widget.changed.connect(lambda f=field: self._edited(f))
         elif field.kind == "json":
             widget = QPlainTextEdit()
             widget.setMaximumHeight(90)
@@ -330,7 +341,7 @@ class FormEditorDialog(QDialog):
             for tick in w.boxes:
                 tick.setChecked(tick.value in chosen)
         elif f.kind == "variant":
-            w.setPlainText(format_lines(value) if isinstance(value, dict) else "")
+            w.set_variant(value if isinstance(value, dict) else None)
         elif f.kind == "json":
             w.setPlainText(
                 json.dumps(value, indent=2, ensure_ascii=False) if value is not None else ""
@@ -376,11 +387,11 @@ class FormEditorDialog(QDialog):
                 return False, None
             return True, code
         if f.kind == "variant":
-            try:
-                return True, parse_lines(w.toPlainText()) or None
-            except ValueError as exc:
-                row.invalid = self._t("form_variant_invalid", line=str(exc))
+            message = w.problem()
+            if message:
+                row.invalid = message
                 return False, None
+            return True, w.variant() or None
         if f.kind == "json":
             text = w.toPlainText().strip()
             if not text:

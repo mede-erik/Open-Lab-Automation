@@ -48,6 +48,8 @@ from ola.golden import check_golden_param, recording
 from ola.limits import parse_limits
 from ola.measurement import Measurement, MeasurementContext
 from ola.run_view import format_si
+from ola.deembed import check_correction
+from ola.fixtures import check_fixtures, one_port_spec, wanted_parameters
 from ola.vna_common import (
     acquire,
     ask_setup,
@@ -56,6 +58,10 @@ from ola.vna_common import (
     check_sweep,
     frequency_label,
     is_number,
+    apply_correction,
+    apply_fixtures,
+    upgrade_params as _upgrade,
+    upgraded,
 )
 
 MODES = ("transmission", "reflection")
@@ -106,6 +112,10 @@ def check_params(params: Dict[str, Any]) -> List[Problem]:
         out.append(Problem("sweep.points", warning, "warning"))
 
     check_asset(params, "cable", out)
+    if mode == "reflection":  # an adapter or a pad between port 1 and the cable
+        check_correction(params, out, Problem)
+    else:  # adapters, pads or cables on port 1 and / or port 2
+        check_fixtures(params, out, Problem)
     check_common(params, out, start, stop, booleans=("also_s11", "confirm_setup"))
     check_golden_param(params, out)
     return out
@@ -156,12 +166,13 @@ def compute_results(
     (transmission) or ``S11`` (reflection), and optionally ``S11`` in transmission."""
     mode = params.get("mode", "transmission")
     length = (params.get("cable") or {}).get("length_m")
+    aperture = int(params.get("group_delay_aperture", 1))  # points on each side of the slope
     if mode == "transmission":
         loss = rf.insertion_loss_db(traces["S21"])
-        delay = rf.group_delay_s(freq, traces["S21"])
+        delay = rf.group_delay_s(freq, traces["S21"], aperture)
     else:  # the signal goes to the far end and back
         loss = [v / 2 for v in rf.return_loss_db(traces["S11"])]
-        delay = [d / 2 for d in rf.group_delay_s(freq, traces["S11"])]
+        delay = [d / 2 for d in rf.group_delay_s(freq, traces["S11"], aperture)]
     result: Dict[str, Any] = {"loss_db": loss, "delay_s": delay}
     if length:
         result["loss_db_per_m"] = [v / length for v in loss]
@@ -194,8 +205,17 @@ def compute_results(
     return result
 
 
+def upgrade_params(params: Dict[str, Any]) -> bool:
+    """Give a file written before the common names of the VNA measurements its new names, in
+    place (the editor calls it when it opens a file); True if anything changed."""
+    return _upgrade(params)
+
+
 class CableCharacterization(Measurement):
     """Loss of an RF cable with a VNA; see the module docstring."""
+
+    def __init__(self, params: Dict[str, Any]):
+        super().__init__(upgraded(params))  # the old names of the parameters are read too
 
     def check(self) -> List[Problem]:
         """The problems of the parameters with the path of each field (for the editor)."""
@@ -218,19 +238,39 @@ class CableCharacterization(Measurement):
         wanted = ["S21"] if mode == "transmission" else ["S11"]
         if mode == "transmission" and p.get("also_s11"):
             wanted.append("S11")
-        freq, traces = acquire(ctx, handle, sweep, wanted, int(p.get("averages", 1)))
+        if mode == "transmission":
+            wanted = wanted_parameters(p, wanted)  # the full model of a fixture reads all four
+        # the loss of a cable between two ports is S21: without a thru calibration it is wrong
+        need = ["S21"] if mode == "transmission" else []
+        freq, traces = acquire(
+            ctx,
+            handle,
+            sweep,
+            wanted,
+            int(p.get("averages", 1)),
+            require_corrected=need,
+            require_calibration=bool(p.get("require_calibration", False)),
+        )
+        # what is between the calibrated plane and the cable (adapters, pads) is taken out
+        if mode == "transmission":
+            traces, _ = apply_fixtures(ctx, p, freq, traces)
+        elif one_port_spec(p.get("correction")):
+            s11, _ = apply_correction(ctx, p, freq, traces["S11"])
+            traces = dict(traces, S11=s11)
         self._report(ctx, freq, traces)
 
     def _confirm_setup(self, ctx: MeasurementContext, mode: str) -> None:
         if mode == "transmission":
             connect = "Connect the cable under test between port 1 and port 2 of the VNA."
+            key, args = "run_connect_cable", {}
         else:
             far = self.params.get("termination", "open")
             connect = (
                 f"Connect one end of the cable under test to port 1 and put an {far} circuit "
                 f"on the other end."
             )
-        ask_setup(ctx, connect, self.params["sweep"], mode=mode)
+            key, args = "run_connect_cable_reflection", {"far": far}
+        ask_setup(ctx, connect, self.params["sweep"], connect_key=key, connect_args=args, mode=mode)
 
     def _report(self, ctx: MeasurementContext, freq: List[float], traces: Dict[str, List[complex]]):
         p = self.params

@@ -60,6 +60,8 @@ from PyQt6.QtWidgets import (
 from frontend.ui.efficiency_widgets import (
     text_color,
     CallEdit,
+    ConditionsTable,
+    ValuesTable,
     format_number,
     format_number_list,
     mark_widget,
@@ -68,10 +70,14 @@ from frontend.ui.efficiency_widgets import (
 )
 from frontend.ui.layout_utils import resize_to_screen
 from frontend.ui.module_translator import CatalogTranslator
+from frontend.ui.LoadPanel import LoadPanel
+from ola.scope_capture import DEFAULT_POINTS, capture_steps
+from ola.wavefiles import SAMPLE_BYTES
+from frontend.ui.VariantTable import VariantTable
 from ola.efficiency_editor import EditorError, EfficiencyEditor
 from ola.assets import normalize_code
 from ola.efficiency_spec import CallChecker
-from ola.variants import format_lines, parse_lines
+from ola.project import MeasurementFile
 from frontend.core.errorhandler import show_problem
 
 SWEEP_MODES = ("none", "fixed", "list", "points", "step", "log")
@@ -111,6 +117,7 @@ class EfficiencyEditorDialog(QDialog):
         ``duts``: the archive of the devices under test (``ola.duts.DutRegistry``), or None."""
         super().__init__(parent)
         self.tr_ = CatalogTranslator("efficiency", translator)
+        self._variant_t = CatalogTranslator("variants", translator).t
         self._t = self.tr_.t
         self.file_path = file_path
         self.instruments = list(instruments)
@@ -135,7 +142,9 @@ class EfficiencyEditorDialog(QDialog):
         self, params: Optional[dict], checker: Optional[CallChecker]
     ) -> EfficiencyEditor:
         kwargs = {"instruments": self.instruments or None, "checker": checker}
+        kind = self._file_type()
         if params is not None:
+            kwargs["type"] = kind
             return EfficiencyEditor(params, **kwargs)
         if self.file_path and os.path.isfile(self.file_path):
             try:
@@ -149,7 +158,17 @@ class EfficiencyEditorDialog(QDialog):
                     exception=exc,
                     level="critical",
                 )
-        return EfficiencyEditor(EfficiencyEditor.template(self.instruments), **kwargs)
+        kwargs["type"] = kind
+        template = EfficiencyEditor.template(self.instruments, kind == "resistive_efficiency")
+        return EfficiencyEditor(template, **kwargs)
+
+    def _file_type(self) -> str:
+        """``efficiency`` or ``resistive_efficiency``: what the file being edited is."""
+        try:
+            kind = MeasurementFile.load(self.file_path).type
+        except Exception:  # a new or unreadable file: the ordinary efficiency
+            return "efficiency"
+        return kind if kind == "resistive_efficiency" else "efficiency"
 
     # ================================================================ building the window
     def _build_ui(self) -> None:
@@ -228,11 +247,14 @@ class EfficiencyEditorDialog(QDialog):
             ("eff_remove", self._remove_parameter),
             ("eff_up", lambda: self._move_parameter(-1)),
             ("eff_down", lambda: self._move_parameter(+1)),
+            ("eff_add_load", self._add_load),
         )):
             button = QPushButton(self._t(key))
             button.clicked.connect(handler)
             setattr(self, f"btn_{key}", button)
             row.addWidget(button, index // 3, index % 3)
+        # a resistive load can be added only to the efficiency with a resistive load
+        self.btn_eff_add_load.setVisible(self.editor.type == "resistive_efficiency")
         left_layout.addLayout(row)
 
         self.form_container = QWidget()
@@ -264,12 +286,13 @@ class EfficiencyEditorDialog(QDialog):
         self.version_box.activated.connect(lambda _i: self._device_changed())
         self.version_box.lineEdit().editingFinished.connect(self._device_changed)
         name_row.addRow(self._t("eff_dut_version"), self.version_box)
-        self.variant_edit = QPlainTextEdit()  # what changed since another run, name = value
-        self.variant_edit.setMaximumHeight(70)
-        self.variant_edit.setPlaceholderText(self._t("eff_variant_placeholder"))
-        self.variant_edit.textChanged.connect(self._device_changed)
+        self.variant_edit = VariantTable(self._variant_t)  # what changed since another run
+        self.variant_edit.changed.connect(self._device_changed)
         name_row.addRow(self._t("eff_variant"), self.variant_edit)
         form_layout.addLayout(name_row)
+        self.load_panel = LoadPanel(self._t, self.instruments)
+        self.load_panel.changed.connect(self._load_edited)
+        form_layout.addWidget(self.load_panel)
         form_layout.addWidget(self._build_set_group())
         form_layout.addWidget(self._build_value_group())
         form_layout.addWidget(self._build_reads_group())
@@ -293,6 +316,17 @@ class EfficiencyEditorDialog(QDialog):
         splitter.setSizes([340, 800])
         return splitter
 
+    def _args_texts(self) -> Dict[str, str]:
+        """The texts of the table of the arguments of a call."""
+        return {
+            "args_title": self._t("eff_args_title"),
+            "title": self._t("eff_args_title"),
+            "name": self._t("eff_args_name"),
+            "value": self._t("eff_args_value"),
+            "add": self._t("eff_args_add"),
+            "remove": self._t("eff_args_remove"),
+        }
+
     def _call_edit(self, path: str, scoped: bool = True) -> CallEdit:
         edit = CallEdit(
             self.instruments,
@@ -301,6 +335,7 @@ class EfficiencyEditorDialog(QDialog):
                 "instrument": self._t("eff_ph_instrument"),
                 "call": self._t("eff_ph_call"),
                 "args": self._t("eff_ph_args"),
+                **self._args_texts(),
             },
         )
         field = _Field(edit, path, "call", scoped)
@@ -317,6 +352,20 @@ class EfficiencyEditorDialog(QDialog):
         self._fields.append(field)
         edit.textChanged.connect(lambda _t, f=field: self._field_changed(f))
         return edit
+
+    def _values_table(self, path: str) -> ValuesTable:
+        """The values of a sweep, one per row."""
+        table = ValuesTable(
+            {
+                "value": self._t("eff_values_col"),
+                "add": self._t("eff_args_add"),
+                "remove": self._t("eff_args_remove"),
+            }
+        )
+        field = _Field(table, path, "numlist", True)
+        self._fields.append(field)
+        table.textChanged.connect(lambda _t, f=field: self._field_changed(f))
+        return table
 
     def _choice(self, path: str, values: Sequence[str], labels: Dict[str, str]) -> QComboBox:
         box = QComboBox()
@@ -366,7 +415,10 @@ class EfficiencyEditorDialog(QDialog):
             ("points", "variables[{i}].sweep.points", "int", ""),
             ("step", "variables[{i}].sweep.step", "number", ""),
         ):
-            edit = self._line(path, kind, tip=tip)
+            if kind == "numlist":
+                edit = self._values_table(path)
+            else:
+                edit = self._line(path, kind, tip=tip)
             label = QLabel(self._t(f"eff_{key}"))
             form.addRow(label, edit)
             self.sweep_rows[key] = (label, edit)
@@ -461,8 +513,61 @@ class EfficiencyEditorDialog(QDialog):
         self.timing_summary.setWordWrap(True)
         self.timing_summary.setWordWrap(True)
         layout.addWidget(self.timing_summary)
+        layout.addWidget(self._build_waves_group())
         layout.addStretch(1)
         return page
+
+    def _build_waves_group(self) -> QGroupBox:
+        """The waveforms taken during the measurement: which oscilloscopes, and when (every N
+        steps, and/or when a quantity of the step goes beyond a limit). The settings are the scope
+        settings files of the project that are on."""
+        group = QGroupBox(self._t("eff_waves"))
+        form = QFormLayout(group)
+        form.addRow(self._note("eff_waves_help"))
+        self.waves_instruments = self._line(
+            "scope_capture.instruments", "namelist", scoped=False, tip="osc1, osc2"
+        )
+        form.addRow(self._t("eff_waves_instruments"), self.waves_instruments)
+        self.waves_every = self._line("scope_capture.every", "int", scoped=False, tip="1, 2, 5...")
+        form.addRow(self._t("eff_waves_every"), self.waves_every)
+        self.waves_when = ConditionsTable(
+            {
+                "name": self._t("eff_waves_quantity"),
+                "below": self._t("eff_waves_below"),
+                "above": self._t("eff_waves_above"),
+                "add": self._t("eff_args_add"),
+                "remove": self._t("eff_args_remove"),
+            }
+        )
+        field = _Field(self.waves_when, "scope_capture.when", "conditions", False)
+        self._fields.append(field)
+        self.waves_when.changed.connect(lambda f=field: self._field_changed(f))
+        form.addRow(self._t("eff_waves_when"), self.waves_when)
+        self.waves_max = self._line("scope_capture.max", "int", scoped=False, tip="20")
+        form.addRow(self._t("eff_waves_max"), self.waves_max)
+        self.waves_summary = QLabel()
+        self.waves_summary.setWordWrap(True)
+        form.addRow(self.waves_summary)
+        return group
+
+    def _update_waves_summary(self) -> None:
+        """How many steps are captured and how much disk space one acquisition of one channel
+        takes at 1 M points (the project knows how many acquisitions and channels there are)."""
+        capture = self.editor.params.get("scope_capture")
+        every = capture.get("every") if isinstance(capture, dict) else None
+        steps = self.editor.step_count()
+        if not isinstance(every, int) or every < 1 or not steps:
+            self.waves_summary.setText("")
+            return
+        taken = capture_steps(steps, every)
+        megabytes = taken * DEFAULT_POINTS * SAMPLE_BYTES / 1e6
+        self.waves_summary.setText(
+            self._t("eff_waves_summary", taken=taken, steps=steps, mb=f"{megabytes:,.0f}")
+        )
+        if capture.get("when"):  # a condition adds the steps where it holds
+            self.waves_summary.setText(
+                self.waves_summary.text() + " " + self._t("eff_waves_summary_when")
+            )
 
     # ---- formulas tab -----------------------------------------------------------------------
     def _build_formulas_tab(self) -> QWidget:
@@ -558,6 +663,10 @@ class EfficiencyEditorDialog(QDialog):
             widget.setText(format_number(value) if value is not None else "")
         elif field.kind == "numlist":
             widget.setText(format_number_list(value) if isinstance(value, list) else "")
+        elif field.kind == "namelist":
+            widget.setText(", ".join(str(v) for v in value) if isinstance(value, list) else "")
+        elif field.kind == "conditions":
+            widget.set_value(value if isinstance(value, list) else None)
         elif field.kind == "choice":
             position = widget.findData(value)
             widget.setCurrentIndex(position if position >= 0 else 0)
@@ -576,6 +685,12 @@ class EfficiencyEditorDialog(QDialog):
             return True, widget.currentText().strip() or None
         if field.kind in ("number", "int"):
             return parse_number(widget.text(), integer=field.kind == "int")
+        if field.kind == "namelist":
+            names = [n.strip() for n in widget.text().split(",") if n.strip()]
+            return True, names or None
+        if field.kind == "conditions":
+            conditions = widget.value()
+            return (False, None) if widget.invalid else (True, conditions or None)
         if field.kind == "numlist":
             values = parse_number_list(widget.text())
             return (False, None) if values is None else (True, values or None)
@@ -626,6 +741,13 @@ class EfficiencyEditorDialog(QDialog):
         elif not on:
             self.editor.set(path, None)
         self._load_parameter()
+        self._after_change()
+
+    def _load_edited(self) -> None:
+        """The panel of a resistive load changed: store its block."""
+        if self._loading or self._current is None:
+            return
+        self.editor.set(f"variables[{self._current}].load", dict(self.load_panel.block))
         self._after_change()
 
     def _mode_changed(self, _index: int) -> None:
@@ -691,6 +813,10 @@ class EfficiencyEditorDialog(QDialog):
     def _add_parameter(self) -> None:
         index = self.editor.add_parameter(self._t("eff_new_name"))
         self._after_structure(select=index)
+
+    def _add_load(self) -> None:
+        """A new parameter that is a resistive load (for a converter with another output)."""
+        self._after_structure(select=self.editor.add_load())
 
     def _duplicate_parameter(self) -> None:
         if self._current is not None:
@@ -762,11 +888,29 @@ class EfficiencyEditorDialog(QDialog):
         self._update_dependent()
         self._apply_marks()
 
+    def _show_load_panel(self) -> None:
+        """A parameter that is a resistive load has its panel instead of set / value / output."""
+        index = self._current
+        block = self.editor.get(f"variables[{index}].load") if index is not None else None
+        is_load = isinstance(block, dict)
+        for widget in (self.set_group, self.value_group, self.verify_group, self.limits_group,
+                       self.output_group):  # fmt: skip
+            widget.setVisible(not is_load)
+        self.load_panel.setVisible(is_load)
+        if is_load:
+            self.load_panel.set_parameters(
+                [v["name"] for v in self.editor.variables if isinstance(v.get("set"), dict)]
+            )
+        if is_load and self.load_panel.block != block:
+            self.load_panel.set_block(block)
+
     def _update_dependent(self) -> None:
         """Show only the fields that mean something for the chosen mode."""
         index = self._current
         if index is None:
             return
+        self._show_load_panel()
+        self._update_waves_summary()
         mode = self.editor.sweep_mode(index)
         shown = {
             "none": (), "fixed": ("value",), "list": ("values",),
@@ -817,6 +961,7 @@ class EfficiencyEditorDialog(QDialog):
                 "instrument": self._t("eff_ph_instrument"),
                 "call": self._t("eff_ph_call"),
                 "args": self._t("eff_ph_args"),
+                **self._args_texts(),
             },
         )
         field = _Field(edit, path, "call", False)
@@ -1101,7 +1246,7 @@ class EfficiencyEditorDialog(QDialog):
         self.dut_box.setCurrentText(f"{card.id} - {card.name}" if card else code)
         self._fill_versions(card)
         self.version_box.setCurrentText(str(device.get("version") or ""))
-        self.variant_edit.setPlainText(format_lines(variant) if isinstance(variant, dict) else "")
+        self.variant_edit.set_variant(variant if isinstance(variant, dict) else None)
         for widget in widgets:
             widget.blockSignals(False)
         mark_widget(self.variant_edit, None)
@@ -1128,12 +1273,11 @@ class EfficiencyEditorDialog(QDialog):
                 name = card.name
             if not version:
                 version = self.duts.current_version(card.id) or ""
-        try:
-            variant = parse_lines(self.variant_edit.toPlainText())
-            mark_widget(self.variant_edit, None)
-        except ValueError as exc:
-            mark_widget(self.variant_edit, "error", self._t("eff_variant_invalid", line=str(exc)))
+        message = self.variant_edit.problem()
+        mark_widget(self.variant_edit, "error" if message else None, message or "")
+        if message:
             return  # nothing wrong is written
+        variant = self.variant_edit.variant()
         device: Dict[str, Any] = {}
         for key, value in (("name", name), ("dut_id", code), ("version", version)):
             if value:

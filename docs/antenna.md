@@ -44,6 +44,8 @@ and `device.version` (the antenna as a [DUT](duts.md)),
 `z0`, `vswr_max`, `frequencies_of_interest`, `limits` (on the **return loss** in dB, normally a minimum), `averages`,
 `confirm_setup`. The editor (*Edit* in the project window) is built from the module's `form.json`.
 
+The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
+
 ## Results
 
 * **Curves** (*Curves* tab): `S11` on the Smith chart or in any other view; hidden at first and selectable:
@@ -56,6 +58,23 @@ and `device.version` (the antenna as a [DUT](duts.md)),
 
 If the antenna does not resonate inside the sweep, the log says so; if the VSWR is above the limit everywhere, it
 says that too.
+
+## Matching the antenna: L networks
+
+With `match_frequencies_hz` (for example `[868000000]`) the measurement computes, at each of those frequencies, the
+**two-component L networks** that make the measured impedance look like `z0` ([`ola/matching.py`](../ola/matching.py)):
+a series and a shunt element, an inductor or a capacitor each, in one of two shapes:
+
+* *shunt next to the load, series towards the source*: possible when the load is outside the circle `R^2 + X^2 >= z0 R`
+  (for example a resistance above `z0`);
+* *series next to the load, shunt towards the source*: possible when `R <= z0`.
+
+The summary gives `match_868MHz_count` (how many networks exist, up to four), `match_868MHz_1` and `match_868MHz_2` (the
+two of lowest Q, as text from the source to the load: *series 2.99 pF, then shunt (to ground) 31.6 nH next to the load*) and
+`match_868MHz_q` (the loaded Q of the first: a lower Q is a wider match); the log lists every network. The values are
+**ideal** components to three digits: a real inductor has losses and its own resonance (measure it, or take it
+from its datasheet), and the pads of the board add
+their own reactance. The return loss measurement offers the same ([`return-loss.md`](return-loss.md)).
 
 ## Through a cable: the VSWR of the antenna alone
 
@@ -91,8 +110,10 @@ has a phase. The maths is in [`ola/deembed.py`](../ola/deembed.py): the reflecti
   `cable_loss_one_way_db` and `raw_min_vswr`, `raw_max_vswr`, `raw_best_return_loss_db`.
 * **The cable must cover the sweep** (it can be measured wider, not narrower), and be measured with enough points for its
   length (the phase must not turn by more than 140 degrees between two points: the cable data is flagged otherwise).
-* **Assumption**: the cable is **well matched**: its own reflections are not part of the correction. For a good cable this is
-  fine; with a poor connector the correction is an approximation.
+* **Assumption** (`model: matched`, the default): the cable is **well matched**: its own reflections are not part of the
+  correction. For a good cable this is fine; with a poor connector, an adapter or a pad use `model: full` with a `.s2p` or an
+  attenuator run of it, which takes its reflections out too. The correction is the same de-embedding as the transmission
+  measurements: [`deembedding.md`](deembedding.md#one-port).
 * **When it does not fit**: where the corrected reflection would exceed 1 (more than a device can reflect: another cable, a
   calibration at a different place) it is limited just under 1 and the log says how many points, as a warning.
 

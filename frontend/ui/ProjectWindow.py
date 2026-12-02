@@ -31,9 +31,9 @@ import logging
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QSettings, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor
 from PyQt6.QtWidgets import (
     QAbstractItemView,
@@ -66,7 +66,9 @@ from ola.measurement import MeasurementError
 from ola.project import MeasurementFile, MeasurementRef, Project
 from ola.project_session import ProjectSession
 from ola.registry import ModuleRegistry, default_registry
+from ola.scope_capture import WARN_BYTES
 from ola.runs import export_points_csv
+from ola.wavefiles import wave_folder
 from frontend.core.errorhandler import show_problem
 
 logger = logging.getLogger(__name__)
@@ -308,6 +310,12 @@ class ProjectWindow(QMainWindow):
         self.export_btn = QPushButton(self._t("prj_export"))
         self.export_btn.clicked.connect(self.export_run)
         row.addWidget(self.export_btn)
+        self.delete_btn = QPushButton(self._t("prj_delete"))
+        self.delete_btn.clicked.connect(self.delete_run)
+        row.addWidget(self.delete_btn)
+        self.waves_btn = QPushButton(self._t("prj_waves"))
+        self.waves_btn.clicked.connect(self.show_waves)
+        row.addWidget(self.waves_btn)
         self.compare_btn = QPushButton(self._t("prj_compare"))
         self.compare_btn.clicked.connect(self.compare_runs)
         row.addWidget(self.compare_btn)
@@ -515,6 +523,9 @@ class ProjectWindow(QMainWindow):
         self.buttons["prj_rename"].setEnabled(ref is not None)
         self.buttons["prj_remove"].setEnabled(ref is not None)
         self.export_btn.setEnabled(self._selected_run() is not None)
+        run = self._selected_run()
+        self.delete_btn.setEnabled(run is not None)
+        self.waves_btn.setEnabled(run is not None and wave_folder(run).is_dir())
         self.compare_btn.setEnabled(self.session is not None)  # runs can also be added by hand
 
     # ================================================================ actions
@@ -565,13 +576,29 @@ class ProjectWindow(QMainWindow):
         model_id = library.resolve_model_id(key) if key else None
         return readable_calls(library, model_id) if model_id else []
 
+    def _load_limits(self, name: str) -> Dict[str, float]:
+        """What the library gives for the model of the instrument ``name`` of the project: the
+        largest voltage, current and power (``ola.compat.characteristics``); empty if it is not in
+        the library."""
+        from frontend.ui.connector_setup import default_library_path, load_library
+        from ola.compat import characteristics
+
+        entry = self._inst_entries().get(name) or {}
+        try:
+            library = load_library(default_library_path())
+        except Exception:  # the window still opens: nothing is checked then
+            return {}
+        key = entry.get("model_id") or entry.get("model") or ""
+        model_id = library.resolve_model_id(key) if key else None
+        return characteristics(library, model_id) if model_id else {}
+
     def edit_measurement(self) -> None:
         """Open the editor of the selected measurement's type."""
         ref = self._selected()
         if ref is None:
             return
         try:
-            if ref.type == "efficiency":
+            if ref.type in ("efficiency", "resistive_efficiency"):
                 from frontend.ui.EfficiencyEditorDialog import EfficiencyEditorDialog
 
                 dialog: QDialog = EfficiencyEditorDialog(
@@ -591,6 +618,21 @@ class ProjectWindow(QMainWindow):
                     calls=self._library_calls,
                     translator=self.translator,
                     parent=self,
+                )
+            elif ref.type == "pulse_load":
+                from frontend.ui.PulseLoadEditorDialog import PulseLoadEditorDialog
+
+                dialog = PulseLoadEditorDialog(
+                    str(self.session.path(ref)),
+                    self.registry,
+                    ref.type,
+                    self.translator,
+                    self.session.instruments,
+                    role_instruments=self.session.instruments_by_role(self.registry.get(ref.type)),
+                    assets=self.assets,
+                    parent=self,
+                    duts=self.duts,
+                    limits=self._load_limits,
                 )
             elif load_form_spec(self.registry.get(ref.type)) is not None:
                 from frontend.ui.FormEditorDialog import FormEditorDialog
@@ -741,6 +783,24 @@ class ProjectWindow(QMainWindow):
                 self.on_wiring_preference(keep)
         return accepted
 
+    def _confirm_waves(self, ref: MeasurementRef) -> bool:
+        """Before a run that takes waveforms: if they will take more than about a gigabyte of
+        disk, say how much and ask to start. False if the user cancels."""
+        estimate = self.session.wave_estimate(ref)
+        if estimate is None or estimate["bytes"] <= WARN_BYTES:
+            return True
+        answer = QMessageBox.question(
+            self,
+            self._t("prj_title"),
+            self._t(
+                "prj_waves_confirm",
+                size=f"{estimate['bytes'] / 1e9:.1f} GB",
+                waveforms=estimate["waveforms"],
+                captures=estimate["captures"],
+            ),
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
     def run_measurement(self) -> None:
         """Start the selected measurement in a run window."""
         ref = self._selected()
@@ -748,18 +808,41 @@ class ProjectWindow(QMainWindow):
             return
         if not self._confirm_wiring(ref):
             return
+        if not self._confirm_waves(ref):
+            return
         proceed, accepted = self._check_compatibility(ref)
         if not proceed:
             return
+        variant = None
+        question = self.session.variant_question(ref)
+        if question is not None:  # a DUT is named: what is different in it since the last run?
+            from frontend.ui.VariantTable import VariantDialog
+
+            asking = VariantDialog(question, self.translator, self)
+            if not asking.exec():
+                return
+            variant = asking.variant()
         try:
             runner, run_file = self.session.build_runner(
                 ref,
                 accepted_differences=accepted,
                 bench=True if self.bench_check.isChecked() else None,  # None: OLA_BENCH decides
+                variant=variant,
+                # a measurement that fails is deleted when it ends, unless the settings keep it
+                keep_failed=QSettings("LabAutomation", "App").value(
+                    "keep_failed_runs", False, type=bool
+                ),
             )
         except MeasurementError as exc:
             show_problem(self, self._t("prj_title"), self._t("prj_cannot_run", error=exc), code="MEAS-003", exception=exc, level="critical")
             return
+        for warning in self.session.calibration_warnings:  # reported, the run is not blocked
+            show_problem(
+                self,
+                self._t("prj_title"),
+                self._t("prj_calibration_lost", name=warning["instrument"]),
+                code="MEAS-003",
+            )
         from frontend.ui.RunWindow import RunWindow
 
         window = RunWindow(
@@ -803,7 +886,16 @@ class ProjectWindow(QMainWindow):
         paths = getattr(self, "_run_paths", [])
         return paths[row] if 0 <= row < len(paths) else None
 
+    def _check_finished_runs(self) -> None:
+        """When a run window has just finished, tell the sidebar: the measurement file gets its
+        arrow (and the new run is listed) at once, without waiting for the next check."""
+        done = {id(w) for w in self.run_windows if w.model.finished}
+        if done != getattr(self, "_finished_windows", set()):
+            self._finished_windows = done
+            self.project_changed.emit()
+
     def _refresh_runs(self) -> None:
+        self._check_finished_runs()
         ref = self._selected()
         paths = self.session.runs(ref) if (ref and self.session) else []
         summaries = [(p, self.session.describe_run(p)) for p in paths]
@@ -823,6 +915,84 @@ class ProjectWindow(QMainWindow):
             if path == keep:
                 self.runs_table.selectRow(row)
         self._update_buttons()
+
+    def delete_run(self) -> None:
+        """Delete the selected run (its file and its waveform files), after asking."""
+        path = self._selected_run()
+        if path is not None:
+            self.delete_run_path(path)
+
+    def delete_run_path(self, path: Path) -> bool:
+        """Delete a run **from the disk** (its file and the folder of its waveforms), after asking
+        (the sidebar of the main window uses it too). True if it was deleted."""
+        ask = QMessageBox.question(
+            self, self._t("prj_delete"), self._t("prj_delete_confirm", file=path.name)
+        )
+        if ask != QMessageBox.StandardButton.Yes:
+            return False
+        from ola.runs import delete_run
+
+        try:
+            delete_run(path)
+        except (OSError, ValueError) as exc:
+            show_problem(
+                self,
+                self._t("prj_title"),
+                self._t("prj_delete_failed", file=path.name, error=exc),
+                code="AST-004",
+                exception=exc,
+            )
+            return False
+        self._runs_key = None  # the list of the runs is read again
+        self._refresh_runs()
+        self.project_changed.emit()  # the sidebar lists the runs too
+        return True
+
+    def run_files(self, file_name: str) -> List[Tuple[Path, str]]:
+        """The runs of the measurement in this file, newest first, each with how it ended
+        (``finished``, ``stopped``, ``failed``, ``interrupted``): from the last lines of the files
+        only, so it is cheap. Empty if no measurement uses the file."""
+        ref = self.ref_for_file(file_name)
+        if ref is None or self.session is None:
+            return []
+        from ola.runs import end_state
+
+        return [(p, end_state(p)) for p in self.session.runs(ref)]
+
+    def open_run(self, path: Path) -> bool:
+        """Open a run that was made before in the run window: its table, plots, curves, waveforms
+        and log, as they were (``ola.run_replay``). False, with the reason shown, if the file
+        cannot be read."""
+        from frontend.ui.RunWindow import RunWindow
+        from ola.run_replay import ReplayError, ReplayRunner
+
+        try:
+            runner = ReplayRunner(path)
+        except ReplayError as exc:
+            show_problem(
+                self,
+                self._t("prj_title"),
+                self._t("prj_open_run_failed", file=path.name, error=exc),
+                code="MEAS-007",
+                exception=exc,
+            )
+            return False
+        window = RunWindow(runner, self.translator, run_file=str(path), title=path.stem)
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
+        self.run_windows.append(window)
+        window.show()
+        window._tick()  # it opens filled, not empty for the first tenth of a second
+        return True
+
+    def show_waves(self) -> None:
+        """Open the waveforms of the selected run (the binary files next to the run file)."""
+        path = self._selected_run()
+        if path is None:
+            return
+        from frontend.ui.WaveformView import WaveformDialog
+
+        self._waves_dialog = WaveformDialog(str(path), self.translator, self)
+        self._waves_dialog.show()
 
     def compare_runs(self) -> None:
         """Open the comparison tool with the runs of the selected measurement."""

@@ -13,6 +13,21 @@ touch the calibration. It asks once, before measuring, whether the VNA is calibr
 
 With `"also_s11": true` in transmission mode the return loss and the VSWR of the cable are reported too.
 
+## Calibration
+
+The VNA is calibrated before the measurement, with the same sweep (same range and points) and at the plane where the cable will be connected.
+
+| Mode | Calibration needed |
+|---|---|
+| `reflection` | **One port** on port 1: open, short, load. The cable is connected straight to the VNA connector, with no other cable in between; this moves the reference plane to the connector. |
+| `transmission` | One port (open, short, load) **and** a **thru**: port 1 connected to port 2 without the cable (a short jumper or adapters with the connectors of the cable under test). The thru gives the 0 dB of S21. |
+
+A one-port calibration corrects S11 only. If the VNA says that S21 is not corrected, the *transmission* measurement does not run and the error explains why: the loss would include the cables, the connectors and the band changes of the VNA and the numbers would be wrong. Make the thru calibration or use the *reflection* mode.
+
+A thru needs two ends that fit the ports: with two male ports, a jumper or a chain of adapters with two female ends. The cable under test cannot be its own thru. Without that accessory use the *reflection* mode, which needs no thru.
+
+Check the calibration before measuring a cable: the thru alone must read about 0 dB loss over the whole band; an open or a short on port 1 must give about 0 dB return loss.
+
 ## The file
 
 ```json cable.cbl
@@ -38,11 +53,18 @@ With `"also_s11": true` in transmission mode the return loss and the VSWR of the
 | `cable.length_m` | gives the loss in dB/m and the velocity factor |
 | `frequencies_of_interest` | the loss is reported at these frequencies (read from the curve; they must be inside the sweep) |
 | `limits` | pass / fail limit on the loss in dB: a constant, a line, or one limit per band ([`ola/limits.py`](../ola/limits.py)) |
+| `group_delay_aperture` | the delay (and the velocity factor) is the slope of the phase over this many points on each side (1 by default); more points smooth the noise |
 | `averages` | number of sweeps averaged (reduces noise) |
 | `golden` | optional: check the result against a **golden sample** of the project, a good cable of the same kind: `name` and `tolerances` ([`golden.md`](golden.md#as-a-step-of-a-measurement)) |
 | `confirm_setup` | `false` skips the question (for scripts) |
 
 The editor (*Edit* in the project window, built from the module's `form.json`) checks the file while it is filled in: every problem is shown at its field, a number can be typed as `433M` or `2.4 GHz`, and the VNA is chosen from the instruments of the project.
+
+The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
+
+**Adapters in front of the cable.** What is between the calibrated plane and the cable under test (an adapter, a short
+cable that was measured) can be taken out with `correction.port1` / `correction.port2` in transmission, `correction.port1`
+in reflection. See [`deembedding.md`](deembedding.md#in-the-amplifier-and-the-cable-measurements).
 
 ## Results
 

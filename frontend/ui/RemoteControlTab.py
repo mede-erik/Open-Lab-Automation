@@ -52,6 +52,10 @@ class RemoteControlTab(QWidget):
         """
         super().__init__()
         self.instruments_manager = load_instruments  # Rinominato per evitare conflitti
+        # what the open project is, given by the window that owns it: a function that returns
+        # {"dir": folder, "inst_file": name or None, "scope_settings": name or None}, or None if no
+        # project is open (no walk through the parents of the widget)
+        self.project_source = None
 
         # Initialize logger and error handler
         try:
@@ -170,8 +174,8 @@ class RemoteControlTab(QWidget):
             print("[RemoteControlTab] no MainWindow with reload_remote_tab_instruments.")
 
     def _configure_oscilloscope_from_was(self):
-        """Apply the oscilloscope settings of the project (its first .was file) to every
-        oscilloscope of the instrument file. A window appears only if something went wrong (no
+        """Apply the oscilloscope settings of the project (the one .was file that is on, or the
+        one chosen in a menu if several are on) to every oscilloscope of the instrument file. A window appears only if something went wrong (no
         project, no .was, an unreachable instrument, settings the model refused...): when it
         works the settings are seen on the oscilloscope itself."""
         self._scope_report = []
@@ -217,20 +221,43 @@ class RemoteControlTab(QWidget):
             first = problems[0][1:problems[0].index("]")] if problems[0].startswith("[") else None
             show_problem(self, self._t("rc_scope_title"), "\n".join(problems), code=first)
 
+    def _choose_scope_file(self, names):
+        """Which of the scope settings files to apply: a menu under the button (the name without
+        ``.was``). ``None`` if the menu is closed without a choice."""
+        from PyQt6.QtWidgets import QMenu
+
+        menu = QMenu(self)
+        actions = {menu.addAction(os.path.splitext(name)[0]): name for name in names}
+        chosen = menu.exec(self.osc_btn.mapToGlobal(self.osc_btn.rect().bottomLeft()))
+        return actions.get(chosen)
+
+    def _project(self):
+        """The open project (see ``project_source``), or None."""
+        source = self.project_source
+        project = source() if callable(source) else None
+        return project if project and project.get("dir") else None
+
     def _configure_oscilloscopes(self):
-        parent = self.parent()
-        while parent is not None and not hasattr(parent, 'current_project_dir'):
-            parent = parent.parent()
-        if (parent is None or not getattr(parent, 'current_project_dir', None)
-                or not getattr(parent, 'current_project_data', None)):
+        project = self._project()
+        if project is None:
             self._scope_note("error", "rc_scope_no_project")
             return
-        was_files = parent.current_project_data.get('was_files', [])
-        if not was_files:
+        # the scope settings files that are on: names, or {"file", "scope"} (the oscilloscope the
+        # file is for; none: every oscilloscope)
+        entries = project.get("scope_settings") or []
+        if isinstance(entries, str):
+            entries = [entries]
+        entries = [e if isinstance(e, dict) else {"file": e} for e in entries]
+        if not entries:
             self._scope_note("error", "rc_scope_no_was")
             return
-        was_file = was_files[0]  # the first .was file of the project
-        was_path = os.path.join(parent.current_project_dir, was_file)
+        # one file: apply it. Several (a long view, a rising edge...): the user chooses which one
+        names = [e["file"] for e in entries]
+        was_file = names[0] if len(names) == 1 else self._choose_scope_file(names)
+        if was_file is None:
+            return  # the menu was closed: nothing is applied
+        only = next((e.get("scope") for e in entries if e["file"] == was_file), None) or None
+        was_path = os.path.join(project["dir"], was_file)
         if not os.path.exists(was_path):
             self._scope_note("error", "rc_scope_was_missing", file=was_file)
             return
@@ -240,11 +267,14 @@ class RemoteControlTab(QWidget):
         except (OSError, ValueError) as e:
             self._scope_note("error", "rc_scope_was_unreadable", file=was_file, error=e)
             return
-        self._apply_oscilloscope_settings(was_data, was_file)
+        self._apply_oscilloscope_settings(was_data, was_file, only)
 
-    def _apply_oscilloscope_settings(self, was_data, was_file=""):
-        """Apply the settings to every oscilloscope of the instrument file."""
+    def _apply_oscilloscope_settings(self, was_data, was_file="", only=None):
+        """Apply the settings to every oscilloscope of the instrument file, or only to the one
+        called ``only`` (a file that names its oscilloscope)."""
         oscilloscopes = self._get_project_oscilloscopes()
+        if only:
+            oscilloscopes = [o for o in oscilloscopes if o.get('instance_name') == only]
         if not oscilloscopes:
             self._scope_note("error", "rc_scope_none")
             return
@@ -257,18 +287,15 @@ class RemoteControlTab(QWidget):
 
     def _get_project_oscilloscopes(self):
         """Recupera gli oscilloscopi dal file .inst del progetto corrente."""
-        parent = self.parent()
-        while parent is not None and not hasattr(parent, 'current_project_dir'):
-            parent = parent.parent()
-
-        if not parent or not parent.current_project_dir or not parent.current_project_data:
+        project = self._project()
+        if project is None:
             return []
 
-        inst_file = parent.current_project_data.get('inst_file')
+        inst_file = project.get("inst_file")
         if not inst_file:
             return []
 
-        inst_path = os.path.join(parent.current_project_dir, inst_file)
+        inst_path = os.path.join(project["dir"], inst_file)
         if not os.path.exists(inst_path):
             return []
 
@@ -382,8 +409,8 @@ class RemoteControlTab(QWidget):
             connection = VisaConnection(instr, visa_addr, timeout_ms, pyvisa)
             cfg = self.__dict__.get('_serial_cfg', {}).get(visa_addr)
             if cfg and ('write_termination' in cfg or 'read_termination' in cfg):
-                connection.set_terminators(
-                    cfg.get('write_termination', '\n'), cfg.get('read_termination', '\n'))
+                from ola.serial_config import apply_terminators
+                apply_terminators(connection, cfg)
             driver = driver_for(library, model_id, connection) if library and model_id else None
             entry = (instr, Instrument(name, connection, driver))
             executors[visa_addr] = entry
@@ -928,7 +955,7 @@ class RemoteControlTab(QWidget):
             # --- First, collect all datalogger/multimeter channels for measurement area ---
             # Note: Oscilloscopes are excluded as they cannot perform continuous automatic measurements
             self.meas_vars = []  # [(inst, ch)]
-            for inst in inst_data.get('instruments', []):
+            for inst in self._connected_instruments(inst_data):
                 inst_type = inst.get('instrument_type', '')
                 # Gestisce varianti di naming: datalogger/dataloggers, multimeter/multimeters
                 if inst_type in ['multimeter', 'multimeters']:
@@ -1026,7 +1053,7 @@ class RemoteControlTab(QWidget):
             power_instruments = []
             total_enabled_channels = 0
 
-            for inst in inst_data.get('instruments', []):
+            for inst in self._connected_instruments(inst_data):
                 inst_type = inst.get('instrument_type', '')
                 if inst_type in ['power_supply', 'power_supplies', 'electronic_load', 'electronic_loads']:
                     enabled_channels = [ch for ch in inst.get('channels', []) if ch.get('enabled', False)]
@@ -1345,7 +1372,7 @@ class RemoteControlTab(QWidget):
 
             # Network analyzers: their own panel, reached like the measurements do (a LiteVNA
             # is a driver, not a VISA resource)
-            self._add_vna_panels(inst_data.get('instruments', []), inst_file_path)
+            self._add_vna_panels(self._connected_instruments(inst_data), inst_file_path)
 
         except Exception as e:
             error_msg = f"ERROR in load_instruments: {str(e)}\nTraceback: {traceback.format_exc()}"
@@ -1385,6 +1412,12 @@ class RemoteControlTab(QWidget):
         if name and model:
             return f"{name} ({model})"
         return name or model
+
+    @staticmethod
+    def _connected_instruments(inst_data):
+        """The instruments the Remote control tab shows and drives: the manual ones (set by hand,
+        no remote control) are not shown at all, neither their controls nor their measurements."""
+        return [i for i in (inst_data or {}).get('instruments', []) if not i.get('is_manual', False)]
 
     def _format_channel_title(self, inst, ch):
         """Build the channel group box title, including the manual-instrument badge when applicable."""
@@ -1480,8 +1513,26 @@ class RemoteControlTab(QWidget):
                 controls,
                 lambda n=name: self._vna_connector.connect(n),
                 self._t,
+                restore=self._restore_vna_calibration,
+                calibration_sweep=self._vna_calibration_sweep,
             )
             self.meas_layout.addWidget(panel)
+
+    def _restore_vna_calibration(self, handle, sweep):
+        """Before a sweep of a VNA panel: the saved calibration of this apparatus, if the open
+        project has one for the sweep (ola.vna_controls.restore_saved_calibration)."""
+        from ola.vna_controls import restore_saved_calibration
+        project = self._project()
+        return restore_saved_calibration(
+            handle, project.get("project_file") if project else None, sweep)
+
+    def _vna_calibration_sweep(self, handle, sweep):
+        """The sweep of the saved calibration of this apparatus when it is not the asked one
+        (ola.vna_controls.calibration_for_another_sweep), or None."""
+        from ola.vna_controls import calibration_for_another_sweep
+        project = self._project()
+        return calibration_for_another_sweep(
+            handle, project.get("project_file") if project else None, sweep)
 
     def _load_controls(self, inst):
         """What the panel of an electronic load shows (ola.load_controls): only the calls its

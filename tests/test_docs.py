@@ -264,7 +264,7 @@ def test_the_vna_contract_in_the_docs_matches_the_library_and_the_simulated_vna(
     names = (
         "set_frequency_sweep", "run_sweep", "read_sparameters", "set_if_bandwidth",
         "set_source_power", "set_sweep", "read_sparameter", "network_analyzers_series",
-        "calibrated",
+        "calibrated", "uncorrected",
     )  # fmt: skip
     for name in names:
         assert name in text, name
@@ -288,7 +288,8 @@ def test_the_vna_contract_in_the_docs_matches_the_library_and_the_simulated_vna(
     lib.call("set_frequency_sweep", start_frequency=1e6, stop_frequency=2e6, points=5)
     lib.call("run_sweep")
     got = lib.call("read_sparameters", sparameters=["S21"])
-    assert set(got) == {"frequency", "parameters", "calibrated"} and len(got["frequency"]) == 5
+    assert set(got) == {"frequency", "parameters", "calibrated", "uncorrected"}
+    assert len(got["frequency"]) == 5
     assert set(got["parameters"]["S21"]) == {"real", "imaginary"}
 
 
@@ -631,8 +632,8 @@ def test_deembedding_doc_matches_the_code():
         assert f"`mode: {mode}`" in text, mode
     assert set(TERMINATIONS) == {"open", "short"} and "termination" in text
     registry = default_registry(user_dir="/nonexistent")
-    for name in ("filter", "attenuator"):
-        guide = read(ROOT / "docs" / f"{name}.md")
+    for name in ("filter", "attenuator", "amplifier", "cable", "return_loss", "antenna"):
+        guide = read(ROOT / "docs" / f"{name.replace('_', '-')}.md")
         assert "deembedding.md" in guide and "correction" in guide, name
         schema = registry.get(name).params_schema
         assert "correction" in schema and "model" in schema["correction"]["description"]
@@ -721,7 +722,8 @@ def test_sparameters_example_in_the_docs_is_valid_and_runs():
     params["interval_s"] = 0.0
     m = default_registry(user_dir="/nonexistent").create("sparameters", params)
     assert m.validate() == [], m.validate()
-    runner = Runner(m, {"vna": [SimVna(library_calls=True, library_extras=True)]})
+    vna = SimVna(library_calls=True, library_extras=True)
+    runner = Runner(m, {"vna": [vna]}, unattended="continue")  # the set-up question is answered
     runner.start()
     assert runner.join(30) and runner.state.value == "finished", runner.error
     rows = [e.data["values"] for e in runner.drain() if e.kind == "point"]

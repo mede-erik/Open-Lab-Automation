@@ -30,7 +30,7 @@ import time
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from . import bench as ola_bench
 from .assets import normalize_code, snapshots_for
@@ -42,7 +42,19 @@ from .measurement import MeasurementError
 from .project import MeasurementFile, MeasurementRef, Project, check_plain_filename
 from .registry import ModuleInfo, ModuleRegistry
 from .runner import Runner
+from .efficiency_spec import SpecError, parse_params
 from .runs import RunWriter, read_run
+from .scope_capture import DEFAULT_POINTS
+from .scope_capture import estimate as scope_estimate
+from .was_calls import check_was
+from .variants import (
+    ASK_FOR_VARIANT,
+    dut_group,
+    previous_variants,
+    variant_names,
+    variant_of,
+    with_variant,
+)
 from .wiring import Diagram, diagram_for, load_wiring
 
 log = logging.getLogger(__name__)
@@ -100,6 +112,9 @@ class ProjectSession:
         self.resistor_kits: Optional[Any] = None  # ``ola.resistor_kits.KitRegistry`` (default file)
         self.run_dir = Path(run_dir) if run_dir else project.directory / RUNS_FOLDER
         self.extra_run_dirs: List[Path] = []  # more folders where cable measurements are looked for
+        # VNAs that keep their own calibration and lost it (``ola.vna_power_state``), as found by
+        # the last ``bind``: ``{"instrument": name, "text": warning}``
+        self.calibration_warnings: List[Dict[str, str]] = []
 
     # ----- the project ------------------------------------------------------------------------
     @property
@@ -123,7 +138,8 @@ class ProjectSession:
             try:
                 path = self.project.directory / check_plain_filename(self.project.inst_file)
                 entries = {
-                    str(e.get("instance_name")): e for e in load_inst(path)[0]
+                    str(e.get("instance_name")): e
+                    for e in load_inst(path)[0]
                     if e.get("instance_name")
                 }
             except (ValueError, MeasurementError):
@@ -175,10 +191,11 @@ class ProjectSession:
         if not name:
             raise MeasurementError("the measurement needs a name")
         params: Dict[str, Any] = {}
-        if type == "efficiency":
+        if type in ("efficiency", "resistive_efficiency"):
             from .efficiency_editor import EfficiencyEditor
 
-            params = EfficiencyEditor.template(self.instruments)
+            load = type == "resistive_efficiency"
+            params = EfficiencyEditor.template(self.instruments, load=load)
         elif self.registry.get(type).builtin:  # a built-in module may give its own starting point
             import sys
 
@@ -237,15 +254,22 @@ class ProjectSession:
         cancel: Optional[threading.Event] = None,
     ) -> Dict[str, List[Any]]:
         """The handles for every role of the measurement. A role without names in the file gets
-        all the project's instruments. ``MeasurementError`` (readable) if an instrument is not in
-        the project or cannot be reached."""
+        all the project's instruments, except an **optional role of a kind** (an oscilloscope for
+        the waveforms, an electronic load for the ripple conditions): that one gets none until a
+        name is written, so that a measurement that does not use it does not connect everything.
+        ``MeasurementError`` (readable) if an instrument is not in the project or cannot be
+        reached."""
         if self.connect is None:
             raise MeasurementError("the instruments are not connected: no way to reach them yet")
+        self.calibration_warnings = []  # VNAs whose own calibration is missing or lost
         known = set(self.instruments)
         handles: Dict[str, Any] = {}
         cache: Dict[str, Any] = {}
         for role in info.roles:
-            wanted = measurement_file.role_bindings.get(role.name) or list(self.instruments)
+            wanted = measurement_file.role_bindings.get(role.name)
+            if not wanted:
+                optional_kind = not role.required and role.category != "any"
+                wanted = [] if optional_kind else list(self.instruments)
             if isinstance(wanted, str):
                 wanted = [wanted]
             missing = [n for n in wanted if known and n not in known]
@@ -270,14 +294,33 @@ class ProjectSession:
     def _restore_calibrations(self, handles: List[Any], params: Dict[str, Any]) -> None:
         """Before a run: each VNA gets back the saved software calibration made for **it** (its
         serial number) and for the sweep of the measurement, if there is one. A failure is only
-        logged: the measurement then runs as before (it can require a calibration itself)."""
+        logged: the measurement then runs as before (it can require a calibration itself).
+
+        A software calibration that is already applied to the connection but was made for another
+        sweep stops the run here (``MeasurementError`` with the two sweeps): the driver would refuse
+        to read, after the questions of the measurement."""
         from .compat import sweep_of
-        from .vna_calibration_flow import auto_restore
+        from .vna_calibration_flow import auto_restore, note_kept_calibration, sweep_problem
+        from .vna_power_state import POWER_STATE
 
         sweep = sweep_of(params)
         for handle in handles:
+            # a VNA that keeps its own calibration: is it still valid (not switched off since)?
+            try:
+                warning = POWER_STATE.check(handle)
+            except Exception as exc:  # never stops the run: the operator decides
+                log.warning("the calibration state of %s is not known: %s", handle.name, exc)
+                warning = None
+            if warning:
+                self.calibration_warnings.append({"instrument": handle.name, "text": warning})
+            if not POWER_STATE.allows_restore(handle):
+                continue  # a calibration of an earlier run, or lost: not put back
+            problem = sweep_problem(handle, sweep)
+            if problem:
+                raise MeasurementError(f"{handle.name}: {problem}")
             try:
                 auto_restore(handle, self.project.path, sweep)
+                note_kept_calibration(handle, self.project.path)  # which kind the VNA holds
             except Exception as exc:
                 log.warning("the calibration of %s was not restored: %s", handle.name, exc)
 
@@ -322,17 +365,50 @@ class ProjectSession:
                 findings += check_role(role.name, bound, runs)
         return findings
 
+    def variant_question(self, ref: MeasurementRef) -> Optional[Dict[str, Any]]:
+        """What to show when a run of this measurement starts and asks for its variant, or None if
+        it does not (a type that does not ask, or no DUT named). ``dut_id``, ``dut`` (its label),
+        ``version``, ``current`` (the variant of the file), ``last`` (the variant of the last run
+        of this DUT, or of the file if there is none) and ``names`` (those used before)."""
+        if ref.type not in ASK_FOR_VARIANT:
+            return None
+        try:
+            params = self.load(ref).params
+        except Exception:  # the file cannot be read: the run will say so
+            return None
+        group = dut_group(params)
+        if group is None:
+            return None
+        device = params[group]
+        dut_id = str(device["dut_id"])
+        earlier = previous_variants(self.run_dir, dut_id)
+        current = variant_of(params)
+        card = self.duts.get(dut_id) if self.duts is not None else None
+        return {
+            "dut_id": dut_id,
+            "dut": getattr(card, "label", "") or dut_id,
+            "version": str(device.get("version") or ""),
+            "current": current,
+            "last": earlier[0] if earlier else current,
+            "names": variant_names(earlier + [current]),
+        }
+
     def build_runner(
         self,
         ref: MeasurementRef,
         unattended: Optional[str] = None,
         accepted_differences: Optional[List[Finding]] = None,
         bench: Optional[bool] = None,
+        variant: Optional[Mapping[str, Any]] = None,
+        keep_failed: bool = False,
     ) -> Tuple[Runner, Path]:
         """A runner for the measurement, not started, writing its results to the returned run
-        file. Raises ``MeasurementError`` with a readable reason if it cannot be prepared (missing
-        file or module, instrument not reachable). ``bench``: benchmark mode (``ola.bench``) from
-        the opening of the connections on; None follows the ``OLA_BENCH`` environment variable."""
+        file (a run that ends as failed is deleted, unless ``keep_failed``: see ``ola.runs``).
+        Raises ``MeasurementError`` with a readable reason if it cannot be prepared (missing file or
+        module, instrument not reachable). ``bench``: benchmark mode (``ola.bench``) from
+        the opening of the connections on; None follows the ``OLA_BENCH`` environment variable.
+        ``variant``: the variant of the DUT for this run (``ola.variants``), taking the place of the
+        one in the file, which is not changed; None keeps the one of the file."""
         if bench is None:
             bench = ola_bench.env_enabled()
         if bench:
@@ -347,17 +423,28 @@ class ProjectSession:
                 f"says '{ref.type}'"
             )
         cancel = threading.Event()  # shared by the runner (Stop) and the instrument handles
+        scopes = (measurement_file.params.get("scope_capture") or {}).get("instruments")
+        if scopes and not measurement_file.role_bindings.get("scope"):
+            # a file written by hand: the oscilloscopes of the waveforms are the ones it names
+            measurement_file.role_bindings = {**measurement_file.role_bindings, "scope": scopes}
         handles = self.bind(measurement_file, row.info, cancel)
+        params = self.resolve_scope_settings(measurement_file.params)
+        if variant is not None:
+            try:
+                params = with_variant(params, variant)
+            except ValueError as exc:
+                raise MeasurementError(str(exc)) from exc
         measurement = self.registry.create(
             ref.type,
-            self.resolve_kits(
-                self.resolve_golden(self.resolve_correction(measurement_file.params))
-            ),
+            self.resolve_kits(self.resolve_golden(self.resolve_correction(params))),
         )
         runner = Runner(measurement, handles, unattended=unattended, stop_event=cancel, bench=bench)
         stamp = time.strftime("%Y%m%d_%H%M%S")
         # the run id is in the name: two people starting in the same second never collide
         path = self.run_dir / f"{Path(ref.file).stem}_{stamp}_{runner.run_id}.jsonl"
+        attach = getattr(measurement, "set_run_path", None)
+        if callable(attach):  # a measurement that writes files next to its results (waveforms)
+            attach(path)
         extra: Dict[str, Any] = {}
         cards = snapshots_for(measurement_file.params, self.assets)
         if cards:  # what the cable / device was on the day, kept with its results
@@ -365,6 +452,8 @@ class ProjectSession:
         dut_cards = dut_snapshots_for(measurement_file.params, self.duts)
         if dut_cards:  # the same for the device under test, with its versions
             extra["duts"] = dut_cards
+        if self.calibration_warnings:  # the data of this run are not calibrated: said in the file
+            extra["calibration_lost"] = [dict(w) for w in self.calibration_warnings]
         if accepted_differences:  # the user went on although an instrument has less than before
             extra["accepted_differences"] = [f.to_dict() for f in accepted_differences]
         header = RunWriter.header_for(
@@ -374,8 +463,77 @@ class ProjectSession:
             project=self.project.name,
             **extra,
         )
-        runner.add_listener(RunWriter(path, header, observed=lambda: observed_of(runner)))
+        runner.add_listener(
+            RunWriter(
+                path, header, observed=lambda: observed_of(runner), discard_failed=not keep_failed
+            )
+        )
+        for warning in self.calibration_warnings:  # reported, not blocked
+            runner._publish_log(warning["text"], "warning")
         return runner, path
+
+    def resolve_scope_settings(self, params: Mapping[str, Any]) -> Dict[str, Any]:
+        """The parameters with the acquisitions of the waveforms written in: when ``scope_capture``
+        is asked for, the scope settings files of the project that are on, in order, each as
+        ``{"name": file name without .was, "file": ..., "settings": its content}``.
+        ``MeasurementError`` if there is none, or one is missing, unreadable or wrong, so that the
+        run does not start. Parameters that do not ask for waveforms are returned as they are."""
+        capture = params.get("scope_capture")
+        if not isinstance(capture, dict) or not (capture.get("every") or capture.get("when")):
+            return dict(params)
+        acquisitions = []
+        for name in self.project.active_scope_files():
+            path = self.project.scope_path(name)
+            try:
+                settings = json.loads(path.read_text(encoding="utf-8"))
+            except FileNotFoundError as exc:
+                raise MeasurementError(f"the scope settings file {name} is missing") from exc
+            except (OSError, ValueError) as exc:
+                raise MeasurementError(f"{name} cannot be read: {exc}") from exc
+            problems = check_was(settings)
+            if problems:
+                raise MeasurementError(f"{name}: {problems[0]}")
+            acquisition = {"name": path.stem, "file": name, "settings": settings}
+            target = self.project.scope_target(name)
+            if target:  # the file is for one oscilloscope only
+                acquisition["scope"] = target
+            acquisitions.append(acquisition)
+        if not acquisitions:
+            raise MeasurementError(
+                "waveforms are asked for, but the project has no scope settings file that is on "
+                "(add a .was file to the project, or switch one on)"
+            )
+        resolved = json.loads(json.dumps(params))
+        resolved["scope_capture"]["acquisitions"] = acquisitions
+        return resolved
+
+    def wave_estimate(self, ref: MeasurementRef) -> Optional[Dict[str, int]]:
+        """What the waveforms of a run of this measurement will take, or None if it asks for none:
+        ``steps``, ``captures``, ``waveforms`` and ``bytes`` (at ``scope_capture.points`` samples
+        per waveform, 1 M if it does not say). For the warning before the start."""
+        try:
+            params = self.load(ref).params
+        except Exception:  # the file cannot be read: the run will say so
+            return None
+        capture = params.get("scope_capture")
+        if not isinstance(capture, dict) or not (capture.get("every") or capture.get("when")):
+            return None
+        try:
+            load = ref.type == "resistive_efficiency"
+            steps = parse_params(params, allow_load=load).point_count()
+            resolved = self.resolve_scope_settings(params)
+        except (SpecError, MeasurementError):
+            return None
+        found = scope_estimate(
+            steps,
+            capture.get("every"),
+            resolved["scope_capture"]["acquisitions"],
+            capture.get("channels"),
+            int(capture.get("points") or DEFAULT_POINTS),
+            capture.get("instruments") or [""],
+            capture.get("max"),
+        )
+        return {"steps": steps, **found}
 
     def resolve_kits(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """The parameters with the resistors of a kit written out: a resistor of a load that is
@@ -386,14 +544,30 @@ class ProjectSession:
         from .resistor_kits import KitError, KitRegistry
         from .resistors import has_refs
 
-        if not has_refs(params.get("loads")):
+        owners = [
+            var["load"]
+            for var in params.get("variables") or []
+            if isinstance(var, dict) and isinstance(var.get("load"), dict)
+        ]
+        learning = [o for o in owners if isinstance(o.get("plan"), dict) and o["plan"].get("learn")]
+        if not learning and not any(has_refs(owner.get("loads")) for owner in owners):
             return params
         try:
             kits = self.resistor_kits if self.resistor_kits is not None else KitRegistry()
             resolved = json.loads(json.dumps(params))
-            resolved["loads"] = kits.resolve_loads(
-                resolved["loads"], str(params.get("resistor_kit") or "")
-            )
+            for var in resolved["variables"]:
+                if not isinstance(var.get("load"), dict):
+                    continue
+                var["load"]["loads"] = kits.resolve_loads(var["load"].get("loads"))
+                plan = var["load"].get("plan")
+                if isinstance(plan, dict) and plan.get("learn"):
+                    # a run that learns plans loads again: it needs every resistor of the kit
+                    kit = kits.get(str(plan.get("kit")))
+                    if kit is None:
+                        raise KitError(f"there is no kit of resistors called {plan.get('kit')!r}")
+                    plan["resistors"] = [
+                        {**r.to_dict(), "kit": kit.name, "ref": r.name} for r in kit.resistors
+                    ]
         except KitError as exc:
             raise MeasurementError(str(exc)) from exc
         return resolved
@@ -436,7 +610,7 @@ class ProjectSession:
             return params
         resolved = params
         for key, kinds in (
-            ("cable", ("cable",)),
+            ("cable", FIXTURE_KINDS),  # the name of port1 in a reflection measurement, before
             ("port1", FIXTURE_KINDS),
             ("port2", FIXTURE_KINDS),
         ):

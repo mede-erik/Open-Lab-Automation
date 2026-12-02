@@ -19,8 +19,10 @@ The two logical calls asked of every VNA are described in ``docs/vna-calls.md``.
 
 from __future__ import annotations
 
+import copy
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from . import vna_coverage
 from .call_errors import CallError
 from .efficiency_spec import Problem
 from .limits import LimitError, parse_limits
@@ -107,14 +109,15 @@ def apply_correction(
     s11: Sequence[complex],
     needs_phase: bool = False,
 ) -> Tuple[List[complex], Optional[Dict[str, Any]]]:
-    """Take the cable named by ``params["correction"]`` out of a measured reflection (see
-    ``ola.deembed``): ``(s11, None)`` untouched if there is no correction, else ``(corrected,
-    info)`` and a line in the log, with a warning for each doubt. ``needs_phase``: the measurement
-    uses the phase (an impedance), so a cable known only by its loss is an error."""
+    """Take the cable, adapter or pad named by ``params["correction"]`` (``port1``, or ``cable`` as
+    written before) out of a measured reflection (``ola.fixtures.deembed_one_port``): ``(s11,
+    None)`` untouched if there is no correction, else ``(corrected, info)`` and a line in the log,
+    with a warning for each doubt. ``needs_phase``: the measurement uses the phase (an impedance),
+    so a fixture known only by its loss is an error."""
     from .deembed import DeembedError, corrected_reflection_for
+    from .fixtures import one_port_spec
 
-    spec = (params.get("correction") or {}).get("cable")
-    if not spec:
+    if not one_port_spec(params.get("correction")):
         return list(s11), None
     try:
         corrected, info = corrected_reflection_for(params, freq, s11)
@@ -128,8 +131,8 @@ def apply_correction(
         )
     name = info["code"] or info["source"]
     ctx.log(
-        f"corrected for the cable {name} ({info['mode']}, {info['mean_one_way_loss_db']:.3g} dB "
-        "one way on average)"
+        f"corrected for the fixture {name} ({info['model']}, {info['mode']}, "
+        f"{info['mean_one_way_loss_db']:.3g} dB one way on average)"
     )
     if info["over_unity_points"]:
         ctx.log(
@@ -194,7 +197,8 @@ def check_common(
     booleans: Sequence[str] = ("confirm_setup",),
 ) -> None:
     """Check the fields every VNA measurement has: ``frequencies_of_interest`` (inside the
-    sweep), ``limits``, ``averages`` and the true / false ``booleans``."""
+    sweep), ``limits``, ``averages``, ``z0`` (the reference impedance of the VNA),
+    ``group_delay_aperture``, ``require_calibration`` and the true / false ``booleans``."""
     wanted = params.get("frequencies_of_interest", [])
     if not isinstance(wanted, list) or not all(is_number(f) and f > 0 for f in wanted):
         out.append(Problem("frequencies_of_interest", "must be a list of frequencies above 0 (Hz)"))
@@ -215,9 +219,57 @@ def check_common(
         or not 1 <= averages <= MAX_AVERAGES
     ):
         out.append(Problem("averages", f"must be a whole number from 1 to {MAX_AVERAGES}"))
-    for key in booleans:
+    for key in tuple(booleans) + ("manual_reversal", "require_calibration"):
         if key in params and not isinstance(params[key], bool):
             out.append(Problem(key, "must be true or false"))
+    if "z0" in params and (not is_number(params["z0"]) or params["z0"] <= 0):
+        out.append(Problem("z0", "the reference impedance must be a number above 0 (ohm)"))
+    aperture = params.get("group_delay_aperture", 1)
+    if not isinstance(aperture, int) or isinstance(aperture, bool) or not 1 <= aperture <= 50:
+        out.append(Problem("group_delay_aperture", "must be a whole number of points from 1 to 50"))
+
+
+# ----- old names of the parameters -------------------------------------------------------------
+# keys that the VNA measurements renamed so that the same thing has the same name everywhere:
+# ``{old: new}``. A file written before keeps working: the old key is read when the new one is
+# missing (``upgrade_params``), and the editor writes the new one.
+RENAMED = {
+    "also_return_loss": "also_s11",  # attenuator
+    "gain_edge_db": "edge_db",  # amplifier
+}
+# the sweep of the S-parameters measurement was at the top of the file, not in ``sweep``
+FLAT_SWEEP_KEYS = ("start_hz", "stop_hz", "points", "if_bandwidth_hz", "power_dbm", "scale")
+
+
+def upgrade_params(
+    params: Dict[str, Any], renamed: Mapping[str, str] = RENAMED, flat_sweep: bool = False
+) -> bool:
+    """Give the parameters of a file written before the common names their new names, in place:
+    each old key of ``renamed`` becomes the new one (unless the new one is there: it wins), and with
+    ``flat_sweep`` the sweep keys at the top move into ``sweep``. Returns True if anything
+    changed."""
+    changed = False
+    for old, new in renamed.items():
+        if old in params:
+            value = params.pop(old)
+            params.setdefault(new, value)
+            changed = True
+    if flat_sweep and not isinstance(params.get("sweep"), dict):
+        moved = {k: params.pop(k) for k in FLAT_SWEEP_KEYS if k in params}
+        if moved:
+            params["sweep"] = moved
+            changed = True
+    return changed
+
+
+def upgraded(
+    params: Mapping[str, Any], renamed: Mapping[str, str] = RENAMED, flat_sweep: bool = False
+) -> Dict[str, Any]:
+    """A copy of ``params`` with the new names (see ``upgrade_params``); ``params`` is not
+    changed."""
+    out = copy.deepcopy(dict(params))
+    upgrade_params(out, renamed, flat_sweep)
+    return out
 
 
 # ----- the sweep and the data -----------------------------------------------------------------
@@ -349,6 +401,15 @@ def _library_sweep(
 ) -> Tuple[List[float], Dict[str, List[complex]], bool]:
     """Run one sweep with the library's calls and read the asked S-parameters:
     ``(frequencies, {parameter: values}, calibrated)``."""
+    freq, values, calibrated, _ = _library_read(handle, parameters, nominal)
+    return freq, values, calibrated
+
+
+def _library_read(
+    handle: Any, parameters: Sequence[str], nominal: Sequence[float]
+) -> Tuple[List[float], Dict[str, List[complex]], bool, List[str]]:
+    """``_library_sweep`` and, as a fourth value, the asked parameters that the calibration applied
+    to the instrument does not correct (empty if it says nothing: ``uncorrected`` is optional)."""
     handle.call("run_sweep")
     result = handle.call(LIBRARY_READ, sparameters=list(parameters))
     if not isinstance(result, Mapping) or not isinstance(result.get("parameters"), Mapping):
@@ -370,7 +431,8 @@ def _library_sweep(
                 f"at {len(freq)} frequencies"
             )
         values[name] = [complex(a, b) for a, b in zip(real, imag)]
-    return freq, values, bool(result.get("calibrated", True))
+    uncorrected = [str(n) for n in (result.get("uncorrected") or []) if n in values]
+    return freq, values, bool(result.get("calibrated", True)), uncorrected
 
 
 def acquire(
@@ -380,18 +442,44 @@ def acquire(
     parameters: Sequence[str],
     averages: int = 1,
     notes: bool = True,
+    require_corrected: Sequence[str] = (),
+    require_calibration: bool = False,
+    status: Optional[Dict[str, Any]] = None,
+    manual_reversal: bool = False,
 ) -> Tuple[List[float], Dict[str, List[complex]]]:
     """Set the sweep, read the S-parameters ``parameters`` ``averages`` times, and return
     ``(frequencies, {parameter: mean values})``. Reports progress and honours Stop.
+
+    ``manual_reversal``: the VNA measures in one direction only (the LiteVNA: S11 and S21), so
+    ``S22`` and ``S12`` are read by turning the device round (``acquire_reversed``): the operator
+    is asked once, and the device stays turned round afterwards.
 
     An instrument with the library's calls reads all the parameters of one sweep together
     (``run_sweep``, then ``read_sparameters(sparameters=[...])``); one with the simple calls reads
     them one by one (``read_sparameter``). What the instrument cannot do (see ``sweep_notes``) is
     reported in the log (``notes=False`` for a sweep that is repeated many times), and so is a
-    result that the instrument says is not calibrated."""
+    result that the instrument says is not calibrated.
+
+    ``require_corrected`` names parameters that must be corrected by the calibration: if the
+    instrument says it did not correct one of them, ``MeasurementError`` is raised on the first
+    sweep (a measurement that would give wrong numbers does not run). ``require_calibration``
+    (the parameter of the same name of every VNA measurement) does the same for all the
+    ``parameters``, and also stops when the instrument says its data are not calibrated. An
+    instrument with the simple calls does not say: nothing is checked then.
+
+    ``status``, if given, is filled with what the instrument said about the calibration of the
+    first sweep: ``calibrated`` (True / False, None if it does not say) and ``uncorrected``."""
+    if manual_reversal and set(parameters) & set(REVERSED):
+        return acquire_reversed(
+            ctx, handle, sweep, parameters, averages, notes, require_corrected,
+            require_calibration, status,
+        )  # fmt: skip
     library = uses_library_calls(handle)
     if notes:
         for note in sweep_notes(handle, sweep):
+            ctx.log(note, "warning")
+        # what the calibration made with the program corrects, against what is read (advisory)
+        for note in vna_coverage.problems(getattr(handle, "calibration", None) or {}, parameters):
             ctx.log(note, "warning")
     for note in set_sweep(handle, sweep):
         if notes:
@@ -402,15 +490,41 @@ def acquire(
     for sweep_no in range(1, averages + 1):
         ctx.checkpoint()
         if library:
-            freq, got, calibrated = _library_sweep(handle, parameters, nominal)
-            if not calibrated and sweep_no == 1 and notes:
-                ctx.log(
-                    "the VNA says its data are not calibrated: calibrate it (or apply its "
-                    "calibration) before this measurement",
-                    "warning",
+            freq, got, calibrated, uncorrected = _library_read(handle, parameters, nominal)
+            if status is not None and sweep_no == 1:
+                status["calibrated"], status["uncorrected"] = calibrated, list(uncorrected)
+            if require_calibration and not calibrated:
+                raise MeasurementError(
+                    "the VNA says its data are not calibrated, and this measurement requires a "
+                    "calibration: calibrate it (or apply its calibration) for this sweep first"
                 )
+            strict = list(parameters) if require_calibration else list(require_corrected)
+            missing = [n for n in strict if n in uncorrected]
+            if missing:
+                raise MeasurementError(
+                    f"{', '.join(missing)} is not corrected by the calibration of the VNA: "
+                    "a one-port calibration (open, short, load) corrects S11 only. Make a thru "
+                    "calibration (port 1 connected to port 2 without the cable) with the same "
+                    "sweep, then measure again; or use the one-port (reflection) mode"
+                )
+            if sweep_no == 1 and notes:
+                if not calibrated:
+                    ctx.log(
+                        "the VNA says its data are not calibrated: calibrate it (or apply its "
+                        "calibration) before this measurement",
+                        "warning",
+                    )
+                elif uncorrected:
+                    ctx.log(
+                        f"{', '.join(uncorrected)} not corrected: the calibration applied to the "
+                        "VNA does not cover it (a one-port calibration corrects S11 only, S21 "
+                        "needs a thru calibration)",
+                        "warning",
+                    )
             reads = list(got.items())
         else:
+            if status is not None and sweep_no == 1:
+                status["calibrated"], status["uncorrected"] = None, []
             reads = []
             for name in parameters:
                 ctx.checkpoint()
@@ -428,10 +542,96 @@ def acquire(
     return freq, {name: [v / averages for v in values] for name, values in totals.items()}
 
 
-def ask_setup(ctx: MeasurementContext, connect: str, sweep: Mapping[str, Any], **data: Any) -> None:
+# the parameters of the reverse direction and what they are when the device is turned round
+REVERSED = {"S22": "S11", "S12": "S21"}
+REVERSE_KEY = "run_q_reverse_device"  # the question, translated by the window
+FORWARD_KEY = "run_q_forward_device"
+
+
+def ask_forward_again(ctx: MeasurementContext) -> None:
+    """After ``acquire_reversed``: ask the operator to put the device back the right way round,
+    for a part of the measurement that reads the forward direction again (the compression test of
+    an amplifier). ``Stopped`` if the operator aborts."""
+    text = "Put the device back the right way round: its input on port 1, its output on port 2."
+    info = {"kind": "reverse", "text_key": FORWARD_KEY, "text_args": {}}
+    if ctx.ask(text, ["continue", "abort"], default="abort", data=info) == "abort":
+        raise Stopped()
+
+
+def acquire_reversed(
+    ctx: MeasurementContext,
+    handle: Any,
+    sweep: Mapping[str, Any],
+    parameters: Sequence[str],
+    averages: int = 1,
+    notes: bool = True,
+    require_corrected: Sequence[str] = (),
+    require_calibration: bool = False,
+    status: Optional[Dict[str, Any]] = None,
+) -> Tuple[List[float], Dict[str, List[complex]]]:
+    """The four S-parameters (or those of ``parameters``) with a VNA that drives port 1 only: the
+    forward ones (``S11``, ``S21``) are read as they are; then the operator turns the device
+    round (its input on port 2, its output on port 1) and ``S11`` and ``S21`` are read again:
+    they are the ``S22`` and the ``S12`` of the device. ``Stopped`` if the operator aborts; the
+    device is left turned round.
+
+    The reverse parameters are as good as the forward ones with the same calibration (a one-port
+    calibration on port 1 and a thru), but the match of port 2 (the load match) is corrected in
+    neither direction: a full two-port calibration of a two-port VNA is better."""
+    forward = [n for n in parameters if n not in REVERSED]
+    backward = [n for n in parameters if n in REVERSED]
+    data: Dict[str, List[complex]] = {}
+    freq: List[float] = []
+    if forward:
+        freq, got = acquire(
+            ctx, handle, sweep, forward, averages, notes, require_corrected,
+            require_calibration, status,
+        )  # fmt: skip
+        data.update(got)
+    text = (
+        "Turn the device round: its input on port 2 and its output on port 1 of the VNA, with "
+        f"the same cables; then continue to read {', '.join(backward)}."
+    )
+    info = {
+        "kind": "reverse",
+        "text_key": REVERSE_KEY,
+        "text_args": {"parameters": ", ".join(backward)},
+    }
+    if ctx.ask(text, ["continue", "abort"], default="abort", data=info) == "abort":
+        raise Stopped()
+    wanted = sorted({REVERSED[n] for n in backward}, key=["S11", "S21"].index)
+    strict = [REVERSED[n] for n in backward if n in require_corrected]  # as read, turned round
+    # the notes and the state of the calibration come from the first reading; the turned-round one
+    # only when there was no other (S12 or S22 alone)
+    rev_freq, got = acquire(
+        ctx, handle, sweep, wanted, averages, notes=notes and not forward,
+        require_corrected=strict, require_calibration=require_calibration,
+        status=None if forward else status,
+    )  # fmt: skip
+    if freq and (
+        len(rev_freq) != len(freq)
+        or any(abs(a - b) > 1e-6 * max(abs(a), 1.0) for a, b in zip(freq, rev_freq))
+    ):
+        raise MeasurementError("the frequencies changed between the two directions")
+    for name in backward:
+        data[name] = got[REVERSED[name]]
+    ctx.log(f"{', '.join(backward)} read with the device turned round (manual reversal)")
+    return rev_freq if not freq else freq, data
+
+
+def ask_setup(
+    ctx: MeasurementContext,
+    connect: str,
+    sweep: Mapping[str, Any],
+    connect_key: str = "",
+    connect_args: Optional[Mapping[str, Any]] = None,
+    **data: Any,
+) -> None:
     """Ask once whether the VNA is calibrated for this sweep and how to connect the device
-    (``connect`` is that sentence). Raises ``Stopped`` if the user chooses to abort: nothing has
-    been sent to the instrument yet."""
+    (``connect`` is that sentence, in English: for the log and the text of the question). The
+    window translates the question from ``connect_key`` (a key of ``frontend/lang/modules/run``)
+    and ``connect_args``. Raises ``Stopped`` if the user chooses to abort: nothing has been sent to
+    the instrument yet."""
     text = (
         "Is the VNA calibrated for this device and this frequency range "
         f"({format_si(sweep['start_hz'], 'Hz')} to {format_si(sweep['stop_hz'], 'Hz')})? "
@@ -442,6 +642,8 @@ def ask_setup(ctx: MeasurementContext, connect: str, sweep: Mapping[str, Any], *
         "start_hz": sweep["start_hz"],
         "stop_hz": sweep["stop_hz"],
         "points": sweep["points"],
+        "connect_key": connect_key,
+        "connect_args": dict(connect_args or {}),
         **data,
     }
     if ctx.ask(text, ["continue", "abort"], default="abort", data=info) == "abort":

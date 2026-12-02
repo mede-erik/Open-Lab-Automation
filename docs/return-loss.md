@@ -47,6 +47,12 @@ S11, from which:
 The editor (*Edit* in the project window) comes from the module's `form.json`: every problem is shown at its field and
 numbers can be typed as `868M` or `2.4 GHz`.
 
+The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
+
+**Matching network.** `match_frequencies_hz` reports, at each of those frequencies, the two-component L networks that
+match the measured impedance to `z0`, as in the antenna measurement:
+[`antenna.md`](antenna.md#matching-the-antenna-l-networks).
+
 ## Results
 
 * **Curves** (*Curves* tab): `return_loss_db` (with the limit drawn dashed in red) and, hidden at first and selectable
@@ -91,8 +97,10 @@ has a phase. The maths is in [`ola/deembed.py`](../ola/deembed.py): the reflecti
   `cable_loss_one_way_db` and `raw_min_vswr`, `raw_max_vswr`, `raw_best_return_loss_db`.
 * **The cable must cover the sweep** (it can be measured wider, not narrower), and be measured with enough points for its
   length (the phase must not turn by more than 140 degrees between two points: the cable data is flagged otherwise).
-* **Assumption**: the cable is **well matched**: its own reflections are not part of the correction. For a good cable this is
-  fine; with a poor connector the correction is an approximation.
+* **Assumption** (`model: matched`, the default): the cable is **well matched**: its own reflections are not part of the
+  correction. For a good cable this is fine; with a poor connector, an adapter or a pad use `model: full` with a `.s2p` or an
+  attenuator run of it, which takes its reflections out too. The correction is the same de-embedding as the transmission
+  measurements: [`deembedding.md`](deembedding.md#one-port).
 * **When it does not fit**: where the corrected reflection would exceed 1 (more than a device can reflect: another cable, a
   calibration at a different place) it is limited just under 1 and the log says how many points, as a warning.
 
