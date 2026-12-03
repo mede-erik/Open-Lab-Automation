@@ -65,6 +65,11 @@ class InstrumentHandle:
         """Remember which calibration was applied (None: none)."""
         self._instrument.calibration = dict(info) if info else None
 
+    def release_cancel(self) -> None:
+        """Stop listening to the stop event of the run: the teardown must still reach the
+        instrument after a Stop (the runner calls this before it)."""
+        self._cancel = None
+
     def call(self, name: str, **args: Any) -> Any:
         """Run a logical call and return its logical result (None for calls without result)."""
         with bench.call_frame(self.name, name) as frame:
