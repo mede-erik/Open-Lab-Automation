@@ -711,5 +711,15 @@
   "sidebar_run_delete": "Delete this run... (also from the disk)",
   "sidebar_runs_show": "Show the runs",
   "sidebar_runs_hide": "Hide the runs",
-  "vna_calibration_lost": "This analyzer was switched off since it was calibrated, or was not calibrated in this session of the program (a calibration is forgotten when the program is closed or the analyzer is switched off): calibrate it again for corrected results."
+  "vna_calibration_lost": "This analyzer was switched off since it was calibrated, or was not calibrated in this session of the program (a calibration is forgotten when the program is closed or the analyzer is switched off): calibrate it again for corrected results.",
+  "log_panel_title": "Log",
+  "log_panel_level": "Level",
+  "log_panel_pause": "Pause scrolling",
+  "log_panel_resume": "Follow the log",
+  "log_panel_clear": "Clear",
+  "log_panel_copy": "Copy",
+  "log_panel_collapse": "Reduce the log to one line",
+  "log_panel_expand": "Show the log",
+  "log_level": "Log panel level",
+  "log_level_help": "The lines of this level and above are shown in the log panel at the bottom of the window. The log file keeps its own level."
 }

@@ -22,6 +22,7 @@ Strings: ``frontend/lang/modules/run/<lang>.json``. Try it: ``python -m frontend
 """
 
 import html
+import logging
 import os
 import re
 import sys
@@ -149,6 +150,10 @@ def failure_text(error) -> str:
     code = (error or {}).get("code") or "MEAS-006"
     code = str(code).strip("[]")
     return message if f"[{code}]" in message else f"[{code}] {message}"
+
+# The messages of a run are also logged, so that the log panel of the main window shows them.
+RUN_LOGGER = logging.getLogger("frontend.run")
+RUN_LEVELS = {"error": logging.ERROR, "warning": logging.WARNING}  # any other level: INFO
 
 class QuestionDialog(QDialog):
     """Pop-up with a question of the measurement and one button per choice.
@@ -694,7 +699,11 @@ class RunWindow(QWidget):
     def _update_log(self) -> None:
         colors = {"error": "error", "warning": "warning"}
         start = self._logs_shown
+        live = not getattr(self.runner, "replay", False)  # a replayed run is not news
         for stamp, level, message in self.model.logs[start:]:
+            if live:  # the main window shows it too, in its log panel
+                level_no = RUN_LEVELS.get(level, logging.INFO)
+                RUN_LOGGER.log(level_no, "%s: %s", self.windowTitle(), message)
             clock = time.strftime("%H:%M:%S", time.localtime(stamp))
             color = text_color(colors.get(level, "muted"), self)
             safe = message.replace("&", "&amp;").replace("<", "&lt;")
