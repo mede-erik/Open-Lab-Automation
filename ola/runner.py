@@ -363,6 +363,7 @@ class Runner:
                 self._fail("run", exc)
         finally:
             ctx._tearing_down = True
+            self._release_handles()
             try:
                 with _bench.span("phase", "teardown"):
                     self.measurement.teardown(ctx)
@@ -375,6 +376,15 @@ class Runner:
         self._publish_bench()
         with self._lock:
             self._set_state(outcome)
+
+    def _release_handles(self) -> None:
+        """Before ``teardown``: a stop must not abort the shutdown calls, so every handle that
+        listens to the stop event (``release_cancel``) stops listening. Handles are per run."""
+        for handles in self.bindings.values():
+            for handle in handles:
+                release = getattr(handle, "release_cancel", None)
+                if callable(release):
+                    release()
 
     def _prepare_instruments(self, ctx: MeasurementContext) -> None:
         """Before the measurement: every instrument handle that has something to do first

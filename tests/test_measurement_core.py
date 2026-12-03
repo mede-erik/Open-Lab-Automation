@@ -600,3 +600,30 @@ def test_operator_cancel_while_switching_off_does_not_turn_the_run_into_a_failur
 
     r = run_to_end(Runner(Scripted(lambda ctx: None, teardown=teardown), {}))
     assert r.state is RunState.FINISHED and r.error is None
+
+
+def test_stop_does_not_cancel_the_shutdown_calls_of_the_teardown():
+    """The handle shares the stop event: the switch-off after a Stop must still reach the
+    instrument, the run is STOPPED (not FAILED) and the event stays set."""
+    from tests.test_instrument_handle import make
+
+    cancel = threading.Event()
+    handle, sim = make()
+    handle._cancel = cancel  # as ProjectSession does: one event for the runner and the handle
+
+    def run(ctx):
+        handle.call("set_voltage", channel_number=1, value=5)
+        while True:
+            ctx.sleep(0.05)
+
+    def teardown(ctx):
+        handle.call("set_voltage", channel_number=1, value=0)
+
+    m = Scripted(run, teardown=teardown)
+    r = Runner(m, {"psu": [handle]}, roles=[Role("psu", "any")], stop_event=cancel)
+    r.start()
+    assert wait_for(lambda: sim.log)
+    r.stop()
+    assert r.join(3)
+    assert r.state is RunState.STOPPED and r.error is None and cancel.is_set()
+    assert sim.log[-1] == "VOLT 0"
