@@ -5,6 +5,7 @@
 import logging
 from PyQt6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QCheckBox, QComboBox, QLabel, QPushButton
 from PyQt6.QtCore import Qt, QSettings
+from frontend.ui.LogPanel import LEVELS as LOG_LEVELS, SETTINGS_KEY as LOG_LEVEL_KEY, saved_level as saved_log_level
 
 logger = logging.getLogger('frontend.ui.SettingsDialog')
 
@@ -50,6 +51,17 @@ class SettingsDialog(QDialog):
         theme_layout.addWidget(self.theme_label)
         theme_layout.addWidget(self.theme_combo)
         layout.addLayout(theme_layout)
+        # Level of the log panel at the bottom of the main window (it filters only the panel)
+        log_layout = QHBoxLayout()
+        self.log_level_label = QLabel(t('log_level', 'Log panel level') + ':')
+        self.log_level_combo = QComboBox()
+        for name in LOG_LEVELS:
+            self.log_level_combo.addItem(name, name)
+        self.log_level_combo.setToolTip(t('log_level_help', 'Only the panel is filtered'))
+        self.log_level_combo.currentIndexChanged.connect(self._log_level_changed)
+        log_layout.addWidget(self.log_level_label)
+        log_layout.addWidget(self.log_level_combo)
+        layout.addLayout(log_layout)
         # Language dropdown
         lang_layout = QHBoxLayout()
         self.lang_label = QLabel(t('language', 'Language')+':')
@@ -146,6 +158,7 @@ class SettingsDialog(QDialog):
         
         settings.setValue('language', current_lang)
         settings.setValue('theme', self.theme_combo.currentData())
+        settings.setValue(LOG_LEVEL_KEY, self.log_level_combo.currentData())
         settings.setValue('advanced_naming', self.adv_naming_checkbox.isChecked())
         settings.setValue('advanced_naming_inst', self.inst_toggle.isChecked())
         settings.setValue('advanced_naming_eff', self.eff_toggle.isChecked())
@@ -175,6 +188,13 @@ class SettingsDialog(QDialog):
         self._select_language(lang)
         self.lang_combo.blockSignals(False)
         
+        # the level of the log panel (showing it must not apply or save it again)
+        self.log_level_combo.blockSignals(True)
+        self.log_level_combo.setCurrentIndex(
+            max(self.log_level_combo.findData(saved_log_level()), 0)
+        )
+        self.log_level_combo.blockSignals(False)
+
         # Set theme combo based on loaded theme
         for i in range(self.theme_combo.count()):
             if self.theme_combo.itemData(i) == theme:
@@ -195,6 +215,14 @@ class SettingsDialog(QDialog):
         self.experimental_checkbox.setChecked(show_exp)
         self.keep_failed_checkbox.setChecked(settings.value('keep_failed_runs', False, type=bool))
         self._set_naming_enabled(adv_naming)
+
+    def _log_level_changed(self, _index):
+        """The level of the log panel applies at once and is saved: no need to press Apply."""
+        level = self.log_level_combo.currentData()
+        QSettings('LabAutomation', 'App').setValue(LOG_LEVEL_KEY, level)
+        parent = self.parent()
+        if parent is not None and hasattr(parent, 'set_log_level'):
+            parent.set_log_level(level)
 
     def apply_settings(self):
         """

@@ -711,5 +711,15 @@
   "sidebar_run_delete": "Eliminar esta ejecución... (también del disco)",
   "sidebar_runs_show": "Mostrar las ejecuciones",
   "sidebar_runs_hide": "Ocultar las ejecuciones",
-  "vna_calibration_lost": "Este analizador se apagó después de calibrarlo, o no se calibró en esta sesión del programa (la calibración se olvida al cerrar el programa o al apagar el analizador): calíbrelo de nuevo para obtener resultados corregidos."
+  "vna_calibration_lost": "Este analizador se apagó después de calibrarlo, o no se calibró en esta sesión del programa (la calibración se olvida al cerrar el programa o al apagar el analizador): calíbrelo de nuevo para obtener resultados corregidos.",
+  "log_panel_title": "Registro",
+  "log_panel_level": "Nivel",
+  "log_panel_pause": "Detener el desplazamiento",
+  "log_panel_resume": "Seguir el registro",
+  "log_panel_clear": "Vaciar",
+  "log_panel_copy": "Copiar",
+  "log_panel_collapse": "Reducir el registro a una línea",
+  "log_panel_expand": "Mostrar el registro",
+  "log_level": "Nivel del registro",
+  "log_level_help": "Las líneas de este nivel y superiores se muestran en el panel del registro al pie de la ventana. El archivo de registro conserva su propio nivel."
 }

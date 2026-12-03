@@ -711,5 +711,15 @@
   "sidebar_run_delete": "Supprimer cette exécution... (aussi du disque)",
   "sidebar_runs_show": "Afficher les exécutions",
   "sidebar_runs_hide": "Masquer les exécutions",
-  "vna_calibration_lost": "Cet analyseur a été éteint depuis sa calibration, ou n'a pas été calibré dans cette session du programme (une calibration est oubliée quand le programme est fermé ou l'analyseur éteint) : calibrez-le à nouveau pour des résultats corrigés."
+  "vna_calibration_lost": "Cet analyseur a été éteint depuis sa calibration, ou n'a pas été calibré dans cette session du programme (une calibration est oubliée quand le programme est fermé ou l'analyseur éteint) : calibrez-le à nouveau pour des résultats corrigés.",
+  "log_panel_title": "Journal",
+  "log_panel_level": "Niveau",
+  "log_panel_pause": "Arrêter le défilement",
+  "log_panel_resume": "Suivre le journal",
+  "log_panel_clear": "Effacer",
+  "log_panel_copy": "Copier",
+  "log_panel_collapse": "Réduire le journal à une ligne",
+  "log_panel_expand": "Afficher le journal",
+  "log_level": "Niveau du journal",
+  "log_level_help": "Les lignes de ce niveau et au-dessus sont affichées dans le panneau du journal en bas de la fenêtre. Le fichier journal garde son propre niveau."
 }

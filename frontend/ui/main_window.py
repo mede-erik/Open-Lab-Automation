@@ -29,6 +29,7 @@ from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt, QSettings, QTimer
 
 from frontend.ui.RemoteControlTab import RemoteControlTab
+from frontend.ui.LogPanel import LogPanel
 from frontend.ui.ProjectFilesList import RUN_ROLE, RUNS_ROLE, ProjectFilesList
 from frontend.ui.ProjectWindow import ProjectWindow, not_connected
 from frontend.ui.connector_setup import default_library_path, make_connector
@@ -164,7 +165,7 @@ class MainWindow(QMainWindow):
         
         # Layout: tabs on the right, file list on the left
         central_widget = QWidget()
-        main_layout = QHBoxLayout()
+        main_layout = QVBoxLayout()
         
         # Create a splitter to make the file list resizable
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -179,7 +180,25 @@ class MainWindow(QMainWindow):
         self.splitter.setStretchFactor(1, 1)
         self.splitter.setSizes([220, 1000])
 
-        main_layout.addWidget(self.splitter)
+        # The live log: always visible at the bottom, the full width of the window; it can be
+        # reduced to one line (never hidden) and the border above it can be moved
+        self.log_panel = LogPanel(self.translator)
+        top = QWidget()  # keeps the margins that the file list and the tabs always had
+        top_layout = QVBoxLayout(top)
+        top_layout.addWidget(self.splitter)
+        main_layout.setContentsMargins(0, 0, 0, 0)  # so that the log has the whole width
+        self.vsplitter = QSplitter(Qt.Orientation.Vertical)
+        self.vsplitter.addWidget(top)
+        self.vsplitter.addWidget(self.log_panel)
+        self.vsplitter.setChildrenCollapsible(False)
+        self.vsplitter.setStretchFactor(0, 1)
+        self.vsplitter.setStretchFactor(1, 0)
+        self._log_height = 170  # the height of the log while it is shown in full
+        self.vsplitter.setSizes([700, self._log_height])
+        self.log_panel.collapsed_changed.connect(self._log_collapsed)
+        if self.log_panel.is_collapsed():  # it was left reduced to one line
+            self.vsplitter.setSizes([700, self.log_panel.header_height()])
+        main_layout.addWidget(self.vsplitter)
         central_widget.setLayout(main_layout)
         self.setCentralWidget(central_widget)
         
@@ -497,6 +516,8 @@ class MainWindow(QMainWindow):
                     app = QApplication.instance()
                     if app is not None:
                         app.setProperty('ola_dark_theme', theme_filename.startswith('dark'))
+                    if hasattr(self, 'log_panel'):  # the log colours follow the theme
+                        self.log_panel.apply_theme(theme_filename.startswith('dark'))
                     logger.info(f"Theme '{theme_filename}' applied ({len(stylesheet)} chars)")
             else:
                 logger.warning(f"Theme file not found: {theme_path}, using defaults")
@@ -512,6 +533,7 @@ class MainWindow(QMainWindow):
         self.logger.debug("Updating UI translations.")
         self.setWindowTitle(self.appinfo.get('app_name', 'Lab Automation'))
         self.tabs.setTabText(0, self.translator.t('remote_control'))
+        self.log_panel.retranslate()
         self.init_menu()
         self.remote_tab.update_translation(self.translator)
         # the Measurements tab: its texts and its tab title
@@ -915,6 +937,23 @@ class MainWindow(QMainWindow):
                 code="PROJ-007",
             )
         
+    def _log_collapsed(self, collapsed):
+        """The log was reduced to one line (or shown again): the file list and the tabs take the
+        space it leaves, or give it back (the splitter does not do it by itself)."""
+        sizes = self.vsplitter.sizes()
+        total = sum(sizes)
+        if collapsed:
+            self._log_height = max(sizes[1], 80)
+            height = self.log_panel.header_height()
+        else:
+            height = min(self._log_height, max(total - 150, 80))
+        self.vsplitter.setSizes([total - height, height])
+
+    def set_log_level(self, level):
+        """Show only the lines of this level and above in the log panel, at once (the setting is
+        saved by the panel; the log file keeps its own level)."""
+        self.log_panel.set_level(level)
+
     def open_settings(self):
         """Open the settings dialog."""
         self.logger.debug("Open settings dialog requested.")

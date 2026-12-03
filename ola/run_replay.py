@@ -31,6 +31,8 @@ class ReplayError(Exception):
 class ReplayRunner:
     """The events of a run file, to be shown by the run window (see the module docstring)."""
 
+    replay = True  # the run window does not log the messages of a replay: they are not news
+
     def __init__(self, path: Union[str, Path]):
         self.path = Path(path)
         self.header: Optional[Dict[str, Any]] = None
