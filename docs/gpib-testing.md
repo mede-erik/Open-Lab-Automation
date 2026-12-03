@@ -1,80 +1,81 @@
-# Testing a GPIB adapter on real hardware
+# Testing the GPIB adapters on real hardware
 
-The GPIB tool ([`gpib-adapters.md`](gpib-adapters.md)) is tested only with stand-ins: a simulated VISA
-library, a simulated Prologix and a simulated Linux system. This guide is the checklist to run with a
-real adapter and a real instrument. A box of the *Software test status* list of the README is checked
-only after a run of this guide, with the adapter and the instrument model written next to it.
+How to check the GPIB adapter tool (*Tools > GPIB adapters*) with a real adapter and a real
+instrument, and what to send back when something does not work. The set-up and the Linux procedure
+are in [`gpib-adapters.md`](gpib-adapters.md); this page is only the test.
 
-What you need: the adapter, one GPIB instrument that answers `*IDN?` (or `ID?` for older HP ones) and a
-GPIB cable. Note the adapter model, the instrument model and address, the operating system and the
-versions of the driver (Keysight IO Libraries, NI-VISA or linux-gpib), `pyvisa` and `pyvisa-py`.
+## Status
 
-Each step says what to do and what you should see. If it fails, the error code of the window
-(`GPIB-001`...`GPIB-009`, see [`ERROR_CODES.md`](../ERROR_CODES.md)) goes in the report together
-with the log.
+| Platform | Adapter | Status |
+|---|---|---|
+| Windows | Keysight 82357B (Keysight IO Libraries) | **Works**: bus scan and console tested with a Keysight 34970A (datalogger). Measurement in a project still to be tested. |
+| Linux | Keysight 82357B (linux-gpib) | **Not verified.** The tester hit driver problems on his own Linux set-up, which are not in the program. The steps below are ready for the next attempt. |
 
-## Keysight 82357B on Windows
+Only the results written here are known. Everything else in the tool was tested with the simulated
+VISA library, the simulated Prologix and the simulated Linux system of the test suite.
 
-1. Install the **Keysight IO Libraries Suite**, plug the adapter in. In **Keysight Connection Expert** the
-   adapter appears as an interface (`GPIB0`). *Expected*: the interface is listed and *Verify* passes.
-2. Start the program, *Tools > GPIB adapters*, *Detect connected adapters*. *Expected*: `GPIB0` is added as a
-   Keysight 82357B with the VISA library of Keysight (with NI-VISA also installed, check *VISA
-   coexistence*, or choose the IVI library).
-3. **Driver check** tab. *Expected*: pyvisa found, the VISA library sees the board, no warnings.
-4. **Bus** tab, *Scan the bus*. *Expected*: the instrument is listed with its address and identification
-   (`GPIB0::<address>::INSTR`).
-5. **Console**: query `*IDN?` at the address. *Expected*: the identification string, in less than the
-   command timeout.
-6. *Interface Clear*, then *All to local* (the instrument leaves remote mode). *Expected*: no error; the
-   instrument front panel works again.
-7. In a project: *Pick from the GPIB bus...* in the address editor of an instrument, fill in the address,
-   connect and run one call (for example `read_voltage`). *Expected*: the value of the instrument.
-8. Unplug the adapter and plug it in again, scan again. *Expected*: the same result without restarting the
-   program; with the adapter unplugged the window says `GPIB-001` (not found), not a crash.
+## Before you start
 
-## Keysight 82357B on Linux
+- One GPIB instrument with a known address, powered on, and a GPIB cable.
+- Note the **model** of the instrument: the test results are recorded per model.
+- Write down the answer to `*IDN?` of the instrument from its front panel or manual, so you can
+  check the scan.
 
-1. Plug the adapter in. Before the firmware is loaded it shows the USB id `0957:0518` (`lsusb`).
-2. *Tools > GPIB adapters*, tab **Linux set-up**, *Check the steps*. *Expected*: a list of what is missing
-   on this system (packages, linux-gpib, firmware, udev rule, `/etc/gpib.conf`, group).
-3. *Show script* and read it. *Run set-up (administrator)* (or `sudo bash ola-gpib-setup.sh`). *Expected*:
-   every step ends well; a second run changes nothing (the script can be run again).
-4. **Unplug the adapter and plug it in again** and log out and in (new group). *Expected*: `lsusb` shows
-   `0957:0718` (firmware loaded), `/dev/gpib0` exists and belongs to the group `gpib`.
-5. *Install Python bindings* (`gpib-ctypes`) and choose the VISA library **pyvisa-py**. *Expected*:
-   *pyvisa-py sees GPIB0::INTFC* in the driver check.
-6. Run the steps 4 to 8 of the Windows list above (scan, `*IDN?`, Interface Clear, project, reconnect).
-7. After a **kernel update**: *Check the steps* shows what has to be built again (a module built from
-   source); *Run set-up* rebuilds it. Test it once when a new kernel comes.
+## Windows checklist
 
-### The firmware
+1. Install **Keysight IO Libraries Suite** and plug the 82357B in.
+2. Open **Keysight Connection Expert**. The adapter must be listed as an interface, normally `GPIB0`.
+   Note its number.
+3. In the program: *Tools > GPIB adapters*, tab **Adapter**. Model *Keysight 82357B USB/GPIB*, board
+   number = the one from Connection Expert, library *Default*. Press **Save**.
+4. Tab **Driver check** → **Check driver and adapter**. Every line must be ✔ (Keysight VISA in use,
+   board found). The USB line may say that USB devices cannot be listed: that is normal without `pyusb`.
+5. Tab **Bus** → **Scan the bus**. Each instrument that answers must appear with its address
+   (`GPIB0::n::INSTR`) and its identification. Compare the identification with the front panel.
+6. Tab **Console**: select the instrument, send `*IDN?` with **Query**. Also check **Interface Clear**
+   and **All to local**: the front panel of the instrument must come back to local.
+7. **In a project** (not yet tested): open the address editor of an instrument, connection type
+   **GPIB**, press **Pick from the GPIB bus...**, choose the instrument, then run a measurement with
+   that instrument.
 
-The script downloads the firmware (`measat_releaseX1.8.hex` for the 82357B, `82357a_fw.hex` for the
-82357A) from the linux-gpib archive on `linux-gpib.sourceforge.io`. Check that the download works from a
-normal connection. If the site cannot be reached (offline machine, a proxy), put the file in a folder
-and choose it with *Firmware folder...*: the script then copies it to
-`/usr/local/share/usb/agilent_82357a` (or `/usr/share/usb/agilent_82357a`). Test both ways once.
+Record: instrument model, which steps passed, and the step that failed (if any).
 
-Things the set-up cannot fix, shown as warnings (test that the message is clear, if you meet them):
-Secure Boot on (`GPIB-009`) and a kernel 6.13 or newer without the staging gpib drivers.
+## Linux checklist (when the set-up works)
 
-## Prologix and AR488 (serial or Ethernet)
+Do this only after the set-up has been completed; see the *Linux set-up* section of
+[`gpib-adapters.md`](gpib-adapters.md).
 
-1. USB: no driver beyond the USB-serial one; on Linux the user is in the group `dialout`. Add the adapter
-   (*Detect connected adapters* finds the serial port) or choose the port by hand. *Driver check*:
-   the answer to `++ver`.
-2. Scan the bus and query `*IDN?` as above. With **two instruments** behind the same adapter, query both in turn:
-   each connection sends `++addr` again when the adapter was talking to the other.
-3. Ethernet (GPIB-ETHERNET): the IP address (Prologix NetFinder) and port 1234.
+1. Unplug the adapter, plug it in again, then check the firmware:
+   ```bash
+   lsusb | grep 0957          # 0957:0518 = no firmware, 0957:0718 = firmware loaded
+   ```
+2. Check the device node and the driver:
+   ```bash
+   ls -l /dev/gpib0           # crw-rw---- root gpib
+   dmesg | grep -i -E "gpib|82357"
+   cat /etc/gpib.conf         # interface with minor = 0 and board_type = "agilent_82357a"
+   uname -r
+   ```
+3. Log out and back in (membership of the `gpib` group). Then, in the program: tab **Linux set-up** →
+   **Check the steps**. Every step must be ✔, except the optional warnings.
+4. Independent check, without the program (linux-gpib tools):
+   ```bash
+   ibtest                     # interactive test of the board, if installed
+   ibterm                     # terminal to the instrument, if installed
+   ```
+   If the instrument answers in `ibterm` but not in the program, the problem is in the program: report it.
+5. Then repeat the Windows steps 3–7 with the library **pyvisa-py (@py)**.
 
-## NI GPIB-USB-HS
+## When a test fails: what to send
 
-NI-VISA + NI-488.2 on Windows (the interface number is in NI MAX); on Linux linux-gpib with
-`board_type = "ni_usb_b"`. Run the steps 2 to 8 of the Windows list.
+Open an issue (or send it to the maintainer) with:
 
-## The report
+- the **instrument model** and the **adapter model** (and its firmware state, `lsusb` line);
+- the step that failed, and the **exact message** shown by the program (copy from the tab, including
+  the `[GPIB-xxx]` code if there is one);
+- on Windows: the screen of **Keysight Connection Expert**;
+- on Linux: the output of the commands above (`lsusb`, `ls -l /dev/gpib0`, `dmesg`, `cat /etc/gpib.conf`,
+  `uname -r`), and the log of the **Linux set-up** tab.
 
-Write down, for each list, which steps passed, the exact text of what failed and the version of the
-driver. The result goes in the issue of the hardware test (the GPIB one) and, for each step that passed on
-the real adapter, in the *Software test status* of the README (the box is checked with the adapter and
-the instrument model written next to it).
+Timeouts are shown as `TRN-003` (see [`ERROR_CODES.md`](../ERROR_CODES.md)). Keep the instrument model next
+to every result, as in the [test status of the README](../README.md#software-test-status).
