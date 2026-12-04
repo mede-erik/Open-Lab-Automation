@@ -298,7 +298,7 @@ class Project:
         done = convert_files(raw, path.parent)
         if report is not None:
             report.extend(done)
-        path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        atomic_write_json(path, raw)  # a crash while writing never leaves a truncated project
         return True
 
     # ----- the settings of the oscilloscopes ------------------------------------------------

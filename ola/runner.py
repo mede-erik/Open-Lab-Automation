@@ -43,6 +43,10 @@ from .measurement import (
 )
 
 
+class RunFileError(Exception):
+    """The results of a run can no longer be written (disk full, a network share gone)."""
+
+
 class RunState(str, Enum):
     """Lifecycle of a run; ``FINISHED``, ``STOPPED`` and ``FAILED`` are final."""
 
@@ -122,6 +126,7 @@ class Runner:
         self._unattended = unattended
         self._bench = _bench.env_enabled() if bench is None else bool(bench)
         self._pending: Dict[str, Dict[str, Any]] = {}
+        self._storage_error: Optional[BaseException] = None
 
     # ----- public -----------------------------------------------------------------------
     @property
@@ -373,9 +378,27 @@ class Runner:
                 else:
                     outcome = RunState.FAILED
                     self._fail("teardown", exc)
+        if self._storage_error is not None:  # stopped because nothing could be saved
+            outcome = RunState.FAILED
         self._publish_bench()
         with self._lock:
             self._set_state(outcome)
+
+    def storage_failed(self, exc: BaseException) -> None:
+        """The results cannot be written any more (``RunWriter(on_error=...)``): a measurement whose
+        data are not saved is not worth going on with. The error is published once, the run is
+        stopped (the teardown still switches the instruments off) and it ends as **failed**."""
+        if self._storage_error is not None:
+            return
+        self._storage_error = exc
+        self._fail(
+            "storage",
+            RunFileError(
+                f"the results can no longer be written: {exc}. The measurement was stopped"
+            ),
+        )
+        self._stop.set()
+        self._resume.set()  # a paused run goes on to its teardown
 
     def _release_handles(self) -> None:
         """Before ``teardown``: a stop must not abort the shutdown calls, so every handle that
