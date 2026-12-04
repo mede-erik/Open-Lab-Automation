@@ -5,7 +5,33 @@
 import logging
 import os
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Tuple
+
+
+def split_code(message: str) -> Tuple[str, str]:
+    """``"[VISA-001] Connection failed"`` -> ``("VISA-001", "Connection failed")``; a message
+    without a leading ``[CODE]`` gives ``("", message)``. A ``:`` or ``-`` after the code is
+    dropped. The one place where the code of a record is found (log file, console, log panel)."""
+    code = ""
+    if message.startswith("[") and "]" in message:
+        end = message.index("]")
+        code, message = message[1:end], message[end + 1:].strip()
+        if message[:1] in (":", "-"):
+            message = message[1:].strip()
+    return code, message
+
+
+def structured_text(record: logging.LogRecord) -> str:
+    """``LEVEL-CODE-message`` of a record (``LEVEL--message`` without a code)."""
+    code, message = split_code(record.getMessage())
+    return f"{record.levelname}-{code}-{message}"
+
+
+class StructuredFormatter(logging.Formatter):
+    """``[HH:MM:SS] LEVEL-CODE-message``: the lines of the console and of the log file."""
+
+    def format(self, record):
+        return f"[{self.formatTime(record, self.datefmt)}] {structured_text(record)}"
 
 
 class Logger:
@@ -39,33 +65,6 @@ class Logger:
         self.logger.setLevel(logging.DEBUG)
         self.current_log_file = None
         self.project_dir = None
-        
-        # Custom formatter for structured logs
-        class StructuredFormatter(logging.Formatter):
-            def format(self, record):
-                # Extract error code if present in message
-                msg = record.getMessage()
-                error_code = ""
-                
-                # Check if message starts with [CODE-XXX]
-                if msg.startswith('[') and ']' in msg:
-                    end_bracket = msg.index(']')
-                    error_code = msg[1:end_bracket]
-                    msg = msg[end_bracket + 1:].strip()
-                    # Remove leading : or - if present
-                    if msg.startswith(':') or msg.startswith('-'):
-                        msg = msg[1:].strip()
-                
-                # Format: LEVEL-CODE-Message
-                level = record.levelname
-                if error_code:
-                    formatted = f"{level}-{error_code}-{msg}"
-                else:
-                    formatted = f"{level}--{msg}"
-                
-                # Add timestamp
-                timestamp = self.formatTime(record, self.datefmt)
-                return f"[{timestamp}] {formatted}"
         
         formatter = StructuredFormatter(datefmt='%H:%M:%S')
         
@@ -103,27 +102,6 @@ class Logger:
             # Create file handler with structured formatter
             self.file_handler = logging.FileHandler(log_file, encoding='utf-8')
             self.file_handler.setLevel(logging.DEBUG)
-            
-            class StructuredFormatter(logging.Formatter):
-                def format(self, record):
-                    msg = record.getMessage()
-                    error_code = ""
-                    
-                    if msg.startswith('[') and ']' in msg:
-                        end_bracket = msg.index(']')
-                        error_code = msg[1:end_bracket]
-                        msg = msg[end_bracket + 1:].strip()
-                        if msg.startswith(':') or msg.startswith('-'):
-                            msg = msg[1:].strip()
-                    
-                    level = record.levelname
-                    if error_code:
-                        formatted = f"{level}-{error_code}-{msg}"
-                    else:
-                        formatted = f"{level}--{msg}"
-                    
-                    timestamp = self.formatTime(record, self.datefmt)
-                    return f"[{timestamp}] {formatted}"
             
             formatter = StructuredFormatter(datefmt='%H:%M:%S')
             self.file_handler.setFormatter(formatter)

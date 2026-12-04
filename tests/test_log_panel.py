@@ -274,6 +274,46 @@ def test_pausing_keeps_the_view_where_it_is_and_following_goes_to_the_end(panel)
     assert panel.pause_btn.isChecked()
 
 
+def test_a_paused_view_keeps_its_place_when_the_level_or_the_theme_changes(panel):
+    panel.set_level("DEBUG")
+    panel.resize(500, 300)
+    for n in range(300):
+        panel.add_entry(entry("INFO", f"line {n}"))
+    panel.flush()
+    bar = panel.body.verticalScrollBar()
+    panel.set_paused(True)
+    bar.setValue(bar.maximum() // 2)
+    middle = bar.value()
+    panel.set_level("INFO")  # the same lines are drawn again
+    assert bar.value() == middle
+    panel.apply_theme(False)
+    assert bar.value() == middle
+    panel.set_paused(False)
+    panel.set_level("DEBUG")
+    assert bar.value() == bar.maximum()  # following: still the newest line
+
+
+def test_the_panel_and_the_log_file_write_a_record_the_same_way():
+    from frontend.core.logger import StructuredFormatter, split_code
+
+    formatter = StructuredFormatter(datefmt="%H:%M:%S")
+    for text in ("[VISA-001]: no answer", "[FILE-002] - cannot read", "plain message"):
+        record = make_record(text, logging.ERROR, name="LabAutomation")
+        assert format_record(record).text == formatter.format(record)
+    assert split_code("[CALL-003] bad value") == ("CALL-003", "bad value")
+    assert split_code("no code [here]") == ("", "no code [here]")
+
+
+def test_warnings_of_the_modules_still_reach_the_console(listening, capsys):
+    logging.getLogger("ola.x").warning("a module warning")
+    logging.getLogger("frontend.y").error("a frontend error")
+    logging.getLogger("ola.x").info("not on the console")  # lastResort is for WARNING and above
+    err = capsys.readouterr().err
+    assert "a module warning" in err and "a frontend error" in err
+    assert "not on the console" not in err
+    assert err.count("a module warning") == 1
+
+
 # ----- the loggers and the threads -------------------------------------------------------------
 @pytest.fixture
 def listening(qtbot):
@@ -425,7 +465,7 @@ def test_the_window_theme_sets_the_colours_of_the_log(window):
     assert window.log_panel._theme == "dark" and "#1e1e1e" in window.log_panel.body.styleSheet()
 
 
-def test_the_level_in_the_settings_applies_at_once_and_is_saved(window, qtbot):
+def test_the_level_in_the_settings_applies_on_apply_and_is_saved(window, qtbot):
     from frontend.ui.SettingsDialog import SettingsDialog
 
     window.open_settings()
@@ -439,11 +479,26 @@ def test_the_level_in_the_settings_applies_at_once_and_is_saved(window, qtbot):
     window.log_panel.flush()
     shown = window.log_panel.toPlainText()
     assert "a warning line" in shown and "an info line" not in shown  # WARNING: no INFO
-    combo.setCurrentIndex(combo.findData("INFO"))  # no Apply: it takes effect at once
+    combo.setCurrentIndex(combo.findData("INFO"))  # not applied before Apply
+    assert window.log_panel.level() == "WARNING" and saved_level() == "WARNING"
+    dialog.apply_settings()
     assert window.log_panel.level() == "INFO" and saved_level() == "INFO"
     assert "an info line" in window.log_panel.toPlainText()
+    window.open_settings()
     combo.setCurrentIndex(combo.findData("ERROR"))
+    dialog.apply_settings()
     assert "a warning line" not in window.log_panel.toPlainText()
+
+
+def test_a_level_closed_without_apply_is_dropped(window, qtbot):
+    window.open_settings()
+    dialog = window.settings_dialog
+    combo = dialog.log_level_combo
+    combo.setCurrentIndex(combo.findData("DEBUG"))
+    dialog.close()  # the window has no Cancel button: closing it is the cancel
+    assert window.log_panel.level() == "WARNING" and saved_level() == "WARNING"
+    window.open_settings()  # shown again: the saved level, not the dropped choice
+    assert dialog.log_level_combo.currentData() == "WARNING"
     dialog.close()
 
 
