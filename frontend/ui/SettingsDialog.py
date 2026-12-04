@@ -58,7 +58,6 @@ class SettingsDialog(QDialog):
         for name in LOG_LEVELS:
             self.log_level_combo.addItem(name, name)
         self.log_level_combo.setToolTip(t('log_level_help', 'Only the panel is filtered'))
-        self.log_level_combo.currentIndexChanged.connect(self._log_level_changed)
         log_layout.addWidget(self.log_level_label)
         log_layout.addWidget(self.log_level_combo)
         layout.addLayout(log_layout)
@@ -158,7 +157,6 @@ class SettingsDialog(QDialog):
         
         settings.setValue('language', current_lang)
         settings.setValue('theme', self.theme_combo.currentData())
-        settings.setValue(LOG_LEVEL_KEY, self.log_level_combo.currentData())
         settings.setValue('advanced_naming', self.adv_naming_checkbox.isChecked())
         settings.setValue('advanced_naming_inst', self.inst_toggle.isChecked())
         settings.setValue('advanced_naming_eff', self.eff_toggle.isChecked())
@@ -188,12 +186,7 @@ class SettingsDialog(QDialog):
         self._select_language(lang)
         self.lang_combo.blockSignals(False)
         
-        # the level of the log panel (showing it must not apply or save it again)
-        self.log_level_combo.blockSignals(True)
-        self.log_level_combo.setCurrentIndex(
-            max(self.log_level_combo.findData(saved_log_level()), 0)
-        )
-        self.log_level_combo.blockSignals(False)
+        self._show_saved_log_level()
 
         # Set theme combo based on loaded theme
         for i in range(self.theme_combo.count()):
@@ -216,20 +209,29 @@ class SettingsDialog(QDialog):
         self.keep_failed_checkbox.setChecked(settings.value('keep_failed_runs', False, type=bool))
         self._set_naming_enabled(adv_naming)
 
-    def _log_level_changed(self, _index):
-        """The level of the log panel applies at once and is saved: no need to press Apply."""
-        level = self.log_level_combo.currentData()
-        QSettings('LabAutomation', 'App').setValue(LOG_LEVEL_KEY, level)
-        parent = self.parent()
-        if parent is not None and hasattr(parent, 'set_log_level'):
-            parent.set_log_level(level)
+    def _show_saved_log_level(self):
+        """Select the saved level of the log panel (a choice closed without Apply is dropped)."""
+        self.log_level_combo.setCurrentIndex(
+            max(self.log_level_combo.findData(saved_log_level()), 0)
+        )
+
+    def showEvent(self, event):  # noqa: N802 (Qt name)
+        self._show_saved_log_level()
+        super().showEvent(event)
 
     def apply_settings(self):
         """
         Apply and save settings, update main window, and close the dialog.
         """
         self.save_settings()
-        
+
+        # the level of the log panel: saved and applied here only, so Cancel leaves it as it was
+        level = self.log_level_combo.currentData()
+        QSettings('LabAutomation', 'App').setValue(LOG_LEVEL_KEY, level)
+        parent = self.parent()
+        if parent is not None and hasattr(parent, 'set_log_level'):
+            parent.set_log_level(level)
+
         # Apply theme
         theme = self.theme_combo.currentData()
         logger.debug(f"Applying theme: {theme}")

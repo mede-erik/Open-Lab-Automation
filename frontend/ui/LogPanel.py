@@ -44,6 +44,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from frontend.core.logger import split_code
+
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 DEFAULT_LEVEL = "WARNING"
 SETTINGS_KEY = "log_panel_level"
@@ -127,13 +129,7 @@ def level_number(name: str) -> int:
 def format_record(record: logging.LogRecord) -> LogEntry:
     """The text of a record: ``[12:00:01] ERROR-VISA-001-message``, as in the log file, with the
     name of the logger for the loggers other than the application's, and the full traceback."""
-    message = record.getMessage()
-    code = ""
-    if message.startswith("[") and "]" in message:
-        end = message.index("]")
-        code, message = message[1:end], message[end + 1 :].strip()
-        if message[:1] in (":", "-"):
-            message = message[1:].strip()
+    code, message = split_code(record.getMessage())
     if record.name != "LabAutomation":
         message = f"{record.name}: {message}"
     stamp = time.strftime("%H:%M:%S", time.localtime(record.created))
@@ -248,12 +244,21 @@ class LogPanel(QWidget):
     # ----- the loggers --------------------------------------------------------------------------
     def _install(self) -> None:
         """Listen to the root logger: the messages of ``Logger`` and of every module reach it.
-        ``ola`` and ``frontend`` are asked for every level (the panel filters)."""
+        ``ola`` and ``frontend`` are asked for every level (the panel filters).
+
+        With a handler on the root logger Python no longer prints the warnings that have no handler
+        of their own (``logging.lastResort``); those two loggers get it back, so their warnings
+        still reach the console. Not on the root: ``LabAutomation`` has its own console handler and
+        would print twice."""
         self._handler = QtLogHandler(self._bridge)
         root = logging.getLogger()
         root.addHandler(self._handler)
+        last = logging.lastResort
         for name in ("ola", "frontend"):
-            logging.getLogger(name).setLevel(logging.DEBUG)
+            logger = logging.getLogger(name)
+            logger.setLevel(logging.DEBUG)
+            if last is not None and last not in logger.handlers:
+                logger.addHandler(last)  # WARNING and above, to stderr, as before the panel
         self.destroyed.connect(lambda *_a, h=self._handler: root.removeHandler(h))
 
     def uninstall(self) -> None:
@@ -361,10 +366,15 @@ class LogPanel(QWidget):
         bar.setValue(keep if self._paused else bar.maximum())
 
     def _render_all(self) -> None:
-        """Draw the lines again from the ones kept (the level or the theme changed)."""
+        """Draw the lines again from the ones kept (the level or the theme changed). A paused view
+        keeps its place (the clear would put it at the top)."""
+        bar = self.body.verticalScrollBar()
+        keep = bar.value()
         self.body.clear()
         self._has_text = False
         self._append([e for e in self._entries if e.levelno >= self._level])
+        if self._paused:
+            bar.setValue(keep)
 
     def toPlainText(self) -> str:  # noqa: N802 (Qt name)
         """What is on show, for copying."""
