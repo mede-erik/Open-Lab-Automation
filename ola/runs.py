@@ -41,23 +41,40 @@ from .provenance import provenance
 from .runner import FINAL_STATES, Runner
 
 
+def _last_line(path: Union[str, Path], size: int = 4096) -> Optional[bytes]:
+    """The last non-empty line of a file, read from its end: a tail of ``size`` bytes, made bigger
+    (up to the whole file) only while the last line starts before it. The ``end`` line of a failed
+    run holds the whole traceback and can be longer than the first tail. None for an empty file."""
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        length = f.tell()
+        while True:
+            start = max(0, length - size)
+            f.seek(start)
+            tail = f.read().rstrip(b"\r\n")
+            cut = tail.rfind(b"\n")
+            if cut >= 0:
+                return tail[cut + 1:]
+            if start == 0:
+                return tail or None
+            size *= 16
+
+
 def end_state(path: Union[str, Path]) -> str:
-    """How a run ended, from the last lines of its file only (``finished``, ``stopped``, ``failed``,
-    or ``interrupted`` if there is no end line): cheap enough for a list of many runs."""
+    """How a run ended, from the last line of its file only (``finished``, ``stopped``, ``failed``,
+    or ``interrupted`` if it is not an end line): cheap enough for a list of many runs."""
     try:
-        with open(path, "rb") as f:
-            f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - 4096))
-            tail = f.read().decode("utf-8", errors="replace").splitlines()
+        line = _last_line(path)
     except OSError:
         return "interrupted"
-    for line in reversed(tail):
-        try:
-            item = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(item, dict) and item.get("kind") == "end":
-            return str(item.get("state", "interrupted"))
+    if not line:
+        return "interrupted"
+    try:
+        item = json.loads(line.decode("utf-8", errors="replace"))
+    except ValueError:
+        return "interrupted"  # a truncated last line: the run was cut short
+    if isinstance(item, dict) and item.get("kind") == "end":
+        return str(item.get("state", "interrupted"))
     return "interrupted"
 
 
@@ -102,12 +119,19 @@ class RunWriter:
         header: Mapping[str, Any],
         observed: Optional[Callable[[], Mapping[str, Any]]] = None,
         discard_failed: bool = False,
+        on_error: Optional[Callable[[Exception], None]] = None,
     ):
         """``observed()``: called when the run ends, gives what the instruments were asked and gave
         (see ``ola.compat.observed_of``), which goes into the ``end`` record. ``discard_failed``:
         a run that ends as ``failed`` is deleted (``discarded`` is then True); stopped and finished
-        runs are always kept."""
+        runs are always kept.
+
+        A write that fails (disk full, a network share gone) is not hidden: the writer stops
+        writing, closes the file, keeps the error in ``write_error`` and calls ``on_error(error)``
+        once (``Runner.storage_failed``: the run stops and ends as failed)."""
         self._observed = observed
+        self._on_error = on_error
+        self.write_error: Optional[OSError] = None
         self.discard_failed = discard_failed
         self.discarded = False
         self.path = Path(path)
@@ -140,11 +164,13 @@ class RunWriter:
             state = event.data["state"]
             if state in {s.value for s in FINAL_STATES}:
                 end = {"kind": "end", "state": state, "error": self.error, "t": event.t}
-                seen = self._observed() if self._observed else None
-                if seen:
-                    end["observed"] = seen
-                self._write(end)
-                self.close()
+                try:
+                    seen = self._observed() if self._observed else None
+                    if seen:
+                        end["observed"] = seen
+                    self._write(end)
+                finally:
+                    self.close()  # even when the last write failed
                 if state == "failed" and self.discard_failed:
                     self._discard()
             return
@@ -153,8 +179,25 @@ class RunWriter:
         self._write({**event.data, "kind": event.kind, "t": event.t})  # "kind" always wins
 
     def _write(self, obj: Mapping[str, Any]) -> None:
-        self._f.write(json.dumps(obj, ensure_ascii=False, default=str, allow_nan=True) + "\n")
-        self._f.flush()
+        if self._f is None:
+            return
+        line = json.dumps(obj, ensure_ascii=False, default=str, allow_nan=True) + "\n"
+        try:
+            self._f.write(line)
+            self._f.flush()
+        except OSError as exc:
+            self._failed(exc)
+
+    def _failed(self, exc: OSError) -> None:
+        """The first failed write: stop writing, close the file, tell the runner once."""
+        self.write_error = exc
+        try:
+            self._f.close()
+        except OSError:
+            pass  # the data that could not be flushed are lost anyway
+        self._f = None
+        if self._on_error is not None:
+            self._on_error(exc)
 
     def _discard(self) -> None:
         """Delete the run file and its waveform folder (a failed run that is not kept)."""
@@ -167,8 +210,14 @@ class RunWriter:
     def close(self) -> None:
         """Close the file (done automatically when the run ends)."""
         if self._f is not None:
-            self._f.close()
-            self._f = None
+            f, self._f = self._f, None
+            try:
+                f.close()
+            except OSError as exc:  # the last data could not be flushed
+                if self.write_error is None:
+                    self.write_error = exc
+                    if self._on_error is not None:
+                        self._on_error(exc)
 
     def __enter__(self):
         return self

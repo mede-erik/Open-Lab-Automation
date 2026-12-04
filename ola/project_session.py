@@ -465,7 +465,11 @@ class ProjectSession:
         )
         runner.add_listener(
             RunWriter(
-                path, header, observed=lambda: observed_of(runner), discard_failed=not keep_failed
+                path,
+                header,
+                observed=lambda: observed_of(runner),
+                discard_failed=not keep_failed,
+                on_error=runner.storage_failed,  # nothing saved any more: the run stops, failed
             )
         )
         for warning in self.calibration_warnings:  # reported, not blocked
