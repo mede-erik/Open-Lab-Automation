@@ -12,6 +12,7 @@ Prologix on a serial port), each with its own name.
 | Measurement Computing USB-488, any other board the VISA library shows as `GPIBn` | VISA board | `GPIB<board>::<address>::INSTR` |
 | Prologix GPIB-USB, AR488 (Arduino) | Prologix-compatible, serial port | `PROLOGIX::<port>::<address>::INSTR` |
 | Prologix GPIB-ETHERNET | Prologix-compatible, TCP port 1234 | `PROLOGIX::<ip>::<address>::INSTR` |
+| AR488 on an ESP32 (USB or WiFi) | Prologix-compatible, serial port or TCP port 23 | `PROLOGIX::<port>::<address>::INSTR`, `PROLOGIX::<ip>:23::<address>::INSTR` |
 
 The engine is `ola/gpib_adapter.py` (no Qt, tested without hardware); `ola/prologix.py` is the transport
 for the Prologix-compatible adapters; the window is `frontend/ui/GpibAdapterDialog.py`. Adding a model is
@@ -76,6 +77,17 @@ with `board_type = "ni_usb_b"`.
 **Prologix / AR488**: no driver beyond the USB-serial one; on Linux add your user to the `dialout`
 group. The GPIB-ETHERNET needs its IP address (Prologix NetFinder).
 
+**AR488 on an ESP32** (firmware of [douardda/AR488-ESP32](https://github.com/douardda/AR488-ESP32) and
+its forks, for example the AR488 Rev5 board): choose the model *AR488 ESP32 (USB or WiFi)*.
+
+* *USB*: a native USB serial port (`/dev/ttyACM0`, `COM7`). Never open it at 1200 baud (the adapter
+  restarts in firmware-update mode: the program always uses 115200). DTR must be on (it is).
+* *WiFi*: the IP address or the mDNS name (`ar488-f1b5ce.local`) of the adapter; the program connects
+  to **TCP port 23** (raw TCP, no telnet negotiation) when the address has no port. The adapter takes
+  **one client at a time**, and it answers on the console that sent the last line: do not use USB and
+  WiFi together. Firmware older than 0.49.16 sends every byte in its own packet and is very slow over
+  WiFi: the *Driver check* warns.
+
 ## Using the tool
 
 1. **Adapters** (left): *Add*, *Remove*, or *Detect connected adapters* (adds the `GPIBn` boards seen by
@@ -100,6 +112,22 @@ and the button **Pick from the GPIB bus...**, which lists the instruments found 
 scans now) and fills the address in. The address is built for the chosen adapter (`GPIB1::7::INSTR`,
 `PROLOGIX::COM5::7::INSTR`). Measurements open these addresses like any other: `PROLOGIX::...`
 addresses go to `ola/prologix.py`, the others to pyvisa.
+
+### AR488 firmware
+
+The firmware is recognised from the answer to `++ver` (`AR488 GPIB controller, ver. ...`); an answer
+that is not a Prologix original is treated like an AR488. Differences from a Prologix, all handled by
+`ola/prologix.py`:
+
+* `++savecfg` is **not** sent. On AR488 it takes no argument and writes the whole configuration to the
+  EEPROM / flash (about 100,000 writes of life on an Arduino), and it answers with a line.
+  `++eot_enable 0` is sent, and the set-up ends with a second `++ver` to throw away anything the
+  adapter answered.
+* The adapter holds a line of 128 bytes. A command longer than 100 bytes once escaped is sent in
+  chunks with `++eoi 0`, the last one with `++eoi 1`, so the instrument gets one message (10 ms
+  between chunks). Prologix originals are not changed.
+* Secondary addresses depend on the firmware (the AR488 manual supports them, the ESP32 fork says not
+  yet): not checked by the program.
 
 Several instruments behind one Prologix share the adapter link; each connection sends `++addr` again
 when the adapter was talking to another instrument. The adapter is set to controller mode, no automatic
