@@ -140,3 +140,112 @@ def test_open_visa_dispatches_prologix_addresses(adapter):
     assert isinstance(c, PrologixConnection)
     assert c.query("*IDN?").startswith("KEITHLEY")
     c.close()
+
+
+# ----- AR488 firmware (Arduino and ESP32 boards) --------------------------------------------------
+AR488_VER = b"AR488 GPIB controller, ver. 0.49.17, 23/11/2026"
+
+
+@pytest.fixture
+def ar488():
+    fake = FakePrologix({7: idn("HP,34401A,0,1"), 5: lambda cmd: None}, AR488_VER, True, 128)
+    yield fake
+    fake.close()
+
+
+def test_firmware_detection():
+    assert prologix.firmware_of("Prologix GPIB-USB Controller version 6.107") == "prologix"
+    assert prologix.firmware_of("Prologix GPIB-ETHERNET Controller version 01.06.06.00") == (
+        "prologix"
+    )
+    assert prologix.firmware_of(AR488_VER.decode()) == "ar488"
+    assert prologix.firmware_of("something else") == "ar488"  # unknown: be careful
+    assert prologix.firmware_version(AR488_VER.decode()) == (0, 49, 17)
+    assert prologix.firmware_version("nothing") == ()
+
+
+def test_ar488_memory_is_not_written(ar488):
+    """++savecfg takes no argument on AR488 and writes the EEPROM: never sent; eot is off."""
+    c = PrologixConnection.open_device(ar488.port, 7, timeout_ms=1000)
+    assert c.query("*IDN?") == "HP,34401A,0,1"  # not "Settings saved." or the second ++ver
+    assert ar488.saves == 0
+    assert "++eot_enable 0" in ar488.commands
+    assert ar488.commands.count("++ver") == 2  # the set-up ends with a synchronisation
+    c.close()
+
+
+def test_prologix_original_still_saves_nothing_to_flash(adapter):
+    c = PrologixConnection.open_device(adapter.port, 7, timeout_ms=1000)
+    c.close()
+    assert wait_for(lambda: "++read_tmo_ms 3000" in adapter.commands)
+    assert "++savecfg 0" in adapter.commands
+    assert "++eot_enable 0" in adapter.commands
+    assert adapter.commands.count("++ver") == 1
+
+
+def test_split_escaped_keeps_escape_pairs():
+    data = prologix.escape(b"A+B\nC" * 10)  # 10 x (A ESC+ B ESC\n C) = 70 bytes
+    pieces = prologix.split_escaped(data, 7)
+    assert b"".join(pieces) == data
+    assert all(len(p) <= 7 for p in pieces)
+    for piece in pieces:  # every ESC has its character in the same piece
+        i = 0
+        while i < len(piece):
+            i += 2 if piece[i : i + 1] == b"\x1b" else 1
+            assert i <= len(piece)
+    assert prologix.split_escaped(b"", 10) == [b""]
+    assert prologix.split_escaped(b"abc", 10) == [b"abc"]
+
+
+def test_ar488_long_write_is_split_and_arrives_whole(ar488):
+    command = "LIST:DATA " + ",".join(str(n) for n in range(80))  # about 270 bytes
+    c = PrologixConnection.open_device(ar488.port, 5, timeout_ms=500)
+    c.send(command)
+    assert wait_for(lambda: ar488.eoi == 1 and len(ar488.lines) >= 3)
+    c.close()
+    assert ar488.overflows == 0  # no line was longer than the adapter can hold
+    chunks = [line for addr, line, _ in ar488.lines if addr == 5]
+    assert len(chunks) >= 3
+    assert b"".join(chunks) == (command + "\n").encode()
+    assert [eoi for _, _, eoi in ar488.lines] == [0] * (len(chunks) - 1) + [
+        1
+    ]  # EOI only at the end
+
+
+def test_ar488_short_write_is_one_line(ar488):
+    c = PrologixConnection.open_device(ar488.port, 5, timeout_ms=500)
+    c.send("VOLT 5")
+    assert wait_for(lambda: 5 in ar488.data)
+    c.close()
+    assert ar488.data[5] == [b"VOLT 5\n"]
+    assert "++eoi 0" not in ar488.commands
+
+
+def test_prologix_original_does_not_split(adapter):
+    adapter.devices[5] = lambda cmd: None
+    c = PrologixConnection.open_device(adapter.port, 5, timeout_ms=500)
+    c.send("X" * 300)
+    assert wait_for(lambda: 5 in adapter.data)
+    c.close()
+    assert adapter.data[5] == [b"X" * 300 + b"\n"]
+
+
+def test_network_names_and_ports():
+    for net in ("ar488-f1b5ce.local", "ar488-f1b5ce:23", "192.168.5.186:23", "lab-adapter"):
+        assert prologix.is_network_port(net), net
+    for serial in ("COM12", "com3", "\\\\.\\COM12", "/dev/ttyACM0", "/dev/serial/by-id/usb-X"):
+        assert not prologix.is_network_port(serial), serial
+    assert prologix.split_port("192.168.5.186:23") == ("192.168.5.186", 23)
+    assert prologix.split_port("ar488.local") == ("ar488.local", 1234)
+    assert prologix.split_port("ar488.local", 23) == ("ar488.local", 23)
+
+
+def test_serial_link_never_uses_1200_baud(monkeypatch):
+    """1200 baud restarts an ESP32 AR488 in firmware-update mode."""
+    import ola.transport as transport
+
+    seen = []
+    monkeypatch.setattr(transport, "open_serial", lambda *a, **k: seen.append(a) or 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        prologix._default_link_opener("/dev/ttyACM0", 1000)
+    assert seen[0][1] == 115200

@@ -66,6 +66,33 @@ Do this only after the set-up has been completed; see the *Linux set-up* section
    If the instrument answers in `ibterm` but not in the program, the problem is in the program: report it.
 5. Then repeat the Windows steps 3–7 with the library **pyvisa-py (@py)**.
 
+## AR488 (Arduino and ESP32)
+
+Nothing here has been tried on a real AR488 yet (issue #167). Use at least **two** instruments on the
+bus, and note the instrument models, the board (Uno, Nano, ESP32-S2...) and the firmware line shown
+by *Driver check* (`++ver`).
+
+1. *Tools > GPIB adapters* > **Add**, model *AR488 (Arduino...)* or *AR488 ESP32 (USB or WiFi)*, port
+   (`/dev/ttyACM0`, `COM7`) or, for an ESP32 on WiFi, its IP / name (port 23 is added).
+2. **Driver check**: the version line and the AR488 note must appear. On Uno/Nano/Mega the first
+   connection takes about 2 s (the board resets).
+3. **Bus > Scan the bus**: every instrument must appear with its identification. Scan again: the
+   second scan must not be slower, and nothing must stay in the adapter's output (the next answer
+   must not be `Settings saved.` or a version line).
+4. **Console**: query `*IDN?` on instrument A, then B, then A again (the adapter switches address).
+5. **Memory**: in a terminal on the adapter send `++savecfg` yourself once, change a setting
+   (`++eoi 0`), disconnect and reconnect from the program, and check with `++eoi`: the program sets
+   it back to 1 but must not have saved it (power-cycle the adapter: the saved value comes back).
+6. **Long command**: from the console send a command of more than 100 characters to an instrument
+   that accepts long lists (for example `LIST:DATA` or a long comment string) and check the
+   instrument received all of it (and not before the last chunk: only one message).
+7. **ESP32 only**: WiFi: repeat 3-4 over WiFi; a second program connecting while the first is
+   connected must wait (it is not an error of this program); a 9 kB answer (trace) must take under
+   a few seconds, not tens of seconds. USB: unplug and plug while the tool is open; the tool must
+   report the lost adapter and work again after *Driver check*.
+8. **In a project**: pick the instruments with **Pick from the GPIB bus...** and run a measurement
+   that uses two of them.
+
 ## When a test fails: what to send
 
 Open an issue (or send it to the maintainer) with:

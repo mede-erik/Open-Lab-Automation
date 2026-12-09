@@ -45,7 +45,18 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from .errors import TransportError, TransportTimeout
-from .prologix import PrologixConnection, adapter_version, make_address
+from .prologix import (
+    AR488_MAX_WRITE,
+    AR488_TCP_PORT,
+    FIRMWARE_AR488,
+    PROLOGIX_TCP_PORT,
+    PrologixConnection,
+    adapter_info,
+    firmware_version,
+    is_network_port,
+    make_address,
+    split_port,
+)
 
 FAMILY_VISA = "visa"
 FAMILY_PROLOGIX = "prologix"
@@ -84,6 +95,10 @@ class AdapterProfile:
     hint_windows: str = "hint_windows_generic"
     hint_linux: str = "hint_linux_generic"
     """Keys of ``MESSAGES``: what to install on each system."""
+    tcp_port: int = PROLOGIX_TCP_PORT
+    """Prologix family: TCP port used when the network address has none."""
+    usb_vendors: Tuple[int, ...] = ()
+    """USB vendor ids that identify the adapter as a serial port (ESP32 boards: Espressif)."""
 
 
 PROFILES: Dict[str, AdapterProfile] = {
@@ -147,6 +162,15 @@ PROFILES: Dict[str, AdapterProfile] = {
             hint_windows="hint_prologix_serial",
             hint_linux="hint_prologix_serial",
         ),
+        AdapterProfile(
+            "ar488_esp32",
+            "AR488 ESP32 (USB or WiFi)",
+            FAMILY_PROLOGIX,
+            hint_windows="hint_ar488_esp32",
+            hint_linux="hint_ar488_esp32",
+            tcp_port=AR488_TCP_PORT,
+            usb_vendors=(0x303A,),  # Espressif: native USB of the ESP32-S2 / S3
+        ),
     )
 }
 DEFAULT_PROFILE = "keysight_82357b"
@@ -185,6 +209,16 @@ class GpibAdapterConfig:
         """``FAMILY_VISA`` or ``FAMILY_PROLOGIX``, from the model."""
         return profile(self.profile).family
 
+    @property
+    def link_port(self) -> str:
+        """The port as the transport needs it: a network address without a port gets the default
+        TCP port of the model (23 for an ESP32 AR488, 1234 for a Prologix)."""
+        port = self.port.strip()
+        if self.family != FAMILY_PROLOGIX or not is_network_port(port):
+            return port
+        host, tcp = split_port(port, profile(self.profile).tcp_port)
+        return port if host != port or tcp == PROLOGIX_TCP_PORT else f"{host}:{tcp}"
+
     def validate(self) -> "GpibAdapterConfig":
         """Raise ``GpibError`` [GPIB-006] if a value is not usable; returns self."""
 
@@ -215,7 +249,7 @@ class GpibAdapterConfig:
         if not MIN_ADDRESS <= int(pad) <= MAX_ADDRESS:
             raise GpibError(f"[GPIB-006] invalid configuration: GPIB address {pad} not in 0-30")
         if self.family == FAMILY_PROLOGIX:
-            return make_address(self.port.strip(), int(pad), sad)
+            return make_address(self.link_port, int(pad), sad)
         tail = f"::{sad}" if sad is not None else ""
         return f"GPIB{self.board}::{int(pad)}{tail}::INSTR"
 
@@ -311,6 +345,10 @@ MESSAGES: Dict[str, str] = {
     "diag_port_missing": "Serial port {port} not found (ports present: {ports})",
     "diag_prologix_ok": "Adapter on {port} answers: {version}",
     "diag_prologix_failed": "[GPIB-001] no Prologix-compatible adapter answers on {port}: {error}",
+    "diag_ar488_note": "AR488 firmware: the adapter's memory is never written, long commands are "
+    "sent in pieces of at most {size} bytes",
+    "diag_ar488_slow_wifi": "This ESP32 firmware ({version}) sends every byte of an answer in its "
+    "own TCP packet: long answers over WiFi are very slow. Update it (0.49.16 or newer)",
     "hint_windows_keysight": "Windows: install the Keysight IO Libraries Suite, plug the adapter "
     "in and check in Keysight Connection Expert which interface it is (GPIB0, GPIB1...). With "
     "NI-VISA installed too, enable 'VISA coexistence' or set the IVI backend.",
@@ -329,6 +367,10 @@ MESSAGES: Dict[str, str] = {
     "or /dev/ttyACMx on Linux). On Linux add your user to the 'dialout' group.",
     "hint_prologix_ethernet": "Set the IP address of the adapter (Prologix NetFinder); the tool "
     "connects to TCP port 1234.",
+    "hint_ar488_esp32": "USB: a serial port (COMx / /dev/ttyACMx), DTR on, never opened at 1200 "
+    "baud (that restarts the adapter in update mode). WiFi: its IP address or name "
+    "(ar488-xxxxxx.local), TCP port 23 is used; only one client at a time, so do not use USB and "
+    "WiFi together.",
 }
 
 
@@ -519,10 +561,8 @@ def _check_visa(config, rm_factory, platform, path_exists, find_spec) -> List[Di
 
 
 def _check_prologix(config, serial_ports, find_spec, opener) -> List[DiagItem]:
-    from .prologix import is_network_port
-
     items: List[DiagItem] = []
-    port = config.port.strip()
+    port = config.link_port
     if not port:
         return [DiagItem("error", "diag_no_port")]
     if not is_network_port(port):
@@ -535,8 +575,13 @@ def _check_prologix(config, serial_ports, find_spec, opener) -> List[DiagItem]:
                 DiagItem("warn", "diag_port_missing", {"port": port, "ports": ", ".join(ports)})
             )
     try:
-        version = adapter_version(port, max(config.timeout_ms, 1000), opener)
+        version, firmware = adapter_info(port, max(config.timeout_ms, 1000), opener)
         items.append(DiagItem("ok", "diag_prologix_ok", {"port": port, "version": version}))
+        if firmware == FIRMWARE_AR488:
+            items.append(DiagItem("info", "diag_ar488_note", {"size": AR488_MAX_WRITE}))
+            number = firmware_version(version)
+            if is_network_port(port) and number[:2] == (0, 49) and number < (0, 49, 16):
+                items.append(DiagItem("warn", "diag_ar488_slow_wifi", {"version": version}))
     except TransportError as exc:
         items.append(DiagItem("error", "diag_prologix_failed", {"port": port, "error": str(exc)}))
     return items
@@ -587,7 +632,8 @@ def detect_adapters(
         if device.lower() in have_ports:
             continue
         if "ar488" in low:
-            model = "ar488"
+            esp32 = any(vid in p.usb_vendors for p in PROFILES.values())
+            model = "ar488_esp32" if esp32 else "ar488"
         elif "prologix" in low or (vid, pid) == (0x0403, 0x6001):
             model = "prologix_usb"
         else:
