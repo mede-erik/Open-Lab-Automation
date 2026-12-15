@@ -279,3 +279,41 @@ def test_the_labels_of_the_fields_are_translated(app):
         dialog.fields_layout.labelForField(edit).text() for edit in dialog.fields.values()
     ]
     assert labels == ["IP address"]
+
+
+# ---------------------------------------------------------------- USB logic analyzer
+def usb_library(tmp_path):
+    series = {
+        "series_id": "WeAct_LogicAnalyzer_V2_Series",
+        "models": [
+            {
+                "id": "LA_WeAct_LogicAnalyzerV2",
+                "interface": {
+                    "supported_connection_types": [
+                        {
+                            "type": "USB",
+                            "address_format_example": "USB::1A86::5537::<serial number>",
+                        }
+                    ]
+                },
+            }
+        ],
+    }
+    path = tmp_path / "lib.json"
+    path.write_text(json.dumps({"logic_analyzers_series": [series]}), encoding="utf-8")
+    library = LoadInstruments()
+    assert library.load_instruments(str(path))
+    return library
+
+
+def test_the_usb_logic_analyzer_address(app, tmp_path):
+    entry = {
+        "instrument_type": "logic_analyzer",
+        "series": "WeAct_LogicAnalyzer_V2_Series",
+        "model_id": "LA_WeAct_LogicAnalyzerV2",
+    }
+    dialog = AddressEditorDialog(entry, usb_library(tmp_path))
+    assert dialog.conn_combo.currentText() == "USB"
+    assert dialog.get_address() == "USB"  # empty: the first device found
+    dialog.fields["serial"].setText("B5ABCD")
+    assert dialog.get_address() == "USB::1A86::5537::B5ABCD"

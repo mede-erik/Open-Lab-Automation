@@ -15,10 +15,12 @@ from typing import Any, Callable, Dict, Optional
 
 from .litevna import LiteVnaDriver
 from .waveforms import WaveformsDriver
+from .weact_la import WeactLaDriver
 
 DRIVERS: Dict[str, Callable[[Any], Any]] = {
     "litevna": LiteVnaDriver,
     "waveforms": WaveformsDriver,
+    "weact_la": WeactLaDriver,
 }
 
 

@@ -13,6 +13,7 @@
 pub mod combos;
 pub mod conn;
 pub mod error;
+pub mod weact;
 
 pub use conn::{Connection, Parity, SerialSettings};
 pub use error::{Error, Result};

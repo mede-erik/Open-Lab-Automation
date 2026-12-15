@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import math
 import sys
 import time
 from array import array
@@ -68,13 +69,17 @@ PEAK_PER_VPP = 0.5  # the amplitude sent to the device per volt peak-to-peak ask
 # oscilloscope (AnalogIn): values of dwf.h, not in the reference manual
 STATE_READY, STATE_ARMED, STATE_DONE, STATE_TRIGGERED = 0, 1, 2, 3
 STATE_CONFIG, STATE_PREFILL, STATE_WAIT = 4, 5, 7
-TRIGSRC_NONE, TRIGSRC_DETECTOR_ANALOG_IN = 0, 2
+TRIGSRC_NONE, TRIGSRC_DETECTOR_ANALOG_IN, TRIGSRC_DETECTOR_DIGITAL_IN = 0, 2, 3
 TRIGCOND_RISING, TRIGCOND_FALLING = 0, 1
 VERTICAL_DIVISIONS = 10  # range = volts per division x this
 HORIZONTAL_DIVISIONS = 10  # record = time per division x this
 AUTO_TRIGGER_TIMEOUT_S = 1.0  # the trigger mode AUTO
 POLL_S = 0.005  # how often a running acquisition is looked at
 FINISH_MARGIN_S = 2.0  # waited for an acquisition on top of its record and its auto-trigger time
+
+# logic analyzer (DigitalIn); the values are those of dwf.h, not in the reference manual
+LOGIC_CHANNELS = 16  # DIO 0 to DIO 15 of the Analog Discovery 2
+LOGIC_SAMPLE_BITS = 16  # sample format: one 16-bit word per sample, bit 0 = DIO 0
 
 
 class DwfError(Exception):
@@ -481,6 +486,120 @@ class DwfApi:
         self._check(
             self.dll.FDwfAnalogInTriggerHoldOffSet(ctypes.c_int(handle), ctypes.c_double(seconds)),
             "trigger hold-off",
+        )
+
+    # ----- DigitalIn (logic analyzer) -----------------------------------------------------
+    def din_reset(self, handle: int) -> None:
+        """Default parameters of the DigitalIn instrument."""
+        self._check(self.dll.FDwfDigitalInReset(ctypes.c_int(handle)), "logic analyzer reset")
+
+    def din_configure(self, handle: int, reconfigure: bool, start: bool) -> None:
+        """Configure the instrument and start (or stop) the acquisition."""
+        self._check(
+            self.dll.FDwfDigitalInConfigure(
+                ctypes.c_int(handle),
+                ctypes.c_int(1 if reconfigure else 0),
+                ctypes.c_int(1 if start else 0),
+            ),
+            "logic analyzer configure",
+        )
+
+    def din_status(self, handle: int, read_data: bool) -> int:
+        """The state of the acquisition (``STATE_*``); with ``read_data`` the samples are read
+        from the device when the acquisition is done."""
+        state = ctypes.c_byte()
+        self._check(
+            self.dll.FDwfDigitalInStatus(
+                ctypes.c_int(handle), ctypes.c_int(1 if read_data else 0), ctypes.byref(state)
+            ),
+            "logic analyzer status",
+        )
+        return state.value
+
+    def din_data(self, handle: int, samples: int) -> bytes:
+        """The samples of the last status read, 16-bit words in the byte order of this computer."""
+        count = samples * (LOGIC_SAMPLE_BITS // 8)
+        buffer = (ctypes.c_ubyte * count)()
+        self._check(
+            self.dll.FDwfDigitalInStatusData(ctypes.c_int(handle), buffer, ctypes.c_int(count)),
+            "logic analyzer data",
+        )
+        return bytes(buffer)
+
+    def din_clock(self, handle: int) -> float:
+        """The internal clock (Hz); the sample rate is this clock divided by the divider."""
+        return self._get_doubles("FDwfDigitalInInternalClockInfo", "internal clock", handle, 1)[0]
+
+    def din_divider_max(self, handle: int) -> int:
+        """The largest divider."""
+        value = ctypes.c_uint()
+        self._check(
+            self.dll.FDwfDigitalInDividerInfo(ctypes.c_int(handle), ctypes.byref(value)),
+            "divider info",
+        )
+        return value.value
+
+    def din_divider_set(self, handle: int, divider: int) -> None:
+        """The clock divider."""
+        self._check(
+            self.dll.FDwfDigitalInDividerSet(ctypes.c_int(handle), ctypes.c_uint(divider)),
+            "divider",
+        )
+
+    def din_sample_format_set(self, handle: int, bits: int) -> None:
+        """The bits of a sample (8, 16 or 32)."""
+        self._check(
+            self.dll.FDwfDigitalInSampleFormatSet(ctypes.c_int(handle), ctypes.c_int(bits)),
+            "sample format",
+        )
+
+    def din_buffer_max(self, handle: int) -> int:
+        """The largest buffer in samples."""
+        return self._get_int("FDwfDigitalInBufferSizeInfo", "buffer size info", handle)
+
+    def din_buffer_set(self, handle: int, size: int) -> None:
+        """The buffer size in samples."""
+        self._check(
+            self.dll.FDwfDigitalInBufferSizeSet(ctypes.c_int(handle), ctypes.c_int(size)),
+            "buffer size",
+        )
+
+    def din_trigger_position_set(self, handle: int, samples_after: int) -> None:
+        """The number of samples after the trigger (the rest of the buffer is before it)."""
+        self._check(
+            self.dll.FDwfDigitalInTriggerPositionSet(
+                ctypes.c_int(handle), ctypes.c_uint(samples_after)
+            ),
+            "trigger position",
+        )
+
+    def din_trigger_source_set(self, handle: int, source: int) -> None:
+        """The trigger source (``TRIGSRC_*``)."""
+        self._check(
+            self.dll.FDwfDigitalInTriggerSourceSet(ctypes.c_int(handle), ctypes.c_ubyte(source)),
+            "trigger source",
+        )
+
+    def din_trigger_set(self, handle: int, low: int, high: int, rise: int, fall: int) -> None:
+        """The trigger detector: masks of pins (bit 0 = DIO 0); low AND high AND (rise OR fall)."""
+        self._check(
+            self.dll.FDwfDigitalInTriggerSet(
+                ctypes.c_int(handle),
+                ctypes.c_uint(low),
+                ctypes.c_uint(high),
+                ctypes.c_uint(rise),
+                ctypes.c_uint(fall),
+            ),
+            "trigger detector",
+        )
+
+    def din_trigger_timeout_set(self, handle: int, seconds: float) -> None:
+        """The auto trigger timeout (0: wait for the trigger)."""
+        self._check(
+            self.dll.FDwfDigitalInTriggerAutoTimeoutSet(
+                ctypes.c_int(handle), ctypes.c_double(seconds)
+            ),
+            "auto trigger timeout",
         )
 
 
@@ -976,3 +1095,245 @@ class WaveformsDriver:
             "trigger_delay": 0.0,
             "timebase": self._timebase if self._timebase is not None else 0.0,
         }
+
+    # ===== logic analyzer (DigitalIn) =====================================================
+    # The calls of the logic analyzer category are named ``logic_<call>`` in the library entry
+    # of the Analog Discovery; the other settings of the device are not touched.
+    def _logic(self) -> Dict[str, Any]:
+        """The settings of the logic analyzer kept by this driver (made on first use)."""
+        if not hasattr(self, "_la"):
+            self._la = {
+                "divider": 1,  # the highest sample rate
+                "length": None,  # None: the whole buffer
+                "pre": 0,
+                "conditions": {},
+                "enabled": (1 << LOGIC_CHANNELS) - 1,
+                "timeout": 0.0,
+                "state": "idle",  # idle | running | done
+                "record": b"",
+                "deadline": 0.0,
+                "rate": 0.0,
+            }
+        return self._la
+
+    def _la_length(self) -> int:
+        la = self._logic()
+        return la["length"] or self.api.din_buffer_max(self.handle)
+
+    def _la_bit(self, channel_number: Optional[int], call: str) -> int:
+        number = 1 if channel_number is None else int(channel_number)
+        if not 1 <= number <= LOGIC_CHANNELS:
+            raise InvalidArgumentError(
+                f"channel {number} does not exist: the device has digital inputs 1 to "
+                f"{LOGIC_CHANNELS} (DIO 0 to {LOGIC_CHANNELS - 1})",
+                call=call,
+            )
+        return number - 1
+
+    def fn_logic_identification_query(self) -> str:
+        """Call ``identification_query``: manufacturer, model, serial number, versions."""
+        return self.fn_identification_query()
+
+    def fn_logic_reset(self) -> None:
+        """Call ``reset``: stop a running capture and restore the default settings."""
+        self.api.din_reset(self.handle)
+        self.__dict__.pop("_la", None)
+
+    def fn_logic_set_sample_rate(self, value: float) -> None:
+        """The highest rate not above ``value``: the internal clock over an integer divider."""
+        hertz = float(value)
+        clock = self.api.din_clock(self.handle)
+        if hertz > clock * (1 + 1e-9):
+            raise InvalidArgumentError(
+                f"sample rate {hertz:g} Sa/s is above the internal clock ({clock:g} Hz)",
+                call="set_sample_rate",
+            )
+        divider = max(1, math.ceil(clock / hertz - 1e-9))
+        if divider > self.api.din_divider_max(self.handle):
+            raise InvalidArgumentError(
+                f"sample rate {hertz:g} Sa/s is below the lowest rate of the device "
+                f"({clock / self.api.din_divider_max(self.handle):g} Sa/s)",
+                call="set_sample_rate",
+            )
+        self._logic()["divider"] = divider
+
+    def fn_logic_query_sample_rate(self) -> float:
+        """Call ``query_sample_rate``: the sample rate in use."""
+        return self.api.din_clock(self.handle) / self._logic()["divider"]
+
+    def fn_logic_query_maximum_sample_rate(self) -> float:
+        """Call ``query_maximum_sample_rate``: the highest sample rate with the current settings."""
+        return self.api.din_clock(self.handle)
+
+    def fn_logic_set_record_length(self, value: int) -> None:
+        """Call ``set_record_length``: the number of samples of one record."""
+        length, la = int(value), self._logic()
+        largest = self.api.din_buffer_max(self.handle)
+        if not 1 <= length <= largest:
+            raise InvalidArgumentError(
+                f"record length {length} is outside 1 to {largest} samples (the buffer of "
+                f"the device)",
+                call="set_record_length",
+            )
+        if length <= la["pre"]:
+            raise InvalidArgumentError(
+                f"record length {length} is not above the pre-trigger samples ({la['pre']})",
+                call="set_record_length",
+            )
+        la["length"] = length
+
+    def fn_logic_query_record_length(self) -> int:
+        """Call ``query_record_length``: the number of samples of one record."""
+        return self._la_length()
+
+    def fn_logic_set_channel_state(self, channel_number: int, state: bool) -> None:
+        """Call ``set_channel_state``: enable or disable the capture of a channel (1-based)."""
+        la = self._logic()
+        mask = 1 << self._la_bit(channel_number, "set_channel_state")
+        enabled = la["enabled"] | mask if state else la["enabled"] & ~mask
+        if enabled == 0:
+            raise InvalidArgumentError(
+                "at least one channel must stay enabled", call="set_channel_state"
+            )
+        la["enabled"] = enabled
+
+    def fn_logic_set_trigger_condition(self, channel_number: int, condition: str) -> None:
+        """Call ``set_trigger_condition``: the trigger condition of a channel (NONE removes it)."""
+        bit = self._la_bit(channel_number, "set_trigger_condition")
+        name = str(condition).upper()
+        if name not in ("NONE", "RISING", "FALLING", "EITHER", "HIGH", "LOW"):
+            raise ValueNotHandledError(
+                f"trigger condition {condition!r} is not handled", call="set_trigger_condition"
+            )
+        conditions = self._logic()["conditions"]
+        if name == "NONE":
+            conditions.pop(bit, None)
+        else:
+            conditions[bit] = name
+
+    def fn_logic_set_trigger_position(self, value: int) -> None:
+        """Call ``set_trigger_position``: the number of samples of the record before the trigger."""
+        pre, la = int(value), self._logic()
+        length = self._la_length()
+        if not 0 <= pre < length:
+            raise InvalidArgumentError(
+                f"trigger position {pre} is outside 0 to {length - 1} (the record has {length} "
+                f"samples)",
+                call="set_trigger_position",
+            )
+        la["pre"] = pre
+
+    def fn_logic_set_trigger_timeout(self, value: float) -> None:
+        """Call ``set_trigger_timeout``: seconds before it starts without a trigger (0: wait)."""
+        seconds = float(value)
+        if seconds < 0:
+            raise InvalidArgumentError(
+                "the trigger timeout cannot be negative", call="set_trigger_timeout"
+            )
+        self._logic()["timeout"] = seconds
+
+    def _la_trigger_masks(self):
+        """``(low, high, rise, fall)`` of the trigger detector. The device combines the levels
+        and ONE edge condition with AND; several edge channels would be an OR, so they are not
+        handled (CALL-002)."""
+        low = high = rise = fall = 0
+        edges = []
+        for bit, condition in self._logic()["conditions"].items():
+            mask = 1 << bit
+            if condition == "LOW":
+                low |= mask
+            elif condition == "HIGH":
+                high |= mask
+            else:
+                edges.append(bit + 1)
+                if condition in ("RISING", "EITHER"):
+                    rise |= mask
+                if condition in ("FALLING", "EITHER"):
+                    fall |= mask
+        if len(edges) > 1:
+            raise ValueNotHandledError(
+                f"the trigger has edge conditions on channels {sorted(edges)}: the Analog "
+                "Discovery combines edge conditions of different channels with OR, so only one "
+                "edge channel (with any number of HIGH and LOW levels) is handled",
+                call="start_capture",
+            )
+        return low, high, rise, fall
+
+    def fn_logic_start_capture(self) -> None:
+        """Call ``start_capture``: arm the capture; it returns at once."""
+        la = self._logic()
+        low, high, rise, fall = self._la_trigger_masks()
+        length = self._la_length()
+        clock = self.api.din_clock(self.handle)
+        self.api.din_configure(self.handle, True, False)  # stop what runs
+        self.api.din_sample_format_set(self.handle, LOGIC_SAMPLE_BITS)
+        self.api.din_divider_set(self.handle, la["divider"])
+        self.api.din_buffer_set(self.handle, length)
+        self.api.din_trigger_position_set(self.handle, length - la["pre"])
+        if la["conditions"]:
+            self.api.din_trigger_set(self.handle, low, high, rise, fall)
+            self.api.din_trigger_source_set(self.handle, TRIGSRC_DETECTOR_DIGITAL_IN)
+        else:
+            self.api.din_trigger_source_set(self.handle, TRIGSRC_NONE)
+        self.api.din_trigger_timeout_set(self.handle, la["timeout"])
+        self.api.din_configure(self.handle, True, True)
+        la["rate"] = clock / la["divider"]
+        la["state"], la["record"] = "running", b""
+        la["deadline"] = time.monotonic() + length / la["rate"] + la["timeout"] + FINISH_MARGIN_S
+
+    def fn_logic_stop_capture(self) -> None:
+        """Call ``stop_capture``: stop the capture that is running."""
+        la = self._logic()
+        if la["state"] == "running":
+            self.api.din_configure(self.handle, False, False)
+            la["state"] = "idle"
+
+    def fn_logic_query_capture_state(self) -> str:
+        """Call ``query_capture_state``: IDLE, ARMED, TRIGGERED, DONE or OVERRUN."""
+        la = self._logic()
+        if la["state"] == "done":
+            return "DONE"
+        if la["state"] != "running":
+            return "IDLE"
+        state = self.api.din_status(self.handle, False)
+        if state == STATE_DONE:
+            self.api.din_status(self.handle, True)  # reads the buffer
+            words = array("H")
+            words.frombytes(self.api.din_data(self.handle, self._la_length()))
+            mask = la["enabled"]
+            if mask != 0xFFFF:
+                words = array("H", (w & mask for w in words))
+            if sys.byteorder == "big":
+                words.byteswap()
+            la["record"], la["state"] = words.tobytes(), "done"
+            return "DONE"
+        if time.monotonic() > la["deadline"]:
+            self.api.din_configure(self.handle, False, False)
+            la["state"] = "idle"
+            raise DwfError(
+                "the capture did not finish (is there a trigger? the trigger timeout gives one "
+                "after a time)"
+            )
+        return "TRIGGERED" if state == STATE_TRIGGERED else "ARMED"
+
+    def _la_record(self, call: str) -> bytes:
+        la = self._logic()
+        state = self.fn_logic_query_capture_state()
+        if state != "DONE":
+            raise InvalidArgumentError(
+                f"the capture is not complete (state {state}): wait for DONE", call=call
+            )
+        return la["record"]
+
+    def fn_logic_read_samples(self) -> bytes:
+        """Call ``read_samples``: the record as 16-bit LE words, bit 0 = channel 1."""
+        return self._la_record("read_samples")
+
+    def fn_logic_read_channel_samples(self, channel_number: int) -> List[int]:
+        """Call ``read_channel_samples``: the record as the 0 and 1 of one channel."""
+        bit = self._la_bit(channel_number, "read_channel_samples")
+        words = array("H")
+        words.frombytes(self._la_record("read_channel_samples"))
+        if sys.byteorder == "big":
+            words.byteswap()
+        return [(word >> bit) & 1 for word in words]
