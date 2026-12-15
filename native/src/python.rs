@@ -16,6 +16,9 @@ use pyo3::types::{PyBytes, PyString};
 use crate::combos::{self, Params, Resistor};
 use crate::conn::{Connection, Parity, SerialSettings};
 use crate::error::Error;
+use crate::weact::protocol::{self, UsbSpeed, Width};
+use crate::weact::usb::{StartConfig, WeactDevice};
+use crate::weact::{Engine, EngineConfig, State, Trigger};
 
 create_exception!(ola_native, TransportError, PyException);
 create_exception!(ola_native, TransportTimeout, TransportError);
@@ -234,9 +237,216 @@ fn plan_combinations(
         .collect())
 }
 
+fn state_name(state: State) -> &'static str {
+    match state {
+        State::Idle => "IDLE",
+        State::Armed => "ARMED",
+        State::Triggered => "TRIGGERED",
+        State::Done => "DONE",
+        State::Failed => "OVERRUN",
+    }
+}
+
+fn width_of(bits: u8) -> PyResult<Width> {
+    match bits {
+        8 => Ok(Width::Bits8),
+        16 => Ok(Width::Bits16),
+        other => Err(to_py(Error::InvalidArgument(format!(
+            "width must be 8 or 16 bits, got {other}"
+        )))),
+    }
+}
+
+/// `(high, low, rising, falling, either)` channel masks, bit 0 = channel 1.
+type TriggerMasks = (u16, u16, u16, u16, u16);
+
+fn trigger_of(m: TriggerMasks) -> Trigger {
+    Trigger {
+        high: m.0,
+        low: m.1,
+        rising: m.2,
+        falling: m.3,
+        either: m.4,
+    }
+}
+
+/// `weact_rates(usb3, bits)`: the sample rates (Hz, highest first) of the WeAct Logic Analyzer
+/// V2 for a USB 3 or USB 2 link and a width of 8 or 16 bits; the position is the rate index.
+#[pyfunction]
+fn weact_rates(usb3: bool, bits: u8) -> PyResult<Vec<f64>> {
+    let speed = if usb3 { UsbSpeed::Usb3 } else { UsbSpeed::Usb2 };
+    Ok(protocol::rates(speed, width_of(bits)?).to_vec())
+}
+
+/// `weact_threshold(volts)`: the two bytes of the input level command for a threshold at the pin.
+#[pyfunction]
+fn weact_threshold(volts: f64) -> PyResult<Vec<u8>> {
+    protocol::threshold_payload(volts)
+        .map(|p| p.to_vec())
+        .map_err(to_py)
+}
+
+/// The capture engine of the WeAct logic analyzer on its own (no USB): it is fed with the bytes of
+/// the stream, which is how it is tested.
+#[pyclass(name = "WeactEngine", module = "ola_native")]
+struct PyWeactEngine {
+    inner: Mutex<Engine>,
+}
+
+#[pymethods]
+impl PyWeactEngine {
+    #[new]
+    #[pyo3(signature = (bits, record_len, pre_trigger=0, trigger=(0, 0, 0, 0, 0), channel_mask=0xFFFF))]
+    fn new(
+        bits: u8,
+        record_len: usize,
+        pre_trigger: usize,
+        trigger: TriggerMasks,
+        channel_mask: u16,
+    ) -> PyResult<Self> {
+        let cfg = EngineConfig {
+            width: width_of(bits)?,
+            record_len,
+            pre_trigger,
+            trigger: trigger_of(trigger),
+            channel_mask,
+        };
+        Ok(PyWeactEngine {
+            inner: Mutex::new(Engine::new(cfg).map_err(to_py)?),
+        })
+    }
+
+    fn feed(&self, py: Python<'_>, data: &[u8]) -> &'static str {
+        let state = py.detach(|| {
+            let mut e = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+            e.feed(data)
+        });
+        state_name(state)
+    }
+
+    fn state(&self) -> &'static str {
+        state_name(self.inner.lock().unwrap_or_else(|p| p.into_inner()).state())
+    }
+
+    fn record<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+        let e = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        PyBytes::new(py, &e.record_bytes())
+    }
+}
+
+/// An open WeAct Logic Analyzer V2 (USB). Every blocking call releases the GIL.
+#[pyclass(name = "WeactDevice", module = "ola_native")]
+struct PyWeactDevice {
+    inner: Mutex<WeactDevice>,
+}
+
+impl PyWeactDevice {
+    fn dev(&self) -> MutexGuard<'_, WeactDevice> {
+        self.inner.lock().unwrap_or_else(|p| p.into_inner())
+    }
+}
+
+#[pymethods]
+impl PyWeactDevice {
+    /// The serial numbers of the Logic Analyzers V2 on the USB bus.
+    #[staticmethod]
+    fn list(py: Python<'_>) -> PyResult<Vec<String>> {
+        py.detach(WeactDevice::list).map_err(to_py)
+    }
+
+    /// Open the device with this serial number, or the first one found.
+    #[staticmethod]
+    #[pyo3(signature = (serial=None))]
+    fn open(py: Python<'_>, serial: Option<String>) -> PyResult<Self> {
+        let dev = py
+            .detach(move || WeactDevice::open(serial.as_deref()))
+            .map_err(to_py)?;
+        Ok(PyWeactDevice {
+            inner: Mutex::new(dev),
+        })
+    }
+
+    /// `(serial, firmware, hardware, usb3)`.
+    fn info(&self) -> (String, u8, u8, bool) {
+        let d = self.dev();
+        let i = d.info();
+        (
+            i.serial.clone(),
+            i.firmware,
+            i.hardware,
+            i.speed == UsbSpeed::Usb3,
+        )
+    }
+
+    /// The sample rates of the link for a width of 8 or 16 bits.
+    fn rates(&self, bits: u8) -> PyResult<Vec<f64>> {
+        Ok(self.dev().rates(width_of(bits)?).to_vec())
+    }
+
+    /// Start a capture. `trigger` is `(high, low, rising, falling, either)` as channel masks.
+    #[pyo3(signature = (bits, rate_index, record_len, pre_trigger=0, trigger=(0, 0, 0, 0, 0), channel_mask=0xFFFF, threshold=None, trigger_timeout_s=None))]
+    #[allow(clippy::too_many_arguments)]
+    fn start(
+        &self,
+        py: Python<'_>,
+        bits: u8,
+        rate_index: u8,
+        record_len: usize,
+        pre_trigger: usize,
+        trigger: TriggerMasks,
+        channel_mask: u16,
+        threshold: Option<f64>,
+        trigger_timeout_s: Option<f64>,
+    ) -> PyResult<()> {
+        let cfg = StartConfig {
+            engine: EngineConfig {
+                width: width_of(bits)?,
+                record_len,
+                pre_trigger,
+                trigger: trigger_of(trigger),
+                channel_mask,
+            },
+            rate_index,
+            threshold,
+            trigger_timeout: trigger_timeout_s
+                .filter(|s| *s > 0.0)
+                .map(Duration::from_secs_f64),
+        };
+        py.detach(|| self.dev().start(cfg)).map_err(to_py)
+    }
+
+    /// IDLE, ARMED, TRIGGERED, DONE or OVERRUN (the stream stopped on an error: see `error`).
+    fn state(&self) -> &'static str {
+        state_name(self.dev().state())
+    }
+
+    /// The error that ended the capture, or None.
+    fn error(&self) -> Option<String> {
+        self.dev().error()
+    }
+
+    /// The record: two bytes per sample, low byte first, bit 0 = channel 1.
+    fn record<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+        let bytes = py.detach(|| self.dev().record_bytes());
+        PyBytes::new(py, &bytes)
+    }
+
+    fn stop(&self, py: Python<'_>) -> PyResult<()> {
+        py.detach(|| self.dev().stop()).map_err(to_py)
+    }
+
+    fn close(&self, py: Python<'_>) -> PyResult<()> {
+        py.detach(|| self.dev().stop()).map_err(to_py)
+    }
+}
+
 #[pymodule]
 fn ola_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyConnection>()?;
+    m.add_class::<PyWeactDevice>()?;
+    m.add_class::<PyWeactEngine>()?;
+    m.add_function(wrap_pyfunction!(weact_rates, m)?)?;
+    m.add_function(wrap_pyfunction!(weact_threshold, m)?)?;
     m.add_function(wrap_pyfunction!(plan_combinations, m)?)?;
     m.add("TransportError", m.py().get_type::<TransportError>())?;
     m.add("TransportTimeout", m.py().get_type::<TransportTimeout>())?;

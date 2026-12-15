@@ -2,7 +2,7 @@
 name = "ola_native"
 version = "0.1.0"
 edition = "2021"
-description = "Low-latency instrument transport (TCP/LXI, serial) for Open Lab Automation"
+description = "Low-latency instrument transport (TCP/LXI, serial, USB logic analyzer) for Open Lab Automation"
 license = "Proprietary"
 
 [lib]
@@ -11,12 +11,15 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = []
-python = ["dep:pyo3"]
+python = ["dep:pyo3", "usb"]
+# the WeAct logic analyzer over USB (pure Rust, no libusb needed)
+usb = ["dep:nusb"]
 
 [dependencies]
 # default-features = false: no libudev dependency on Linux (port enumeration is done in Python)
 serialport = { version = "4", default-features = false }
 pyo3 = { version = "0.30", optional = true, features = ["abi3-py310"] }
+nusb = { version = "0.2.9", optional = true }
 
 [profile.release]
 lto = true
