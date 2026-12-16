@@ -27,6 +27,11 @@ const TIMEOUT: Duration = Duration::from_millis(500);
 pub const STREAM_TRANSFERS: usize = 32;
 /// Bytes of a stream transfer.
 pub const STREAM_CHUNK: usize = 256 * 1024;
+/// Silence that ends the discard of the old samples before a capture.
+const STALE_SILENCE: Duration = Duration::from_millis(30);
+/// Most transfers (16 packets each) the discard reads: a device that keeps streaming is not
+/// drained for ever.
+const STALE_MAX_TRANSFERS: usize = 256;
 
 fn io_err(e: impl std::fmt::Display) -> Error {
     Error::Io(std::io::Error::other(e.to_string()))
@@ -205,9 +210,10 @@ impl WeactDevice {
                 &[cfg.engine.width.code(), cfg.rate_index, 0],
             )?;
         }
-        // the transfers are queued before START so that no sample is missed
         let mut stream =
             self.interface.endpoint::<Bulk, In>(protocol::EP_DATA_IN).map_err(io_err)?;
+        discard_stale(&mut stream);
+        // the transfers are queued before START so that no sample is missed
         let chunk = STREAM_CHUNK.div_ceil(stream.max_packet_size().max(1))
             * stream.max_packet_size().max(1);
         for _ in 0..STREAM_TRANSFERS {
@@ -274,6 +280,30 @@ impl WeactDevice {
 impl Drop for WeactDevice {
     fn drop(&mut self) {
         let _ = self.stop();
+    }
+}
+
+/// Read and drop what the device still holds on the stream endpoint after the previous capture
+/// (measured: one burst of 16 kB, 8192 16-bit samples, that otherwise opens the next record with
+/// samples of the old rate). It is read before START, while the device is stopped, so no valid
+/// sample is lost; it ends at the first 30 ms of silence.
+fn discard_stale(stream: &mut Endpoint<Bulk, In>) {
+    let chunk = stream.max_packet_size().max(1) * 16;
+    let buf = stream.allocate(chunk);
+    stream.submit(buf);
+    for _ in 0..STALE_MAX_TRANSFERS {
+        match stream.wait_next_complete(STALE_SILENCE) {
+            Some(done) if done.status.is_ok() && done.actual_len > 0 => stream.submit(done.buffer),
+            Some(_) => return,
+            None => break,
+        }
+    }
+    stream.cancel_all();
+    for _ in 0..100 {
+        if stream.pending() == 0 {
+            break;
+        }
+        let _ = stream.wait_next_complete(Duration::from_millis(50));
     }
 }
 

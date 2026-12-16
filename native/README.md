@@ -18,7 +18,7 @@ with identical behaviour if this module is not installed (`OLA_TRANSPORT=python`
 | File | Content |
 |---|---|
 | `src/conn.rs` | `Connection`: TCP / serial link, buffered deadline-bounded reads, blocks, terminators |
-| `src/weact/` | WeAct logic analyzer: `protocol.rs` (framing, rate tables, threshold), `engine.rs` (byte stream to 16-bit words, trigger, pre-trigger; no USB, fully tested), `usb.rs` (device, 32 transfers of 256 kB in flight, reader thread; feature `usb`) |
+| `src/weact/` | WeAct logic analyzer: `protocol.rs` (framing, rate tables, threshold), `engine.rs` (byte stream to 16-bit words, trigger, pre-trigger; no USB, fully tested), `usb.rs` (device, 32 transfers of 256 kB in flight, reader thread, the old samples the device still holds are read and dropped before START; feature `usb`) |
 | `src/error.rs` | `Error` with the stable `TRN-001`..`TRN-006` codes |
 | `src/python.rs` | PyO3 bindings (feature `python`); a `Mutex` serialises use of one connection from several threads |
 | `tests/tcp.rs` | integration tests against a fake instrument on a real socket, including the 44 ms latency regression |
