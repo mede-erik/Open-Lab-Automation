@@ -1105,6 +1105,7 @@ class WaveformsDriver:
             self._la = {
                 "divider": 1,  # the highest sample rate
                 "length": None,  # None: the whole buffer
+                "armed_length": 0,  # the length of the running capture
                 "pre": 0,
                 "conditions": {},
                 "enabled": (1 << LOGIC_CHANNELS) - 1,
@@ -1269,7 +1270,8 @@ class WaveformsDriver:
         self.api.din_sample_format_set(self.handle, LOGIC_SAMPLE_BITS)
         self.api.din_divider_set(self.handle, la["divider"])
         self.api.din_buffer_set(self.handle, length)
-        self.api.din_trigger_position_set(self.handle, length - la["pre"])
+        # measured on the device: the trigger sample is not counted in the position
+        self.api.din_trigger_position_set(self.handle, length - la["pre"] - 1)
         if la["conditions"]:
             self.api.din_trigger_set(self.handle, low, high, rise, fall)
             self.api.din_trigger_source_set(self.handle, TRIGSRC_DETECTOR_DIGITAL_IN)
@@ -1278,8 +1280,13 @@ class WaveformsDriver:
         self.api.din_trigger_timeout_set(self.handle, la["timeout"])
         self.api.din_configure(self.handle, True, True)
         la["rate"] = clock / la["divider"]
-        la["state"], la["record"] = "running", b""
-        la["deadline"] = time.monotonic() + length / la["rate"] + la["timeout"] + FINISH_MARGIN_S
+        la["state"], la["record"], la["armed_length"] = "running", b"", length
+        if la["conditions"] and not la["timeout"]:
+            la["deadline"] = math.inf  # no trigger timeout: it stays armed until stop_capture
+        else:
+            la["deadline"] = (
+                time.monotonic() + length / la["rate"] + la["timeout"] + FINISH_MARGIN_S
+            )
 
     def fn_logic_stop_capture(self) -> None:
         """Call ``stop_capture``: stop the capture that is running."""
@@ -1299,7 +1306,7 @@ class WaveformsDriver:
         if state == STATE_DONE:
             self.api.din_status(self.handle, True)  # reads the buffer
             words = array("H")
-            words.frombytes(self.api.din_data(self.handle, self._la_length()))
+            words.frombytes(self.api.din_data(self.handle, la["armed_length"]))
             mask = la["enabled"]
             if mask != 0xFFFF:
                 words = array("H", (w & mask for w in words))
@@ -1311,8 +1318,7 @@ class WaveformsDriver:
             self.api.din_configure(self.handle, False, False)
             la["state"] = "idle"
             raise DwfError(
-                "the capture did not finish (is there a trigger? the trigger timeout gives one "
-                "after a time)"
+                "the capture did not finish in the time of its record and trigger timeout"
             )
         return "TRIGGERED" if state == STATE_TRIGGERED else "ARMED"
 

@@ -337,12 +337,17 @@ impl PyWeactEngine {
 /// An open WeAct Logic Analyzer V2 (USB). Every blocking call releases the GIL.
 #[pyclass(name = "WeactDevice", module = "ola_native")]
 struct PyWeactDevice {
-    inner: Mutex<WeactDevice>,
+    /// None after `close`: the USB interface is free even if Python still holds the object.
+    inner: Mutex<Option<WeactDevice>>,
 }
 
 impl PyWeactDevice {
-    fn dev(&self) -> MutexGuard<'_, WeactDevice> {
+    fn slot(&self) -> MutexGuard<'_, Option<WeactDevice>> {
         self.inner.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    fn with<R>(&self, f: impl FnOnce(&mut WeactDevice) -> R) -> PyResult<R> {
+        self.slot().as_mut().map(f).ok_or_else(|| to_py(Error::Closed))
     }
 }
 
@@ -362,25 +367,27 @@ impl PyWeactDevice {
             .detach(move || WeactDevice::open(serial.as_deref()))
             .map_err(to_py)?;
         Ok(PyWeactDevice {
-            inner: Mutex::new(dev),
+            inner: Mutex::new(Some(dev)),
         })
     }
 
     /// `(serial, firmware, hardware, usb3)`.
-    fn info(&self) -> (String, u8, u8, bool) {
-        let d = self.dev();
-        let i = d.info();
-        (
-            i.serial.clone(),
-            i.firmware,
-            i.hardware,
-            i.speed == UsbSpeed::Usb3,
-        )
+    fn info(&self) -> PyResult<(String, u8, u8, bool)> {
+        self.with(|d| {
+            let i = d.info();
+            (
+                i.serial.clone(),
+                i.firmware,
+                i.hardware,
+                i.speed == UsbSpeed::Usb3,
+            )
+        })
     }
 
     /// The sample rates of the link for a width of 8 or 16 bits.
     fn rates(&self, bits: u8) -> PyResult<Vec<f64>> {
-        Ok(self.dev().rates(width_of(bits)?).to_vec())
+        let width = width_of(bits)?;
+        self.with(|d| d.rates(width).to_vec())
     }
 
     /// Start a capture. `trigger` is `(high, low, rising, falling, either)` as channel masks.
@@ -412,31 +419,32 @@ impl PyWeactDevice {
                 .filter(|s| *s > 0.0)
                 .map(Duration::from_secs_f64),
         };
-        py.detach(|| self.dev().start(cfg)).map_err(to_py)
+        py.detach(|| self.with(|d| d.start(cfg)))?.map_err(to_py)
     }
 
     /// IDLE, ARMED, TRIGGERED, DONE or OVERRUN (the stream stopped on an error: see `error`).
-    fn state(&self) -> &'static str {
-        state_name(self.dev().state())
+    fn state(&self) -> PyResult<&'static str> {
+        self.with(|d| state_name(d.state()))
     }
 
     /// The error that ended the capture, or None.
-    fn error(&self) -> Option<String> {
-        self.dev().error()
+    fn error(&self) -> PyResult<Option<String>> {
+        self.with(|d| d.error())
     }
 
     /// The record: two bytes per sample, low byte first, bit 0 = channel 1.
-    fn record<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
-        let bytes = py.detach(|| self.dev().record_bytes());
-        PyBytes::new(py, &bytes)
+    fn record<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        let bytes = py.detach(|| self.with(|d| d.record_bytes()))?;
+        Ok(PyBytes::new(py, &bytes))
     }
 
     fn stop(&self, py: Python<'_>) -> PyResult<()> {
-        py.detach(|| self.dev().stop()).map_err(to_py)
+        py.detach(|| self.with(|d| d.stop()))?.map_err(to_py)
     }
 
-    fn close(&self, py: Python<'_>) -> PyResult<()> {
-        py.detach(|| self.dev().stop()).map_err(to_py)
+    /// Stop a running capture and release the USB interface; a second call does nothing.
+    fn close(&self, py: Python<'_>) {
+        py.detach(|| drop(self.slot().take()));
     }
 }
 
