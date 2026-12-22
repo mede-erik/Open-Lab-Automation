@@ -199,7 +199,7 @@ def test_start_with_a_trigger_and_pre_trigger(driver, dll):
     driver.call("logic_start_capture", {})
     assert last(dll, "trigger") == ("trigger", 0b100, 0b010, 0b001, 0)  # low, high, rise, fall
     assert last(dll, "source") == ("source", waveforms.TRIGSRC_DETECTOR_DIGITAL_IN)
-    assert last(dll, "position") == ("position", 1500)  # samples after the trigger
+    assert last(dll, "position") == ("position", 1499)  # samples after the trigger one
     assert last(dll, "timeout") == ("timeout", 0.25)
 
 
@@ -274,6 +274,25 @@ def test_a_capture_that_never_finishes_is_given_up(driver, dll, monkeypatch):
         driver.call("logic_query_capture_state", {})
     assert last(dll, "configure") == ("configure", 0, 0)
     assert driver.call("logic_query_capture_state", {}) == "IDLE"
+
+
+def test_without_a_trigger_timeout_the_capture_stays_armed(driver, dll, monkeypatch):
+    dll.never_done = True
+    driver.call("logic_set_trigger_condition", {"channel_number": 1, "condition": "RISING"})
+    driver.call("logic_start_capture", {})
+    monkeypatch.setattr(waveforms.time, "monotonic", lambda: 1e12)
+    assert driver.call("logic_query_capture_state", {}) == "ARMED"
+    driver.call("logic_stop_capture", {})
+    assert driver.call("logic_query_capture_state", {}) == "IDLE"
+
+
+def test_a_length_set_during_a_capture_is_for_the_next_one(driver):
+    driver.call("logic_set_record_length", {"value": 10})
+    driver.call("logic_start_capture", {})
+    driver.call("logic_set_record_length", {"value": 20})
+    assert len(driver.call("logic_read_samples", {})) == 2 * 10
+    driver.call("logic_start_capture", {})
+    assert len(driver.call("logic_read_samples", {})) == 2 * 20
 
 
 def test_stop_and_reset(driver, dll):

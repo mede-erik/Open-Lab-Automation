@@ -168,7 +168,7 @@ The library currently describes:
 | Switch units | Agilent 3499A |
 | Function generators | Rigol DG1022 / DG1022A, Agilent 33120A, Digilent Analog Discovery 2 (driver) |
 | Multimeters | HP 3478A, Agilent 34401A (experimental, never tried on a real instrument) |
-| Logic analyzers | WeAct Logic Analyzer V2 (driver, USB), Digilent Analog Discovery 2 digital inputs (driver) (experimental, never tried on a real instrument) |
+| Logic analyzers | WeAct Logic Analyzer V2 (driver, USB), Digilent Analog Discovery 2 digital inputs (driver) (experimental) |
 | Network analyzers | Zenko LiteVNA (driver), Siglent SNA, Rohde & Schwarz ZNB/ZNL/ZNLE, ZVA/ZVB/ZVT/ZVL (all experimental, never tried on a real instrument) |
 
 Tried on a real instrument so far: **Agilent 34970A** over RS-232 and **Siglent SDS824X HD** over LAN (readings, settings, 8/16-bit waveforms and whole-memory transfers, `.was` files). All the other models are written from the manuals; many are marked experimental in the library. The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on other instruments are welcome: `Instruments_LIB/TESTING.md` explains how to test and what to report.
@@ -441,7 +441,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
     - [ ] bit and byte order of the 16-bit samples, channel mapping, input threshold
     - [ ] software trigger and pre-trigger
     - [ ] lossless capture of 16 channels at 200 MHz (400 MB/s) and at the lower rates (checked with a counter)
-  - [ ] Digilent Analog Discovery 2, digital inputs (`DigitalIn`): sample rate, record length, trigger and pre-trigger, samples
+  - [x] Digilent Analog Discovery 2, digital inputs (`DigitalIn`): sample rate, record length, trigger and pre-trigger, samples (Analog Discovery 2; the trigger is on the requested sample at 100 MSa/s, up to one sample before it at the lower rates)
 
 ### Measurements
 
