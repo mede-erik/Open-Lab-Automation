@@ -21,6 +21,7 @@ from frontend.ui.InstrumentPanels import NetworkAnalyzerPanel, SerialPanel, Swit
 from ola import inst_file as inst
 from ola import inst_complete
 from ola import project_rename
+from ola.lan_address import same_instrument
 from frontend.core.errorhandler import show_problem
 
 # PyVISA opzionale per discovery
@@ -1031,7 +1032,7 @@ class InstrumentConfigDialog(QDialog):
         to_add = set()  # addresses checked to be added (kept when a kind is hidden and shown)
 
         def in_file(addr):
-            return any(e.get('visa_address') == addr for e in self.instruments)
+            return any(same_instrument(e.get('visa_address'), addr) for e in self.instruments)
 
         def populate_table():
             """Fill the table with the kinds that are checked (the others are hidden, not lost)."""

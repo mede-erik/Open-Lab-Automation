@@ -128,6 +128,8 @@ def open_visa(
 
 def visa_diagnostics() -> str:
     """What is available for VISA connections: pyserial, backends and the resources they see."""
+    from ._visa import list_resources
+
     lines = []
     try:
         import serial
@@ -147,10 +149,11 @@ def visa_diagnostics() -> str:
         try:
             rm = pyvisa.ResourceManager(backend)
             # serial and USB only: scanning GPIB with some backends prints a lot of noise
-            found = list(rm.list_resources("ASRL?*::INSTR")) + list(
-                rm.list_resources("USB?*::INSTR")
-            )
+            problems: List[str] = []
+            found = list_resources(rm, "ASRL?*::INSTR", problems)
+            found += list_resources(rm, "USB?*::INSTR", problems)
             lines.append(f"backend {label} ({rm.visalib}): {found}")
+            lines += [f"backend {label}: {problem}" for problem in problems]
         except Exception as exc:
             lines.append(f"backend {label}: {type(exc).__name__}: {exc}")
     return "\n".join(lines)

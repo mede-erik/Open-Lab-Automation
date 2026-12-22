@@ -132,6 +132,17 @@ def check_qr_code() -> str:
     return f"{len(matrix)} x {len(matrix)} modules"
 
 
+def check_lan_search() -> str:
+    """The packages that find LAN instruments are there: without them the search is just empty."""
+    import psutil
+    from pyvisa_py import tcpip
+    from zeroconf import ServiceBrowser, Zeroconf  # noqa: F401
+
+    if tcpip.zeroconf is None or tcpip.psutil is None:
+        raise RuntimeError("pyvisa-py does not see zeroconf or psutil")
+    return f"{len(psutil.net_if_addrs())} network interface(s)"
+
+
 def check_main_window() -> str:
     from PyQt6.QtWidgets import QApplication
 
@@ -157,6 +168,7 @@ def main(argv: list[str]) -> int:
     check("built-in measurement modules", check_modules)
     check("transport", lambda: check_transport(expect_native))
     check("QR code (segno)", check_qr_code)
+    check("search of LAN instruments", check_lan_search)
     check("main window", check_main_window)
     if _failures:
         print(f"\n{len(_failures)} check(s) FAILED: {', '.join(_failures)}")

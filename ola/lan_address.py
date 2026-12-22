@@ -32,7 +32,7 @@ PROTOCOL_NAMES = {VXI11: "VXI-11", HISLIP: "HiSLIP", RAW_SOCKET: "SCPI socket"}
 
 _ADDRESS = re.compile(
     r"^TCPIP(?P<board>\d*)::(?P<host>[^:]+)"
-    r"(?:::(?P<device>(?:inst|hislip)\d*(?:,\d+)?|\d+))?::(?P<resource>INSTR|SOCKET)$",
+    r"(?:::(?P<device>(?:inst|hislip)\d*(?:,\d+)?|\d+))?(?:::(?P<resource>INSTR|SOCKET))?$",
     re.IGNORECASE,
 )
 
@@ -57,8 +57,9 @@ class LanAddress:
 
 @dataclass(frozen=True)
 class LanOption:
-    """A protocol that can be offered for a model. ``declared``: the library lists it (the manual
-    states it); otherwise the instrument may support it, but nobody has checked. ``port``: None if
+    """A protocol that can be offered for a model. ``declared``: the library lists it (or, for a
+    model without ``transports``, its address example uses it); otherwise the instrument may
+    support it, but nobody has checked. ``port``: None if
     the library does not say it (a raw socket whose port is chosen on the instrument)."""
 
     protocol: str
@@ -67,12 +68,16 @@ class LanOption:
 
 
 def parse_lan_address(address: Any) -> Optional[LanAddress]:
-    """The parts of a ``TCPIP...`` address, or None if it is not a LAN address."""
+    """The parts of a ``TCPIP...`` address, or None if it is not a LAN address. VISA allows leaving
+    out the final ``::INSTR``."""
     match = _ADDRESS.match(str(address or "").strip())
     if match is None:
         return None
     device = match["device"] or ""
-    if match["resource"].upper() == "SOCKET":
+    resource = (match["resource"] or "").upper()
+    if not resource and device.isdigit():
+        return None  # a port alone does not say which protocol
+    if resource == "SOCKET":
         if not device.isdigit():
             return None
         protocol, port = RAW_SOCKET, int(device)
@@ -86,11 +91,26 @@ def parse_lan_address(address: Any) -> Optional[LanAddress]:
     return LanAddress(match["host"], protocol, port, device, match["board"])
 
 
+def same_instrument(one: Any, other: Any) -> bool:
+    """True if two addresses reach the same instrument: the same address, or the main device of
+    the same host over VXI-11 and over HiSLIP (a search finds such an instrument twice)."""
+    if one == other:
+        return True
+    a, b = parse_lan_address(one), parse_lan_address(other)
+    if a is None or b is None or RAW_SOCKET in (a.protocol, b.protocol):
+        return False
+    main = ("", "inst0", "hislip0")
+    return a.host.lower() == b.host.lower() and all(
+        lan.device.lower().split(",")[0] in main for lan in (a, b)
+    )
+
+
 def lan_options(connections: Iterable[Dict[str, Any]]) -> List[LanOption]:
     """The LAN protocols of a model, from its ``supported_connection_types`` in the library.
 
-    The declared ones come first: the protocol of the address example (VXI-11 if there is no
-    example), then the ``transports`` in the order of the library. For an ``LXI`` instrument the
+    The declared ones come first: the ``transports`` in the order of the library, starting from
+    the protocol of the address example; without ``transports``, the protocol of the example
+    alone (VXI-11 if there is no example). For an ``LXI`` instrument the
     other protocols follow as not declared; an instrument that only has a raw socket
     (``LXI raw socket``) is not offered anything else."""
     ports: Dict[str, Optional[int]] = {}
@@ -102,7 +122,8 @@ def lan_options(connections: Iterable[Dict[str, Any]]) -> List[LanOption]:
         is_lxi = is_lxi or kind == "LXI"
         example = parse_lan_address(connection.get("address_format_example"))
         first = example.protocol if example else (VXI11 if kind == "LXI" else RAW_SOCKET)
-        for transport in [{"kind": first}, *(connection.get("transports") or [])]:
+        transports = connection.get("transports") or [{"kind": first}]
+        for transport in sorted(transports, key=lambda t: t.get("kind") != first):
             protocol = transport.get("kind")
             if protocol not in DEFAULT_PORTS:
                 continue

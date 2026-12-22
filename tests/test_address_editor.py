@@ -409,3 +409,66 @@ def test_a_foreign_address_survives_the_port_of_the_library(app, tmp_path):
     dialog = lan_editor(tmp_path, HISLIP_MODEL, "ASRL3::INSTR")
     dialog.conn_combo.setCurrentText("LXI (Socket)")
     assert dialog.get_address() == "ASRL3::INSTR"
+
+
+# ---------------------------------------------------------------- LAN addresses that are checked
+@pytest.mark.parametrize(
+    "address",
+    [
+        "TCPIP0::1.2.3.4::hislip0",  # VISA allows leaving out ::INSTR
+        "TCPIP1::1.2.3.4::5025::SOCKET",
+        "TCPIP::1.2.3.4::5025::SOCKET",
+        "tcpip0::1.2.3.4::INST0::instr",
+        "TCPIP0::1.2.3.4::gpib0,7::INSTR",  # a LAN to GPIB gateway
+    ],
+)
+def test_a_lan_address_that_is_not_edited_is_not_rewritten(app, address):
+    assert editor(address).get_address() == address
+
+
+def test_an_address_of_another_protocol_is_kept_until_something_changes(app, tmp_path):
+    socket_only = [{"type": "LXI raw socket"}]
+    dialog = lan_editor(tmp_path, socket_only, "TCPIP0::1.2.3.4::inst0::INSTR")
+    assert dialog.get_address() == "TCPIP0::1.2.3.4::inst0::INSTR"
+    dialog.fields["port"].setText("5025")
+    assert dialog.get_address() == "TCPIP0::1.2.3.4::5025::SOCKET"
+
+
+def test_a_new_port_keeps_the_board(app):
+    dialog = editor("TCPIP1::1.2.3.4::5025::SOCKET")
+    dialog.fields["port"].setText("5555")
+    assert dialog.get_address() == "TCPIP1::1.2.3.4::5555::SOCKET"
+
+
+@pytest.mark.parametrize("port", ["", "0", "99999", "abc"])
+def test_a_socket_needs_a_valid_port(app, warnings, port):
+    dialog = editor()
+    dialog.conn_combo.setCurrentText("LXI (Socket)")
+    dialog.fields["ip"].setText("1.2.3.4")
+    dialog.fields["port"].setText(port)
+    assert dialog.get_address() is None
+    assert warnings and "65535" in warnings[0]
+
+
+@pytest.mark.parametrize("host", ["", "1.2.3", "1.2.3.400", "my scope", "1.2.3.4::inst0"])
+def test_a_lan_address_needs_a_valid_host(app, warnings, host):
+    dialog = editor()
+    dialog.conn_combo.setCurrentText("LXI (HiSLIP)")
+    dialog.fields["ip"].setText(host)
+    assert dialog.get_address() is None
+    assert warnings and "IP address" in warnings[0]
+
+
+@pytest.mark.parametrize("label", ["LXI (VXI-11)", "LXI (HiSLIP)", "LXI (Socket)"])
+@pytest.mark.parametrize("host", [" 1.2.3.4 ", "scope.lab"])
+def test_the_validator_accepts_what_the_editor_makes(app, label, host):
+    from frontend.core.validator import is_valid_visa_address
+
+    dialog = editor()
+    dialog.conn_combo.setCurrentText(label)
+    dialog.fields["ip"].setText(host)
+    if "port" in dialog.fields:
+        dialog.fields["port"].setText("5025")
+    address = dialog.get_address()
+    assert host.strip() in address and " " not in address
+    assert is_valid_visa_address(address)

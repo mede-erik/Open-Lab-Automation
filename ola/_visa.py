@@ -26,6 +26,7 @@ from __future__ import annotations
 import contextlib
 import logging
 import math
+import re
 import threading
 import time
 from typing import List, Optional
@@ -52,28 +53,46 @@ def finite_timeout_ms(value, default: int = 5000) -> int:
     return int(number)
 
 
-def list_resources(manager) -> List[str]:
-    """The resources a pyvisa ``ResourceManager`` finds (USB, serial, GPIB, and on the network the
-    VXI-11 and HiSLIP instruments).
+def list_resources(
+    manager, query: str = "?*::INSTR", problems: Optional[List[str]] = None
+) -> List[str]:
+    """The resources a pyvisa ``ResourceManager`` finds that match ``query`` (USB, serial, GPIB,
+    and on the network the VXI-11 and HiSLIP instruments).
 
-    ``pyvisa-py`` asks every kind of connection in turn and one that fails (the search on the
-    network of a computer that is not on a network) makes the whole list fail: the kinds are then
-    asked one by one, so the others are still listed."""
-    try:
-        return list(manager.list_resources())
-    except Exception as exc:
-        log.warning("the list of the VISA resources failed: %s", exc)
+    ``pyvisa-py`` asks every kind of connection whatever the query is, and one that fails (the
+    search on the network of a computer that is not on a network) makes the whole list fail. Its
+    kinds are therefore asked one by one, only those the query is about: the network is not
+    searched for a serial port. Never raises: what failed is logged and added to ``problems``."""
+
+    def failed(kind: str, exc: Exception) -> None:
+        log.warning("VISA resources not listed (%s): %s", kind, exc)
+        if problems is not None:
+            problems.append(f"{kind}: {type(exc).__name__}: {exc}")
+
     if not type(getattr(manager, "visalib", None)).__module__.startswith("pyvisa_py"):
-        return []
+        try:
+            return list(manager.list_resources(query))
+        except Exception as exc:
+            failed(query, exc)
+            return []
+    from pyvisa import rname
+    from pyvisa_py import tcpip
     from pyvisa_py.sessions import Session
 
+    wanted = re.match(r"[A-Za-z]*", query).group().upper()
     found: List[str] = []
-    for kind, session in Session.iter_valid_session_classes():
-        try:
-            found += [r for r in session.list_resources() if r.upper().endswith("::INSTR")]
-        except Exception as exc:
-            log.warning("VISA resources of kind %s not listed: %s", kind, exc)
-    return found
+    for (interface, _resource_class), session in Session.iter_valid_session_classes():
+        if not interface.name.upper().startswith(wanted):
+            continue
+        searches = {interface.name: session}
+        if session is tcpip.TCPIPInstrSession:  # one class for two searches: one can fail alone
+            searches = {"VXI-11": tcpip.TCPIPInstrVxi11, "HiSLIP": tcpip.TCPIPInstrHiSLIP}
+        for kind, searcher in searches.items():
+            try:
+                found += searcher.list_resources()
+            except Exception as exc:
+                failed(kind, exc)
+    return list(rname.filter(found, query))
 
 
 def _term_bytes(value) -> bytes:
@@ -185,6 +204,7 @@ class VisaConnection:
         """Send ``data`` exactly as given (no terminator), in a single write."""
         with self._lock:
             res = self._need()
+            self._rx.clear()  # HiSLIP: a new command makes the previous answer obsolete
             try:
                 res.write_raw(_b(data))
             except Exception as e:
@@ -201,7 +221,9 @@ class VisaConnection:
             res = self._need()
             if self._by_message:
                 # an answer still on its way has the number of an old message: the protocol
-                # itself throws it away when the next command is sent
+                # itself throws it away when the next command is sent. (An answer cut in the
+                # middle by a timeout is different: pyvisa-py loses its place in the stream, the
+                # next read fails with TRN-004 and the connection must be opened again.)
                 self._rx.clear()
                 return
             with self._applied(res, timeout_ms=1):
@@ -265,7 +287,7 @@ class VisaConnection:
     def _buffered_until(self, term: bytes, total_ms: float) -> bytes:
         """HiSLIP ``read_until``. The end of a message ends the answer too, even without the
         terminator, as for the other VISA connections."""
-        if term not in self._rx:
+        if not self._rx:  # what is left of a message ends with it: nothing more to wait for
             self._receive_message(time.monotonic() + total_ms / 1000.0)
         at = self._rx.find(term)
         data = self._take(at if at >= 0 else len(self._rx))
@@ -374,7 +396,7 @@ class VisaConnection:
                 self._pv.constants.StatusCode.error_connection_lost,
                 self._pv.constants.StatusCode.error_invalid_object,
             ):
-                self._res = None
+                self.close()
                 raise TransportClosed("[TRN-004] connection closed") from e
         if isinstance(e, TransportError):
             raise e
@@ -384,9 +406,9 @@ class VisaConnection:
             raise TransportError(f"[TRN-001] connection failed: {self._peer}: {e}") from e
         if isinstance(e, ConnectionError) or (
             # what the HiSLIP client of pyvisa-py raises when the link is gone or unusable
-            isinstance(e, RuntimeError)
-            and ("dropped by server" in str(e) or "synchronization error" in str(e))
+            self._by_message
+            and isinstance(e, RuntimeError)
         ):
-            self._res = None
+            self.close()  # frees the sockets too: an instrument accepts only a few connections
             raise TransportClosed(f"[TRN-004] connection closed: {e}") from e
         raise TransportError(f"[TRN-002] I/O error: {e}") from e

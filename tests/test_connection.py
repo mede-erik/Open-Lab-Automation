@@ -126,6 +126,14 @@ def test_the_connection_is_kept_between_runs_and_the_handle_is_new(tmp_path):
     assert opener.opened[0][2].closed
 
 
+def test_a_connection_that_broke_is_opened_again(tmp_path):
+    connector, opener = make(tmp_path, [REAL])
+    connector("PSU")
+    opener.opened[0][2].close()  # what the transport does when the instrument is switched off
+    assert connector("PSU").call("read_voltage", channel_number=1) == 3.5
+    assert len(opener.opened) == 2
+
+
 def test_a_changed_address_reopens_the_connection(tmp_path):
     connector, opener = make(tmp_path, [REAL])
     connector("PSU")

@@ -2,7 +2,10 @@
 # This file is part of Open Lab Automation.
 # Licensed under the GNU General Public License v3.0; see the LICENSE file.
 
+import ipaddress
 import logging
+import re
+from dataclasses import replace
 from PyQt6.QtWidgets import QDialog, QVBoxLayout, QComboBox, QLabel, QLineEdit, QDialogButtonBox, QWidget, QFormLayout
 from PyQt6.QtWidgets import QHBoxLayout, QPushButton
 from PyQt6.QtCore import QSettings
@@ -155,6 +158,10 @@ class AddressEditorDialog(QDialog):
             layout.insertWidget(0, note)
         # Mostra campi iniziali
         self.on_conn_type_changed(self.conn_combo.currentText())
+        self.opened_with = (self.conn_type, self.field_texts())
+
+    def field_texts(self):
+        return {name: edit.text().strip() for name, edit in self.fields.items()}
 
     @staticmethod
     def is_gpib_address(address):
@@ -395,7 +402,11 @@ class AddressEditorDialog(QDialog):
         if not template:
             return self.address
             
-        vals = {k: self.fields[k].text() for k in self.fields}
+        vals = self.field_texts()
+        if (self.address or '').strip().upper().startswith('TCPIP') and (
+                self.address_type is None or parse_lan_address(self.address)):
+            if (self.conn_type, vals) == self.opened_with:
+                return self.address  # nothing was changed: the address as it was written
         typed = {k: v for k, v in vals.items()
                  if not (k == 'port' and v == str(self.lan_ports.get(self.conn_type)))}
         if self.address and not self.address_type and not any(v.strip() for v in typed.values()):
@@ -445,11 +456,10 @@ class AddressEditorDialog(QDialog):
                 addr = f'USB::1A86::5537::{serial}' if serial else 'USB'  # empty: the first one
             else:
                 addr = template.format(**vals)
-                lan = parse_lan_address(self.address)
-                if (lan and lan.protocol != RAW_SOCKET
-                        and LAN_LABELS[lan.protocol] == self.conn_type):
-                    # same protocol: a board, a device name or a port typed by hand is kept
-                    addr = lan.with_host(vals['ip'].strip())
+                if self.conn_type in LAN_LABELS.values():
+                    addr = self.lan_address(addr, vals)
+                    if addr is None:
+                        return None
             logger.debug(f"Generated address: {addr}")
             return addr
             
@@ -457,3 +467,36 @@ class AddressEditorDialog(QDialog):
             logger.error(f"Address format error: {e}")
             show_problem(self, self._t("error"), f"{self._t('addr_format_error')} {e}", code="VALID-006", exception=e)
             return None
+
+    def lan_address(self, addr, vals):
+        """``addr`` with its host and port checked (None, and the reason shown, if one is wrong).
+        If the protocol is still the one of the existing address, its board and device name typed
+        by hand are kept."""
+        host = vals['ip']
+        if not is_host(host):
+            show_problem(self, self._t("addr_invalid_title"), self._t("addr_invalid_host"),
+                         code="VALID-002")
+            return None
+        port = vals.get('port')
+        if port is not None and not (port.isascii() and port.isdigit() and 1 <= int(port) <= 65535):
+            show_problem(self, self._t("addr_invalid_title"), self._t("addr_invalid_tcp_port"),
+                         code="VALID-003")
+            return None
+        lan = parse_lan_address(self.address)
+        if lan is None or LAN_LABELS[lan.protocol] != self.conn_type:
+            return addr
+        return (lan if port is None else replace(lan, device=port)).with_host(host)
+
+
+def is_host(text):
+    """True for an IP address or a host name (pyvisa-py also accepts ``host,port``)."""
+    if not re.fullmatch(r"[^\s:]+", text):
+        return False
+    name = text.split(",")[0]
+    if not re.fullmatch(r"[\d.]+", name):
+        return bool(name)
+    try:
+        ipaddress.IPv4Address(name)
+    except ValueError:
+        return False
+    return True

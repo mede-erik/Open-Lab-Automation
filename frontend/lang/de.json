@@ -560,6 +560,8 @@
   "addr_invalid_title": "Ungültige Adresse",
   "addr_invalid_port": "Ungültige serielle Schnittstelle: die Nummer des COM-Ports (z. B. 3 für COM3) oder das Gerät (z. B. /dev/ttyUSB0) eingeben.",
   "addr_invalid_gpib": "Die GPIB-Adresse muss eine Zahl von 1 bis 30 sein.",
+  "addr_invalid_host": "Geben Sie die IP-Adresse (z. B. 192.168.1.100) oder den Netzwerknamen des Geräts ein.",
+  "addr_invalid_tcp_port": "Der Port muss eine Zahl von 1 bis 65535 sein. Er steht im Handbuch oder im LAN-Menü des Geräts.",
   "addr_format_error": "Die Adresse kann nicht gebildet werden:",
   "addr_not_in_library": "Die Adresse {address} nutzt eine Verbindung, die die Bibliothek für dieses Modell nicht vorsieht. Sie bleibt unverändert, außer Sie füllen die Felder unten aus.",
   "addr_lan_undeclared": "Die Bibliothek gibt nicht an, dass dieses Modell {protocol} unterstützt. Prüfen Sie das Handbuch und ob der Dienst im LAN-Menü des Geräts aktiv ist.",

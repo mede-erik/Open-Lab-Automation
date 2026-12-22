@@ -560,6 +560,8 @@
   "addr_invalid_title": "Adresse non valide",
   "addr_invalid_port": "Port série non valide : saisissez le numéro du port COM (ex. 3 pour COM3) ou le périphérique (ex. /dev/ttyUSB0).",
   "addr_invalid_gpib": "L'adresse GPIB doit être un nombre de 1 à 30.",
+  "addr_invalid_host": "Saisissez l'adresse IP (ex. 192.168.1.100) ou le nom réseau de l'instrument.",
+  "addr_invalid_tcp_port": "Le port doit être un nombre de 1 à 65535. Il figure dans le manuel ou dans le menu LAN de l'instrument.",
   "addr_format_error": "Impossible de composer l'adresse :",
   "addr_not_in_library": "L'adresse {address} utilise une connexion que la bibliothèque ne prévoit pas pour ce modèle. Elle reste telle quelle, sauf si vous remplissez les champs ci-dessous.",
   "addr_lan_undeclared": "La bibliothèque n'indique pas que ce modèle prend en charge {protocol}. Vérifiez le manuel et que le service est actif dans le menu LAN de l'instrument.",

@@ -314,8 +314,8 @@ def is_valid_visa_address(address: str) -> bool:
     
     # Common VISA address patterns
     patterns = [
-        r'^TCPIP\d*::[^:]+::\d+::SOCKET$',  # TCP/IP raw socket
-        r'^TCPIP\d*::[^:]+(::(inst|hislip)\d*(,\d+)?)?::INSTR$',  # VXI-11 / HiSLIP
+        r'^TCPIP\d*::[^:\s]+::\d+::SOCKET$',  # TCP/IP raw socket
+        r'^TCPIP\d*::[^:\s]+(::(inst|hislip)\d*(,\d+)?)?::INSTR$',  # VXI-11 / HiSLIP
         r'^USB\d*::[^:]+::[^:]+::[^:]+(::\d+)?::INSTR$',  # USB-TMC
         r'^GPIB\d*::\d+(::\d+)?::INSTR$',  # GPIB
         r'^ASRL[^:]+::INSTR$',  # Serial
@@ -323,7 +323,7 @@ def is_valid_visa_address(address: str) -> bool:
     ]
     
     for pattern in patterns:
-        if re.match(pattern, address):
+        if re.match(pattern, address, re.IGNORECASE):  # VISA ignores the case
             return True
     
     raise ValidationError(

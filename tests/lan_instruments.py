@@ -87,8 +87,9 @@ class FakeHislipInstrument(_Server):
     """HiSLIP server in synchronized mode. ``chunk``: largest payload of one message, so a long
     answer is split in Data messages closed by a DataEnd."""
 
-    def __init__(self, reply: Reply, chunk: int = 1 << 20):
+    def __init__(self, reply: Reply, chunk: int = 1 << 20, stall: Optional[threading.Event] = None):
         self.chunk = chunk
+        self.stall = stall  # if set, every answer stops in the middle until the event
         self.sub_address = b""
         super().__init__(reply)
 
@@ -121,6 +122,12 @@ class FakeHislipInstrument(_Server):
                 command, message = message, b""
                 self.received.append(command)
                 answer = self.reply(command.rstrip(b"\r\n"))
+                if answer and self.stall is not None:
+                    header = struct.pack(_HEADER, b"HS", 7, 0, parameter, len(answer))
+                    conn.sendall(header + answer[:2])
+                    self.stall.wait(5)
+                    conn.sendall(answer[2:])
+                    continue
                 while answer:
                     part, answer = answer[: self.chunk], answer[self.chunk :]
                     send(6 if answer else 7, 0, parameter, part)
