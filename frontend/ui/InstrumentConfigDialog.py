@@ -960,6 +960,7 @@ class InstrumentConfigDialog(QDialog):
         vbox.addWidget(btns)
 
         # Esegui discovery
+        from ola._visa import list_resources
         resources = []
         idn_cache = {}  # addr -> (idn, iface)
         try:
@@ -968,10 +969,7 @@ class InstrumentConfigDialog(QDialog):
                     rm = pyvisa.ResourceManager('@py')
                 except Exception:
                     rm = pyvisa.ResourceManager()
-                try:
-                    resources = list(rm.list_resources())
-                except Exception:
-                    resources = []
+                resources = list_resources(rm)
                 for addr in resources:
                     idn = ""
                     iface = addr.split("::", 1)[0] if "::" in addr else ""

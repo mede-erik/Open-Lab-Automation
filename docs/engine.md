@@ -19,7 +19,7 @@ Runner                    ola/runner.py                      thread, stop/pause,
 instrument layer          ola/instrument.py, ola/steps.py    steps under one lock per instrument
    v
 transport                 ola/transport.py                   TCP / serial (Rust or Python)
-                          ola/_visa.py                       USB-TMC / GPIB / VXI-11 (pyvisa)
+                          ola/_visa.py                       USB-TMC / GPIB / VXI-11 / HiSLIP (pyvisa)
 ```
 
 A *measurement* never touches a socket or a command string. It asks an **instrument handle** for a

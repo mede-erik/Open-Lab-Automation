@@ -15,7 +15,7 @@ import pytest
 pytest.importorskip("PyQt6")
 
 from PyQt6.QtCore import QSettings  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
 from frontend.core import gpib_settings  # noqa: E402
 from frontend.core.LoadInstruments import LoadInstruments  # noqa: E402
@@ -317,3 +317,95 @@ def test_the_usb_logic_analyzer_address(app, tmp_path):
     assert dialog.get_address() == "USB"  # empty: the first device found
     dialog.fields["serial"].setText("B5ABCD")
     assert dialog.get_address() == "USB::1A86::5537::B5ABCD"
+
+
+# ---------------------------------------------------------------- LAN protocols of a model
+def lan_editor(tmp_path, connections, address=""):
+    series = {
+        "series_id": "S",
+        "models": [{"id": "M", "interface": {"supported_connection_types": connections}}],
+    }
+    path = tmp_path / "lib.json"
+    path.write_text(json.dumps({"power_supplies_series": [series]}), encoding="utf-8")
+    library = LoadInstruments()
+    assert library.load_instruments(str(path))
+    entry = {
+        "instrument_type": "power_supply",
+        "series": "S",
+        "model_id": "M",
+        "visa_address": address,
+    }
+    return AddressEditorDialog(entry, library)
+
+
+HISLIP_MODEL = [
+    {
+        "type": "LXI",
+        "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+        "transports": [
+            {"kind": "vxi11"},
+            {"kind": "hislip"},
+            {"kind": "raw_socket", "port": 8003},
+        ],
+    },
+    {"type": "USB-TMC"},
+]
+
+
+def types_of(dialog):
+    return [dialog.conn_combo.itemText(i) for i in range(dialog.conn_combo.count())]
+
+
+def texts_of(dialog):
+    return " ".join(label.text() for label in dialog.findChildren(QLabel))
+
+
+def test_the_lan_protocols_of_the_library_are_offered(app, tmp_path):
+    dialog = lan_editor(tmp_path, HISLIP_MODEL)
+    assert types_of(dialog) == ["LXI (VXI-11)", "LXI (HiSLIP)", "LXI (Socket)", "USB-TMC"]
+    dialog.conn_combo.setCurrentText("LXI (HiSLIP)")
+    dialog.fields["ip"].setText("10.0.0.5")
+    assert dialog.get_address() == "TCPIP0::10.0.0.5::hislip0::INSTR"
+    assert "⚠️" not in texts_of(dialog)
+    dialog.conn_combo.setCurrentText("LXI (Socket)")
+    dialog.fields["ip"].setText("10.0.0.5")
+    assert dialog.get_address() == "TCPIP0::10.0.0.5::8003::SOCKET"  # the port of the library
+
+
+def test_a_protocol_the_library_does_not_list_is_offered_with_a_warning(app, tmp_path):
+    dialog = lan_editor(tmp_path, [{"type": "LXI"}, {"type": "GPIB"}])
+    assert types_of(dialog) == ["LXI (VXI-11)", "GPIB", "LXI (HiSLIP)", "LXI (Socket)"]
+    assert "HiSLIP" not in texts_of(dialog)
+    dialog.conn_combo.setCurrentText("LXI (HiSLIP)")
+    assert "⚠️" in texts_of(dialog) and "HiSLIP" in texts_of(dialog)
+
+
+def test_an_instrument_with_only_a_raw_socket_gets_a_visa_address(app, tmp_path):
+    connections = [{"type": "LXI raw socket", "address_format_example": "{IP_ADDRESS}"}]
+    dialog = lan_editor(tmp_path, connections)
+    assert types_of(dialog) == ["LXI (Socket)"]
+    dialog.fields["ip"].setText("10.0.0.5")
+    dialog.fields["port"].setText("3000")
+    assert dialog.get_address() == "TCPIP0::10.0.0.5::3000::SOCKET"
+
+
+@pytest.mark.parametrize(
+    "address,kind",
+    [
+        ("TCPIP::10.0.0.5::hislip0,4880::INSTR", "LXI (HiSLIP)"),  # as the scan writes it
+        ("TCPIP::10.0.0.5::INSTR", "LXI (VXI-11)"),
+        ("TCPIP0::10.0.0.5::9000::SOCKET", "LXI (Socket)"),
+    ],
+)
+def test_the_form_of_an_existing_lan_address_is_kept(app, tmp_path, address, kind):
+    dialog = lan_editor(tmp_path, HISLIP_MODEL, address)
+    assert dialog.conn_combo.currentText() == kind
+    assert dialog.get_address() == address
+    dialog.fields["ip"].setText("10.0.0.6")
+    assert dialog.get_address() == address.replace("10.0.0.5", "10.0.0.6")
+
+
+def test_a_foreign_address_survives_the_port_of_the_library(app, tmp_path):
+    dialog = lan_editor(tmp_path, HISLIP_MODEL, "ASRL3::INSTR")
+    dialog.conn_combo.setCurrentText("LXI (Socket)")
+    assert dialog.get_address() == "ASRL3::INSTR"

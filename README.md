@@ -201,7 +201,7 @@ instrument layer  ola/instrument.py                  steps write / query / read 
         |                                            one lock per instrument per call
         v
 transport  ola/transport.py                          TCP raw socket, serial (Rust)
-           ola/_visa.py                              USB-TMC, GPIB, VXI-11 (pyvisa)
+           ola/_visa.py                              USB-TMC, GPIB, VXI-11, HiSLIP (pyvisa)
            ola/prologix.py                           GPIB via Prologix-compatible adapters
 ```
 
@@ -210,6 +210,7 @@ transport  ola/transport.py                          TCP raw socket, serial (Rus
 | `native/` | Rust crate `ola_native` (PyO3): TCP (`TCP_NODELAY`, deadline-bounded buffered reads), serial, IEEE 488.2 blocks, and the capture core of the WeAct USB logic analyzer (`native/src/weact/`: protocol, software trigger, 32 USB transfers in flight with the pure Rust `nusb` crate). The GIL is released during I/O. |
 | `ola/transport.py`, `ola/_pyconn.py` | Entry point; uses `ola_native` if installed, otherwise a pure-Python implementation with identical behaviour (`OLA_TRANSPORT=python` forces it). |
 | `ola/_visa.py` | pyvisa adapter with the same interface. It never leaves a shared pyvisa resource modified. |
+| `ola/lan_address.py` | The VISA addresses of LAN instruments: which protocol an address uses (VXI-11, HiSLIP or raw socket) and which ones a model of the library can use. |
 | `ola/gpib_adapter.py`, `ola/prologix.py`, `ola/gpib_linux.py`, `frontend/ui/GpibAdapterDialog.py` | **GPIB adapters** (*Tools > GPIB adapters*): profiles of the supported adapters (Keysight 82357B / 82357A, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIBn` board, Prologix GPIB-USB / GPIB-ETHERNET, AR488), their configuration, the driver check, the bus scan, IFC / REN and a console. `ola/prologix.py` is the transport for the Prologix-compatible adapters (address `PROLOGIX::<port>::<gpib address>::INSTR`; several instruments share one link). `ola/gpib_linux.py` checks and does the Linux set-up of an adapter driven by linux-gpib (a new Keysight 82357B: linux-gpib, firmware and fxload, udev, `/etc/gpib.conf`, `gpib` group), as administrator through `pkexec`. Guide: [`docs/gpib-adapters.md`](docs/gpib-adapters.md); the checklist to run with a real adapter: [`docs/gpib-testing.md`](docs/gpib-testing.md). |
 | `ola/steps.py`, `ola/instrument.py` | A call is a list of steps (`write`, `query`, `read`, `delay`) run in order; the first failure stops it (`CALL-004` with the step index). `driver` plans (e.g. Analog Discovery via its SDK) are dispatched to a driver object. |
 | `ola/measurement.py`, `ola/runner.py` | `Measurement` base class and the thread runner: `setup`, `run`, and **always** `teardown`; stop, pause/resume, errors with code and traceback. |
@@ -415,6 +416,10 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [ ] on Windows (NI-488.2 and NI-VISA): the adapter and the HP 34970A work in NI MAX and in the NI-488.2 Communicator, and the instrument is seen from the tool (tester's report); the readings in the Remote control tab must be tested again after it was changed to use the system VISA library first
   - [ ] on Linux: not working with the tester's unit, `linux-gpib` 4.3.7 reports `unexpected data: buffer[6]=0x15` and USB timeouts (the adapter works on Windows; it may be a unit that `linux-gpib` does not support)
 - [ ] LAN (LXI), USB-TMC and serial connections from the instrument editor
+- [ ] LAN protocols of an LXI instrument, chosen in the address editor (tried only with simulated instruments)
+  - [ ] HiSLIP (`hislip0`): identification, readings, a binary block, recovery after a timeout
+  - [ ] raw socket (`::<port>::SOCKET`)
+  - [ ] HiSLIP and VXI-11 instruments found by the scan
 - [ ] Serial settings overridden per instrument (baud, parity, stop bits, flow control)
 
 ### Remote control panel

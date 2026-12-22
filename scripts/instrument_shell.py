@@ -192,6 +192,8 @@ class Shell:
                     options.append(
                         (("tcp", tr), f"{itf['type']} raw socket (port {tr.get('port')})")
                     )
+                elif tr.get("kind") == "hislip":
+                    options.append((("hislip", tr), f"{itf['type']} HiSLIP"))
         options.append((("sim", None), "Simulated instrument (no hardware)"))
         if self.simulate:
             options = [o for o in options if o[0][0] == "sim"]
@@ -212,7 +214,10 @@ class Shell:
                     self.ask(f"port [{data.get('port', 5025)}]: ").strip() or data.get("port", 5025)
                 )
                 return tester.open_raw_socket(host, port)
-            address = self.ask("VISA address: ").strip()
+            if kind == "hislip":
+                address = f"TCPIP0::{self.ask('IP address: ').strip()}::hislip0::INSTR"
+            else:
+                address = self.ask("VISA address: ").strip()
             self.address = address
             if address.upper().startswith("ASRL"):
                 self.serial_settings_dialog(model_id)
@@ -221,7 +226,7 @@ class Shell:
             )
         except Exception as exc:
             self.say(f"cannot connect: {type(exc).__name__}: {exc}")
-            if kind == "visa":
+            if kind in ("visa", "hislip"):
                 self.say("\nVISA diagnostics:")
                 self.say(tester.visa_diagnostics())
                 self.say(
