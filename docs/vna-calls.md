@@ -122,7 +122,7 @@ measurement **warns in the log and goes on**, nothing is sent for it:
 The one measurement that depends on it is the **compression test of the amplifier**, which steps the source power: with an
 instrument that has no `set_source_power` the run is refused **before** the question and before anything is sent ("the compression
 test steps the source power of the VNA, and this VNA has no call to set it"). The rest of the amplifier measurement works. At the
-end of the test the power is put back to the one of the sweep.
+end of the test the power is put back to the one of the sweep or, if the file gives none, to the lowest one of the test.
 
 ## The simple calls
 

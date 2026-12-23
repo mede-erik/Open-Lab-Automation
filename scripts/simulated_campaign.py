@@ -1333,6 +1333,7 @@ def amplifier_power(lab):
     if lab.finished(result):
         left = vna.settings["power"]
         lab.expect(left <= before, f"the source was at {before} dBm, it is left at {left} dBm")
+        lab.expect(result.logged("lowest power"), "the log does not say where the source is left")
 
 
 @scenario("amplifier", "an attenuator of 20 dB at the input")
@@ -1465,7 +1466,6 @@ KNOWN = {
     "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3": "#190",
     "bode: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
     "attenuator: a nominal value with no tolerance": "#189",
-    "amplifier: compression with no power in the sweep": "#187",
     "tdr: one fault, far end matched, with a limit": "#188",
     "sparameters: more points than the analyzer takes": "#196",
 }
@@ -1481,6 +1481,7 @@ SOLVED = {
     "efficiency: an output always on and one switched, of the same R&S HMP4040": "#182",
     "efficiency: cooldown of one of the two outputs of a supply": "#182",
     "regulation: only the output of the converter is switched, on the E36312A": "#182",
+    "amplifier: compression with no power in the sweep": "#187",
 }
 
 
