@@ -45,10 +45,11 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from .errors import TransportError, TransportTimeout
-from .prologix import PrologixConnection, adapter_version, make_address
+from .prologix import PrologixConnection, adapter_version, is_network_port, make_address
 
 FAMILY_VISA = "visa"
 FAMILY_PROLOGIX = "prologix"
+FAMILY_VXI11 = "vxi11"
 
 MIN_ADDRESS, MAX_ADDRESS = 0, 30
 DEFAULT_IDN_COMMANDS = ("*IDN?", "ID?")  # ID? : older HP instruments (3478A, 3457A...)
@@ -147,6 +148,13 @@ PROFILES: Dict[str, AdapterProfile] = {
             hint_windows="hint_prologix_serial",
             hint_linux="hint_prologix_serial",
         ),
+        AdapterProfile(
+            "kofen_poe_vxi11",
+            "Kofen PoE Ethernet GPIB (VXI-11.2 mode)",
+            FAMILY_VXI11,
+            hint_windows="hint_kofen_vxi11",
+            hint_linux="hint_kofen_vxi11",
+        ),
     )
 }
 DEFAULT_PROFILE = "keysight_82357b"
@@ -198,6 +206,10 @@ class GpibAdapterConfig:
             bad("the board number must be between 0 and 31")
         if family == FAMILY_PROLOGIX and not str(self.port).strip():
             bad("the serial port or network address of the adapter is empty")
+        if family == FAMILY_VXI11:
+            host = str(self.port).strip()
+            if not host or not is_network_port(host) or "::" in host or " " in host:
+                bad("give the IP address or host name of the adapter (no port, no VISA string)")
         if self.backend not in BACKENDS:
             bad(f"unknown VISA backend '{self.backend}'")
         if not 1 <= int(self.timeout_ms) <= 600000:
@@ -206,6 +218,8 @@ class GpibAdapterConfig:
             bad("the scan timeout must be between 10 ms and 60 s")
         if not MIN_ADDRESS <= self.scan_first <= self.scan_last <= MAX_ADDRESS:
             bad(f"the scan range must be within {MIN_ADDRESS}-{MAX_ADDRESS}, first <= last")
+        if family == FAMILY_VXI11 and self.scan_first < 1:
+            bad("the scan range starts at 1: address 0 is the gateway itself")
         if not [c for c in self.idn_commands if str(c).strip()]:
             bad("at least one identification command is needed")
         return self
@@ -216,6 +230,14 @@ class GpibAdapterConfig:
             raise GpibError(f"[GPIB-006] invalid configuration: GPIB address {pad} not in 0-30")
         if self.family == FAMILY_PROLOGIX:
             return make_address(self.port.strip(), int(pad), sad)
+        if self.family == FAMILY_VXI11:
+            if sad is not None:
+                raise GpibError(
+                    "[GPIB-006] invalid configuration: a VXI-11 gateway has no secondary addresses"
+                )
+            if not 1 <= int(pad) <= MAX_ADDRESS:  # 0 is the gateway itself
+                raise GpibError(f"[GPIB-006] invalid configuration: GPIB address {pad} not in 1-30")
+            return f"TCPIP0::{self.port.strip()}::gpib,{int(pad)}::INSTR"
         tail = f"::{sad}" if sad is not None else ""
         return f"GPIB{self.board}::{int(pad)}{tail}::INSTR"
 
@@ -311,6 +333,10 @@ MESSAGES: Dict[str, str] = {
     "diag_port_missing": "Serial port {port} not found (ports present: {ports})",
     "diag_prologix_ok": "Adapter on {port} answers: {version}",
     "diag_prologix_failed": "[GPIB-001] no Prologix-compatible adapter answers on {port}: {error}",
+    "diag_vxi11_ok": "Gateway {host} answers: {idn}",
+    "diag_vxi11_failed": "[GPIB-001] no VXI-11 gateway answers on {host}: {error}",
+    "diag_vxi11_limits": "Gateway limits: about 4 instruments open at once (6 at most), reads end "
+    "on EOI only (the terminator is ignored), no secondary addresses; use one program at a time",
     "hint_windows_keysight": "Windows: install the Keysight IO Libraries Suite, plug the adapter "
     "in and check in Keysight Connection Expert which interface it is (GPIB0, GPIB1...). With "
     "NI-VISA installed too, enable 'VISA coexistence' or set the IVI backend.",
@@ -327,6 +353,9 @@ MESSAGES: Dict[str, str] = {
     "gpib_config) and use the pyvisa-py backend (@py) with gpib-ctypes.",
     "hint_prologix_serial": "The adapter appears as a serial port (COMx on Windows, /dev/ttyUSBx "
     "or /dev/ttyACMx on Linux). On Linux add your user to the 'dialout' group.",
+    "hint_kofen_vxi11": "Network address of the adapter (DHCP by default, LED blue while waiting). "
+    "Instruments are TCPIP0::<address>::gpib,<N>::INSTR; a VISA library with VXI-11 is needed "
+    "(pyvisa-py is enough). Do not use the adapter's web page while a measurement runs.",
     "hint_prologix_ethernet": "Set the IP address of the adapter (Prologix NetFinder); the tool "
     "connects to TCP port 1234.",
 }
@@ -455,6 +484,8 @@ def check_environment(
 
     if prof.family == FAMILY_VISA:
         items += _check_visa(config, rm_factory, platform, path_exists, find_spec)
+    elif prof.family == FAMILY_VXI11:
+        items += _check_vxi11(config, rm_factory)
     else:
         items += _check_prologix(
             config, serial_ports or list_serial_ports, find_spec, prologix_opener
@@ -515,6 +546,32 @@ def _check_visa(config, rm_factory, platform, path_exists, find_spec) -> List[Di
             )
     if not found_anywhere:
         items.append(DiagItem("error", "diag_board_not_found", {"board": config.board}))
+    return items
+
+
+def _check_vxi11(config, rm_factory) -> List[DiagItem]:
+    """Open the gateway itself (``TCPIP0::<host>::INSTR``) and ask it who it is."""
+    try:
+        import pyvisa
+    except ImportError:
+        return [DiagItem("error", "diag_no_pyvisa")]
+    host = config.port.strip()
+    items = [DiagItem("ok", "diag_pyvisa_ok", {"version": getattr(pyvisa, "__version__", "?")})]
+    resource = None
+    try:
+        resource = rm_factory(config.backend).open_resource(f"TCPIP0::{host}::INSTR")
+        resource.timeout = max(config.timeout_ms, 1000)
+        idn = str(resource.query("*IDN?")).strip()
+        items.append(DiagItem("ok", "diag_vxi11_ok", {"host": host, "idn": idn}))
+        items.append(DiagItem("info", "diag_vxi11_limits"))
+    except Exception as exc:  # VisaIOError, no VXI-11 library, timeout...
+        items.append(DiagItem("error", "diag_vxi11_failed", {"host": host, "error": str(exc)}))
+    finally:
+        if resource is not None:
+            try:
+                resource.close()
+            except Exception:  # already closed
+                pass
     return items
 
 
@@ -689,13 +746,15 @@ def scan_bus(
         listed = [a for a in _listed_addresses(config, rm_factory) if a in candidates]
         if listed:
             candidates = listed
-    else:  # keep the adapter link open for the whole scan (it is set up only once)
+    elif config.family == FAMILY_PROLOGIX:  # keep the link open for the whole scan (set up once)
         try:
             keeper = open_device(
                 config, candidates[0], config.scan_timeout_ms, rm_factory, prologix_opener
             )
         except TransportError as exc:
             raise GpibError(f"[GPIB-001] adapter not found: {config.port}: {exc}") from exc
+    elif config.family == FAMILY_VXI11:  # the gateway must answer; a silent address is just empty
+        _with_gateway(config, rm_factory, lambda r: None)
     devices: List[BusDevice] = []
     try:
         for done, pad in enumerate(candidates):
@@ -705,6 +764,8 @@ def scan_bus(
             try:
                 conn = open_device(config, pad, config.scan_timeout_ms, rm_factory, prologix_opener)
             except TransportError as exc:
+                if config.family == FAMILY_VXI11:
+                    continue  # the gateway refuses a link to an address with no instrument
                 raise GpibError(f"[GPIB-001] adapter not found: {config.name}: {exc}") from exc
             try:
                 idn, command = identify(conn, commands, config.scan_timeout_ms)
@@ -738,6 +799,21 @@ def _with_interface(config, rm_factory, action: Callable[[Any], None]) -> None:
                 pass
 
 
+def _with_gateway(config, rm_factory, action: Callable[[Any], None]) -> None:
+    resource = None
+    try:
+        resource = rm_factory(config.backend).open_resource(f"TCPIP0::{config.port.strip()}::INSTR")
+        action(resource)
+    except Exception as exc:  # VisaIOError, gateway not answering...
+        raise GpibError(f"[GPIB-001] gateway {config.port} not usable: {exc}") from exc
+    finally:
+        if resource is not None:
+            try:
+                resource.close()
+            except Exception:  # already closed
+                pass
+
+
 def interface_clear(config: GpibAdapterConfig, rm_factory=_resource_manager, prologix_opener=None):
     """Send IFC (Interface Clear) on the bus: every instrument stops talking and listening."""
     if config.family == FAMILY_PROLOGIX:
@@ -749,6 +825,9 @@ def interface_clear(config: GpibAdapterConfig, rm_factory=_resource_manager, pro
             conn.interface_clear()
         finally:
             conn.close()
+        return
+    if config.family == FAMILY_VXI11:
+        _with_gateway(config, rm_factory, lambda r: r.clear())  # clears the gateway: bus idle
         return
     _with_interface(config, rm_factory, lambda r: r.send_ifc())
 
@@ -780,6 +859,7 @@ __all__ = [
     "DiagItem",
     "FAMILY_PROLOGIX",
     "FAMILY_VISA",
+    "FAMILY_VXI11",
     "GpibAdapterConfig",
     "GpibError",
     "MESSAGES",

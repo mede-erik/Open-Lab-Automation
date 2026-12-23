@@ -137,7 +137,7 @@ def test_default_config_is_a_keysight_82357b_on_gpib0():
 
 def test_every_family_has_profiles():
     families = {p.family for p in ga.PROFILES.values()}
-    assert families == {ga.FAMILY_VISA, ga.FAMILY_PROLOGIX}
+    assert families == {ga.FAMILY_VISA, ga.FAMILY_PROLOGIX, ga.FAMILY_VXI11}
     assert {"keysight_82357b", "ni_gpib_usb_hs", "prologix_usb", "ar488"} <= set(ga.PROFILES)
     for p in ga.PROFILES.values():
         assert p.hint_windows in ga.MESSAGES and p.hint_linux in ga.MESSAGES
@@ -438,3 +438,153 @@ def test_every_message_is_translated(lang):
     placeholder = re.compile(r"\{(\w+)\}")
     for key, text in ga.MESSAGES.items():
         assert set(placeholder.findall(catalog[key])) == set(placeholder.findall(text)), key
+
+
+# ----- Kofen PoE Ethernet adapter, VXI-11.2 mode --------------------------------------------------
+class FakeGateway:
+    """A VXI-11 gateway: ``TCPIP0::<host>::INSTR`` is the gateway itself, ``gpib,N`` an instrument
+    (opening an address with no instrument fails, as the real one does)."""
+
+    def __init__(self, devices, host="192.168.7.105", idn="Kofen,GPIB gateway,0,2.5"):
+        self.devices, self.host, self.idn = dict(devices), host, idn
+        self.visalib = "Visa Library at py"
+        self.opened, self.cleared = [], 0
+
+    def list_resources(self, query="?*::INSTR"):
+        return ()
+
+    def open_resource(self, name):
+        m = re.match(rf"TCPIP0::{re.escape(self.host)}::(?:gpib,(\d+)|)(?:::)?INSTR$", name, re.I)
+        if not m:
+            raise ValueError(f"VI_ERROR_RSRC_NFOUND: {name}")
+        if m.group(1) is None:
+            return GatewayResource(self, None, name)
+        addr = int(m.group(1))
+        if addr not in self.devices:
+            raise OSError(f"VI_ERROR_RSRC_NFOUND: no instrument at {addr}")
+        self.opened.append(name)
+        return GatewayResource(self, addr, name)
+
+
+class GatewayResource:
+    def __init__(self, gateway, addr, name):
+        self.gw, self.addr, self.name = gateway, addr, name
+        self.timeout = 1000
+        self.read_termination = None
+        self.write_termination = None
+        self._out = b""
+        self.closed = False
+
+    def query(self, cmd):
+        if self.addr is None:
+            return self.gw.idn if cmd == "*IDN?" else ""
+        raise AssertionError("not used")
+
+    def clear(self):
+        self.gw.cleared += 1
+
+    def write_raw(self, data):
+        reply = self.gw.devices.get(self.addr)
+        answer = reply(bytes(data).rstrip(b"\n")) if reply else None
+        if answer:
+            self._out += answer
+
+    def read_raw(self):
+        if not self._out:
+            raise TransportTimeout("[TRN-003] timeout waiting for the instrument")
+        data, self._out = self._out, b""
+        return data
+
+    def close(self):
+        self.closed = True
+
+
+def gateway_rm(gw):
+    return lambda backend="": gw
+
+
+def gateway_cfg(**kw):
+    values = dict(name="K", profile="kofen_poe_vxi11", port="192.168.7.105")
+    values.update(kw)
+    return fast(**values)
+
+
+def test_vxi11_address_and_validation():
+    cfg = gateway_cfg().validate()
+    assert cfg.family == ga.FAMILY_VXI11
+    assert cfg.address(7) == "TCPIP0::192.168.7.105::gpib,7::INSTR"
+    with pytest.raises(GpibError, match="secondary"):
+        cfg.address(7, 1)
+    with pytest.raises(GpibError, match="1-30"):
+        cfg.address(0)  # 0 is the gateway itself
+    for bad in ({"port": ""}, {"port": "COM5"}, {"port": "TCPIP0::1.2.3.4::INSTR"}):
+        with pytest.raises(GpibError, match="GPIB-006"):
+            gateway_cfg(**bad).validate()
+    with pytest.raises(GpibError, match="GPIB-006"):
+        gateway_cfg(scan_first=0).validate()
+    assert not ga.supports_ren(cfg)
+    with pytest.raises(GpibError, match="GPIB-007"):
+        ga.remote_enable(cfg, True)
+
+
+def test_vxi11_scan_skips_addresses_without_instrument():
+    gw = FakeGateway(
+        {3: answers({"*IDN?": "HP,34401A,0,1"}), 9: answers({"*IDN?": "KEITHLEY,2000,1,A"})}
+    )
+    found = ga.scan_bus(gateway_cfg(scan_last=12), rm_factory=gateway_rm(gw))
+    assert [(d.address, d.resource, d.idn) for d in found] == [
+        (3, "TCPIP0::192.168.7.105::gpib,3::INSTR", "HP,34401A,0,1"),
+        (9, "TCPIP0::192.168.7.105::gpib,9::INSTR", "KEITHLEY,2000,1,A"),
+    ]
+
+
+def test_vxi11_scan_with_unreachable_gateway_is_an_error():
+    gw = FakeGateway({}, host="10.9.9.9")  # it answers only on its own address
+    with pytest.raises(GpibError, match="GPIB-001"):
+        ga.scan_bus(gateway_cfg(), rm_factory=gateway_rm(gw))
+
+
+def test_vxi11_check_and_interface_clear():
+    gw = FakeGateway({})
+    items = ga.check_environment(
+        gateway_cfg(), rm_factory=gateway_rm(gw), usb_devices=lambda: [], platform="linux"
+    )
+    assert "diag_vxi11_ok" in keys(items) and "diag_vxi11_limits" in keys(items)
+    assert "Kofen" in next(i for i in items if i.key == "diag_vxi11_ok").text
+    assert items[-1].key == "hint_kofen_vxi11"
+    ga.interface_clear(gateway_cfg(), rm_factory=gateway_rm(gw))
+    assert gw.cleared == 1
+    down = FakeGateway({}, host="10.9.9.9")
+    items = ga.check_environment(
+        gateway_cfg(), rm_factory=gateway_rm(down), usb_devices=lambda: [], platform="linux"
+    )
+    assert "diag_vxi11_failed" in keys(items)
+    with pytest.raises(GpibError, match="GPIB-001"):
+        ga.interface_clear(gateway_cfg(), rm_factory=gateway_rm(down))
+
+
+def test_vxi11_instruments_behind_one_gateway_share_a_lock_and_are_counted(caplog):
+    from ola import _visa
+
+    gw = FakeGateway({n: answers({"*IDN?": f"X,{n},0,1"}) for n in range(1, 7)})
+    cfg = gateway_cfg()
+    conns = [ga.open_device(cfg, n, rm_factory=gateway_rm(gw)) for n in range(1, 7)]
+    try:
+        assert len({id(c._lock) for c in conns}) == 1  # one bus, one lock
+        assert _visa.gateway_connections("192.168.7.105") == 6
+        assert conns[0].query("*IDN?") == "X,1,0,1"
+        assert any("6 connections" in r.message for r in caplog.records)
+    finally:
+        for c in conns:
+            c.close()
+            c.close()  # closing twice counts once
+    assert _visa.gateway_connections("192.168.7.105") == 0
+
+
+def test_gateway_host_only_for_gpib_resources():
+    from ola._visa import gateway_host
+
+    assert gateway_host("TCPIP0::192.168.7.105::gpib,2::INSTR") == "192.168.7.105"
+    assert gateway_host("visa://TCPIP::Kofen.LAN::hpib7,12::INSTR") == "kofen.lan"
+    for other in ("TCPIP0::10.0.0.1::inst0::INSTR", "GPIB0::7::INSTR", "TCPIP0::10.0.0.1::INSTR"):
+        assert gateway_host(other) is None
