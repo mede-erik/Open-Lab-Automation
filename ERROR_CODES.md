@@ -2229,7 +2229,7 @@ Errors of the *Measurements* tab: the measurement files, their runs and results.
 
 **Log Example**:
 ```
-[15:11:00] ERROR-MEAS-011-point 4 (iout = 0.5, vin = 12): efficiency 104.3 % >= 100 %, which is impossible
+[15:11:00] ERROR-MEAS-011-point 4 (iout = 0.5, vin = 12): efficiency 104.3 % >= 100 % (readings: DAQ1, iin@daq (channel 102) = 0.2397; ...)
 ```
 
 ---

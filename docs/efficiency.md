@@ -232,7 +232,7 @@ or a range that is too low. The measurement stops at that point and **asks**, wi
 
 | Button | What happens |
 |---|---|
-| **Measure the point again** | every parameter is set again, the measurement waits `settle_s` and takes the readings again. If the efficiency is still 100 % or more it asks again, with the values found so far: values that change are a disturbance, always the same one is a connection, a scale or a range |
+| **Measure again** | every parameter is set again, the measurement waits `settle_s` and takes the readings again. If the efficiency is still 100 % or more it asks again, with the values found so far: values that change are a disturbance, always the same one is a connection, a scale or a range |
 | **Skip the point** | the point is **saved with all its values** and marked as an error; the measurement goes on with the next one |
 | **Abort** | the point is saved in the same way, the outputs are switched off and the measurement ends (state *stopped*) |
 

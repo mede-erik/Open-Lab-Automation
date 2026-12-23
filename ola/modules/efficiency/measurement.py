@@ -214,19 +214,14 @@ class Efficiency(Measurement):
                 readings[name] = f"{value:.4g}"
         errors = "; ".join(wrong.text for wrong in impossible)
         listed = "; ".join(f"{name} = {value}" for name, value in readings.items())
-        ctx.log(
-            f"{CODE} {point}: {errors}, which is impossible: one of these readings is wrong: "
-            f"{listed}. Check the connections, the scale (the shunt) and the range",
-            "error",
-        )
+        ctx.log(f"{CODE} {point}: {errors} (readings: {listed})", "error")
         data = {
             "kind": "efficiency", "point": index + 1, "found": list(found), "readings": readings,
             "text_key": "run_q_efficiency" if where else "run_q_efficiency_one",
             "text_args": {"point": index + 1, "where": where, "value": found[-1]},
         }  # fmt: skip
         choice = ctx.ask(
-            f"{point}: {errors}, which is impossible. Measure the point again, skip it (it is "
-            "saved as a point in error) or stop?",
+            f"{point}: {errors}",
             ["remeasure", "skip_point", "abort"],
             default="skip_point",  # also with nobody to answer: the point is saved, and marked
             data=data,

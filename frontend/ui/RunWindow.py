@@ -307,11 +307,10 @@ class QuestionDialog(QDialog):
                 description=str(data.get("formula") or data.get("description", "")),
             )
         if kind == QUESTION_EFFICIENCY:
-            rows = [
+            lines = [
                 f"{html.escape(name)} = <b>{html.escape(value)}</b>"
                 for name, value in (data.get("readings") or {}).items()
             ]
-            lines = [t("run_q_efficiency_readings"), *rows]
             found = data.get("found") or []
             if len(found) > 1:  # it was measured again: do the values change?
                 values = html.escape("; ".join(found))
