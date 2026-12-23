@@ -47,15 +47,21 @@ def channel_calls(
     return [(name, args)]
 
 
-def call_on_channel(handle: Any, name: str, channel: Optional[int] = None, **args: Any) -> Any:
-    """``handle.call(name, **args)`` on ``channel`` (see ``channel_calls``); None: the call as it
-    is. A handle that cannot tell the arguments of a call (a manual instrument) gets the plain
-    call."""
+def calls_on_channel(
+    handle: Any, name: str, channel: Optional[int], args: Mapping[str, Any]
+) -> List[Call]:
+    """``channel_calls`` for the model of ``handle``. A handle that cannot tell the arguments of a
+    call (a manual instrument) gets the plain call."""
     known = getattr(handle, "call_arguments", None)
     if not callable(known):
-        return handle.call(name, **args)
+        return [(name, dict(args))]
+    return channel_calls(name, args, channel, known(name), handle.supports(SELECT))
+
+
+def call_on_channel(handle: Any, name: str, channel: Optional[int] = None, **args: Any) -> Any:
+    """``handle.call(name, **args)`` on ``channel`` (see ``channel_calls``); None: the call as it
+    is."""
     result = None
-    calls = channel_calls(name, args, channel, known(name), handle.supports(SELECT))
-    for call, call_args in calls:
+    for call, call_args in calls_on_channel(handle, name, channel, args):
         result = handle.call(call, **call_args)
     return result

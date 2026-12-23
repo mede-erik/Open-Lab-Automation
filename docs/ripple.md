@@ -78,6 +78,9 @@ The logical calls of the oscilloscope category ([`Instruments_LIB/COMMAND_NAMES.
 `set_channel_offset`, `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, the trigger calls,
 `run_acquisition`, and the transfer of the whole memory (`handle.read_waveform_full`, which stops the acquisition and
 reads it in blocks). A test plans every one of them for the Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
+All of them, and those of the load, are **checked before the question** for the model that is bound: a call it does not have or a
+value it does not take refuses the run, naming the field. The Rigol and the Tektronix models are refused for now: their entry in
+the library has no `read_waveform` yet.
 `ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, used by the tests; the figures
 the module finds are checked against what the simulation contains. The spectrum is computed by [`ola/spectrum.py`](../ola/spectrum.py).
 

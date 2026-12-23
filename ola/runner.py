@@ -15,9 +15,11 @@
 Listeners are called in the runner thread; an exception in a listener is logged as a warning and
 never stops the measurement. A GUI listener must hand events over to its own thread.
 
-Before ``setup`` the runner calls ``prepare_run(ctx)`` of every handle that has it (a datalogger
-with settings for its channels, ``ola.channel_setup``): it may ask the operator, for example to
-short the terminals of a channel to zero it.
+First the runner checks the calls the measurement is going to make (``planned_calls``,
+``ola.preflight``): a call or a value that an instrument does not have refuses the run before
+anything is asked or sent. Then, before ``setup``, it calls ``prepare_run(ctx)`` of every handle
+that has it (a datalogger with settings for its channels, ``ola.channel_setup``): it may ask the
+operator, for example to short the terminals of a channel to zero it.
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ from .measurement import (
     Role,
     Stopped,
 )
+from .preflight import check_calls
 
 
 class RunFileError(Exception):
@@ -350,6 +353,8 @@ class Runner:
         outcome = RunState.FINISHED
         try:
             ctx.checkpoint()
+            with _bench.span("phase", "check calls"):
+                check_calls(self.measurement.planned_calls(ctx))
             self._prepare_instruments(ctx)
             with _bench.span("phase", "setup"):
                 self.measurement.setup(ctx)

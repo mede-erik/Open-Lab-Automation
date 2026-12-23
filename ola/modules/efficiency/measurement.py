@@ -70,6 +70,7 @@ from ola.resistors import Open, describe, formula as load_formula, schematic
 from ola.scope_capture import ScopeCapture
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
 from ola.overload import OverloadWatch, mean, reading_name
+from ola.preflight import PlannedCall, planned_on_channel
 from ola.sweep import iter_points
 
 
@@ -82,6 +83,50 @@ class Efficiency(Measurement):
         """Parameter problems that stop the measurement from starting, as text."""
         problems = validate_params(self.params, allow_load=self.allow_load)
         return [str(p) for p in problems if p.severity == "error"]
+
+    def planned_calls(self, ctx: MeasurementContext):
+        """Every value of every parameter, the readings, the outputs, the relays of the loads and
+        the calls at the start and at the end (of the instruments that are bound: ``setup`` says
+        which are not)."""
+        spec = parse_params(self.params, allow_load=self.allow_load)
+        handles = {h.name: h for h in ctx.instruments("instruments")}
+        calls = []
+
+        def add(call, where):  # a call of the file (a CallSpec)
+            if call is not None and call.instrument in handles:
+                handle = handles[call.instrument]
+                calls.extend(
+                    planned_on_channel(handle, call.call, call.channel, where, **call.args)
+                )
+
+        for var in spec.variables.values():
+            where = f"variables.{var.name}"
+            if var.set is not None and var.set.instrument in handles:
+                s = var.set
+                for value in var.axis or [var.value]:
+                    args = {**s.args, s.value_arg: value}
+                    calls.append(PlannedCall(handles[s.instrument], s.call, args, f"{where}.set"))
+            for label, r in var.reads.items():
+                if r.instrument in handles:
+                    path = f"{where}.reads.{label}"
+                    calls.append(PlannedCall(handles[r.instrument], r.call, dict(r.args), path))
+            if var.output is not None:
+                add(var.output.state, f"{where}.output.state")
+                add(var.output.on, f"{where}.output.on")
+                if var.output.mode != "always_on":
+                    add(var.output.off, f"{where}.output.off")
+            if var.load is not None and var.load.mode == "mux":
+                relays = handles.get(var.load.instrument)
+                channels = [c for c in (load.channels() for load in var.load.loads) if c]
+                for name in ("close_channel", "open_channels") if relays is not None else ():
+                    for numbers in channels:
+                        args = {"channels": ",".join(numbers)}
+                        calls.append(PlannedCall(relays, name, args, f"{where}.load"))
+        for call in spec.startup:
+            add(call, "startup")
+        for call in spec.shutdown:
+            add(call, "shutdown")
+        return calls
 
     def setup(self, ctx: MeasurementContext) -> None:
         """Parse the parameters and find the instrument of every call, before touching anything."""

@@ -102,6 +102,7 @@ file: `power_supply`, `electronic_load`, `multimeter`, `datalogger`, `oscillosco
 | `ctx.instrument(role)` | the one instrument bound to the role (`MeasurementError` if not exactly one) |
 | `ctx.instruments(role)` | all instruments of the role (empty list for an unbound optional role) |
 | `handle.call(name, **args)` | run a logical call, get its logical result |
+| `handle.check_call(name, **args)` | raise the error the call would raise because the model does not have it or does not take a value; nothing is sent |
 | `ctx.emit_point({...}, table="points")` | one row of scalar results; `table` names another table (for example `"samples"`) |
 | `ctx.ask(text, choices, default, data)` | stop and ask the user (retry / abort / skip...); returns the chosen option |
 | `ctx.emit_trace(name, x, y, kind="real"\|"complex", **meta)` | a waveform, spectrum, Bode curve... |
@@ -184,6 +185,12 @@ conditions to show a part only when the parameters ask for it, and `{path|defaul
 * **`teardown` must be safe to run at any point**, even if `setup` never finished: it can run after an
   error in the first call. Do not assume the outputs are on.
 * **`validate()` has no I/O**: it only checks the parameters. If it returns problems, nothing is sent to any instrument.
+* **Say which calls you are going to make** if the measurement asks the operator something or switches an output on:
+  `planned_calls(ctx)` returns a list of `PlannedCall(handle, call, args, where)` (`ola.preflight`), with every value of the
+  sweep and the field of the file that asks for it. Before the first question the runner has each one planned for the model
+  that is bound: a call or a value it does not have refuses the run (*"SCOPE1 (OSC_Siglent_SDS824X_HD), scope.memory_depth:
+  value 20000 ... is not handled"*). No I/O here. What is not listed is found only when the call is made, with the supply
+  already on.
 * **No windows, no files, no sockets** in a module: results go through `ctx`, the framework stores them.
 * A raised exception fails the run (state `failed`, with the traceback); the data already emitted is kept.
 
@@ -209,7 +216,7 @@ program asks the user first. Finding modules (`discover()`) never runs any code.
 ## Checklist for a new module
 
 1. Folder with `module.json` and the entry file; unique `id` and `extension`.
-2. `validate()` for every parameter; `teardown()` that leaves the instruments safe.
+2. `validate()` for every parameter; `planned_calls()` for the calls; `teardown()` that leaves the instruments safe.
 3. `ctx.checkpoint()` / `ctx.sleep()` in the loops.
 4. A test with a fake handle (see `tests/test_time_log.py`): normal run, a failing read, and a stop.
 5. Add it to the README table if it is built in (`ola/modules/<id>/`).

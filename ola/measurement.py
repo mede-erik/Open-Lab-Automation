@@ -22,7 +22,18 @@ import time
 from dataclasses import dataclass, field
 
 from . import bench
-from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    Protocol,
+    Sequence,
+    Tuple,
+)
 
 API_VERSION = 1
 
@@ -222,8 +233,8 @@ class MeasurementContext:
 class Measurement:
     """Base class of every measurement module.
 
-    The runner calls ``validate`` (before starting), then ``setup``, ``run`` and, always,
-    ``teardown``. ``params`` is the content of the measurement file."""
+    The runner calls ``validate`` (before starting), ``planned_calls``, then ``setup``, ``run`` and,
+    always, ``teardown``. ``params`` is the content of the measurement file."""
 
     roles: Sequence[Role] = ()
     info: Any = None  # ModuleInfo, set by the registry
@@ -234,6 +245,13 @@ class Measurement:
     def validate(self) -> List[str]:
         """Parameter problems as human-readable strings (empty list = OK). No I/O."""
         return []
+
+    def planned_calls(self, ctx: MeasurementContext) -> Iterable[Any]:
+        """The calls the run is going to make with these parameters (``ola.preflight.PlannedCall``),
+        teardown included: the runner refuses the run if an instrument does not have one or does not
+        take its values, before anything is asked or sent. No I/O. Optional: what is not listed is
+        found only when the call is made."""
+        return ()
 
     def setup(self, ctx: MeasurementContext) -> None:
         """Bring the instruments to the initial state."""

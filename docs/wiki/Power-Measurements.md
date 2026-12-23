@@ -37,6 +37,10 @@ for every point of the sweep:
 end:      switch the outputs off (except the always-on ones)
 ```
 
+Before the start every call of the file is checked, with every value of the sweep, for the model of its instrument: a call the
+model does not have or a value it does not take refuses the run, with the field of the file (`variables.vout.reads.daq`), before
+anything is asked or switched on.
+
 What happens to the outputs is **your choice, parameter by parameter** (see "Outputs" below).
 
 ### The file
@@ -675,6 +679,8 @@ HP 3478A does not have this call yet. One datalogger can read the output and the
 * The load is set to constant current and to **0 A before the supply is switched on**.
 * `safety` refuses a test above `max_vin_v` or `max_load_a` **before** anything is switched on.
 * A test that draws current without an electronic load bound to the role `load` is refused before anything is switched on.
+* A call that one of the instruments does not have, or a value it does not take (any voltage or current of the test, the arguments
+  of a reading), refuses the run **before the question**, with the instrument, its model and the field of the file.
 * At the end, **also after an error or a stop**, the load goes back to 0 A and is switched off, then the supply is
   switched off. If one of them cannot be switched off the log says so and the other is still switched off.
 
@@ -793,6 +799,9 @@ The logical calls of the oscilloscope category ([`Instruments_LIB/COMMAND_NAMES.
 `set_channel_offset`, `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, the trigger calls,
 `run_acquisition`, and the transfer of the whole memory (`handle.read_waveform_full`, which stops the acquisition and
 reads it in blocks). A test plans every one of them for the Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
+All of them, and those of the load, are **checked before the question** for the model that is bound: a call it does not have or a
+value it does not take refuses the run, naming the field. The Rigol and the Tektronix models are refused for now: their entry in
+the library has no `read_waveform` yet.
 `ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, used by the tests; the figures
 the module finds are checked against what the simulation contains. The spectrum is computed by [`ola/spectrum.py`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/ola/spectrum.py).
 

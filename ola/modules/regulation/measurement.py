@@ -57,6 +57,7 @@ from ola.golden import check_golden_param, finish, recording
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
 from ola.overload import OverloadWatch, mean, reading_name
+from ola.preflight import PlannedCall, planned_on_channel
 from ola.run_view import format_si
 from ola.sweep import SweepError, axis_values
 from ola.vna_common import check_asset, is_number
@@ -330,6 +331,32 @@ class Regulation(Measurement):
         """The errors as readable sentences."""
         return [str(p) for p in self.check() if p.severity == "error"]
 
+    def planned_calls(self, ctx: MeasurementContext) -> List[PlannedCall]:
+        """Every input voltage, every load current, the readings and the switches."""
+        p = self.params
+        supply, meter = ctx.instrument("supply"), ctx.instrument("meter")
+        loads = ctx.instruments("load")
+        channel = {"channel_number": p["supply_channel"]} if p.get("supply_channel") else {}
+        calls: List[PlannedCall] = []
+        for point in build_points(p):
+            where = f"{point['test']}_test"
+            args = {"value": float(point["vin"]), **channel}
+            calls.append(PlannedCall(supply, "set_voltage", args, f"{where}.vin_v"))
+            if loads:
+                args = {"value": float(point["i"])}
+                calls.append(PlannedCall(loads[0], "set_current_level", args, where))
+        for name in ("output_on", "output_off"):
+            calls += planned_on_channel(supply, name, p.get("supply_channel"), "supply_channel")
+        if loads:
+            calls.append(PlannedCall(loads[0], "set_mode", {"mode": "CC"}))
+            calls.append(PlannedCall(loads[0], "set_current_level", {"value": 0.0}))
+            calls += [PlannedCall(loads[0], "load_on"), PlannedCall(loads[0], "load_off")]
+        for field in ("output_reading", "input_reading"):
+            if p.get(field):
+                handle, call, args = self._reading_call(p[field], supply, meter)
+                calls.append(PlannedCall(handle, call, args, field))
+        return calls
+
     def setup(self, ctx: MeasurementContext) -> None:
         """Nothing is switched on before the question."""
         self._supply_on = False
@@ -389,8 +416,9 @@ class Regulation(Measurement):
         """The load back to 0 A and off, then the supply off: always, whatever happened."""
         off = (("set_current_level", {"value": 0.0}), ("load_off", {}))
         for what, active, channel, steps in (
-            ("load", self._load_on, None, off),
-            ("supply", self._supply_on, self.params.get("supply_channel"), (("output_off", {}),)),
+            ("load", getattr(self, "_load_on", False), None, off),
+            ("supply", getattr(self, "_supply_on", False), self.params.get("supply_channel"),
+             (("output_off", {}),)),
         ):
             if not active:
                 continue
@@ -416,15 +444,21 @@ class Regulation(Measurement):
                    data={"text_key": key}) == "abort":
             raise Stopped()
 
-    def _reading(self, name, spec, supply, meter) -> Optional[float]:
-        """One reading, or ``None`` if the instrument is in overload (``name`` is for the log)."""
+    @staticmethod
+    def _reading_call(spec, supply, meter) -> Tuple[Any, str, Dict[str, Any]]:
+        """The instrument, the call and the arguments of a reading of the file."""
         role = spec.get("role", "meter")
         handle = supply if role == "supply" else meter
         call = spec.get("call", "read_voltage" if role == "supply" else DEFAULT_CALL)
-        value = handle.call(call, **(spec.get("args") or {}))
+        return handle, call, dict(spec.get("args") or {})
+
+    def _reading(self, name, spec, supply, meter) -> Optional[float]:
+        """One reading, or ``None`` if the instrument is in overload (``name`` is for the log)."""
+        handle, call, args = self._reading_call(spec, supply, meter)
+        value = handle.call(call, **args)
         if not is_number(value):
             raise MeasurementError(f"{call} did not return a number: {value!r}")
-        value = self._watch.value(value, handle.name, reading_name(name, spec.get("args")))
+        value = self._watch.value(value, handle.name, reading_name(name, args))
         if value is None:
             return None
         return float(value) * float(spec.get("scale", 1.0)) + float(spec.get("offset", 0.0))

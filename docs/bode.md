@@ -115,6 +115,10 @@ looked into.
 (`read_waveform_full`). The second channel is read with `stop=False`, from the same acquisition. A test plans these calls for the
 Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
 
+The calls of both instruments are **checked before the question** and before the generator is set, at every frequency of the
+sweep: a call the model does not have or a value it does not take refuses the run, naming the field. The Rigol and the Tektronix
+models are refused for now: their entry in the library has no `read_waveform` yet.
+
 **The function generator** is a category that the library does not have yet. The measurement asks, for the role `generator`
 (category `function_generator`):
 

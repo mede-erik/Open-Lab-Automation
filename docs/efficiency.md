@@ -21,6 +21,10 @@ for every point of the sweep:
 end:      switch the outputs off (except the always-on ones)
 ```
 
+Before the start every call of the file is checked, with every value of the sweep, for the model of its instrument: a call the
+model does not have or a value it does not take refuses the run, with the field of the file (`variables.vout.reads.daq`), before
+anything is asked or switched on.
+
 What happens to the outputs is **your choice, parameter by parameter** (see "Outputs" below).
 
 ## The file

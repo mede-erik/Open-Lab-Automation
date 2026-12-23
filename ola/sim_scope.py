@@ -77,10 +77,11 @@ class SimScope:
     }
 
     def supports(self, name: str) -> bool:
-        """True for the calls this simulated scope knows."""
+        """True for the calls this simulated scope knows (``read_waveform`` is what
+        ``read_waveform_full`` stands for)."""
         return name in self.SETTERS or name in (
             "set_acquisition_depth", "run_acquisition", "stop_acquisition", "query_sample_rate",
-            "reset",
+            "read_waveform", "reset",
         )  # fmt: skip
 
     def call(self, name: str, **args: Any) -> Any:

@@ -74,6 +74,8 @@ HP 3478A does not have this call yet. One datalogger can read the output and the
 * The load is set to constant current and to **0 A before the supply is switched on**.
 * `safety` refuses a test above `max_vin_v` or `max_load_a` **before** anything is switched on.
 * A test that draws current without an electronic load bound to the role `load` is refused before anything is switched on.
+* A call that one of the instruments does not have, or a value it does not take (any voltage or current of the test, the arguments
+  of a reading), refuses the run **before the question**, with the instrument, its model and the field of the file.
 * At the end, **also after an error or a stop**, the load goes back to 0 A and is switched off, then the supply is
   switched off. If one of them cannot be switched off the log says so and the other is still switched off.
 

@@ -87,6 +87,15 @@ class InstrumentHandle:
             self._instrument.calibration = None  # a new or removed calibration: the old one is gone
         return result
 
+    def check_call(self, name: str, **args: Any) -> None:
+        """Raise the error (CALL-001, CALL-002, CALL-003) that ``call`` would raise because the
+        model lacks the call or does not take a value. Nothing is sent."""
+        plan = plan_call(self._library, self.model_id, name, args)
+        if plan.access == "driver" and plan.driver:
+            check = getattr(getattr(self._instrument, "driver", None), "check", None)
+            if callable(check):
+                check(plan.driver["function"], plan.driver["args"])
+
     def readback(self, name: str, **args: Any) -> Any:
         """Read back the value of a ``set`` call (for example the voltage setpoint)."""
         with bench.call_frame(self.name, f"{name} (readback)") as frame:

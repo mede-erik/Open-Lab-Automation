@@ -47,6 +47,7 @@ from ola.golden import check_golden_param, finish, recording
 from ola import spectrum
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError
+from ola.preflight import PlannedCall, waveform_calls
 from ola.run_view import format_si
 from ola.vna_common import check_asset, is_number
 
@@ -313,6 +314,24 @@ class RippleNoise(Measurement):
         """The errors as readable sentences."""
         return [str(p) for p in self.check() if p.severity == "error"]
 
+    def planned_calls(self, ctx: MeasurementContext) -> List[PlannedCall]:
+        """The settings of the scope, the capture, and the load at every current."""
+        s = self.params["scope"]
+        scope = ctx.instrument("oscilloscope")
+        calls = self._scope_calls(scope)
+        calls.append(PlannedCall(scope, "run_acquisition"))
+        calls += waveform_calls(scope, int(s.get("channel", 1)), int(s.get("bits", 8)))
+        currents = (self.params.get("conditions") or {}).get("currents_a")
+        if currents is not None and ctx.instruments("load"):
+            load = ctx.instrument("load")
+            where = "conditions.currents_a"
+            calls.append(PlannedCall(load, "set_mode", {"mode": "CC"}, where))
+            for current in currents:
+                args = {"value": float(current)}
+                calls.append(PlannedCall(load, "set_current_level", args, where))
+            calls += [PlannedCall(load, "load_on"), PlannedCall(load, "load_off")]
+        return calls
+
     def setup(self, ctx: MeasurementContext) -> None:
         """Nothing is switched on before the question."""
         self._load_on = False
@@ -331,7 +350,8 @@ class RippleNoise(Measurement):
             load = ctx.instrument("load")
         if p.get("confirm_setup", True):
             self._ask_setup(ctx, load is not None)
-        self._configure(ctx, scope)
+        for planned in self._scope_calls(scope):
+            planned.handle.call(planned.call, **planned.args)
         if load is None:
             self._measure(ctx, scope, None, 0, 1)
             finish(ctx)
@@ -372,45 +392,48 @@ class RippleNoise(Measurement):
 
             raise Stopped()
 
-    def _configure(self, ctx: MeasurementContext, scope: Any) -> None:
+    def _scope_calls(self, scope: Any) -> List[PlannedCall]:
+        """The calls that set the oscilloscope, in order, each with the field that asks for it."""
         p = self.params
         s = p["scope"]
         ch = int(s.get("channel", 1))
+        calls: List[PlannedCall] = []
 
-        def optional(name: str, **args: Any) -> None:
-            if not hasattr(scope, "supports") or scope.supports(name):
-                scope.call(name, **args)
+        def add(where: str, name: str, **args: Any) -> None:
+            calls.append(PlannedCall(scope, name, args, where))
 
-        scope.call("set_channel_state", channel_number=ch, state=True)
-        scope.call(
-            "set_probe_attenuation", channel_number=ch, value=float(s.get("probe_attenuation", 1))
-        )
-        scope.call(
-            "set_channel_coupling", channel_number=ch, coupling_type=s.get("coupling", "AC").upper()
-        )
-        scope.call(
-            "set_channel_bandwidth_limit",
-            channel_number=ch,
-            bandwidth=float(s.get("bandwidth_limit_hz", 20e6)),
-        )
+        add("scope.channel", "set_channel_state", channel_number=ch, state=True)
+        add("scope.probe_attenuation", "set_probe_attenuation",
+            channel_number=ch, value=float(s.get("probe_attenuation", 1)))  # fmt: skip
+        add("scope.coupling", "set_channel_coupling",
+            channel_number=ch, coupling_type=s.get("coupling", "AC").upper())  # fmt: skip
+        add("scope.bandwidth_limit_hz", "set_channel_bandwidth_limit",
+            channel_number=ch, bandwidth=float(s.get("bandwidth_limit_hz", 20e6)))  # fmt: skip
         if "volts_per_div" in s:
-            scope.call("set_channel_scale", channel_number=ch, value=float(s["volts_per_div"]))
+            add("scope.volts_per_div", "set_channel_scale",
+                channel_number=ch, value=float(s["volts_per_div"]))  # fmt: skip
         if "offset_v" in s:
-            scope.call("set_channel_offset", channel_number=ch, value=float(s["offset_v"]))
+            add("scope.offset_v", "set_channel_offset",
+                channel_number=ch, value=float(s["offset_v"]))  # fmt: skip
         if "time_per_div" in s:
-            scope.call("set_timebase_scale", value=float(s["time_per_div"]))
+            add("scope.time_per_div", "set_timebase_scale", value=float(s["time_per_div"]))
         if "acquisition" in s:
-            scope.call("set_acquisition_type", acquisition_type=s["acquisition"].upper())
-        if "memory_depth" in s:
-            optional("set_acquisition_depth", depth=int(s["memory_depth"]))
+            add("scope.acquisition", "set_acquisition_type",
+                acquisition_type=s["acquisition"].upper())  # fmt: skip
+        if "memory_depth" in s and (
+            not hasattr(scope, "supports") or scope.supports("set_acquisition_depth")
+        ):  # not every model has it: without it the depth is the one of the scope
+            add("scope.memory_depth", "set_acquisition_depth", depth=int(s["memory_depth"]))
         trig = p.get("trigger")
         if trig:
-            scope.call("set_trigger_source", channel_number=ch)
+            add("trigger", "set_trigger_source", channel_number=ch)
             if "level_v" in trig:
-                scope.call("set_trigger_level", value=float(trig["level_v"]), channel_number=ch)
+                add("trigger.level_v", "set_trigger_level",
+                    value=float(trig["level_v"]), channel_number=ch)  # fmt: skip
             if "slope" in trig:
-                scope.call("set_trigger_slope", slope=trig["slope"].upper())
-            scope.call("set_trigger_mode", mode=trig.get("mode", "AUTO").upper())
+                add("trigger.slope", "set_trigger_slope", slope=trig["slope"].upper())
+            add("trigger.mode", "set_trigger_mode", mode=trig.get("mode", "AUTO").upper())
+        return calls
 
     def _capture(self, ctx: MeasurementContext, scope: Any) -> Dict[str, Any]:
         s = self.params["scope"]

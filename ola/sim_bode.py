@@ -229,6 +229,11 @@ class _SimScope(_Instrument):
         super().__init__(lab, name, known)
         self._capture: Dict[str, Any] = {"phase": 0.0}
 
+    def supports(self, name: str) -> bool:
+        """True for the calls of the scope, and for ``read_waveform``: ``read_waveform_full`` stands
+        for it."""
+        return name == "read_waveform" or super().supports(name)
+
     def call(self, name: str, **args: Any) -> Any:
         """Run a call; ``run_acquisition`` makes a new capture (a new random starting phase)."""
         if name == "run_acquisition":

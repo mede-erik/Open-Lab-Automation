@@ -707,6 +707,21 @@ class WaveformsDriver:
     # ----- entry point of the executor --------------------------------------------------
     def call(self, function: str, args: dict) -> Any:
         """Run the logical call ``function``; the errors are CALL-xxx exceptions."""
+        handler = self._handler(function)
+        try:
+            return handler(**args)
+        except DwfError as exc:  # the library refused: the same error as a failed step
+            raise StepFailedError(function, 0, exc) from exc
+
+    def check(self, function: str, args: dict) -> None:
+        """Raise the error of a call the device does not have, or of a coupling it does not have.
+        The device is not reached: the limits it reports are found only by the call."""
+        self._handler(function)
+        if function == "set_channel_coupling":
+            self._check_coupling(str(args.get("coupling_type")))
+
+    def _handler(self, function: str) -> Callable[..., Any]:
+        """The method of a logical call."""
         from ..call_errors import CallNotSupportedError
 
         if function.startswith(
@@ -723,10 +738,7 @@ class WaveformsDriver:
             raise CallNotSupportedError(
                 f"call '{function}' is not available on the Analog Discovery", call=function
             )
-        try:
-            return handler(**args)
-        except DwfError as exc:  # the library refused: the same error as a failed step
-            raise StepFailedError(function, 0, exc) from exc
+        return handler
 
     # ----- helpers ------------------------------------------------------------------------
     def _channel(self, channel_number: Optional[int], call: str) -> int:
@@ -924,6 +936,10 @@ class WaveformsDriver:
     def fn_set_channel_coupling(self, coupling_type: str, channel_number: Optional[int] = None):
         """The SDK has no coupling control for the oscilloscope inputs: DC is what they are."""
         self._in_channel(channel_number, "set_channel_coupling")
+        self._check_coupling(coupling_type)
+
+    @staticmethod
+    def _check_coupling(coupling_type: str) -> None:
         if coupling_type != "DC":
             raise ValueNotHandledError(
                 f"{coupling_type} coupling is not handled by this model (the inputs are DC "

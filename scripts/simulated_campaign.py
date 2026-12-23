@@ -1453,7 +1453,6 @@ KNOWN = {
     "efficiency: PSU1 stops answering": NOT_NAMED,
     "efficiency: LOAD1 stops answering": NOT_NAMED,
     "efficiency: DAQ1 stops answering": NOT_NAMED,
-    "efficiency: a call the instrument has not": ("#184", "before the check of the calls"),
     "regulation: output 2 of Keysight_E36312A, input read by the supply":
         ("#186", "call 'read_voltage' needs argument 'channel_number'"),
     "regulation: output 3 of Rohde_Schwarz_HMP4040, input read by the supply":
@@ -1473,15 +1472,9 @@ KNOWN = {
     "time_log: an instrument stops answering in the middle": NOT_NAMED,
     "ripple: the signal goes off the screen, volts_per_div only on the scope":
         ("#191", "nothing says that the signal is cut"),
-    "ripple: an oscilloscope with no read_waveform (Rigol DHO804)":
-        ("#184", "before the check of the calls"),
     "ripple: the file gives a slow time base (100 ms/div)": ("#190", "nothing says it"),
-    "ripple: a memory depth the scope has not (20000)":
-        ("#184", "does not say 'memory_depth'", "only after the operator has made the setup"),
     "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3":
         ("#190", "stopped before the end of the screen"),
-    "bode: an oscilloscope with no read_waveform (Rigol DHO804)":
-        ("#184", "before the check of the calls"),
     "attenuator: a nominal value with no tolerance": ("#189", "of difference is a FAIL"),
     "tdr: one fault, far end matched, with a limit": ("#188", "passes a limit of 0.1"),
     "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
@@ -1502,6 +1495,10 @@ SOLVED = {
     "efficiency: the datalogger is overloaded (9.9E37)": "#183",
     "regulation: the datalogger is overloaded (9.9E37)": "#183",
     "time_log: an open thermocouple (9.9E37)": "#183",
+    "efficiency: a call the instrument has not": "#184",
+    "ripple: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
+    "ripple: a memory depth the scope has not (20000)": "#184",
+    "bode: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
 }
 
 
