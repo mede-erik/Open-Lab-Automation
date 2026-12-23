@@ -148,6 +148,9 @@ impl Connection {
             .stop_bits(stop_bits)
             .parity(parity)
             .timeout(io_timeout.max(Duration::from_millis(1)))
+            // Assert DTR, as pyserial and the Linux kernel do: on Windows the crate leaves it off,
+            // and USB CDC devices (an ESP32 or 32u4 AR488) then do not answer.
+            .dtr_on_open(true)
             .open()
             .map_err(|e| Error::Connect(format!("{path}: {e}")))?;
         Ok(Self::new(Link::Serial(port), format!("serial://{path}"), io_timeout))
