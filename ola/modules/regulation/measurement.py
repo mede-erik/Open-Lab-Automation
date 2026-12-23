@@ -48,7 +48,8 @@ point above ``max_vin_v`` / ``max_load_a`` before anything is switched on, and t
 first) and the supply are switched off at the end, also after an error or a stop. The results are
 the table ``points`` (every step: set and measured input, load current, output, the spread of the
 readings), the table ``summary`` (a row per test with the regulation figures and the verdict), and
-the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, not an error.
+the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, not an error. With no
+output (0 V at every step) the regulation is left empty and the log asks if the converter is on.
 """
 
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -66,6 +67,12 @@ from ola.vna_common import check_asset, is_number
 DEFAULT_CALL = "measure_dc_voltage"
 LIMIT_KEYS = ("max_line_pct", "max_load_pct", "vout_min_v", "vout_max_v")
 MAX_POINTS = 1000
+DEAD_V = 0.01  # V: below this the output is 0 V (the meter and the cables read something)
+DEAD_PART = 0.05  # of the nominal voltage: a converter that gives less is off, or not connected
+REGULATION_FIGURES = {  # what a test with no output cannot give
+    "line": ("span_mv", "line_regulation_pct", "line_regulation_mv_per_v"),
+    "load": ("load_regulation_pct", "output_resistance_mohm"),
+}
 READING_KEYS = ("role", "call", "args", "scale", "offset")
 
 
@@ -240,6 +247,18 @@ def _check_timing(timing: Any, out: List[Problem]) -> None:
 
 
 # ----- the numbers ----------------------------------------------------------------------------
+def no_output(vout: float, nominal_v: Optional[float]) -> bool:
+    """True if ``vout`` is the output of a converter that is off: below ``DEAD_PART`` of the
+    nominal voltage, or below ``DEAD_V`` without it (what a meter reads on a dead output is not
+    exactly 0 V)."""
+    return abs(vout) < (DEAD_PART * nominal_v if nominal_v else DEAD_V)
+
+
+def percent(value: float, reference: float) -> Optional[float]:
+    """``value`` in % of ``reference``, or None if the reference is 0 V (below ``DEAD_V``)."""
+    return None if abs(reference) < DEAD_V else value / reference * 100
+
+
 def fit_line(x: Sequence[float], y: Sequence[float]) -> Tuple[float, float]:
     """``(slope, intercept)`` of the straight line that best fits ``y`` against ``x`` (the slope is
     0 if all the ``x`` are equal)."""
@@ -263,7 +282,7 @@ def line_figures(vin: Sequence[float], vout: Sequence[float], nominal_v: Optiona
         "vout_max_v": max(vout),
         "reference_v": reference,
         "span_mv": spread * 1000,
-        "line_regulation_pct": spread / reference * 100,
+        "line_regulation_pct": percent(spread, reference),
         "line_regulation_mv_per_v": slope * 1000,
     }
 
@@ -283,19 +302,20 @@ def load_figures(current: Sequence[float], vout: Sequence[float], nominal_v: Opt
         "v_low_load_v": vout[low],
         "v_high_load_v": vout[high],
         "reference_v": reference,
-        "load_regulation_pct": (vout[low] - vout[high]) / reference * 100,
+        "load_regulation_pct": percent(vout[low] - vout[high], reference),
         "output_resistance_mohm": -slope * 1000,
     }
     return figures
 
 
-def verdict(figures: Dict[str, Any], limits: Dict[str, float], test: str):
-    """``("PASS" | "FAIL", reasons)`` of the figures of one test against ``limits``."""
+def verdict(figures: Dict[str, Any], limits: Dict[str, float], test: str, dead: bool = False):
+    """``("PASS" | "FAIL" | None, reasons)`` of the figures of one test against ``limits``. With no
+    output (``dead``) there is no regulation to judge: a FAIL for the output voltage, or None."""
     reasons: List[str] = []
-    key = "line_regulation_pct" if test == "line" else "load_regulation_pct"
+    value = figures["line_regulation_pct" if test == "line" else "load_regulation_pct"]
     cap = limits.get("max_line_pct" if test == "line" else "max_load_pct")
-    if cap is not None and abs(figures[key]) > cap:
-        reasons.append(f"{test} regulation {figures[key]:.3g} % beyond {cap:g} %")
+    if cap is not None and not dead and (value is None or abs(value) > cap):
+        reasons.append(f"{test} regulation {_percent_text(value)} beyond {cap:g} %")
     if "vout_min_v" in limits and figures["vout_min_v"] < limits["vout_min_v"]:
         reasons.append(
             f"the output goes down to {figures['vout_min_v']:.4g} V, "
@@ -305,6 +325,8 @@ def verdict(figures: Dict[str, Any], limits: Dict[str, float], test: str):
         reasons.append(
             f"the output goes up to {figures['vout_max_v']:.4g} V, above {limits['vout_max_v']:g} V"
         )
+    if dead and not reasons:
+        return None, reasons
     return ("FAIL" if reasons else "PASS"), reasons
 
 
@@ -320,6 +342,10 @@ def build_points(params: Dict[str, Any]) -> List[Dict[str, Any]]:
         for current in axis_values(load["i_a"]):
             points.append({"test": "load", "vin": float(load["vin_v"]), "i": current})
     return points
+
+
+def _percent_text(value: Optional[float]) -> str:
+    return "without a value (the output goes to 0 V)" if value is None else f"{value:.3g} %"
 
 
 def _takes_channel(handle: Any, call: str) -> bool:
@@ -540,34 +566,48 @@ class Regulation(Measurement):
                     "warning",
                 )
                 continue
+            vout = [r["vout_v"] for r in part]
             if test == "line":
-                figures = line_figures(
-                    [r["vin_v"] for r in part], [r["vout_v"] for r in part], nominal
-                )
+                figures = line_figures([r["vin_v"] for r in part], vout, nominal)
                 figures["load_a"] = part[0]["load_a"]
                 text = (
-                    f"line regulation{named}: {figures['line_regulation_pct']:.3g} % "
+                    f"line regulation{named}: {_percent_text(figures['line_regulation_pct'])} "
                     f"({figures['line_regulation_mv_per_v']:.3g} mV/V) for "
                     f"{format_si(figures['vin_min_v'], 'V')} to "
                     f"{format_si(figures['vin_max_v'], 'V')}"
                 )
             else:
-                figures = load_figures(
-                    [r["load_a"] for r in part], [r["vout_v"] for r in part], nominal
-                )
+                figures = load_figures([r["load_a"] for r in part], vout, nominal)
                 figures["vin_v"] = part[0]["vin_v"]
                 text = (
-                    f"load regulation{named}: {figures['load_regulation_pct']:.3g} % "
+                    f"load regulation{named}: {_percent_text(figures['load_regulation_pct'])} "
                     f"(output resistance {figures['output_resistance_mohm']:.3g} mOhm) for "
                     f"{format_si(figures['i_min_a'], 'A')} to {format_si(figures['i_max_a'], 'A')}"
                 )
+            off = [r for r in part if no_output(r["vout_v"], nominal)]
+            dead = len(off) == len(part)
+            if off and not dead:
+                ctx.log(
+                    f"{test} test{named}: no output at {len(off)} of {len(part)} points (the first "
+                    f"at {off[0]['vin_set_v']:g} V, {off[0]['load_a']:g} A): did the converter "
+                    "stop, or the supply reach its current limit?",
+                    "warning",
+                )
+            if dead:
+                figures.update(dict.fromkeys(REGULATION_FIGURES[test]))
+                text = (
+                    f"{test} regulation{named} not computed, the output is "
+                    f"{max(vout, key=abs):.3g} V: is the converter on and connected?"
+                )
             summary: Dict[str, Any] = {"test": test, "device": label, **figures}
             if limits:
-                summary["verdict"], reasons = verdict(figures, limits, test)
+                told, reasons = verdict(figures, limits, test, dead)
+                if told:
+                    summary["verdict"] = told
                 for why in reasons:
                     ctx.log(f"limit exceeded ({test} test): {why}", "warning")
             drops = [abs(r["vin_drop_v"]) for r in part if r.get("vin_drop_v") is not None]
             if drops:
                 summary["max_vin_drop_v"] = max(drops)
-            ctx.log(text)
+            ctx.log(text, "warning" if dead else "info")
             ctx.emit_point(summary, table="summary")

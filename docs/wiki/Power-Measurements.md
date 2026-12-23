@@ -743,6 +743,11 @@ If the meter is in **overload** (it answers `9.9E+37`: the voltage is beyond its
 and the log says which instrument and channel. The figures and the verdict of a test with an empty point are **not
 computed**, and the log says so: the point that is missing could be the worst one.
 
+If the converter gives **no output** at any step (below 5 % of `device.nominal_v`, or below 10 mV without it) the points are
+kept, the regulation is left empty and the log asks whether the converter is on and connected. It never passes the limits: the
+verdict is `FAIL` if the output is below `vout_min_v`, otherwise there is none. If the output goes away only at some points (the
+converter stops, or the supply reaches its current limit) the log says how many and which is the first.
+
 ### What the instruments must provide
 
 The logical calls `set_voltage` and `output_on` / `output_off` of the supply, `set_mode`, `set_current_level` and

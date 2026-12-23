@@ -757,8 +757,14 @@ for _meter in ("MTR_Agilent_34401A", "DL_Agilent_34970A"):
 @scenario("regulation", "the converter gives no output")
 def regulation_dead(lab):
     converter_lab(lab, vout_v=0.0, line_mv_per_v=0.0)
-    result = lab.run("regulation", regulation_params(), ROLES)
-    lab.expect("ZeroDivision" not in result.error, f"{result.state}: {result.error}")
+    for device, limits in (({}, {}), ({"nominal_v": 5.0}, {"max_line_pct": 1, "max_load_pct": 1})):
+        params = regulation_params(device=device, limits=limits)
+        result = lab.run("regulation", params, ROLES)
+        if lab.finished(result):
+            lab.expect(result.logged("is the converter on"), "nothing says that there is no output")
+            rows = result.tables.get("summary", [])
+            lab.expect(len(result.points) == 9 and len(rows) == 2, f"rows lost: {result.tables}")
+            lab.expect(all(r.get("verdict") is None for r in rows), f"a verdict with 0 V: {rows}")
     lab.all_off()
 
 
@@ -767,8 +773,8 @@ def regulation_limit(lab):
     converter_lab(lab, limit_a=0.7)
     params = regulation_params(input_reading={"role": "supply"})
     result = lab.run("regulation", params, ROLES)
-    if result.state == "finished":
-        lab.expect(result.logged("limit") or result.logged("input"),
+    if lab.finished(result):
+        lab.expect(result.logged("current limit"),
                    "the input voltage fell to half and no message says it")  # fmt: skip
     lab.all_off()
 
@@ -1514,7 +1520,6 @@ KNOWN = {
     "efficiency: PSU1 stops answering": NOT_NAMED,
     "efficiency: LOAD1 stops answering": NOT_NAMED,
     "efficiency: DAQ1 stops answering": NOT_NAMED,
-    "regulation: the converter gives no output": ("#185", "ZeroDivisionError"),
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
@@ -1554,6 +1559,7 @@ SOLVED = {
     "regulation: the starting parameters of the editor with Agilent_34401A": "#186",
     "regulation: the starting parameters of the editor with Agilent_34970A": "#186",
     "tdr: one fault, far end matched, with a limit": "#188",
+    "regulation: the converter gives no output": "#185",
 }
 
 
