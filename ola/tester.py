@@ -33,6 +33,7 @@ CATEGORY_LABELS = {
     "function_generators_series": "Function generator",
     "rf_signal_generators_series": "RF signal generator",
     "spectrum_analyzers_series": "Spectrum analyzer",
+    "logic_analyzers_series": "Logic analyzer",
 }
 
 
@@ -89,7 +90,8 @@ def open_visa(
     Serial resources get the library settings (plus ``serial_override``). A ``PROLOGIX::...``
     address (GPIB behind a Prologix-compatible adapter) is opened by ``ola.prologix``. An address
     ``DWF`` or ``DWF::<serial number>`` is a Digilent device opened through the WaveForms runtime,
-    not through VISA (``ola.drivers.waveforms``)."""
+    not through VISA (``ola.drivers.waveforms``). An address ``USB`` or
+    ``USB::1A86::5537::<serial number>`` is the WeAct logic analyzer (``ola.drivers.weact_la``)."""
     from .prologix import PrologixConnection, is_prologix_address
 
     if is_prologix_address(address):
@@ -98,6 +100,10 @@ def open_visa(
         from .drivers.waveforms import open_dwf
 
         return open_dwf(address)
+    from .drivers.weact_la import is_weact_address, open_weact
+
+    if is_weact_address(address):  # the WeAct logic analyzer: USB, read by the native module
+        return open_weact(address)
     import pyvisa
 
     from ._visa import VisaConnection
