@@ -105,10 +105,12 @@ All the parameters come from **one** sweep (faster than one sweep for each). The
 `uncorrected` is optional (an instrument that does not say is taken as fully corrected): the asked parameters that the
 calibration applied to the instrument did not correct.
 
-The measurements work on what comes back: the frequencies actually used are the ones that are plotted, and a parameter that
-was asked and is missing from the answer is an error that names what the instrument gave. The first draft of the category had a
-`select_sparameters` call: it **no longer exists**, the list goes with `read_sparameters`, and an instrument that has only the
-draft calls is not recognised as speaking the library's category.
+The measurements work on what comes back: the frequencies actually used are the ones that are plotted. If they are not as many
+as the `points` asked, the log warns with the two numbers: an analyzer that does not take the number (its maximum depends on
+the model and its options) keeps the one it had. A parameter that was asked and is missing from the answer is an error that
+names what the instrument gave. The first draft of the category had a `select_sparameters` call: it **no longer exists**, the
+list goes with `read_sparameters`, and an instrument that has only the draft calls is not recognised as speaking the library's
+category.
 
 ### What an instrument may not have, and what the measurements do about it
 

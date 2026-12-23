@@ -473,6 +473,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
     - [ ] amplifier on a forward-only VNA (`also_reverse` false): gain, band and input match without S12 and S22
     - [ ] manual reversal of the device on a forward-only VNA (LiteVNA): S22 and S12, the stability of an amplifier
     - [ ] matching networks of an antenna (`match_frequencies_hz`): the L network built and measured again
+  - [ ] more points than the analyzer takes: a warning says how many were measured
   - [ ] a required calibration (`require_calibration`) stops the run when the VNA says the data are not corrected
   - [ ] S-parameters (`.spm`) with the common sweep block, averaging and the set-up question; a file of the old form still opens
   - [ ] cable with de-embedding of cables and pads

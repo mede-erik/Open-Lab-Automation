@@ -1500,10 +1500,10 @@ def sparameters(lab, model):
 def sparameters_points(lab):
     result = measure(lab, "sparameters", ANALYZERS["ZVL6"], SimVna(), options={"max_points": 1001},
                      sweep={"points": 5001})  # fmt: skip
-    if result.state == "finished":
-        lab.expect(result.logged("points"), "fewer points than asked, and nothing says it")
-    else:
-        lab.told(result, "points")
+    # not lab.finished(): the analyzer refuses the number of points, that is the fault
+    if lab.expect(result.state == "finished", f"{result.state}: {result.error}"):
+        lab.expect(result.logged("measured 201 points, not the 5001 asked", "warning"),
+                   "fewer points than asked, and nothing says it")  # fmt: skip
 
 
 @scenario("sparameters", "an analyzer that is not calibrated")
@@ -1528,7 +1528,6 @@ KNOWN = {
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
-    "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
 }  # fmt: skip
 
 # The scenarios that found a defect, now solved: the test suite always runs them.
@@ -1566,6 +1565,7 @@ SOLVED = {
     "efficiency: DAQ1 stops answering": "#194",
     "time_log: an instrument stops answering in the middle": "#194",
     "attenuator: a nominal value with no tolerance": "#189",
+    "sparameters: more points than the analyzer takes": "#196",
 }
 
 

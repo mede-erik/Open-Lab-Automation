@@ -313,3 +313,29 @@ def test_the_library_calls_exist_for_the_network_analyzers_of_the_library():
     for model in models:
         for name, args in sent.items():
             plan_call(lib, model, name, args)  # raises if the model cannot do it
+
+
+# ----- an analyzer that does not take the number of points -------------------------------------
+@pytest.mark.parametrize("library_calls", [True, False])
+@pytest.mark.parametrize("module", [*CASES, "sparameters"])
+def test_fewer_points_than_asked_are_told_once(registry, monkeypatch, module, library_calls):
+    """An analyzer that refuses the number keeps the one it had, and says nothing."""
+    params, sim = CASES.get(module, ({"sweep": {**SWEEP}, "sparameters": ["S11"], "sweeps": 2}, {}))
+    params = {**params, "averages": 2}
+
+    def told(**extra):
+        runner, vna, _, logs, _ = run(
+            registry, module, params, library_calls=library_calls, **sim, **extra
+        )
+        assert runner.state is RunState.FINISHED, runner.error
+        return [m for level, m in logs if level == "warning" and "points, not the" in m]
+
+    assert told() == []
+    plain = SimVna._set_sweep
+
+    def limited(self, start_frequency, stop_frequency, points, *args, **kwargs):
+        plain(self, start_frequency, stop_frequency, min(points, 41), *args, **kwargs)
+
+    monkeypatch.setattr(SimVna, "_set_sweep", limited)
+    (message,) = told()
+    assert message.startswith("the VNA measured 41 points, not the 71 asked")
