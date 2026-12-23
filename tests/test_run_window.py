@@ -14,7 +14,7 @@ import pytest
 
 pytest.importorskip("PyQt6")
 
-from PyQt6.QtCore import QEvent, QPointF, Qt  # noqa: E402
+from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt  # noqa: E402
 from PyQt6.QtGui import QColor, QMouseEvent  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
@@ -181,6 +181,25 @@ def move(plot, pos, click=False):
     (plot.mousePressEvent if click else plot.mouseMoveEvent)(event)
 
 
+def assert_on_paper(plot, image):
+    """The box of the text has the colour of the paper, not the one of a curve or of the grid."""
+    box = plot.crosses.box
+    assert QRectF(plot.rect()).contains(box)
+    corner = QColor(image.pixel(int(box.left()) + 4, int(box.top()) + 3))  # above the text
+    assert corner == plot.palette().base().color()
+
+
+@pytest.mark.parametrize("x", [1.0, 3.0])
+def test_the_text_of_a_cross_goes_where_there_is_room(app, x):
+    """On its right, or on its left near the right edge of the plot."""
+    plot = cross_plot(app, [(x, 120.0, ["#2: 120 %"])])
+    move(plot, plot.crosses.places[0])
+    image = plot.grab().toImage()
+    box, (place,) = plot.crosses.box, plot.crosses.places
+    assert box.left() > place.x() if x == 1.0 else box.right() < place.x()
+    assert_on_paper(plot, image)
+
+
 @pytest.mark.parametrize("kind", ["run", "comparison"])
 def test_a_cross_shows_its_text_under_the_mouse_and_keeps_it_after_a_click(app, kind):
     crosses = [(2.0, 120.0, ["#2: efficiency 120 % >= 100 %", "iout = 2"])]
@@ -197,10 +216,10 @@ def test_a_cross_shows_its_text_under_the_mouse_and_keeps_it_after_a_click(app, 
     move(plot, place + QPointF(4, 3))
     text = plot.grab().toImage()
     assert plot.crosses.hover == 0 and text != without  # the text is there
-    paper = QColor(text.pixel(int(place.x()) + 18, int(place.y())))  # not the colour of a curve
-    assert paper == plot.palette().base().color()
+    assert_on_paper(plot, text)
     move(plot, place + QPointF(60, 0))
-    assert plot.crosses.hover is None
+    plot.grab()
+    assert plot.crosses.hover is None and plot.crosses.box is None
     move(plot, place, click=True)
     move(plot, place + QPointF(60, 0))
     assert plot.crosses.selected == 0

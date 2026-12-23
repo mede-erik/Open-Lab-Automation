@@ -72,6 +72,7 @@ class CrossLayer:
     def __init__(self):
         self.items: List[Cross] = []
         self.places: List[QPointF] = []  # where each one was drawn
+        self.box: Optional[QRectF] = None  # where the text was drawn, if there is one
         self.hover: Optional[int] = None
         self.selected: Optional[int] = None
 
@@ -129,6 +130,7 @@ class CrossLayer:
 
     def draw_text(self, painter: QPainter, plot: QRectF, metrics: QFontMetrics, palette) -> None:
         """The box with the text of the cross under the mouse, else of the one selected."""
+        self.box = None
         n = self.hover if self.hover is not None else self.selected
         if n is None or n >= len(self.places):
             return
@@ -139,7 +141,7 @@ class CrossLayer:
         if left + width > plot.right():
             left = max(place.x() - 14 - width, plot.left() + 2)
         top = min(max(place.y() - height / 2, plot.top() + 2), plot.bottom() - height - 2)
-        box = QRectF(left, top, width, height)
+        self.box = box = QRectF(left, top, width, height)
         painter.setPen(QPen(QColor(CROSS_COLOR), 1.5))
         painter.setBrush(palette.base())  # (not the colour of the markers)
         painter.drawRect(box)
