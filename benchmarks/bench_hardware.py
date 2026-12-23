@@ -11,10 +11,12 @@
         --compare owon_before.json
 
 Safe by default: only **queries** of the library are run (nothing is set, switched or changed),
-and only those that need no argument. The default calls are ``identification_query``,
-``error_query``, ``read_voltage``, ``read_current`` and ``output_state_query``, those of them the
-model has; ``--calls`` chooses others (a call that is not a query is refused, and so are
-``self_test`` and ``reset`` calls: they are slow or change the instrument).
+those with required arguments only if they are given with ``--arg``. The default calls are
+``identification_query``, ``error_query``, ``read_voltage``, ``read_current``,
+``read_measurement`` and ``output_state_query``, those of them the model has; ``--calls`` chooses
+others. A call that is not a query is refused, and so are ``self_test``, ``reset`` and what empties
+the memory of the readings. A ``measure_...`` call of a datalogger or multimeter configures the
+channel it reads.
 
 For every call you get the time of a call as the measurement sees it, how much of it is the
 instrument (``io``) and how much is the software (``plan`` + ``interp`` + ``overhead``). The same
@@ -33,8 +35,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from ola import bench  # noqa: E402
-from ola.instrument import Instrument  # noqa: E402
-from ola.instrument_handle import InstrumentHandle  # noqa: E402
 from ola.library import Library  # noqa: E402
 
 LIBRARY = os.path.join(ROOT, "Instruments_LIB", "instruments_lib.json")
@@ -43,13 +43,15 @@ DEFAULT_CALLS = (
     "error_query",
     "read_voltage",
     "read_current",
+    "read_measurement",
     "output_state_query",
 )
-FORBIDDEN = ("self_test", "reset", "calibrat", "clear", "factory")
+# "remove", "read_scan": they empty the memory of the readings of a datalogger
+FORBIDDEN = ("self_test", "reset", "calibrat", "clear", "factory", "remove", "read_scan")
 WARMUP = 3
 
 
-def safe_calls(library, model_id, names):
+def safe_calls(library, model_id, names, given=()):
     """Split ``names`` into (calls that can be run, [(name, reason)] that cannot)."""
     ref = library.find_model(model_id)
     schema = library.schema(ref.category) or {}
@@ -63,8 +65,12 @@ def safe_calls(library, model_id, names):
             refused.append((name, "slow or changes the instrument"))
         elif calls.get(name, {}).get("kind") != "query":
             refused.append((name, "not a query"))
-        elif any(a.get("required", True) for a in (calls[name].get("args") or {}).values()):
-            refused.append((name, "needs an argument"))
+        elif missing := [
+            arg
+            for arg, spec in (calls[name].get("args") or {}).items()
+            if spec.get("required", True) and arg not in given
+        ]:
+            refused.append((name, f"needs --arg {missing[0]}=..."))
         else:
             ok.append(name)
     return ok, refused
@@ -132,7 +138,8 @@ def main():
     if library.find_model(a.model) is None:
         sys.exit(f"model {a.model!r} is not in the library")
     names = [n.strip() for n in a.calls.split(",")] if a.calls else list(DEFAULT_CALLS)
-    calls, refused = safe_calls(library, a.model, names)
+    extra = parse_args_option(a.arg)
+    calls, refused = safe_calls(library, a.model, names, extra)
     for name, why in refused:
         print(f"skipped {name}: {why}")
     if not calls:
@@ -140,12 +147,12 @@ def main():
 
     from ola import tester
 
-    extra = parse_args_option(a.arg)
     args = {name: call_args(library, a.model, name, extra) for name in calls}
     bench.enable(fresh=True)
     with bench.span("connect", "open"):
         link = tester.open_visa(a.address, library, a.model, timeout_ms=a.timeout_ms)
-    handle = InstrumentHandle("dut", library, a.model, Instrument("dut", link))
+    opened = bench.rows_of(bench.current().report(), "connect")[0]["total_ms"]
+    handle = tester.make_handle(library, a.model, link, "dut")  # with its driver, if it has one
     try:
         working = []
         for name in calls:  # warm-up: first use wakes the link; a call that fails is left out
@@ -178,7 +185,7 @@ def main():
         except Exception:
             pass
 
-    print(f"\n{a.model} at {a.address}, {a.repeat} repetitions\n")
+    print(f"\n{a.model} at {a.address}, {a.repeat} repetitions, opened in {opened:.0f} ms\n")
     print("\n".join(summary_lines(report)))
     raw = bench.rows_of(report, "raw")
     if raw:

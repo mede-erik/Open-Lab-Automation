@@ -95,10 +95,11 @@ class Runner:
         run_id: Optional[str] = None,
         stop_event: Optional[threading.Event] = None,
         unattended: Optional[str] = None,
-        bench: Optional[bool] = None,
+        bench: Union[bool, _bench.Bench, None] = None,
     ):
         """``bench``: measure where the time goes (see ``ola.bench``) and publish a ``bench``
-        event with the report at the end; None follows the ``OLA_BENCH`` environment variable.
+        event with the report at the end; None follows the ``OLA_BENCH`` environment variable. A
+        ``Bench`` is a collector that already has something (the opening of the connections).
         ``unattended``: for scripts and tests without a user. If set, every question of the
         measurement is answered immediately with this choice (or with the question's default if
         it is not one of its choices); otherwise the run waits for ``answer()``."""
@@ -124,7 +125,8 @@ class Runner:
         self._t0 = 0.0
         self._derived_warned = False
         self._unattended = unattended
-        self._bench = _bench.env_enabled() if bench is None else bool(bench)
+        self._bench = _bench.env_enabled() if bench is None else bench is not False
+        self._collector = bench if isinstance(bench, _bench.Bench) else None
         self._pending: Dict[str, Dict[str, Any]] = {}
         self._storage_error: Optional[BaseException] = None
 
@@ -152,8 +154,8 @@ class Runner:
             problems = self._check_bindings() + list(self.measurement.validate())
             if problems:
                 raise MeasurementError("; ".join(problems))
-            if self._bench:
-                _bench.enable()  # keeps the collector build_runner started before connecting
+            if self._bench and self._collector is None:
+                self._collector = _bench.current() or _bench.Bench()
             self.started_at = time.time()
             self._t0 = time.monotonic()
             self._set_state(RunState.RUNNING)
@@ -346,6 +348,10 @@ class Runner:
         )
 
     def _main(self) -> None:
+        with _bench.bound(self._collector):  # only what this run does goes into its report
+            self._run_measurement()
+
+    def _run_measurement(self) -> None:
         ctx = MeasurementContext(self.bindings, self._emit, self._stop, self._resume, ask=self._ask)
         outcome = RunState.FINISHED
         try:
@@ -424,14 +430,14 @@ class Runner:
 
     def _publish_bench(self) -> None:
         """At the end of a benchmarked run: the ``bench`` event and a summary in the log."""
-        collector = _bench.current()
-        if not self._bench or collector is None:
+        collector = self._collector
+        if collector is None:
             return
         try:
             report = collector.report(run_thread=threading.current_thread().name)
             report["run_id"] = self.run_id
-            _bench.disable()
+            _bench.disable(only=collector)
             self._publish(Event("bench", report))
-            self._publish(Event("log", {"level": "info", "message": _bench.format_report(report)}))
+            self._publish(Event("log", {"level": "info", "message": _bench.summary_line(report)}))
         except Exception as exc:  # the benchmark must never turn a good run into a bad one
             self._publish_log(f"benchmark report failed: {exc!r}", "warning")

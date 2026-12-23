@@ -11,6 +11,8 @@ import pytest
 
 from ola import bench
 from ola.instrument import Instrument
+from ola.instrument_handle import InstrumentHandle
+from ola.measurement import Role
 from ola.runner import Runner, RunState
 from ola.runs import RunWriter, read_run
 from ola.sim import SimTransport
@@ -286,10 +288,10 @@ def _row(category, name, total_ms, n=10, **extra):
 def test_hotspots_rank_calls_and_commands_by_total_time_and_leave_out_waits():
     report = _report_with(
         [
-            _row("call", "a.fast", 5.0),
+            _row("call", "a.fast", 5.0, share_pct=5.0),
             _row("call", "a.slow", 50.0, share_pct=50.0),
-            _row("step", "a: write X #", 30.0),
-            _row("step", "a: query Y?", 80.0),
+            _row("step", "a: write X #", 30.0, share_pct=30.0),
+            _row("step", "a: query Y?", 80.0, share_pct=80.0),
             _row("delay", "a: delay", 900.0),
             _row("wait", "sleep", 700.0),
         ]
@@ -320,8 +322,168 @@ def test_the_report_gives_each_row_its_share_of_the_measurement_time(tmp_path):
 
 
 def test_the_text_report_has_the_slowest_section_with_and_without_the_share():
-    rows = [_row("call", "psu.read", 40.0, share_pct=40.0), _row("step", "psu: query A?", 30.0)]
+    rows = [
+        _row("call", "psu.read", 40.0, share_pct=40.0),
+        _row("step", "psu: query A?", 30.0, share_pct=30.0),
+    ]
     text = bench.format_report(_report_with(rows, wall_s=0.1))
     assert "Slowest calls" in text and "40.0%" in text and "Slowest commands" in text
     no_share = bench.format_report(_report_with([_row("call", "psu.read", 40.0)]))
     assert "Slowest calls" in no_share and "-" in no_share
+
+
+# ---- every run has its own collector ----------------------------------------------------------
+PSU = (Role(name="psu", category="power_supplies_series"),)
+
+
+def _psu(library, name):
+    return InstrumentHandle(
+        name, library, "PSU_OWON_ODP3033", Instrument(name, SimTransport(lambda c: "1"))
+    )
+
+
+def _reader(n):
+    def run(ctx):
+        for _ in range(n):
+            ctx.instrument("psu").call("read_voltage", channel_number=1)
+            ctx.sleep(0.005)
+
+    return Scripted(run, roles=PSU)
+
+
+def _bench_of(runner):
+    return next((e.data for e in runner.drain() if e.kind == "bench"), None)
+
+
+def _calls(report):
+    return {r["name"]: r["n"] for r in report["rows"] if r["category"] == "call"}
+
+
+@pytest.mark.parametrize("second", [True, False])
+def test_runs_at_the_same_time_do_not_mix(library, second):
+    a = Runner(_reader(10), {"psu": _psu(library, "A")}, bench=True)
+    b = Runner(_reader(30), {"psu": _psu(library, "B")}, bench=second)
+    a.start()
+    b.start()
+    assert a.join(10) and b.join(10)
+    assert _calls(_bench_of(a)) == {"A.read_voltage": 10}
+    report = _bench_of(b)
+    assert (_calls(report) == {"B.read_voltage": 30}) if second else report is None
+    assert bench.current() is None
+
+
+def test_a_call_from_another_thread_is_recorded_only_if_it_is_bound(library):
+    def run(ctx):
+        psu, collector = ctx.instrument("psu"), bench.current()
+
+        def work(call, bind):
+            with bench.bound(collector if bind else None):
+                psu.call(call, channel_number=1)
+
+        for args in (("read_voltage", True), ("read_current", False)):
+            t = threading.Thread(target=work, args=args)
+            t.start()
+            t.join()
+
+    runner = Runner(Scripted(run, roles=PSU), {"psu": _psu(library, "A")}, bench=True)
+    run_to_end(runner)
+    assert _calls(_bench_of(runner)) == {"A.read_voltage": 1}
+
+
+def test_a_run_that_cannot_be_built_leaves_nothing_on(tmp_path):
+    from ola.measurement import MeasurementError
+    from ola.project import Project
+    from ola.project_session import ProjectSession
+    from ola.registry import default_registry
+
+    def connect(name, cancel=None):
+        assert bench.current() is not None  # the opening is measured
+        raise RuntimeError("switched off")
+
+    registry = default_registry(user_dir="/nonexistent")
+    session = ProjectSession(
+        Project.new("P", tmp_path), registry, connect=connect, instruments=["V"]
+    )
+    ref = session.create("efficiency", "E")
+    with pytest.raises(MeasurementError):
+        session.build_runner(ref, bench=True)
+    assert bench.current() is None and bench.stamp() == 0
+
+
+# ---- waits that are not slowness of the software ----------------------------------------------
+def test_the_operator_of_a_manual_instrument_is_a_wait(library):
+    from ola.manual_instrument import ManualInstrumentHandle
+
+    manual = ManualInstrumentHandle(
+        "man", library, "power_supply", {}, lambda request: time.sleep(0.05) or True
+    )
+    m = Scripted(lambda ctx: ctx.instrument("psu").call("set_voltage", value=5), roles=PSU)
+    runner = Runner(m, {"psu": manual}, bench=True)
+    run_to_end(runner)
+    report = _bench_of(runner)
+    assert report["summary"]["wait_s"] >= 0.045 and report["summary"]["other_s"] < 0.03
+    assert ("wait", "operator: man") in {(r["category"], r["name"]) for r in report["rows"]}
+
+
+def test_a_sleep_of_the_teardown_and_a_pause_are_waits():
+    reached = threading.Event()
+
+    def run(ctx):
+        reached.set()
+        for _ in range(100):
+            time.sleep(0.001)
+            ctx.checkpoint()
+
+    runner = Runner(Scripted(run, teardown=lambda ctx: ctx.sleep(0.05)), {}, bench=True)
+    runner.start()
+    assert reached.wait(5)
+    runner.pause()
+    time.sleep(0.1)
+    runner.resume()
+    assert runner.join(10)
+    rows = {(r["category"], r["name"]): r for r in _bench_of(runner)["rows"]}
+    assert rows[("wait", "sleep")]["total_ms"] >= 45
+    assert rows[("wait", "pause")]["total_ms"] >= 50
+
+
+def test_a_read_step_is_all_wait_for_the_answer():
+    b = bench.enable(fresh=True)
+    link = SimTransport(lambda c: ["a", "2.0"])
+    Instrument("dmm", link).run(
+        plan({"op": "query", "text": "A?"}, {"op": "read", "returns": "float"})
+    )
+    rows = {(r["category"], r["name"]) for r in b.report()["rows"]}
+    assert ("rx", "dmm: read") in rows and ("tx", "dmm: read") not in rows
+
+
+def test_connections_have_no_share_and_are_not_among_the_slowest(library):
+    collector = bench.Bench()
+    psu = _psu(library, "A")
+    with bench.bound(collector), bench.span("connect", "A: identity"):
+        psu.call("identification_query")
+    runner = Runner(_reader(2), {"psu": psu}, bench=collector)
+    run_to_end(runner)
+    report = _bench_of(runner)
+    assert _calls(report) == {"A.identification_query": 1, "A.read_voltage": 2}
+    assert [r["name"] for r in bench.hotspots(report)["calls"]] == ["A.read_voltage"]
+
+
+def test_the_log_gets_one_line(library):
+    runner = Runner(_reader(2), {"psu": _psu(library, "A")}, bench=True)
+    run_to_end(runner)
+    lines = [e.data["message"] for e in runner.drain() if e.kind == "log"]
+    assert len(lines) == 1 and "\n" not in lines[0]
+    assert "instrument calls" in lines[0] and "A.read_voltage" in lines[0]
+
+
+def test_hardware_benchmark_takes_a_call_whose_argument_is_given(library):
+    script = _load_hardware_script()
+    model = library.categories["dataloggers_series"][0]["models"][0]["id"]
+    ok, refused = script.safe_calls(library, model, ["measure_dc_voltage"])
+    assert ok == [] and "--arg" in refused[0][1]
+    given = script.parse_args_option(["channels=101", "range=AUTO", "resolution=DEF"])
+    asked = ["measure_dc_voltage", "remove_readings", "read_and_remove", "read_scan"]
+    everything = {**given, "num_rdgs": 1, "max_count": 1}
+    ok, refused = script.safe_calls(library, model, asked, everything)
+    assert ok == ["measure_dc_voltage"]  # what empties the memory is refused with any argument
+    assert {name for name, _ in refused} == set(asked[1:])

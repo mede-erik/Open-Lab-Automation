@@ -45,6 +45,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
+from . import bench
 from .measurement import MeasurementError, Stopped
 from .wavefiles import (
     SAMPLE_BYTES,
@@ -278,7 +279,8 @@ class ScopeCapture:
             index, str(acquisition["name"]), scope.name, reads, forced, setpoints,
             {"file": acquisition.get("file", "")},
         )  # fmt: skip
-        path = save_capture(self.folder, capture)
+        with bench.span("file", f"waveform: {scope.name}"):
+            path = save_capture(self.folder, capture)
         row = index_entry(capture, path, self.run_path)
         if why:
             row["why"] = why

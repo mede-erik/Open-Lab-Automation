@@ -24,6 +24,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Optional
 
+from . import bench
 from .call_errors import (
     CallNotSupportedError,
     InvalidArgumentError,
@@ -154,7 +155,8 @@ class ManualInstrumentHandle:
                 )
         visible = {k: v for k, v in checked.items() if k != "channel_number"}
         request = ManualRequest(self.name, name, visible, _describe(self.name, name, visible, unit))
-        self._ask(request)
+        with bench.span("wait", f"operator: {self.name}"):
+            self._ask(request)
         observe(self.observed, name, checked, None)  # confirmed: it was set
 
     def readback(self, name: str, **args: Any) -> Any:
