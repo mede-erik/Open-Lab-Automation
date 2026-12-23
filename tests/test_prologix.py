@@ -201,7 +201,8 @@ def test_ar488_long_write_is_split_and_arrives_whole(ar488):
     command = "LIST:DATA " + ",".join(str(n) for n in range(80))  # about 270 bytes
     c = PrologixConnection.open_device(ar488.port, 5, timeout_ms=500)
     c.send(command)
-    assert wait_for(lambda: ar488.eoi == 1 and len(ar488.lines) >= 3)
+    # the last chunk arrives after "++eoi 1": wait for the terminator itself
+    assert wait_for(lambda: ar488.lines and ar488.lines[-1][1].endswith(b"\n"))
     c.close()
     assert ar488.overflows == 0  # no line was longer than the adapter can hold
     chunks = [line for addr, line, _ in ar488.lines if addr == 5]
