@@ -7,10 +7,15 @@
 ``read_waveform`` transfers one block (an instrument can send only so many points in one
 transfer). ``read_waveform_full`` stops the acquisition, so that every block comes from the same
 capture, and reads the blocks one after the other until the whole memory is transferred.
+
+``setting_in_use`` asks the oscilloscope for a setting that a measurement needs to judge the
+waveform (the volts per division, the offset): the file may not give it, and the oscilloscope may
+have rounded what was asked.
 """
 
 from __future__ import annotations
 
+import math
 import re
 from array import array
 from typing import Any, Dict, Optional
@@ -29,6 +34,21 @@ def parse_points(value: Any) -> Optional[int]:
     if not match:
         return None
     return int(float(match.group(1)) * _MULTIPLIER[match.group(2).upper()])
+
+
+def setting_in_use(
+    handle: Any, query: str, given: Optional[float] = None, **args: Any
+) -> Optional[float]:
+    """The number that the call ``query`` (``query_channel_scale``...) answers; ``given``, the value
+    of the file, if the model does not have the call or does not answer a number."""
+    if not handle.supports(query):
+        return given
+    try:
+        value = handle.call(query, **args)
+    except CallError:
+        return given
+    known = isinstance(value, (int, float)) and not isinstance(value, bool)
+    return float(value) if known and math.isfinite(value) else given
 
 
 def read_waveform_full(

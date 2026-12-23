@@ -37,7 +37,8 @@ volts at the probe tip:
 
 Warnings in the log say when the figures cannot be trusted: the signal clips the screen, only a
 few levels of the converter are used (raise the sensitivity), the record holds fewer than five
-periods of the ripple, or the sample rate is close to twice the ripple frequency.
+periods of the ripple, or the sample rate is close to twice the ripple frequency. The scale and the
+offset of the screen are asked to the scope, so the check works without ``volts_per_div`` too.
 """
 
 import math
@@ -50,6 +51,7 @@ from ola.measurement import Measurement, MeasurementContext, MeasurementError
 from ola.preflight import PlannedCall, waveform_calls
 from ola.run_view import format_si
 from ola.vna_common import check_asset, is_number
+from ola.waveform import setting_in_use
 
 COUPLINGS = ("AC", "DC")
 ACQUISITIONS = ("NORMAL", "AVERAGE", "HIRES")
@@ -61,6 +63,8 @@ MAX_CONDITIONS = 50
 MIN_LEVELS = 20  # fewer distinct converter levels than this: the resolution is the limit
 DRAWN_POINTS = 4000  # the waveform shown has at most this many points (a min/max envelope)
 SPECTRUM_FLOOR_DBV = -160.0
+# what the oscilloscope is asked, if its model has the call, to know what the screen holds
+SCREEN_QUERIES = ("query_channel_scale", "query_channel_offset")
 
 
 def default_params() -> Dict[str, Any]:
@@ -320,7 +324,11 @@ class RippleNoise(Measurement):
         scope = ctx.instrument("oscilloscope")
         calls = self._scope_calls(scope)
         calls.append(PlannedCall(scope, "run_acquisition"))
-        calls += waveform_calls(scope, int(s.get("channel", 1)), int(s.get("bits", 8)))
+        ch = int(s.get("channel", 1))
+        calls += waveform_calls(scope, ch, int(s.get("bits", 8)))
+        for query in SCREEN_QUERIES:
+            if scope.supports(query):
+                calls.append(PlannedCall(scope, query, {"channel_number": ch}))
         currents = (self.params.get("conditions") or {}).get("currents_a")
         if currents is not None and ctx.instruments("load"):
             load = ctx.instrument("load")
@@ -460,9 +468,9 @@ class RippleNoise(Measurement):
                 (number - 1) * captures + k, total * captures, f"capture {k} of {captures}"
             )
         result, wave = best
-        self._report(ctx, result, wave, pps, current)
+        self._report(ctx, scope, result, wave, pps, current)
 
-    def _report(self, ctx, result, wave, pps: List[float], current: Optional[float]) -> None:
+    def _report(self, ctx, scope, result, wave, pps, current: Optional[float]) -> None:
         p = self.params
         dev = p.get("device") or {}
         s = p["scope"]
@@ -496,8 +504,18 @@ class RippleNoise(Measurement):
             row["verdict"], reasons = verdict(row, limits)
             for why in reasons:
                 ctx.log(f"limit exceeded{suffix}: {why}", "warning")
-        scale = s.get("volts_per_div")
-        if clipped(wave["voltage"], scale, float(s.get("offset_v", 0))):
+        # what the screen is now, also if the file does not say it (the scope keeps its settings)
+        scale, offset = (
+            setting_in_use(scope, query, s.get(key), channel_number=int(s.get("channel", 1)))
+            for query, key in zip(SCREEN_QUERIES, ("volts_per_div", "offset_v"))
+        )
+        if not scale:
+            ctx.log(
+                "the oscilloscope does not tell its V/div: whether the peaks are cut at the edge "
+                "of the screen was not checked, give volts_per_div",
+                "warning",
+            )
+        elif clipped(wave["voltage"], scale, offset or 0.0):
             ctx.log(f"the signal touches the edge of the screen{suffix}: the peaks are cut, "
                     "use a larger V/div or move the offset", "warning")  # fmt: skip
         for warning in result["warnings"]:

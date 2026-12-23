@@ -1075,7 +1075,7 @@ for _given in (True, False):
             del scope["volts_per_div"]
             lab.rack.devices["SCOPE1"].channels[1].scale = 0.01
         result = lab.run("ripple", defaults("ripple", scope=scope), {"oscilloscope": ["SCOPE1"]})
-        lab.expect(result.logged("clip") or result.logged("screen") or result.logged("range"),
+        lab.expect(result.logged("touches the edge of the screen"),
                    f"{c.ripple_pp_v} V measured as {result.summary.get('pp_v'):.3g} V, and "
                    "nothing says that the signal is cut")  # fmt: skip
 
@@ -1524,8 +1524,6 @@ KNOWN = {
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
     "time_log: an instrument stops answering in the middle": NOT_NAMED,
-    "ripple: the signal goes off the screen, volts_per_div only on the scope":
-        ("#191", "nothing says that the signal is cut"),
     "ripple: the file gives a slow time base (100 ms/div)": ("#190", "nothing says it"),
     "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3":
         ("#190", "stopped before the end of the screen"),
@@ -1560,6 +1558,7 @@ SOLVED = {
     "regulation: the starting parameters of the editor with Agilent_34970A": "#186",
     "tdr: one fault, far end matched, with a limit": "#188",
     "regulation: the converter gives no output": "#185",
+    "ripple: the signal goes off the screen, volts_per_div only on the scope": "#191",
 }
 
 

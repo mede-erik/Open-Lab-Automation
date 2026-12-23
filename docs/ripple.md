@@ -69,7 +69,9 @@ ground lead**. A long lead picks up the switching spikes and shows them as rippl
 
 **Warnings** in the log say when the figures cannot be trusted: the signal touches the edge of the screen (the peaks are
 cut), only a few different levels are in the record (the resolution of the oscilloscope is the limit: use a smaller V/div),
-fewer than 5 periods of the ripple in the record, or a sample rate below 5 times the ripple frequency.
+fewer than 5 periods of the ripple in the record, or a sample rate below 5 times the ripple frequency. The edge of the screen is
+found with the scale and the offset that the oscilloscope says it uses, so the check works also without `volts_per_div` in the
+file; if the oscilloscope does not tell them and the file has no `volts_per_div`, the log says that the check was not made.
 
 ## What the oscilloscope must provide
 

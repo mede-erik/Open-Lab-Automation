@@ -225,6 +225,55 @@ def test_a_clipped_signal_is_reported(registry):
     assert any(level == "warning" and "edge of the screen" in m for level, m in logs)
 
 
+def edge(registry, p, **kwargs):
+    """The warnings about the edge of the screen."""
+    runner, _ = run(registry, p, **kwargs)
+    assert runner.state is RunState.FINISHED, runner.error
+    return [m for lv, m in results(runner)[2] if lv == "warning" and "edge of the screen" in m]
+
+
+def scope_at(**settings):
+    scope = SimScope(ripple_pp_v=0.020)
+    scope.settings.update(settings)
+    return scope
+
+
+def test_a_clipped_signal_is_reported_with_the_scale_of_the_scope(registry):
+    """Without volts_per_div (and offset_v) in the file the scope keeps its own."""
+    p = params()
+    del p["scope"]["volts_per_div"]
+    (told,) = edge(registry, p, scope=scope_at(scale=0.001))
+    assert "the signal touches the edge" in told
+    assert edge(registry, p, scope=scope_at(scale=0.01)) == []
+    p["scope"]["coupling"] = "DC"
+    assert edge(registry, p, scope=scope_at(scale=0.01, offset=-5.0)) == []
+    assert len(edge(registry, p, scope=scope_at(scale=0.01, offset=-5.035))) == 1
+    p["scope"]["volts_per_div"] = 0.01  # the scale in the file, the offset on the scope only
+    assert edge(registry, p, scope=scope_at(offset=-5.0)) == []
+
+
+def test_the_scale_the_scope_really_uses_counts_and_not_the_one_asked(registry):
+    class Coarse(SimScope):
+        def call(self, name, **args):
+            if name == "set_channel_scale":
+                args = {**args, "value": 0.001}  # it takes only some scales
+            return super().call(name, **args)
+
+    assert len(edge(registry, BASE, scope=Coarse(ripple_pp_v=0.020))) == 1
+
+
+def test_a_scope_that_does_not_tell_its_scale(registry):
+    class Mute(SimScope):
+        QUERIES = {}
+
+    assert len(edge(registry, params(scope={"volts_per_div": 0.001}), scope=Mute())) == 1
+    assert edge(registry, BASE, scope=Mute()) == []  # the file says it
+    p = params()
+    del p["scope"]["volts_per_div"]
+    (told,) = edge(registry, p, scope=Mute())
+    assert "was not checked, give volts_per_div" in told
+
+
 def test_a_coarse_scale_warns_about_the_resolution(registry):
     runner, _ = run(
         registry, params(scope={"volts_per_div": 0.5}), ripple_pp_v=0.003, noise_rms_v=0

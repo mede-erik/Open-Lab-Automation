@@ -9,7 +9,7 @@ from array import array
 import pytest
 
 from ola.call_errors import CallError
-from ola.waveform import parse_points, read_waveform_full
+from ola.waveform import parse_points, read_waveform_full, setting_in_use
 
 
 class FakeHandle:
@@ -44,6 +44,30 @@ class FakeHandle:
                 "sample_interval": 1e-9,
             }
         return None
+
+
+def test_a_setting_is_the_one_the_instrument_says_or_the_one_of_the_file():
+    class Handle:
+        def __init__(self, answer):
+            self.answer = answer
+
+        def supports(self, name):
+            return name == "query_channel_scale"
+
+        def call(self, name, **args):
+            assert (name, args) == ("query_channel_scale", {"channel_number": 2})
+            if isinstance(self.answer, Exception):
+                raise self.answer
+            return self.answer
+
+    def scale(answer):
+        return setting_in_use(Handle(answer), "query_channel_scale", 0.02, channel_number=2)
+
+    assert scale(0.01) == 0.01 and scale(0) == 0.0
+    refused = CallError("no scale has been set", call="query_channel_scale")
+    for answer in (None, "10 mV", True, float("nan"), float("inf"), refused):
+        assert scale(answer) == 0.02
+    assert setting_in_use(Handle(1.0), "query_timebase_scale") is None  # the model has it not
 
 
 def test_parse_points():
