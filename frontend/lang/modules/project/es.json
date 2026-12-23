@@ -51,6 +51,7 @@
   "prj_state_interrupted": "interrumpida",
   "prj_compare": "Comparar...",
   "prj_export": "Exportar CSV",
+  "prj_export_table": "Tabla que se exporta",
   "prj_export_done": "{n} filas escritas en {path}",
   "prj_export_failed": "No se pudo exportar: {error}",
   "prj_confirm_close": "{n} medición(es) en curso. ¿Detenerlas y cerrar?",

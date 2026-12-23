@@ -11,19 +11,25 @@ application palette, so the plot follows the theme.
 ``crosses`` are points that were measured but are not a result (an efficiency of 100 % or more): a
 red X apart from the lines (``CrossLayer``, also used by ``TracePlot``). The mouse on one shows its
 text; a click keeps the text on show.
+
+A line with very many points (a long time log) is drawn without its markers and with the lowest and
+the highest value of each column of pixels: the picture is the same, and the window stays quick.
 """
 
 from typing import List, Optional, Sequence, Tuple
 
+import numpy as np
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen, QPolygonF
 from PyQt6.QtWidgets import QWidget
 
 from ola.run_view import nice_ticks
+from ola.wave_view import decimate
 
 Series = Tuple[str, Sequence[float], Sequence[float]]
 Cross = Tuple[float, float, Sequence[str]]  # x, y, the lines of its text
 CROSS_COLOR = "#e53935"
+MARKED_POINTS = 1000  # a line with more points than these has no markers
 # Distinct colours that work on a light and on a dark background.
 LINE_COLORS = [
     "#1f77b4",
@@ -40,6 +46,16 @@ LINE_COLORS = [
 def format_tick(value: float) -> str:
     """A short label for an axis value (``0.5``, ``12``, ``1.5e-06``)."""
     return f"{value:.6g}"
+
+
+def drawn_points(
+    xs: Sequence[float], ys: Sequence[float], width: float
+) -> Tuple[Sequence[float], Sequence[float]]:
+    """What to draw of a line, sorted by x, in a plot ``width`` pixels wide: all of it, or the
+    lowest and the highest value of each column of pixels when it has many more points."""
+    if len(xs) <= max(MARKED_POINTS, 4 * width) or xs[-1] <= xs[0]:
+        return xs, ys
+    return decimate(np.asarray(xs, float), np.asarray(ys, float), xs[0], xs[-1], int(width))
 
 
 def draw_empty_chart(painter: QPainter, area, text: QColor, grid: QColor, message: str) -> None:
@@ -276,11 +292,12 @@ class LinePlot(QWidget):
         painter.setClipRect(plot.adjusted(-4, -4, 4, 4))
         for n, (_label, sx, sy) in enumerate(self.series):
             color = QColor(LINE_COLORS[n % len(LINE_COLORS)])
-            points = QPolygonF([QPointF(px(x), py(y)) for x, y in zip(sx, sy)])
+            shown = zip(*drawn_points(sx, sy, plot.width()))
+            points = QPolygonF([QPointF(px(x), py(y)) for x, y in shown])
             painter.setPen(QPen(color, 2))
             painter.drawPolyline(points)
             painter.setBrush(color)
-            for p in points:
+            for p in points if len(sx) <= MARKED_POINTS else ():
                 painter.drawEllipse(p, 3.5, 3.5)
         painter.setClipping(False)
         if len(self.series) > 1:  # legend, inside the plot, top right

@@ -8,7 +8,9 @@ A thin layer over ``ola.run_view.RunModel`` (which decides what is shown and is 
 screen) and a ``Runner``. A timer takes the runner's events every 100 ms; the window shows:
 
 * the state, a progress bar, time elapsed and left, and the buttons Start / Pause / Stop;
-* *Results*: the table of points, growing while the measurement runs;
+* *Results*: the table of points, growing while the measurement runs. A run with more tables (the
+  sources of a time log, the readings averaged into each point, the reflections of a TDR) has a box
+  to choose which one is shown, plotted and exported;
 * *Plot*: any column against any other, one line per value of a third (for example efficiency
   against ``vin``, one line for each ``iout``);
 * *Log*: messages, warnings and errors.
@@ -80,7 +82,7 @@ from ola.run_view import (
     trace_xy,
 )
 from ola.runner import Runner
-from ola.runs import export_points_csv, export_touchstone, export_trace_csv
+from ola.runs import MAIN_TABLE, csv_name, export_points_csv, export_touchstone, export_trace_csv
 from frontend.core.errorhandler import show_problem
 
 POLL_MS = 100
@@ -143,6 +145,14 @@ def column_title(name: str, t) -> str:
     title = " ".join(parts)
     title = title[:1].upper() + title[1:]
     return f"{title} ({unit})" if unit else title
+
+
+def table_title(name: str, t) -> str:
+    """The name of a table for the user: its own text (``run_table_<name>``) or, for the source of
+    a time log, the name that the user gave it."""
+    key = f"run_table_{name}"
+    text = t(key)
+    return name if text == key else text
 
 
 def failure_text(error) -> str:
@@ -390,6 +400,9 @@ class RunWindow(QWidget):
         self._logs_shown = 0
         self._rows_shown = 0
         self._table_columns: list = []
+        self._table = MAIN_TABLE  # the table on show in Results and in Plot
+        self._table_chosen = False  # the user picked it: do not change it by ourselves
+        self._table_boxes: list = []  # its box, one for each of the two tabs
         self._plot_dirty = False
         self._axes_chosen = False
         self._traces_dirty = False
@@ -449,7 +462,13 @@ class RunWindow(QWidget):
         self.table = QTableWidget(0, 0)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
-        self.tabs.addTab(self.table, self._t("run_tab_results"))
+        results = QWidget()
+        column = QVBoxLayout(results)
+        column.setContentsMargins(0, 0, 0, 0)
+        choice = self._table_choice()
+        column.addWidget(choice)
+        column.addWidget(self.table, 1)
+        self.tabs.addTab(results, self._t("run_tab_results"))
         self.tabs.addTab(self._build_plot_tab(), self._t("run_tab_plot"))
         self.tabs.addTab(self._build_traces_tab(), self._t("run_tab_traces"))
         self.tabs.tabBarClicked.connect(lambda _i: setattr(self, "_tab_chosen", True))
@@ -462,6 +481,19 @@ class RunWindow(QWidget):
         self.file_label = QLabel(self._t("run_file", path=self.run_file) if self.run_file else "")
         root.addWidget(self.file_label)
 
+    def _table_choice(self) -> QWidget:
+        """The box that chooses the table; hidden while there is only one."""
+        bar = QWidget()
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(0, 0, 0, 0)
+        box = QComboBox()
+        box.activated.connect(lambda _i, b=box: self.choose_table(b.currentData()))
+        row.addWidget(QLabel(self._t("run_table")))
+        row.addWidget(box, 1)
+        bar.setVisible(False)
+        self._table_boxes.append((bar, box))
+        return bar
+
     def file_kept(self) -> bool:
         """True if the run file is there: a run that failed is deleted when it ends (``ola.runs``,
         unless the settings say to keep it), and then there is nothing to export or to read."""
@@ -470,6 +502,7 @@ class RunWindow(QWidget):
     def _build_plot_tab(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
+        layout.addWidget(self._table_choice())
         row = QHBoxLayout()
         self.x_box, self.y_box, self.group_box = QComboBox(), QComboBox(), QComboBox()
         for label, box in (
@@ -547,14 +580,16 @@ class RunWindow(QWidget):
         self._tick()
 
     def export_csv(self) -> None:
-        """Write the table of points to a CSV file chosen by the user."""
+        """Write the table on show (the points, or the one chosen) to a CSV file."""
         if not self.file_kept():
             return
-        path, _ = QFileDialog.getSaveFileName(self, self._t("run_export"), "", "CSV (*.csv)")
+        table = self._table
+        name = "" if table == MAIN_TABLE else csv_name(self.run_file, table)
+        path, _ = QFileDialog.getSaveFileName(self, self._t("run_export"), name, "CSV (*.csv)")
         if not path:
             return
         try:
-            n = export_points_csv(self.run_file, path)
+            n = export_points_csv(self.run_file, path, table)
         except Exception as exc:
             show_problem(
                 self,
@@ -577,6 +612,7 @@ class RunWindow(QWidget):
         if self.file_kept() and self.model.tables.get("waves"):
             self._update_waves()
         if events:
+            self._update_tables()
             self._update_table()
             self._update_log()
             self._plot_dirty = True
@@ -634,7 +670,7 @@ class RunWindow(QWidget):
         self.pause_btn.setEnabled(state in ("running", "paused"))
         self.pause_btn.setText(self._t("run_resume" if state == "paused" else "run_pause"))
         self.stop_btn.setEnabled(running and state != "stopping")
-        self.export_btn.setEnabled(self.file_kept() and m.finished and bool(m.points))
+        self.export_btn.setEnabled(self.file_kept() and m.finished and bool(m.rows(self._table)))
         if m.finished and self.run_file and not self.file_kept():
             self.file_label.setText(self._t("run_file_not_kept"))
         fraction = m.fraction
@@ -657,19 +693,56 @@ class RunWindow(QWidget):
                 f"{self._t('run_failed_banner', message=failure_text(m.error))}</span>"
             )
         elif state in ("stopped", "finished"):
-            text = self._t(f"run_{state}_banner", n=len(m.points))
+            tables = m.table_names()
+            if tables and not m.points:  # a time log: the rows are in the tables of its sources
+                rows = "; ".join(f"{table_title(n, self._t)}: {len(m.rows(n))}" for n in tables)
+                text = self._t(f"run_{state}_rows", rows=html.escape(rows))
+            else:
+                text = self._t(f"run_{state}_banner", n=len(m.points))
             if m.points_in_error:
                 errors = self._t("run_points_in_error", n=m.points_in_error)
                 text += f" <span style='color:{text_color('error', self)}'>{errors}</span>"
             self.banner.setText(text)
 
+    def _update_tables(self) -> None:
+        """The tables the run has now: the boxes, and which one is on show. That is the main one,
+        or the first of the others while (or if) the main one has no rows."""
+        names = self.model.table_names()
+        for bar, box in self._table_boxes:
+            if [box.itemData(i) for i in range(box.count())] != names:
+                box.clear()
+                for name in names:
+                    box.addItem(table_title(name, self._t), name)
+                bar.setVisible(len(names) > 1)
+        if not self._table_chosen and names:
+            self._show_table(names[0])
+        for _bar, box in self._table_boxes:
+            box.setCurrentIndex(box.findData(self._table))
+
+    def choose_table(self, name: str) -> None:
+        """The user picked a table: it is shown, plotted and exported."""
+        self._table_chosen = True
+        self._show_table(name)
+        self._update_tables()
+        self._update_table()
+        if self.tabs.currentIndex() == 1:
+            self._update_plot()
+        self._refresh()
+
+    def _show_table(self, name: str) -> None:
+        if name != self._table:
+            self._table = name
+            self._table_columns, self._rows_shown = [], 0
+            self._axes_chosen, self._plot_dirty = False, True  # its columns are others
+
     def _update_table(self) -> None:
         m = self.model
-        if m.columns != self._table_columns:  # a new column appeared: draw the header again
-            self._table_columns = list(m.columns)
-            self.table.setColumnCount(len(m.columns) + 1)
+        rows, columns = m.rows(self._table), m.columns_of(self._table)
+        if columns != self._table_columns:  # a new column appeared: draw the header again
+            self._table_columns = list(columns)
+            self.table.setColumnCount(len(columns) + 1)
             self.table.setHorizontalHeaderLabels(
-                ["#", *(column_title(c, self._t) for c in m.columns)]
+                ["#", *(column_title(c, self._t) for c in columns)]
             )
             self.table.horizontalHeader().setSectionResizeMode(
                 QHeaderView.ResizeMode.ResizeToContents
@@ -678,19 +751,17 @@ class RunWindow(QWidget):
             self.table.setRowCount(0)
         bar = self.table.verticalScrollBar()
         at_end = bar.value() >= bar.maximum() - 2
-        for row_index in range(self._rows_shown, len(m.points)):
-            self.table.insertRow(row_index)
-            cells = [
-                str(row_index + 1),
-                *(number(m.points[row_index].get(c), c) for c in m.columns),
-            ]
+        self.table.setRowCount(len(rows))
+        for row_index in range(self._rows_shown, len(rows)):
+            row = rows[row_index]
+            cells = [str(row_index + 1), *(number(row.get(c), c) for c in columns)]
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                if in_error(m.points[row_index]):  # an efficiency that cannot be
+                if in_error(row):  # an efficiency that cannot be
                     item.setForeground(QColor(text_color("error", self)))
                 self.table.setItem(row_index, column, item)
-        self._rows_shown = len(m.points)
+        self._rows_shown = len(rows)
         if at_end:
             self.table.scrollToBottom()
         QTimer.singleShot(0, self._widen_for_table)  # after the table has laid out its columns
@@ -753,7 +824,7 @@ class RunWindow(QWidget):
 
     def _update_plot(self) -> None:
         self._plot_dirty = False
-        names = self.model.numeric_columns()
+        names = self.model.numeric_columns(self._table)
         for box, none in (
             (self.x_box, None),
             (self.y_box, None),
@@ -762,7 +833,7 @@ class RunWindow(QWidget):
             if [d for d in map(box.itemData, range(box.count())) if d != NO_GROUP] != names:
                 self._fill_box(box, names, none)
         if not self._axes_chosen and names:
-            x, y, group = self.model.suggest_axes()
+            x, y, group = self.model.suggest_axes(self._table)
             for box, value in (
                 (self.x_box, x),
                 (self.y_box, y),
@@ -786,9 +857,12 @@ class RunWindow(QWidget):
         if x is None or y is None:
             self.plot.set_series([])
             return
-        lines = [group] if group else None
+        lines, table = [group] if group else None, self._table
         self.plot.set_series(
-            self.model.series(x, y, lines), x, y, crosses=self.model.crosses(x, y, lines)
+            self.model.series(x, y, lines, table),
+            x,
+            y,
+            crosses=self.model.crosses(x, y, lines, table),
         )
 
     # ================================================================ curves

@@ -212,7 +212,10 @@ the window only draws it. A timer takes `runner.drain()` every 100 ms.
   bar, the time elapsed and an estimate of the time left (time spent waiting for the user is not counted), and
   the buttons Start, Pause / Resume, Stop and Export CSV. If the measurement cannot start (an instrument is
   missing, the parameters are not valid) the reasons are shown and nothing is sent to any instrument.
-* **Results:** the table of points, growing while the measurement runs.
+* **Results:** the table of points, growing while the measurement runs. When a run has more tables (one for each
+  source of a time log, the readings averaged into each point, the reflections of a TDR) a box chooses which one is
+  shown here, drawn in *Plot* and written by *Export CSV*. *Export CSV* of the list of the runs writes the table of
+  points or, if there is none, asks which table.
 * **Plot:** any numeric column against any other, with one line for each value of a third column (by
   default: efficiency against the fastest sweep, one line per slower parameter). Drawn with `QPainter`, so it
   follows the dark or light theme and needs no extra library.

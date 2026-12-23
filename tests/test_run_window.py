@@ -853,3 +853,122 @@ def test_the_question_of_a_reading_in_overload_has_no_difference_to_show(app):
     assert [x.text() for x in d.findChildren(QLabel)] == [
         "'vin' read by daq is in overload: it cannot be compared with the set value (9)"
     ]
+
+
+# ---- more than one table ------------------------------------------------------------------------
+class FedRunner:
+    """A runner whose events are given by the test."""
+
+    pending_questions: list = []
+    replay = True
+
+    def __init__(self):
+        self.events = []
+
+    def drain(self):
+        events, self.events = self.events, []
+        return events
+
+    def stop(self):
+        pass
+
+    def join(self, _timeout=None):
+        return True
+
+
+def sample(table, t, **values):
+    from ola.measurement import Event
+
+    return Event("point", {"table": table, "index": 0, "elapsed_s": t, "values": values}, t)
+
+
+def shown_rows(w):
+    return [[w.table.item(r, c).text() for c in range(w.table.columnCount())]
+            for r in range(w.table.rowCount())]  # fmt: skip
+
+
+def test_the_tables_of_a_time_log_are_shown_drawn_and_chosen(app, windows, tmp_path):
+    from ola.measurement import Event
+
+    runner = FedRunner()
+    path = tmp_path / "log.jsonl"
+    path.write_text("{}")
+    w = window(windows, runner, run_file=str(path))
+    w.show()
+    runner.events = [Event("state", {"state": "running", "run_id": "x"}, 0.0),
+                     sample("daq", 0, vin=12.0, t_s=0.0), sample("daq", 1, vin=12.5, t_s=1.0)]
+    w._tick()
+    results, plot = (bar for bar, _box in w._table_boxes)
+    assert results.isHidden() and plot.isHidden()  # one table only: nothing to choose
+    assert shown_rows(w) == [["1", "0", "12"], ["2", "1", "12.5"]]
+    runner.events = [sample("load", 2, iout=1.0, t_s=0.5), sample("daq", 2, vin=13.0, t_s=2.0)]
+    w._tick()
+    assert not results.isHidden() and len(shown_rows(w)) == 3
+    box = w._table_boxes[0][1]
+    assert [box.itemText(i) for i in range(box.count())] == ["daq", "load"]
+    box.setCurrentIndex(1)
+    box.activated.emit(1)
+    assert shown_rows(w) == [["1", "0.5", "1"]]
+    assert w._table_boxes[1][1].currentData() == "load"  # the box of the plot follows
+    runner.events = [sample("load", 3, iout=2.0, t_s=1.5), sample("daq", 3, vin=14.0, t_s=3.0),
+                     Event("state", {"state": "finished"}, 3.0)]
+    w._tick()
+    assert [r[2] for r in shown_rows(w)] == ["1", "2"]  # the one chosen, still growing
+    w.tabs.setCurrentIndex(1)
+    assert (w.x_box.currentData(), w.y_box.currentData()) == ("t_s", "iout")
+    w.choose_table("daq")
+    assert (w.x_box.currentData(), w.y_box.currentData()) == ("t_s", "vin")
+    assert w.plot.series == [("vin", [0, 1, 2, 3], [12, 12.5, 13, 14])]
+    assert "daq: 4; load: 2" in w.banner.text()
+    assert w.export_btn.isEnabled()
+
+
+def test_the_main_table_takes_the_place_of_the_readings_when_it_has_rows(app, windows):
+    runner = FedRunner()
+    w = window(windows, runner)
+    runner.events = [sample("samples", 0, point=0, vin=11.9), sample("samples", 1, point=0, vin=12)]
+    w._tick()
+    assert len(shown_rows(w)) == 2
+    runner.events = [sample("points", 2, vin=11.95, efficiency=90.0)]
+    w._tick()
+    assert shown_rows(w) == [["1", "11.95", "90"]]
+    assert w._table_boxes[0][1].currentText() == w._t("run_table_points") != "run_table_points"
+
+
+@pytest.mark.parametrize("name", ["daq", "bench/dmm 1"])
+def test_the_table_on_show_is_the_one_exported(app, windows, tmp_path, monkeypatch, name):
+    runner = FedRunner()
+    path = tmp_path / "log_1.jsonl"
+    lines = [{"kind": "run"}, *({"kind": "point", "table": t, "index": 0, "elapsed_s": 0.0,
+                                 "values": v} for t, v in ((name, {"vin": 12, "t_s": 0}),
+                                                           ("load", {"iout": 1, "t_s": 0})))]
+    path.write_text("\n".join(json.dumps(line) for line in lines))
+    w = window(windows, runner, run_file=str(path))
+    runner.events = [sample(name, 0, vin=12.0, t_s=0.0), sample("load", 0, iout=1.0, t_s=0.0)]
+    w._tick()
+    asked = []
+
+    def ask(_parent, _title, proposed, _filter):
+        asked.append(proposed)
+        return str(tmp_path / f"{len(asked)}.csv"), ""
+
+    monkeypatch.setattr(run_module.QFileDialog, "getSaveFileName", staticmethod(ask))
+    w.export_csv()
+    w.choose_table("load")
+    w.export_csv()
+    assert asked == [{"daq": "log_1_daq.csv"}.get(name, "log_1_bench_dmm_1.csv"), "log_1_load.csv"]
+    assert (tmp_path / "1.csv").read_text().splitlines()[0] == "index,elapsed_s,vin,t_s"
+    assert (tmp_path / "2.csv").read_text().splitlines()[0] == "index,elapsed_s,iout,t_s"
+
+
+def test_a_long_line_is_drawn_with_few_points_and_keeps_its_peaks():
+    from frontend.ui.plot_widget import drawn_points
+
+    xs, ys = list(range(50_000)), [0.0] * 50_000
+    ys[31_234] = 9.0
+    few_x, few_y = drawn_points(xs, ys, 600)
+    assert len(few_x) == len(few_y) <= 1200 and max(few_y) == 9.0
+    assert few_x[0] == 0 and few_x[-1] >= 49_900
+    assert drawn_points(xs[:900], ys[:900], 100) == (xs[:900], ys[:900])
+    same = [1.0] * 5000  # a column that does not change
+    assert drawn_points(same, ys[:5000], 100) == (same, ys[:5000])

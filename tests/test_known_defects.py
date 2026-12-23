@@ -221,7 +221,7 @@ def test_the_plot_tab_opened_after_the_end_shows_the_points(saved_run):
     assert window.plot.ranges() is not None
 
 
-@open_defect("#198")
+@solved("#198")
 @pytest.mark.gui
 def test_the_samples_of_a_time_log_are_in_the_results(saved_run):
     window = saved_run(TIME_LOG)
@@ -231,7 +231,7 @@ def test_the_samples_of_a_time_log_are_in_the_results(saved_run):
     assert window.table.rowCount() > 0
 
 
-@open_defect("#198")
+@solved("#198")
 @pytest.mark.gui
 def test_the_samples_of_a_time_log_can_be_exported(saved_run):
     window = saved_run(TIME_LOG)

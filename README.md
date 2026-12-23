@@ -526,6 +526,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 - [ ] Cable and device registry with labels
 - [ ] Runs under a measurement file in the sidebar (small arrow, only when the measurement has runs)
   - [ ] open a run with a double click: it is replayed in the run window
+  - [ ] a time log: the table of each source in *Results* and in *Plot*, during the run and after, and its export
   - [ ] delete a run (asks first; the file and its waveform folder are deleted from the disk)
 - [ ] DUT archive (window *Tools > DUT*)
   - [ ] create, edit, retire and delete a DUT; versions in free text

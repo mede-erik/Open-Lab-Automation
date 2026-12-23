@@ -208,3 +208,32 @@ def test_a_bench_event_keeps_the_report():
     assert model.bench is None
     model.apply(Event("bench", {"version": 1, "rows": [], "run_id": "r"}))
     assert model.bench == {"version": 1, "rows": [], "run_id": "r"}
+
+
+# ---- the other tables ---------------------------------------------------------------------------
+def row(t, table, **values):
+    return ev("point", t, table=table, index=0, elapsed_s=t, values=values)
+
+
+def test_a_time_log_has_a_table_for_each_source():
+    m = RunModel()
+    for t in range(3):
+        m.apply(row(t, "daq", vin=12.0, temp=20.0 + t, t_s=float(t)))
+    m.apply(row(3, "load", iout=1.0, t_s=0.1))
+    m.apply(row(4, "waves", file="a.npz"))
+    assert m.table_names() == ["daq", "load"]  # the waveforms have their own tab
+    assert m.columns_of("daq") == ["t_s", "vin", "temp"]  # the time first
+    assert m.columns == [] and m.rows() == [] and m.rows("nothing") == []
+    assert m.numeric_columns("daq") == ["t_s", "vin", "temp"]
+    assert m.suggest_axes("daq") == ("t_s", "temp", None)  # vin is flat
+    assert m.series("t_s", "temp", table="daq") == [("temp", [0, 1, 2], [20, 21, 22])]
+    assert m.suggest_axes("load") == ("t_s", "iout", None)  # one row only
+    m.apply(point(5, vin=9))
+    assert m.table_names() == ["points", "daq", "load"]  # the main one is always the first
+
+
+def test_the_plot_of_the_readings_of_the_points_does_not_start_with_a_counter():
+    m = RunModel()
+    for n in range(4):
+        m.apply(row(n, "samples", point=n // 2, attempt=0, sample=n % 2, vin=12.0, iout=1.0 + n))
+    assert m.suggest_axes("samples") == ("point", "iout", None)

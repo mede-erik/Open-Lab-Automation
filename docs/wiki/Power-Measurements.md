@@ -1063,6 +1063,8 @@ in the same file.
    a DMM at a slow rate, can take seconds for one sample.
 3. Watch the progress: the total is the sum of the `samples` of the sources; a source without `samples` counts the samples that fit in `duration_s` at its interval.
 4. Stop it at any moment with the stop button; the samples already read stay in the run.
+5. The samples of each source are a table with its name: choose it in the *Results* or in the *Plot* tab, which draws any channel
+   against the time. *Export CSV* writes the table chosen.
 
 The window of the connections ([Connection diagrams (wiring.json)](Wiring-Diagrams#connection-diagrams-wiringjson)) lists the sources, in order, before the run.
 

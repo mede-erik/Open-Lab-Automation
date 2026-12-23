@@ -67,7 +67,7 @@ from ola.project import MeasurementFile, MeasurementRef, Project
 from ola.project_session import ProjectSession
 from ola.registry import ModuleRegistry, default_registry
 from ola.scope_capture import WARN_BYTES
-from ola.runs import export_points_csv
+from ola.runs import MAIN_TABLE, csv_name, export_points_csv, read_run, tables_with_rows
 from ola.wavefiles import wave_folder
 from frontend.core.errorhandler import show_problem
 
@@ -1003,17 +1003,40 @@ class ProjectWindow(QMainWindow):
         self._compare_tool = CompareDialog(paths, self.translator, self, start)
         self._compare_tool.show()
 
+    def _table_to_export(self, path: Path) -> Optional[str]:
+        """The table of a run that goes to the CSV file: the main one or, if it is empty (a time
+        log has a table for each source), the only other one or the one the user picks. None if
+        the user gives up."""
+        from frontend.ui.RunWindow import table_title
+
+        run = read_run(path)
+        names = tables_with_rows(run["points"], run["tables"])
+        if len(names) < 2 or names[0] == MAIN_TABLE:
+            return names[0] if names else MAIN_TABLE
+        t = CatalogTranslator("run", self.translator).t
+        titles = [table_title(name, t) for name in names]
+        title, ok = QInputDialog.getItem(
+            self, self._t("prj_export"), self._t("prj_export_table"), titles, 0, False
+        )
+        return names[titles.index(title)] if ok else None
+
     def export_run(self) -> None:
         path = self._selected_run()
         if path is None:
             return
-        target, _ = QFileDialog.getSaveFileName(
-            self, self._t("prj_export"), str(path.with_suffix(".csv")), "CSV (*.csv)"
-        )
-        if not target:
-            return
         try:
-            n = export_points_csv(path, target)
+            table = self._table_to_export(path)
+            if table is None:
+                return
+            name = path.with_suffix(".csv")
+            if table != MAIN_TABLE:
+                name = path.with_name(csv_name(path, table))
+            target, _ = QFileDialog.getSaveFileName(
+                self, self._t("prj_export"), str(name), "CSV (*.csv)"
+            )
+            if not target:
+                return
+            n = export_points_csv(path, target, table)
         except Exception as exc:
             show_problem(
                 self,
