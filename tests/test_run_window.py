@@ -18,6 +18,7 @@ from PyQt6.QtCore import Qt  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 from frontend.ui import RunWindow as run_module  # noqa: E402
+from frontend.ui.efficiency_widgets import text_color  # noqa: E402
 from frontend.ui.RunWindow import QuestionDialog, RunWindow  # noqa: E402
 from ola.demo_lab import INSTRUMENTS, DemoHandle, DemoLab, demo_params  # noqa: E402
 from ola.registry import default_registry  # noqa: E402
@@ -122,6 +123,26 @@ def test_a_run_fills_table_plot_and_log(app, windows, tmp_path):
     w.model.apply(Event("log", {"level": "warning", "message": "careful <b>"}))
     w._update_log()
     assert "WARNING" in w.log_view.toPlainText() and "careful <b>" in w.log_view.toPlainText()
+
+
+def test_the_points_with_an_impossible_efficiency_are_red_and_counted(app, windows, monkeypatch):
+    monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 1.25)  # the input current is read too low
+    runner, _ = make()
+    w = window(windows, runner, auto_start=True)
+    assert pump(app, lambda: w.model.finished)
+    assert w.model.state == "finished" and w.model.points_in_error == 9
+    banner = w._t("run_points_in_error", n=9)
+    assert banner != "run_points_in_error" and banner in w.banner.text()
+    column = w.model.columns.index("efficiency") + 1
+    assert w.table.item(0, column).foreground().color().name() == text_color("error", w)
+    assert "[MEAS-011]" in w.log_view.toPlainText()
+
+
+def test_a_run_with_no_point_in_error_says_nothing_of_it(app, windows):
+    runner, _ = make()
+    w = window(windows, runner, auto_start=True)
+    assert pump(app, lambda: w.model.finished)
+    assert w.model.points_in_error == 0 and "span" not in w.banner.text()
 
 
 def test_pause_and_resume(app, windows):

@@ -427,6 +427,22 @@ def efficiency_overload(lab):
     lab.all_off()
 
 
+@scenario("efficiency", "the input ammeter has an offset (efficiency above 100 %)")
+def efficiency_impossible(lab):
+    converter_lab(lab)
+    params = efficiency_params(vins=[12])
+    params["variables"][2]["reads"]["daq"]["offset"] = -0.06  # it matters at the light loads only
+    result = lab.run("efficiency", params, INSTRUMENTS)
+    if lab.finished(result):
+        found = [(r["iout"], r.get("efficiency"), r.get("point_error")) for r in result.points]
+        lab.expect([f[0] for f in found if f[2]] == [0.5, 1.0], f"points in error: {found}")
+        lab.expect(all((f[1] is None) == bool(f[2]) for f in found),
+                   f"an efficiency above 100 % is taken as a result: {found}")  # fmt: skip
+        lab.expect(result.logged("DAQ1, iin@daq (channel 102)", "error"),
+                   "the log does not say which readings gave it")  # fmt: skip
+    lab.all_off()
+
+
 @scenario("efficiency", "the supply is in current limit")
 def efficiency_limit(lab):
     converter_lab(lab, limit_a=0.5)
@@ -595,6 +611,23 @@ def resistive_power(lab):
     result = lab.run("resistive_efficiency", params, {"instruments": ["PSU1", "DAQ1"]})
     lab.told(result, "dissipates")
     lab.expect("OUTPut:STATe ON" not in lab.rack.devices["PSU1"].log, "the supply was switched on")
+
+
+@scenario("resistive_efficiency", "the resistor is not the one in the file (above 100 %)")
+def resistive_wrong(lab):
+    c = converter_lab(lab, load=None)
+    params = resistive_params(loads=[{"name": "5R", "r_ohm": 5, "tol_pct": 1, "power_w": 20}])
+
+    def answer(_question):
+        c.fixed_ohm = 10.0  # half the power that the file computes
+        return "continue"
+
+    result = lab.run("resistive_efficiency", params, {"instruments": ["PSU1", "DAQ1"]}, answer)
+    if lab.finished(result):
+        found = [(r.get("efficiency"), r.get("point_error")) for r in result.points]
+        lab.expect(len(found) == 2 and all(e is None and why for e, why in found),
+                   f"an efficiency above 100 % is taken as a result: {found}")  # fmt: skip
+    lab.all_off()
 
 
 # ----- regulation -------------------------------------------------------------------------------

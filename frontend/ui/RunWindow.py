@@ -30,7 +30,7 @@ import time
 from typing import Any, Dict, Optional
 
 from PyQt6.QtCore import QByteArray, QSize, Qt, QTimer
-from PyQt6.QtGui import QFontDatabase, QImage, QPainter, QPixmap
+from PyQt6.QtGui import QColor, QFontDatabase, QImage, QPainter, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
     QApplication,
@@ -61,6 +61,7 @@ from frontend.ui.module_translator import CatalogTranslator
 from frontend.ui.plot_widget import LinePlot
 from frontend.ui.trace_plot import SmithChart, TracePlot
 from ola import bench as ola_bench
+from ola.efficiency_check import POINT_ERROR
 from ola.measurement import MeasurementError
 from ola.run_view import (
     QUESTION_CALIBRATION,
@@ -643,10 +644,12 @@ class RunWindow(QWidget):
                 f"<span style='color:{text_color('error', self)}'>"
                 f"{self._t('run_failed_banner', message=failure_text(m.error))}</span>"
             )
-        elif state == "stopped":
-            self.banner.setText(self._t("run_stopped_banner", n=len(m.points)))
-        elif state == "finished":
-            self.banner.setText(self._t("run_finished_banner", n=len(m.points)))
+        elif state in ("stopped", "finished"):
+            text = self._t(f"run_{state}_banner", n=len(m.points))
+            if m.points_in_error:
+                errors = self._t("run_points_in_error", n=m.points_in_error)
+                text += f" <span style='color:{text_color('error', self)}'>{errors}</span>"
+            self.banner.setText(text)
 
     def _update_table(self) -> None:
         m = self.model
@@ -672,6 +675,8 @@ class RunWindow(QWidget):
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                if m.points[row_index].get(POINT_ERROR):  # a result that cannot be
+                    item.setForeground(QColor(text_color("error", self)))
                 self.table.setItem(row_index, column, item)
         self._rows_shown = len(m.points)
         if at_end:

@@ -32,6 +32,9 @@ than the tolerance the measurement stops and asks (retry / abort / skip), or onl
 depending on ``on_fail``. *Skip* is remembered while the setpoint stays the same (the points are
 still flagged ``verify_skipped``); a new setpoint is checked and asked about again.
 
+An efficiency above 100 % is impossible: the point is in error (``ola/efficiency_check.py``), its
+efficiency is left empty, the log says which readings it comes from and the sweep goes on.
+
 At the end, and after any error or stop, the ``shutdown`` calls are made and the outputs are
 switched off in the reverse ``power_order`` -- except those marked ``always_on``, which this
 measurement never switches off (for example an auxiliary supply that keeps a microcontroller
@@ -63,6 +66,7 @@ import time
 
 from ola.channel_call import call_on_channel
 from ola.combinations import PlanError, loads_from_plan, plan_loads, targets_for, tree_text
+from ola.efficiency_check import CODE, POINT_ERROR, evaluate
 from ola.efficiency_spec import SpecError, parse_params, validate_params
 from ola.golden import finish, recording
 from ola.labels import render_svg
@@ -174,15 +178,39 @@ class Efficiency(Measurement):
         self._run_path = path
 
     def derived(self, values):
-        """The formulas of the ``derived`` section, computed on the averaged point."""
+        """The formulas of the ``derived`` section, computed on the averaged point (``None`` for one
+        that cannot be computed). An efficiency above 100 % is left empty, and the point has the
+        reason in ``point_error`` (see ``ola.efficiency_check``)."""
         spec = getattr(self, "_spec", None)
         if spec is None:
             return {}
-        env = dict(values)
-        out = {}
-        for name, formula in spec.derived.items():
-            env[name] = out[name] = formula.evaluate(env)  # None if it cannot be computed
+        out, impossible = evaluate(spec.derived, values)
+        if impossible:
+            out[POINT_ERROR] = "; ".join(i.text for i in impossible)
         return out
+
+    def _report_impossible(self, ctx, index, row) -> None:
+        """An error in the log for each efficiency of the point that is above 100 %, with the
+        readings it comes from and the instruments that gave them."""
+        spec = self._spec
+        where = ", ".join(f"{name} = {row[name]:g}" for name, _values in spec.axes)
+        for wrong in evaluate(spec.derived, row)[1]:
+            terms = ", ".join(f"{name} = {value:.4g}" for name, value in wrong.terms.items())
+            sources = []
+            for name, value in wrong.sources.items():
+                var, _, label = name.partition("@")
+                text = name
+                if label:
+                    read = spec.variables[var].reads[label]
+                    text = f"{read.instrument}, {reading_name(name, read.args)}"
+                sources.append(f"{text} = {value:.4g}")
+            ctx.log(
+                f"{CODE} point {index + 1}{f' ({where})' if where else ''}: {wrong.text}, which is "
+                "impossible: the point is in error and the value is left empty. "
+                f"{f'It comes from {terms}. ' if terms else ''}One of these readings is wrong: "
+                f"{'; '.join(sources)}. Check the connections, the scale (the shunt) and the range",
+                "error",
+            )
 
     # ----- the measurement ------------------------------------------------------------------
     def run(self, ctx: MeasurementContext) -> None:
@@ -262,6 +290,8 @@ class Efficiency(Measurement):
                 row["verify_skipped"] = ",".join(sorted(skipped))
             ctx.emit_point(row, points)
             rows.append(row)
+            if points == "points":
+                self._report_impossible(ctx, index, row)
             if self._capture is not None and points == "points":
                 env = {**row, **self.derived(row)} if self._capture.when else row
                 why = self._capture.due(index, env)

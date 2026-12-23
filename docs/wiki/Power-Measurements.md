@@ -240,6 +240,27 @@ A meter whose input is **beyond its range** (or a thermocouple that is open) ans
 too, and so is every formula that uses it; the log names the instrument, the reading and the channel, once
 when the overload begins and once when it ends. The sweep goes on.
 
+#### An efficiency above 100 %
+
+A converter cannot give more power than it takes, so an efficiency above 100 % is an **error of that point**, not a
+result. It means that a reading is wrong: an ammeter with an offset, the `scale` of another shunt, two channels exchanged,
+a range that is too low. The efficiency of the point is left empty, and so is every formula that uses it; the point has
+the reason in the column `point_error` (`efficiency 104.3 % > 100 %`), its row is red in the window, and the log has
+an error `[MEAS-011]` with the readings it comes from and their instruments. The readings are kept, so the cause can be
+found. The sweep goes on (a run that fails is deleted, unless the settings say to keep it).
+
+**The other points are not proved good**: they come from the same instruments. An ammeter that reads 50 mA too little
+gives 107 % at a light load, which is an error, and 95 % instead of 90 % at a heavier one, which nobody can tell from
+the numbers. Find the cause, then measure again.
+
+* The efficiency is recognised by its **name** in `derived`: one of its words must be `efficiency`, `eff`, `eta`,
+  `efficienza`, `rendimento`, `rendement`, `eficiencia`, `rendimiento`, `effizienz` or `wirkungsgrad`
+  (`efficiency_out2` is checked too). A formula with any other name is not checked.
+* The limit is 100 if the formula multiplies by 100 or the name ends with `pct`, and 1 for a plain ratio
+  (`pout / pin`).
+* There is **no tolerance**: 100.2 % is an error too. With a converter that is very efficient, or at a very light load,
+  the uncertainty of the meters alone can give it: that point is not measured well enough.
+
 ### Checking that the instrument did what was asked
 
 With `verify` the program compares the setpoint (`vin`) with the reading you name (`vin@daq`) on every
@@ -348,7 +369,7 @@ stops the run **before it starts**, with a message.
 Two tables, written while the measurement runs ([The engine: how a measurement runs](Engine#files)):
 
 * `points`: one row per point: the setpoints, the averaged readings (`vin@daq`...), `n_samples`, the derived
-  quantities (`pin`, `pout`, `efficiency`) and, if any, `verify_skipped`;
+  quantities (`pin`, `pout`, `efficiency`) and, if any, `verify_skipped` and `point_error`;
 * `samples`: one row per reading: `point`, `attempt` (1, or 2... after a retry), `sample`, the setpoints
   and the readings.
 

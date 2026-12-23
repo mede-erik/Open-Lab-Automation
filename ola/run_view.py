@@ -23,6 +23,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from .efficiency_check import POINT_ERROR
 from .measurement import Event
 from .runner import FINAL_STATES, RunState
 
@@ -93,6 +94,11 @@ class RunModel:
     def finished(self) -> bool:
         """True once the run has ended (finished, stopped or failed)."""
         return self.state in FINAL_NAMES
+
+    @property
+    def points_in_error(self) -> int:
+        """How many points have a result that cannot be (an efficiency above 100 %)."""
+        return sum(bool(row.get(POINT_ERROR)) for row in self.points)
 
     def apply(self, event: Event) -> None:
         """Take one event into account."""

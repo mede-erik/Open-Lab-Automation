@@ -21,7 +21,7 @@ The first part of a code says which part of the software raised it. Click a pref
 | [`GPIB`](#gpib---gpib-adapter-errors-gpib-xxx) | GPIB Adapter Errors | 9 | GPIB-001 … GPIB-009 |
 | [`INST`](#inst---instrument-configuration-errors-inst-xxx) | Instrument Configuration Errors | 11 | INST-001 … INST-011 |
 | [`LIB`](#lib---instrument-library-errors-lib-xxx) | Instrument Library Errors | 8 | LIB-001 … LIB-008 |
-| [`MEAS`](#meas---measurement-errors-meas-xxx) | Measurement Errors | 10 | MEAS-001 … MEAS-010 |
+| [`MEAS`](#meas---measurement-errors-meas-xxx) | Measurement Errors | 11 | MEAS-001 … MEAS-011 |
 | [`NET`](#net---network-errors-net-xxx) | Network Errors | 3 | NET-001 … NET-003 |
 | [`PROJ`](#proj---project-errors-proj-xxx) | Project Errors | 10 | PROJ-001 … PROJ-010 |
 | [`SCPI`](#scpi---scpi-command-errors-scpi-xxx) | SCPI Command Errors | 7 | SCPI-001 … SCPI-007 |
@@ -2216,6 +2216,25 @@ Errors of the *Measurements* tab: the measurement files, their runs and results.
 **Log Example**:
 ```
 [15:10:00] WARNING-MEAS-010-old.dat is not a measurement file
+```
+
+---
+
+#### MEAS-011: Efficiency Above 100 %
+**Description**: A point of an efficiency measurement has more output power than input power, which is impossible. The efficiency of that point is left empty and the measurement goes on  
+**Common Cause**:
+- An ammeter with an offset, or a current read on a range that is too low
+- The scale of the reading is not that of the shunt that is mounted
+- Two channels are exchanged, or a voltage is not measured at the terminals of the converter
+
+**Solution**:
+1. Read in the message which readings the value comes from, and on which instrument
+2. Check the connections, the scale and the range of those readings
+3. Measure again
+
+**Log Example**:
+```
+[15:11:00] ERROR-MEAS-011-point 4 (iout = 0.5, vin = 12): efficiency 104.3 % > 100 %, which is impossible
 ```
 
 ---

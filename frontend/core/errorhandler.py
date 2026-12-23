@@ -176,6 +176,7 @@ class ErrorCode(Enum):
     MEAS_ROLES_FAILED = "[MEAS-008]"
     MEAS_CREATE_FAILED = "[MEAS-009]"
     MEAS_ADOPT_FAILED = "[MEAS-010]"
+    MEAS_EFFICIENCY_IMPOSSIBLE = "[MEAS-011]"
     # Registries of cables, devices and DUTs, and their labels (AST-XXX)
     AST_OPERATION_FAILED = "[AST-001]"
     AST_LABEL_FAILED = "[AST-002]"
