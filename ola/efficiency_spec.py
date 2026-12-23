@@ -47,7 +47,8 @@ The **power order** (``power_order``, a list of parameter names) is the order in
 are switched on; they go off in the reverse order. Outputs marked ``always_on`` are not in this
 list: they are handled before it. If an output has a ``state`` call, the program asks whether it is
 already on: an output that is on is left alone, one that is off is switched on (and, if it is
-``always_on``, never switched off).
+``always_on``, never switched off). The calls act on the ``channel_number`` of the ``set`` of the
+parameter, so two parameters can be two outputs of the same supply.
 
 A parameter can also be a **resistive load** (``"load"``, only in the resistive efficiency,
 ``.rfe``): the load of the converter is not an instrument but resistors, and the sweep is the list
@@ -66,7 +67,7 @@ from __future__ import annotations
 import difflib
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Collection, Dict, List, Mapping, Optional, Protocol, Tuple
 
 from .formula import FUNCTIONS, Formula, FormulaError
@@ -217,11 +218,25 @@ class Timing:
 
 @dataclass(frozen=True)
 class CallSpec:
-    """A call made at the start or at the end (outputs on / off)."""
+    """A call made at the start or at the end (outputs on / off). ``channel`` is the output it must
+    act on, on an instrument that has several (``ola.channel_call``)."""
 
     instrument: str
     call: str
     args: Dict[str, Any]
+    channel: Optional[int] = None
+
+    def same_output(self, other: "CallSpec") -> bool:
+        """True if ``other`` is the same call on the same output (or, if one of the two does not
+        say which output, on an output that can be the same)."""
+
+        def split(spec):
+            args = dict(spec.args)
+            return args.pop("channel_number", spec.channel), args
+
+        (mine, args), (its, its_args) = split(self), split(other)
+        same = (self.instrument, self.call, args) == (other.instrument, other.call, its_args)
+        return same and (mine is None or its is None or mine == its)
 
 
 @dataclass(frozen=True)
@@ -462,7 +477,7 @@ class _Checker:
             )
             limits = self.limits(body.get("limits"), name, has_set, value, axis, f"{path}.limits")
             output = (
-                self.output(body.get("output"), has_set, name, f"{path}.output")
+                self.output(body.get("output"), has_set, name, f"{path}.output", setter)
                 if "output" in body
                 else None
             )
@@ -761,7 +776,17 @@ class _Checker:
             return CallSpec(instrument, call, args)
         return None
 
-    def output(self, raw: Any, has_set: bool, name: str, path: str) -> Optional[OutputSpec]:
+    @staticmethod
+    def on_channel_of(setter: Optional[SetSpec], call: Optional[CallSpec]) -> Optional[CallSpec]:
+        """The call that switches (or asks) an output, on the channel its 'set' uses: the switch
+        of a supply with several outputs has no channel among its arguments."""
+        if setter is None or call is None or call.instrument != setter.instrument:
+            return call
+        return replace(call, channel=setter.args.get("channel_number"))
+
+    def output(
+        self, raw: Any, has_set: bool, name: str, path: str, setter: Optional[SetSpec] = None
+    ) -> Optional[OutputSpec]:
         if not has_set:
             self.error(path, f"'{name}' is not set by the program, so it has no output to switch")
             return None
@@ -780,6 +805,7 @@ class _Checker:
         state = self.call_spec(raw["state"], f"{path}.state") if "state" in raw else None
         if any(k in raw and v is None for k, v in (("on", on), ("off", off), ("state", state))):
             return None  # already reported
+        on, off, state = (self.on_channel_of(setter, c) for c in (on, off, state))
         if mode == "off_during_cooldown" and (on is None or off is None):
             self.error(path, "to switch it off during the cooldown give both 'on' and 'off' calls")
         if mode == "always_on":
@@ -1152,13 +1178,13 @@ def _analyse(
     derived = c.derived(params.get("derived"), variables)
     startup = c.call_list(params.get("startup"), "startup")
     shutdown = c.call_list(params.get("shutdown"), "shutdown")
-    protected = {
-        (var.output.off.instrument, var.output.off.call, repr(var.output.off.args)): var.name
+    protected = [
+        (var.output.off, var.name)
         for var in variables.values()
         if var.output and var.output.mode == "always_on" and var.output.off
-    }
+    ]
     for i, call in enumerate(shutdown):
-        owner = protected.get((call.instrument, call.call, repr(call.args)))
+        owner = next((name for off, name in protected if call.same_output(off)), None)
         if owner:
             c.error(
                 f"shutdown[{i}]", f"this switches off the output of '{owner}', which is always on"

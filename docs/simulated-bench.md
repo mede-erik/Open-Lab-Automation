@@ -25,9 +25,10 @@ how a fault (an instrument that stops answering, a Stop, an overload) is told.
 | `ok` | nothing to say |
 | `known` | the scenario shows a defect that has an issue; the list is `KNOWN` in the script |
 | `LOOK` | something new: the exit code is 1 |
-| `FIXED` | a known defect is gone: take the scenario out of `KNOWN` (the exit code is 1 until then) |
+| `FIXED` | a known defect is gone: move the scenario from `KNOWN` to `SOLVED` (the exit code is 1 until then) |
 
-`tests/test_simulated_instruments.py` runs two scenarios of every measurement and all the known ones.
+`tests/test_simulated_instruments.py` runs two scenarios of every measurement, all the known ones and all the
+ones that found a defect that is now solved (`SOLVED`).
 
 ## The pictures of the program
 

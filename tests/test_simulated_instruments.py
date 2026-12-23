@@ -137,14 +137,15 @@ def test_every_model_of_the_rack_is_reached_through_its_library_entry(model, tmp
 
 # ---- the campaign -------------------------------------------------------------------------------
 def quick():
-    """Two scenarios without defects of every measurement, and all those with a known one."""
+    """Two scenarios without defects of every measurement, all those with a known one and all
+    those that had one."""
     chosen, seen = [], {}
     for name in campaign.SCENARIOS:
         module = name.split(":")[0]
-        if name not in campaign.KNOWN and seen.get(module, 0) < 2:
+        if name not in {**campaign.KNOWN, **campaign.SOLVED} and seen.get(module, 0) < 2:
             seen[module] = seen.get(module, 0) + 1
             chosen.append(name)
-    return chosen + list(campaign.KNOWN)
+    return chosen + list(campaign.KNOWN) + list(campaign.SOLVED)
 
 
 def test_the_campaign_covers_every_measurement():
@@ -153,8 +154,10 @@ def test_the_campaign_covers_every_measurement():
 
 
 def test_the_known_problems_are_scenarios_with_an_issue():
-    assert set(campaign.KNOWN) <= set(campaign.SCENARIOS)
-    assert all(issue.startswith("#") and issue[1:].isdigit() for issue in campaign.KNOWN.values())
+    assert not set(campaign.KNOWN) & set(campaign.SOLVED)
+    listed = {**campaign.KNOWN, **campaign.SOLVED}
+    assert set(listed) <= set(campaign.SCENARIOS)
+    assert all(issue.startswith("#") and issue[1:].isdigit() for issue in listed.values())
 
 
 @needs_library
@@ -163,7 +166,7 @@ def test_scenario(name, tmp_path):
     """A scenario finds nothing, or still shows the defect of its issue."""
     problems = campaign.run_scenario(name, tmp_path)["problems"]
     if name in campaign.KNOWN:
-        assert problems, f"{campaign.KNOWN[name]} is solved: take the scenario out of KNOWN"
+        assert problems, f"{campaign.KNOWN[name]} is solved: move the scenario from KNOWN to SOLVED"
     else:
         assert problems == []
 

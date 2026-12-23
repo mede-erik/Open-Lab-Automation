@@ -61,6 +61,7 @@ import math
 import statistics
 import time
 
+from ola.channel_call import call_on_channel
 from ola.combinations import PlanError, loads_from_plan, plan_loads, targets_for, tree_text
 from ola.efficiency_spec import SpecError, parse_params, validate_params
 from ola.golden import finish, recording
@@ -375,7 +376,7 @@ class Efficiency(Measurement):
         first_error = None
         for call in calls:
             try:
-                handles[call.instrument].call(call.call, **call.args)
+                self._send(handles[call.instrument], call)
             except Exception as exc:  # keep going: the other outputs must still be switched off
                 ctx.log(f"shutdown {call.instrument}.{call.call} failed: {exc}", "error")
                 first_error = first_error or exc
@@ -463,7 +464,12 @@ class Efficiency(Measurement):
     # ----- steps of a point -------------------------------------------------------------------
     def _calls(self, calls) -> None:
         for call in calls:
-            self._handles[call.instrument].call(call.call, **call.args)
+            self._send(self._handles[call.instrument], call)
+
+    @staticmethod
+    def _send(handle, call):
+        """Make a call of the file (a ``CallSpec``) on the output it is for."""
+        return call_on_channel(handle, call.call, call.channel, **call.args)
 
     def _confirm_outputs_already_on(self, ctx) -> None:
         """Warn the user about outputs that are on now but will be switched off at the end.
@@ -524,7 +530,7 @@ class Efficiency(Measurement):
 
     def _is_on(self, var, state_call) -> bool:
         """Ask an output whether it is on. Understands booleans, numbers and ON/OFF, 1/0 text."""
-        value = self._handles[state_call.instrument].call(state_call.call, **state_call.args)
+        value = self._send(self._handles[state_call.instrument], state_call)
         if isinstance(value, bool):
             return value
         if isinstance(value, (int, float)):

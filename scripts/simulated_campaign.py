@@ -326,19 +326,67 @@ def efficiency_cooldown(lab):
     lab.all_off()
 
 
-@scenario("efficiency", "two outputs of the same supply (vin and vaux)", psu="PSU_Keysight_E36312A")
-@scenario("efficiency", "two outputs of the same R&S HMP4040", psu="PSU_Rohde_Schwarz_HMP4040")
-def efficiency_two_outputs(lab, psu):
+def two_outputs(lab, psu, mode="keep_on", **timing):
+    """``vin`` on output 2 of PSU1 and an auxiliary voltage, switched on first, on its output 1."""
     c = converter_lab(lab, psu, output=2)
     supply = lab.rack.devices["PSU1"]
     c.supply(supply.outputs[1], aux=True)
-    params = efficiency_params(2)
+    params = efficiency_params(2, **timing)
     vaux = {"name": "vaux", "value": 5,
             "set": {"instrument": "PSU1", "call": "set_voltage", "args": {"channel_number": 1}},
-            "output": out("PSU1", "output_on", "output_off", "output_state_query")}  # fmt: skip
+            "output": out("PSU1", "output_on", "output_off", "output_state_query", mode)}
     params["variables"].append(vaux)
-    params["power_order"] = ["vaux", "vin", "iout"]
+    params["power_order"] = ["vaux", "vin", "iout"] if mode != "always_on" else ["vin", "iout"]
+    return c, supply, params
+
+
+def switched(supply):
+    """What the supply was told to switch, in order: ``["1 ON", "2 ON", "2 OFF", ...]``."""
+    done, selected = [], 0
+    for text in supply.log:
+        words = text.upper().split()
+        if words[0].startswith("INST"):
+            selected = int(words[1][-1])
+        elif words[0].startswith("OUTP") and len(words) == 2:
+            done.append(f"{selected} {words[1]}")
+    return done
+
+
+@scenario("efficiency", "two outputs of the same supply (vin and vaux)", psu="PSU_Keysight_E36312A")
+@scenario("efficiency", "two outputs of the same R&S HMP4040", psu="PSU_Rohde_Schwarz_HMP4040")
+def efficiency_two_outputs(lab, psu):
+    c, supply, params = two_outputs(lab, psu)
     check_efficiency(lab, c, lab.run("efficiency", params, INSTRUMENTS), 9)
+    lab.expect(switched(supply) == ["1 ON", "2 ON", "2 OFF", "1 OFF"], f"{switched(supply)}")
+    lab.all_off()
+
+
+@scenario("efficiency", "two outputs of a supply with one switch for all (OWON ODP3033)")
+def efficiency_one_switch(lab):
+    c, _, params = two_outputs(lab, "PSU_OWON_ODP3033")
+    check_efficiency(lab, c, lab.run("efficiency", params, INSTRUMENTS), 9)
+    lab.all_off()
+
+
+@scenario("efficiency", "an output always on and one switched, of the same supply",
+          psu="PSU_Keysight_E36312A")  # fmt: skip
+@scenario("efficiency", "an output always on and one switched, of the same R&S HMP4040",
+          psu="PSU_Rohde_Schwarz_HMP4040")  # fmt: skip
+def efficiency_always_on_output(lab, psu):
+    c, supply, params = two_outputs(lab, psu, "always_on")
+    check_efficiency(lab, c, lab.run("efficiency", params, INSTRUMENTS), 9)
+    lab.expect(switched(supply) == ["1 ON", "2 ON", "2 OFF"], f"{switched(supply)}")
+    lab.expect(supply.outputs[1].on, "the output that is always on was switched off")
+    lab.expect(not supply.outputs[2].on, "the output of vin was left on")
+
+
+@scenario("efficiency", "cooldown of one of the two outputs of a supply")
+def efficiency_cooldown_output(lab):
+    c, supply, params = two_outputs(lab, "PSU_Keysight_E36312A", cooldown_s=0.05)
+    params["variables"][1]["output"]["mode"] = "off_during_cooldown"
+    check_efficiency(lab, c, lab.run("efficiency", params, INSTRUMENTS), 9)
+    lab.expect(switched(supply) == ["1 ON"] + ["2 ON", "2 OFF"] * 3 + ["1 OFF"],
+               f"{switched(supply)}")  # fmt: skip
     lab.all_off()
 
 
@@ -595,6 +643,16 @@ for _psu, _channel in (("PSU_Keysight_E36312A", 2), ("PSU_Rohde_Schwarz_HMP4040"
         params = regulation_params(supply_channel=channel, input_reading={"role": "supply"})
         check_regulation(lab, c, lab.run("regulation", params, ROLES))
         lab.all_off()
+
+
+@scenario("regulation", "only the output of the converter is switched, on the E36312A")
+def regulation_one_output(lab):
+    c = converter_lab(lab, "PSU_Keysight_E36312A", output=2)
+    supply = lab.rack.devices["PSU1"]
+    supply.outputs[1].on = True  # it feeds something else
+    check_regulation(lab, c, lab.run("regulation", regulation_params(supply_channel=2), ROLES))
+    lab.expect(switched(supply) == ["2 ON", "2 OFF"], f"{switched(supply)}")
+    lab.expect(supply.outputs[1].on, "the other output was switched off")
 
 
 @scenario("regulation", "a supply with more outputs and no channel in the file")
@@ -1381,10 +1439,8 @@ def sparameters_abort(lab):
 
 # The scenarios that show a defect of the program, with the issue that describes it. The campaign
 # (and its test) complains both when another scenario finds something and when one of these does
-# not find it any more: take it out of the list with the change that solves it.
+# not find it any more: move it to SOLVED with the change that solves it.
 KNOWN = {
-    "efficiency: two outputs of the same R&S HMP4040": "#182",
-    "efficiency: two outputs of the same supply (vin and vaux)": "#182",
     "efficiency: the datalogger is overloaded (9.9E37)": "#183",
     "efficiency: PSU1 stops answering": "#194",
     "efficiency: LOAD1 stops answering": "#194",
@@ -1412,6 +1468,19 @@ KNOWN = {
     "amplifier: compression with no power in the sweep": "#187",
     "tdr: one fault, far end matched, with a limit": "#188",
     "sparameters: more points than the analyzer takes": "#196",
+}
+
+# The scenarios that found a defect, now solved: the test suite always runs them.
+SOLVED = {
+    "efficiency: the channels ticked in the window of the instruments": "#180",
+    "ripple: the channels ticked in the window of the instruments": "#180",
+    "regulation: a multimeter with its channel ticked": "#180",
+    "efficiency: two outputs of the same supply (vin and vaux)": "#182",
+    "efficiency: two outputs of the same R&S HMP4040": "#182",
+    "efficiency: an output always on and one switched, of the same supply": "#182",
+    "efficiency: an output always on and one switched, of the same R&S HMP4040": "#182",
+    "efficiency: cooldown of one of the two outputs of a supply": "#182",
+    "regulation: only the output of the converter is switched, on the E36312A": "#182",
 }
 
 
@@ -1479,7 +1548,7 @@ def main(argv=None) -> int:
     known = sum(bool(r["problems"]) for r in results) - len(new)
     print(f"{len(results)} scenarios: {known} with a known problem, {len(new)} to look at")
     if solved:
-        print("these work now, take them out of KNOWN: " + "; ".join(solved))
+        print("these work now, move them from KNOWN to SOLVED: " + "; ".join(solved))
     if args.report:
         args.report.write_text(report_text(results), encoding="utf-8")
     return 1 if new or solved else 0

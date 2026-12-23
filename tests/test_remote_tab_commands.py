@@ -111,6 +111,35 @@ def button(checked):
     return b
 
 
+# ----- a channel of the instrument, down to the commands ----------------------------------------
+@needs_library
+@pytest.mark.parametrize(
+    "model,number,commands",
+    [
+        ("PSU_Keysight_E36312A", 2, ["INST:SEL CH2", "OUTP ON", "INST:SEL CH2", "OUTP?"]),
+        ("PSU_Rohde_Schwarz_HMP4040", 3,
+         ["INST:SEL OUT3", "OUTPut ON", "INST:SEL OUT3", "OUTPut?"]),
+        ("PSU_TDK_GEN80_19", 1, ["OUTPut:STATe ON", "OUTPut?"]),  # one output: nothing to select
+    ],
+)  # fmt: skip
+def test_the_output_button_switches_and_asks_the_output_of_its_channel(
+    app, library, popups, now, monkeypatch, model, number, commands
+):
+    from frontend.ui.RemoteControlTab import RemoteControlTab
+    from ola.instrument import Instrument
+    from ola.sim import SimTransport
+
+    wire = SimTransport(lambda cmd: "1" if cmd.endswith("?") else None)
+    executor = Instrument("PSU", wire)
+    tab = RemoteControlTab(library)
+    monkeypatch.setattr(tab, "_connected", lambda inst, call=None: object())
+    monkeypatch.setattr(tab, "_get_instrument_executor", lambda *args: executor)
+    inst, b = {**PSU, "model_id": model}, button(True)
+    tab.toggle_output(inst, {**CH, "channel_id": f"CH{number}"}, b, True)
+    assert wire.log == commands and b.isChecked() and popups == []
+    tab.close()
+
+
 # ----- the set-points --------------------------------------------------------------------------
 @needs_library
 @pytest.mark.parametrize("text", ["", "  ", "abc", "-1", "6.1", "7"])

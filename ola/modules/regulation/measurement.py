@@ -53,6 +53,7 @@ the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, no
 import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from ola.channel_call import call_on_channel
 from ola.golden import check_golden_param, finish, recording
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
@@ -355,7 +356,7 @@ class Regulation(Measurement):
             load.call("set_mode", mode="CC")
             load.call("set_current_level", value=0.0)
         supply.call("set_voltage", value=float(points[0]["vin"]), **channel)
-        supply.call("output_on")
+        call_on_channel(supply, "output_on", p.get("supply_channel"))
         self._supply_on = True
         if load is not None:
             load.call("load_on")
@@ -385,15 +386,16 @@ class Regulation(Measurement):
 
     def teardown(self, ctx: MeasurementContext) -> None:
         """The load back to 0 A and off, then the supply off: always, whatever happened."""
-        for what, active, steps in (
-            ("load", self._load_on, (("set_current_level", {"value": 0.0}), ("load_off", {}))),
-            ("supply", self._supply_on, (("output_off", {}),)),
+        off = (("set_current_level", {"value": 0.0}), ("load_off", {}))
+        for what, active, channel, steps in (
+            ("load", self._load_on, None, off),
+            ("supply", self._supply_on, self.params.get("supply_channel"), (("output_off", {}),)),
         ):
             if not active:
                 continue
             for name, args in steps:
                 try:
-                    ctx.instrument(what).call(name, **args)
+                    call_on_channel(ctx.instrument(what), name, channel, **args)
                 except Exception as exc:  # keep going: the other one must still be switched off
                     ctx.log(f"could not switch the {what} off ({name}): {exc}", "error")
 

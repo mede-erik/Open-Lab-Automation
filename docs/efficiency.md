@@ -144,6 +144,16 @@ sweeps: `["vin", "iout"]` switches the supply on first and the load second. Outp
 order. If you do not give it, the order of the parameter list is used. Outputs that are always on are **not**
 part of this list: they are handled first, before anything in the list.
 
+### Several outputs of the same supply
+
+Two parameters can be two outputs of the same supply: each has its `channel_number` in the `args` of its `set`, and the
+`on`, `off` and `state` calls act on **that output** (it is selected first, with the `select_channel` call of the model).
+The calls of the `output` block need no `args` for it.
+
+Some supplies have **one switch for all their outputs** (HP E3631A, OWON ODP): there the first `on` switches on every
+output and the first `off` switches off every output, so the power order, a cooldown of one output only and *always on*
+do not work between two outputs of the same instrument. Use another supply for the output that must behave differently.
+
 ### Always on
 
 `always_on` is the "never switch this off" tick: an auxiliary supply that keeps a microcontroller alive, or an

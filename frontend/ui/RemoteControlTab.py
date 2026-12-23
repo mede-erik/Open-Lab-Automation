@@ -1757,7 +1757,7 @@ class RemoteControlTab(QWidget):
         The planner translates it into the commands of the model, the executor sends them.
         Args:
             inst: Instrument instance data (.inst entry).
-            ch: Channel data (its 'channel_id' gives channel_number) or None.
+            ch: Channel data (its 'channel_id' gives the channel the call acts on) or None.
             call: Logical call name, e.g. 'set_voltage'.
             **args: Logical arguments of the call.
         Returns:
@@ -1767,6 +1767,8 @@ class RemoteControlTab(QWidget):
             step failed, answer not recognised.
         """
         from ola.call_planner import plan_call
+        from ola.channel_call import SELECT, channel_calls
+        from ola.readings import call_arguments
         library = self.instruments_manager.get_library() if self.instruments_manager else None
         if inst.get('is_manual', False):
             # not a library model: the operator carries the call out by hand
@@ -1782,13 +1784,19 @@ class RemoteControlTab(QWidget):
         visa_addr = inst.get('visa_address', '')
         executor = self._get_instrument_executor(
             visa_addr, instr, inst.get('instance_name', visa_addr), library, model_id)
+        calls = [(call, args)]
         if ch is not None and 'channel_number' not in args:
+            # as an argument or, for a call that has none (the switch of an output), by selecting
+            # the channel first
             number = self._extract_channel_number(ch.get('channel_id'))
-            if number is not None:
-                args['channel_number'] = number
+            calls = channel_calls(call, args, number, call_arguments(library, model_id, call),
+                                  SELECT in (library.commands(model_id) or {}))
         self._set_remote_once(library, model_id, visa_addr, executor)
-        plan = plan_call(library, model_id, call, args)
-        return plan.interpret(executor.run(plan))
+        result = None
+        for name, call_args in calls:
+            plan = plan_call(library, model_id, name, call_args)
+            result = plan.interpret(executor.run(plan))
+        return result
 
     def _configure_datalogger(self, inst, channels):
         """
