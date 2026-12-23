@@ -61,6 +61,7 @@ tests the `.deb`/`.rpm` in Docker containers; the Windows job needs Inno Setup 6
 | Command-line tools (`check_translations`, `dry_run_call`, `instrument_shell --sim`) run as subprocesses | `tests/test_scripts_cli.py` |
 | Documentation stays true to the code: docstrings on public `ola/` items, every `ola/` module in the README engine table, TRN/CALL codes in `ERROR_CODES.md`, relative links of README and `docs/` resolve, the example of `docs/measurement-modules.md` runs | `tests/test_docs.py` |
 | Packaging files: versions agree (`pyproject.toml`, `appinfo.json`, `PKGBUILD`), the build recipes name files that exist, the version of a release comes from the tag | `tests/test_packaging.py` |
+| Simulated instruments that answer the commands on the wire, a part of the simulated campaign for every measurement (with the list of its known problems) and the screenshots script | `tests/test_simulated_instruments.py` |
 | GUI smoke tests: every window/dialog is built and shown offscreen with the example project, without error boxes; the main window opens a project | `tests/test_gui_smoke.py` |
 
 Some checks keep an explicit list of **known gaps** (for example a model used by an example

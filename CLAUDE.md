@@ -21,6 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | **Check the copyright headers** | `python scripts/add_copyright_headers.py --check` | Without `--check` it adds the header to the files that lack it. |
 | **Native transport (optional)** | `cd native && maturin build --release` | Rust transport; without it `ola` falls back to an equivalent pure-Python one. |
 | **Try an instrument without the GUI** | `python scripts/instrument_shell.py --sim` | `scripts/dry_run_call.py` shows the commands of a call without hardware. |
+| **Try every measurement without hardware** | `python scripts/simulated_campaign.py` | Simulated instruments on the wire; `scripts/simulated_screenshots.py OUT` saves the windows of the GUI. See `docs/simulated-bench.md`. |
 
 > **Tip** – The CI runs, in this order: translations → lint → tests (see `docs/CI.md`). Run the same before pushing.
 
