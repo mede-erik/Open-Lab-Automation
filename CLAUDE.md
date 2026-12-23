@@ -14,6 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | **Run the GUI module directly** | `python -m frontend.main` | Useful for debugging import paths. |
 | **Run the full test suite** | `QT_QPA_PLATFORM=offscreen pytest` | Discovers `tests/` and the top-level `test_*.py` files. The Qt windows are built offscreen. |
 | **Run the tests without Qt** | `pytest -m "not gui"` | Skips the tests that build widgets. |
+| **Run the tests without the long simulated bench** | `pytest -m "not campaign"` | The marker `campaign` is the long part of the simulated campaign and of the tour of the windows; in the CI the job *Simulated bench* runs it. |
 | **Run a single test** | `pytest path/to/test_file.py::test_name` | |
 | **Check the translations** | `python scripts/check_translations.py` | The five locale files must have the same keys, and every key used in the code must exist. |
 | **Lint the new code** | `flake8 ola tests scripts` | Must be clean. |
@@ -23,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | **Try an instrument without the GUI** | `python scripts/instrument_shell.py --sim` | `scripts/dry_run_call.py` shows the commands of a call without hardware. |
 | **Try every measurement without hardware** | `python scripts/simulated_campaign.py` | Simulated instruments on the wire; `scripts/simulated_screenshots.py OUT` saves the windows of the GUI. See `docs/simulated-bench.md`. |
 
-> **Tip** – The CI runs, in this order: translations → lint → tests (see `docs/CI.md`). Run the same before pushing.
+> **Tip** – The CI runs, in this order: translations → lint → tests, and the simulated bench (see `docs/CI.md`). Run the same before pushing.
 
 ---
 
@@ -82,6 +83,7 @@ Strings are stored in `frontend/lang/<locale>.json` (`it`, `en`, `fr`, `es`, `de
 
 * **English only** for documentation and code comments. The UI languages are the locale files.
 * **Copyright header** on every new source file (`.py`, `.c`, `.h`, `.rs`, `.sh`, `.bat`, `.qss`): run `python scripts/add_copyright_headers.py FILE...`. `tests/test_copyright_headers.py` fails otherwise.
+* **Known defects**: a defect with an open issue is in a list that the tests check (`KNOWN` in `scripts/simulated_campaign.py` and `scripts/simulated_screenshots.py`, `@open_defect` in `tests/test_known_defects.py`). Whoever solves it moves it to `SOLVED` / `@solved` in the same change, or the tests fail; see `docs/simulated-bench.md`.
 * **Tests** for new code; the docs are kept in sync by tests (`tests/test_docs.py`): public items of `ola/` need a docstring, every `ola/` file and module must be in the README engine table, relative links must work.
 * **Pull requests** go to `main`. Do not stack a pull request on the branch of another one: when the first is merged the second ends up in the old branch and not in `main`.
 * **Test status list**: the "Software test status" section of `README.md` lists the features not yet tested on real hardware. A new feature goes there unchecked, in its category, with sub-items for its parts. Check a box only after a run on the real instrument, with the model written next to it; a simulated run does not count.

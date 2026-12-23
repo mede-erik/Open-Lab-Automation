@@ -336,7 +336,7 @@ Error codes of the engine are `TRN-xxx` (transport) and `CALL-xxx` (calls); see 
 - `scripts/instrument_shell.py` — Interactive instrument tester (see below)
 - `scripts/dry_run_call.py` — Shows the commands a logical call or a `.was` file would send to a model, without hardware
 - `scripts/simulated_campaign.py` — Runs every measurement on simulated instruments, in many configurations, and checks the results
-- `scripts/simulated_screenshots.py` — Drives the GUI on the simulated instruments and saves a picture of every window
+- `scripts/simulated_screenshots.py` — Drives the GUI on the simulated instruments, saves a picture of every window and tells what does not work
 - `scripts/check_translations.py` — Checks that the five language files have the same keys and that every key used in the code exists
 
 ### Translation & Localization

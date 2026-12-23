@@ -14,10 +14,15 @@ place are listed too (``cut_texts.txt``).
 The settings, the archives and the projects are in temporary folders: nothing of the user is read
 or written.
 
+The exit code is 1 when a window does not open, a measurement does not finish, a message box that
+is not in ``EXPECTED`` comes up, an instrument does not understand a command, or a defect listed in
+``KNOWN`` is gone. The cut texts depend on the fonts of the computer: they are only told.
+
 Examples:
     python3 scripts/simulated_screenshots.py /tmp/shots
     python3 scripts/simulated_screenshots.py /tmp/shots --language de --theme light
     python3 scripts/simulated_screenshots.py /tmp/shots --parts main,editors --no-pictures
+    python3 scripts/simulated_screenshots.py /tmp/shots --parts runs --only ripple,bode
 """
 
 import argparse
@@ -39,6 +44,37 @@ for folder in (ROOT, ROOT / "scripts", ROOT / "frontend"):
 PARTS = ("main", "remote", "editors", "wiring", "runs", "results", "tools", "files")
 LANGUAGES = ("en", "it", "fr", "es", "de")
 SCREEN = (1920, 1080)
+
+# The steps that fail for a defect of the program: its issue and a text of the failure
+KNOWN = {
+    "editor_resistive_efficiency": ("#181", "a resistive load is only in the efficiency with"),
+}
+# The message boxes that are right, with a text they have in every language: a VNA with no
+# calibration, a measurement with no diagram
+RF = ("cable", "return_loss", "antenna", "filter", "attenuator", "amplifier", "component",
+      "crystal", "tdr", "sparameters")  # fmt: skip
+EXPECTED = {
+    **{f"run_{kind}": ("warning", "[MEAS-003]") for kind in RF},
+    **{f"wiring_{kind}": ("information", "") for kind in ("component", "crystal", "sparameters")},
+}
+
+
+def news(steps, failures, boxes, not_understood):
+    """What is not known: the sentences to print (none: exit code 0). ``steps`` are those done,
+    ``failures`` is ``{step: text}``, ``boxes`` a list of ``(step, kind, text)``."""
+    found = []
+    for step, text in failures.items():
+        if step not in KNOWN or KNOWN[step][1] not in text:
+            found.append(f"{step} failed: {text.strip().splitlines()[-1]}")
+    for step, (issue, _text) in KNOWN.items():
+        if step in steps and step not in failures:
+            found.append(f"{step} works now: take it out of KNOWN ({issue})")
+    for step, kind, text in boxes:
+        expected, part = EXPECTED.get(step, ("", ""))
+        if kind != expected or part not in text:
+            found.append(f"{step}: an unexpected message ({kind}): {' '.join(text.split())}")
+    return found + [f"{name} did not understand: {', '.join(texts[:3])}"
+                    for name, texts in not_understood.items()]  # fmt: skip
 
 
 def isolate(home: Path, scale: float, size) -> None:
@@ -169,6 +205,26 @@ def measurements(s):
     }  # fmt: skip
 
 
+def connect(s, kind, device, lab, converter, scope):
+    """Put the instruments of ``bench`` where the measurement ``kind`` wants them (``s``: the
+    campaign; ``device``: the third item of ``measurements``)."""
+    supply = lab.rack.devices["PSU1"].outputs[2]
+    converter.fixed_ohm = 10.0 if kind == "resistive_efficiency" else None
+    running = kind in ("ripple", "pulse_load", "time_log")
+    supply.on, supply.volts = running, 12.0 if running else 0.0
+    load = lab.rack.devices["LOAD1"]
+    load.input_on = kind in ("ripple", "time_log")
+    load.levels["CC"] = 1.0
+    if device == "loop":
+        plant = s.sim_bode.integrator_with_pole(1e4, 3e4)
+        s.Network(plant).connect(lab.rack.devices["GEN1"], scope)
+    elif device is not None:
+        lab.rack.devices["VNA1"].device = device
+    else:
+        scope.signals.clear()
+        scope.signals[1] = converter.ripple
+
+
 class Studio:
     """Takes the pictures; the dialogs of the program are shown, pictured and closed."""
 
@@ -177,7 +233,8 @@ class Studio:
 
         self.folder, self.pictures = folder, pictures
         self.core, self.widgets = QtCore, QtWidgets
-        self.count, self.next, self.cut, self.boxes, self.failures = 0, "", [], [], []
+        self.count, self.next, self.cut, self.boxes, self.failures = 0, "", [], [], {}
+        self.steps = []
         self.before_close = None  # called with the dialog before it is closed
         folder.mkdir(parents=True, exist_ok=True)
         box = QtWidgets.QMessageBox
@@ -189,7 +246,7 @@ class Studio:
     def _box(self, kind, answer):
         def show(*args, **_options):
             text = " | ".join(str(a) for a in args[1:3])
-            self.boxes.append(f"{self.next}: {kind}: {text}")
+            self.boxes.append((self.next, kind, text))
             return answer
 
         return show
@@ -242,10 +299,11 @@ class Studio:
     def step(self, name):
         """A step with a name for its pictures: a failure is written and the others go on."""
         self.next, self.before_close = name, None
+        self.steps.append(name)
         try:
             yield
         except Exception:
-            self.failures.append(f"{name}: {traceback.format_exc()}")
+            self.failures[name] = traceback.format_exc()
         finally:
             self.next = ""
 
@@ -253,7 +311,7 @@ class Studio:
 class Tour:
     """Goes through the windows of the program."""
 
-    def __init__(self, studio: Studio, language: str, theme: str):
+    def __init__(self, studio: Studio, language: str, theme: str, only=()):
         import simulated_campaign as scenarios
 
         from frontend.ui.RemoteControlTab import RemoteControlTab
@@ -282,6 +340,8 @@ class Tour:
         session = ProjectSession(project, default_registry(user_dir="/nonexistent"))
         self.plan, self.refs = measurements(scenarios), {}
         for kind, (params, roles, _device) in self.plan.items():
+            if only and kind not in only:
+                continue
             ref = self.refs[kind] = session.create(kind, kind.replace("_", " ").capitalize())
             content = MeasurementFile(type=kind, role_bindings=roles, params=params)
             content.save(session.path(ref))
@@ -363,10 +423,9 @@ class Tour:
     def runs(self):
         """Every measurement, started from the tab, its questions answered with a click."""
         self.tab.wiring_before_run = False
-        supply = self.lab.rack.devices["PSU1"].outputs[2]
         for kind, ref in self.refs.items():
             with self.studio.step(f"run_{kind}"):
-                self._connect(kind, supply)
+                connect(self.s, kind, self.plan[kind][2], self.lab, self.converter, self.scope)
                 self.tab.show_measurement(ref.id)
                 known = len(self.tab.run_windows)
                 self.tab.run_measurement()
@@ -375,27 +434,10 @@ class Tour:
                     raise RuntimeError(f"no run window: {self.studio.boxes[-1:]}")
                 self._follow(kind, self.tab.run_windows[-1])
 
-    def _connect(self, kind, supply):
-        device = self.plan[kind][2]
-        self.converter.fixed_ohm = 10.0 if kind == "resistive_efficiency" else None
-        running = kind in ("ripple", "pulse_load", "time_log")
-        supply.on, supply.volts = running, 12.0 if running else 0.0
-        load = self.lab.rack.devices["LOAD1"]
-        load.input_on = kind in ("ripple", "time_log")
-        load.levels["CC"] = 1.0
-        if device == "loop":
-            plant = self.s.sim_bode.integrator_with_pole(1e4, 3e4)
-            self.s.Network(plant).connect(self.lab.rack.devices["GEN1"], self.scope)
-        elif device is not None:
-            self.lab.rack.devices["VNA1"].device = device
-        else:
-            self.scope.signals.clear()
-            self.scope.signals[1] = self.converter.ripple
-
     def _follow(self, kind, window):
         window.resize(1100, 720)
         asked = 0
-        end = time.monotonic() + 30
+        end = time.monotonic() + 90
         done = ("finished", "failed", "stopped")
         while window.model.state not in done and time.monotonic() < end:
             self.studio.pump(0.05)
@@ -404,9 +446,9 @@ class Tour:
                 if asked < 2:
                     self.studio.shot(dialog, f"run_{kind}_question{asked + 1}")
                 asked += 1
-                connect = (dialog.question.get("data") or {}).get("load")
-                if connect:  # the operator connects the resistors
-                    self.converter.fixed_ohm = {"10R": 10.0, "5R": 5.0}[connect]
+                resistor = (dialog.question.get("data") or {}).get("load")
+                if resistor:  # the operator connects the resistors
+                    self.converter.fixed_ohm = {"10R": 10.0, "5R": 5.0}[resistor]
                 dialog.buttons[dialog.question["choices"][0]].click()
         self.studio.pump(0.3)
         for number in range(window.tabs.count()):
@@ -486,12 +528,16 @@ def main(argv=None) -> int:
     parser.add_argument("--language", default="en", choices=LANGUAGES)
     parser.add_argument("--theme", default="dark", choices=("dark", "light"))
     parser.add_argument("--parts", default=",".join(PARTS), help=f"some of: {', '.join(PARTS)}")
+    parser.add_argument("--only", default="", help="only these types of measurement")
     parser.add_argument("--scale", type=float, default=2.0, help="pixels of a picture for a pixel")
     parser.add_argument("--no-pictures", action="store_true", help="only look for the cut texts")
     args = parser.parse_args(argv)
     wanted = [p.strip() for p in args.parts.split(",") if p.strip()]
     if unknown := set(wanted) - set(PARTS):
         parser.error(f"unknown parts: {', '.join(sorted(unknown))}")
+    only = [k.strip() for k in args.only.split(",") if k.strip()]
+    if only and not {"main", "results"}.isdisjoint(wanted) and "efficiency" not in only:
+        parser.error("the parts main and results need the efficiency")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         isolate(Path(home), args.scale, SCREEN)
         from PyQt6.QtWidgets import QApplication
@@ -499,7 +545,7 @@ def main(argv=None) -> int:
         app = QApplication([sys.argv[0]])
         studio = Studio(args.folder, not args.no_pictures)
         with contextlib.redirect_stdout(io.StringIO()):  # the program prints a lot
-            tour = Tour(studio, args.language, args.theme)
+            tour = Tour(studio, args.language, args.theme, only)
             for part in PARTS:
                 if part in wanted:
                     getattr(tour, part)()
@@ -508,12 +554,15 @@ def main(argv=None) -> int:
     lines = list(dict.fromkeys(studio.cut))
     (args.folder / "cut_texts.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{studio.count} windows, {len(lines)} texts that do not fit")
-    for title, items in (("messages", studio.boxes), ("failures", studio.failures),
-                         ("not understood", list(tour.lab.rack.errors().items()))):  # fmt: skip
-        if items:
-            print(f"--- {title}")
-            print("\n".join(str(i) for i in items))
-    return 1 if studio.failures else 0
+    for step, kind, text in studio.boxes:
+        print(f"message in {step} ({kind}): {' '.join(text.split())[:150]}")
+    for step, text in studio.failures.items():
+        print(f"--- {step}{f' ({KNOWN[step][0]})' if step in KNOWN else ''}\n{text}")
+    found = news(studio.steps, studio.failures, studio.boxes, tour.lab.rack.errors())
+    print(f"{len(studio.steps)} steps, {len(found)} to look at")
+    for line in found:
+        print(f"LOOK {line}")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":

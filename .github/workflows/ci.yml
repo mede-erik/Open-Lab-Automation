@@ -95,9 +95,10 @@ jobs:
 
       # Engine, library integrity, frontend core, scripts and GUI smoke tests.
       # --timeout stops a test that hangs (a modal dialog, a socket) instead of the runner.
+      # "campaign" is the long part of the simulated bench: the job "Simulated bench" runs it.
       - name: Run test suite
         run: >
-          python -m pytest -ra --timeout=120
+          python -m pytest -ra --timeout=120 -m "not campaign"
           --junitxml=test-results/junit-${{ matrix.python-version }}.xml
           --cov=ola --cov=frontend --cov=scripts
           --cov-report=term --cov-report=xml:test-results/coverage-${{ matrix.python-version }}.xml
@@ -108,6 +109,52 @@ jobs:
         with:
           name: test-results-py${{ matrix.python-version }}
           path: test-results/
+          retention-days: 14
+
+  simulated:
+    # Every measurement and every window on simulated instruments (docs/simulated-bench.md): it
+    # fails for a new problem and also when a known one is gone, so that the lists stay true.
+    name: Simulated bench
+    runs-on: ${{ contains(fromJSON(vars.CI_TRUSTED_ACTORS || '[]'), github.actor) && fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/setup-ola
+        id: setup
+        with:
+          python-version: "3.12"
+
+      - name: Every measurement, in every configuration
+        run: |
+          mkdir -p simulated-bench
+          python scripts/simulated_campaign.py --report simulated-bench/campaign.md
+
+      # Also after a failure of the campaign: the two find different things
+      - name: Every window of the program
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p simulated-bench
+          python scripts/simulated_screenshots.py simulated-bench/windows --scale 1 2>/dev/null | tee simulated-bench/windows.txt
+
+      - name: Summary
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          {
+            cat simulated-bench/campaign.md || true
+            echo; echo "# Windows"; echo
+            grep -E "^LOOK|steps|windows," simulated-bench/windows.txt | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report and the pictures
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: simulated-bench
+          path: simulated-bench/
           retention-days: 14
 
   native:
@@ -152,7 +199,7 @@ jobs:
 
       # The same Python suite, now with the native transport (serial/pty tests included)
       - name: Python tests with the native transport
-        run: python -m pytest tests -ra --timeout=120
+        run: python -m pytest tests -ra --timeout=120 -m "not campaign"
 
   library-main:
     # Early warning: the application against the newest library on Instruments_LIB main
@@ -177,4 +224,4 @@ jobs:
           python-version: "3.12"
 
       - name: Run test suite
-        run: python -m pytest tests -ra --timeout=120
+        run: python -m pytest tests -ra --timeout=120 -m "not campaign"

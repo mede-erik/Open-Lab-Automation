@@ -23,12 +23,11 @@ how a fault (an instrument that stops answering, a Stop, an overload) is told.
 | Mark | Meaning |
 |---|---|
 | `ok` | nothing to say |
-| `known` | the scenario shows a defect that has an issue; the list is `KNOWN` in the script |
-| `LOOK` | something new: the exit code is 1 |
+| `known` | the scenario shows a defect that has an issue; the list, with the issue and a text of what is found, is `KNOWN` in the script |
+| `LOOK` | something new, also in a scenario with a known defect: the exit code is 1 |
 | `FIXED` | a known defect is gone: move the scenario from `KNOWN` to `SOLVED` (the exit code is 1 until then) |
 
-`tests/test_simulated_instruments.py` runs two scenarios of every measurement, all the known ones and all the
-ones that found a defect that is now solved (`SOLVED`).
+The report of `--report` starts with what is to be looked at.
 
 ## The pictures of the program
 
@@ -39,8 +38,30 @@ python scripts/simulated_screenshots.py pictures --parts runs,results     # some
 ```
 
 It opens the real main window on a simulated project, with no screen, and saves a picture of the windows: remote control, editors,
-wiring, runs with their questions and tabs, tools. The texts that do not fit in their widget are listed in `cut_texts.txt` (the
-headers of the tables are not checked). The settings and the archives are those of a temporary user, not yours.
+wiring, runs with their questions and tabs, tools. The settings and the archives are those of a temporary user, not yours.
+
+It is also a check. The exit code is 1, with a line `LOOK` for each reason, when a window does not open, a measurement does not
+finish, a message box that is not in `EXPECTED` comes up, an instrument does not understand a command, or a step listed in `KNOWN`
+works again. The texts that do not fit in their widget are listed in `cut_texts.txt` and do not count: they depend on the fonts of
+the computer (the headers of the tables are not in the list).
+
+## In pytest and in the CI
+
+| Where | What it runs |
+|---|---|
+| `tests/test_simulated_instruments.py` | every scenario of the campaign and every part of the tour, with the same lists |
+| `tests/test_known_defects.py` | a guard for each defect that neither of the two sees (a plot that stays empty, a curve on the wrong axis, a text that cannot be read) |
+| Job *Simulated bench* of the [CI](CI.md) | the two scripts, whole; report and pictures are the artifact `simulated-bench` |
+
+The longest tests have the marker `campaign`: `pytest` runs them, `pytest -m "not campaign"` (the other jobs of the CI) does not.
+
+A defect that has an issue but is not solved does not stop the CI, and neither does it hide: it is in a list, and a test fails as
+soon as the list is not true any more.
+
+* **A new defect is found**: open an issue, then write a scenario and put it in `KNOWN`, or a test in `test_known_defects.py` with
+  `@open_defect("#NNN")`. The test says what the program *should* do.
+* **A defect is solved**: with the same change, move its scenarios from `KNOWN` to `SOLVED`, or replace `@open_defect` with
+  `@solved`. From then on a change that brings the defect back makes the CI fail.
 
 ## Adding an instrument or a scenario
 

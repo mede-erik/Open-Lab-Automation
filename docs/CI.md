@@ -11,7 +11,8 @@ replaced by simulated transports, fake TCP instruments on `localhost` and pseudo
 | Job | What it checks | Fails the build |
 |---|---|---|
 | **Lint and translations** | `scripts/check_translations.py`; `flake8` on `ola/ tests/ scripts/`; syntax errors and undefined names everywhere; style report of the legacy code | yes (the legacy report does not) |
-| **Tests (Python 3.12 / 3.13)** | `pytest` on the whole suite with coverage; JUnit and coverage XML are uploaded as artifacts | yes |
+| **Tests (Python 3.12 / 3.13)** | `pytest` with coverage on the whole suite, but the tests marked `campaign` (the long part of the simulated bench, run by its own job); JUnit and coverage XML are uploaded as artifacts | yes |
+| **Simulated bench** | every measurement on simulated instruments in every configuration (`scripts/simulated_campaign.py`) and a tour of every window (`scripts/simulated_screenshots.py`); the report and the pictures are an artifact, the result is in the summary of the run. It fails for a new problem **and** when a known defect is gone | yes |
 | **Native transport (Rust)** | `cargo test`; builds the `ola_native` wheel with maturin and runs `pytest tests` with the native transport (serial/pty tests included); `rustfmt`/`clippy` are reported only | yes (fmt/clippy no) |
 | **Against Instruments_LIB main** | the suite with the library moved from the pinned submodule commit to `Instruments_LIB` `main`: shows what the next submodule update will break | no (informational) |
 
@@ -61,7 +62,8 @@ tests the `.deb`/`.rpm` in Docker containers; the Windows job needs Inno Setup 6
 | Command-line tools (`check_translations`, `dry_run_call`, `instrument_shell --sim`) run as subprocesses | `tests/test_scripts_cli.py` |
 | Documentation stays true to the code: docstrings on public `ola/` items, every `ola/` module in the README engine table, TRN/CALL codes in `ERROR_CODES.md`, relative links of README and `docs/` resolve, the example of `docs/measurement-modules.md` runs | `tests/test_docs.py` |
 | Packaging files: versions agree (`pyproject.toml`, `appinfo.json`, `PKGBUILD`), the build recipes name files that exist, the version of a release comes from the tag | `tests/test_packaging.py` |
-| Simulated instruments that answer the commands on the wire, a part of the simulated campaign for every measurement (with the list of its known problems) and the screenshots script | `tests/test_simulated_instruments.py` |
+| Simulated instruments that answer the commands on the wire; every scenario of the simulated campaign (with the list of its known problems) and every part of the tour of the windows, see [Simulated bench](simulated-bench.md) | `tests/test_simulated_instruments.py` |
+| The defects found with the simulated bench that are not in the campaign (run window, theme, limits of the outputs, forms): a guard for each one | `tests/test_known_defects.py` |
 | GUI smoke tests: every window/dialog is built and shown offscreen with the example project, without error boxes; the main window opens a project | `tests/test_gui_smoke.py` |
 
 Some checks keep an explicit list of **known gaps** (for example a model used by an example
@@ -76,6 +78,7 @@ pip install -r requirements.txt
 QT_QPA_PLATFORM=offscreen pytest            # whole suite
 pytest tests/test_library_integrity.py     # only the library checks
 pytest -m "not gui"                         # without the Qt widgets
+pytest -m "not campaign"                    # without the long part of the simulated bench (over a minute)
 OLA_LIBRARY=/path/to/instruments_lib.json pytest tests/test_library_integrity.py  # another library file
 ```
 

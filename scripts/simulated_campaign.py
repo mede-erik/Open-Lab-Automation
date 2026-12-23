@@ -13,8 +13,8 @@ at what is left switched on, at the commands an instrument did not understand an
 is told.
 
 A scenario that shows a defect already described in an issue is in ``KNOWN`` and is told as
-``known``; the exit code is 1 when another one finds something (``LOOK``) or when a known defect is
-gone (``FIXED``).
+``known``; the exit code is 1 when another one finds something, or a known one something else
+(``LOOK``), and when a known defect is gone (``FIXED``).
 
 A simulated run is not a hardware test: it does not tick a box of the test status in ``README.md``.
 
@@ -1438,37 +1438,53 @@ def sparameters_abort(lab):
     lab.expect(result.state == "stopped", f"{result.state}: {result.error}")
 
 
-# The scenarios that show a defect of the program, with the issue that describes it. The campaign
-# (and its test) complains both when another scenario finds something and when one of these does
-# not find it any more: move it to SOLVED with the change that solves it.
+# The scenarios that show a defect of the program: the issue that describes it and the text of what
+# they find. The campaign (and its test) complains when another scenario finds something, when one
+# of these finds something **else** and when one does not find it any more: move it to SOLVED with
+# the change that solves it.
+NOT_NAMED = ("#194", "nobody says which instrument it was: StepFailedError")
 KNOWN = {
-    "efficiency: the datalogger is overloaded (9.9E37)": "#183",
-    "efficiency: PSU1 stops answering": "#194",
-    "efficiency: LOAD1 stops answering": "#194",
-    "efficiency: DAQ1 stops answering": "#194",
-    "efficiency: a call the instrument has not": "#184",
-    "regulation: output 2 of Keysight_E36312A, input read by the supply": "#186",
-    "regulation: output 3 of Rohde_Schwarz_HMP4040, input read by the supply": "#186",
-    "regulation: a supply with more outputs and no channel in the file": "#186",
-    "regulation: the starting parameters of the editor with Agilent_34401A": "#186",
-    "regulation: the starting parameters of the editor with Agilent_34970A": "#186",
-    "regulation: the converter gives no output": "#185",
-    "regulation: the datalogger is overloaded (9.9E37)": "#183",
-    "pulse_load: the optional edges left out": "#192",
-    "pulse_load: the load stays at its old static level while it is switched off": "#193",
-    "time_log: a range written as text, as in docs/time-log.md": "#195",
-    "time_log: an instrument stops answering in the middle": "#194",
-    "time_log: an open thermocouple (9.9E37)": "#183",
-    "ripple: the signal goes off the screen, volts_per_div only on the scope": "#191",
-    "ripple: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
-    "ripple: the file gives a slow time base (100 ms/div)": "#190",
-    "ripple: a memory depth the scope has not (20000)": "#184",
-    "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3": "#190",
-    "bode: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
-    "attenuator: a nominal value with no tolerance": "#189",
-    "tdr: one fault, far end matched, with a limit": "#188",
-    "sparameters: more points than the analyzer takes": "#196",
-}
+    "efficiency: the datalogger is overloaded (9.9E37)":
+        ("#183", "an overload is taken as a value"),
+    "efficiency: PSU1 stops answering": NOT_NAMED,
+    "efficiency: LOAD1 stops answering": NOT_NAMED,
+    "efficiency: DAQ1 stops answering": NOT_NAMED,
+    "efficiency: a call the instrument has not": ("#184", "before the check of the calls"),
+    "regulation: output 2 of Keysight_E36312A, input read by the supply":
+        ("#186", "call 'read_voltage' needs argument 'channel_number'"),
+    "regulation: output 3 of Rohde_Schwarz_HMP4040, input read by the supply":
+        ("#186", "call 'read_voltage' needs argument 'channel_number'"),
+    "regulation: a supply with more outputs and no channel in the file":
+        ("#186", "the error does not say to give supply_channel"),
+    "regulation: the starting parameters of the editor with Agilent_34401A":
+        ("#186", "argument 'range' of 'measure_dc_voltage': 'AUTO'"),
+    "regulation: the starting parameters of the editor with Agilent_34970A":
+        ("#186", "call 'measure_dc_voltage' needs argument 'channels'"),
+    "regulation: the converter gives no output": ("#185", "ZeroDivisionError"),
+    "regulation: the datalogger is overloaded (9.9E37)":
+        ("#183", "an overload is taken as a voltage"),
+    "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
+    "pulse_load: the load stays at its old static level while it is switched off":
+        ("#193", "the load drew 10 A"),
+    "time_log: a range written as text, as in docs/time-log.md":
+        ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
+    "time_log: an instrument stops answering in the middle": NOT_NAMED,
+    "time_log: an open thermocouple (9.9E37)": ("#183", "an open thermocouple is logged"),
+    "ripple: the signal goes off the screen, volts_per_div only on the scope":
+        ("#191", "nothing says that the signal is cut"),
+    "ripple: an oscilloscope with no read_waveform (Rigol DHO804)":
+        ("#184", "before the check of the calls"),
+    "ripple: the file gives a slow time base (100 ms/div)": ("#190", "nothing says it"),
+    "ripple: a memory depth the scope has not (20000)":
+        ("#184", "does not say 'memory_depth'", "only after the operator has made the setup"),
+    "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3":
+        ("#190", "stopped before the end of the screen"),
+    "bode: an oscilloscope with no read_waveform (Rigol DHO804)":
+        ("#184", "before the check of the calls"),
+    "attenuator: a nominal value with no tolerance": ("#189", "of difference is a FAIL"),
+    "tdr: one fault, far end matched, with a limit": ("#188", "passes a limit of 0.1"),
+    "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
+}  # fmt: skip
 
 # The scenarios that found a defect, now solved: the test suite always runs them.
 SOLVED = {
@@ -1483,6 +1499,17 @@ SOLVED = {
     "regulation: only the output of the converter is switched, on the E36312A": "#182",
     "amplifier: compression with no power in the sweep": "#187",
 }
+
+
+def verdict(name, problems):
+    """``ok``, ``known`` (only the defect of its issue), ``LOOK`` (something new) or ``FIXED`` (a
+    known defect is gone)."""
+    if name not in KNOWN:
+        return "LOOK" if problems else "ok"
+    texts = KNOWN[name][1:]
+    if not problems:
+        return "FIXED"
+    return "known" if all(any(t in p for t in texts) for p in problems) else "LOOK"
 
 
 def run_scenario(name, folder):
@@ -1507,13 +1534,17 @@ def _job(args):
 
 def report_text(results):
     """The report as Markdown."""
-    bad = [r for r in results if r["problems"]]
+    marks = [verdict(r["name"], r["problems"]) for r in results]
+    new = marks.count("LOOK") + marks.count("FIXED")
     lines = ["# Simulated campaign", "",
-             f"{len(results)} scenarios, {len(bad)} with something to look at.", "",
-             "| Scenario | Run | Issue | Result |", "|---|---|---|---|"]  # fmt: skip
-    for r in results:
-        first = r["problems"][0].splitlines()[0][:160].replace("|", "/") if r["problems"] else "ok"
-        lines.append(f"| {r['name']} | {r['states']} | {KNOWN.get(r['name'], '')} | {first} |")
+             f"{len(results)} scenarios: {marks.count('ok')} ok, {marks.count('known')} with a "
+             f"known problem, **{new} to look at**.", "",
+             "| | Scenario | Run | Issue | Result |", "|---|---|---|---|---|"]  # fmt: skip
+    rank = {"LOOK": 0, "FIXED": 1, "known": 2, "ok": 3}
+    for mark, r in sorted(zip(marks, results), key=lambda x: rank[x[0]]):  # the news come first
+        first = r["problems"][0].splitlines()[0][:160].replace("|", "/") if r["problems"] else ""
+        issue = KNOWN.get(r["name"], ("",))[0]
+        lines.append(f"| {mark} | {r['name']} | {r['states']} | {issue} | {first} |")
     return "\n".join(lines) + "\n"
 
 
@@ -1537,17 +1568,16 @@ def main(argv=None) -> int:
         jobs = [(n, str(base / f"{i:03d}")) for i, n in enumerate(names)]
         with ProcessPoolExecutor(max_workers=max(args.jobs, 1)) as pool:
             results = list(pool.map(_job, jobs))
-    new, solved = [], []
+    by_mark = {"ok": [], "known": [], "LOOK": [], "FIXED": []}
     for r in results:
-        issue, found = KNOWN.get(r["name"]), bool(r["problems"])
-        mark = ("known" if issue else "LOOK") if found else ("FIXED" if issue else "ok")
+        issue, mark = KNOWN.get(r["name"], ("",))[0], verdict(r["name"], r["problems"])
+        by_mark[mark].append(r["name"])
         print(f"{mark:5s} {r['seconds']:6.1f} s  {r['name']}{f' ({issue})' if issue else ''}")
         for problem in r["problems"]:
             print("        - " + problem.strip().replace("\n", "\n          "))
-        if bool(issue) != found:
-            (new if found else solved).append(r["name"])
-    known = sum(bool(r["problems"]) for r in results) - len(new)
-    print(f"{len(results)} scenarios: {known} with a known problem, {len(new)} to look at")
+    new, solved = by_mark["LOOK"], by_mark["FIXED"]
+    print(f"{len(results)} scenarios: {len(by_mark['known'])} with a known problem, "
+          f"{len(new)} to look at")  # fmt: skip
     if solved:
         print("these work now, move them from KNOWN to SOLVED: " + "; ".join(solved))
     if args.report:
