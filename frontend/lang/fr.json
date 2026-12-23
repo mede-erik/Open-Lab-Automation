@@ -19,7 +19,7 @@
   "project_created": "Nouveau projet créé dans : ",
   "save": "Enregistrer",
   "apply_to_data": "Appliquer aux données",
-  "time_div_label": "Temps axe Y (s/div) :",
+  "time_div_label": "Temps axe X (s/div) :",
   "time_div_placeholder": "ex : 100k, 1n1, 0.001",
   "open_project": "Ouvrir le projet",
   "add_file": "Ajouter un fichier",

@@ -18,7 +18,7 @@
   "select_project_folder": "Seleziona cartella progetto",
   "project_created": "Nuovo progetto creato in: ",
   "apply_to_data": "Applica ai dati",
-  "time_div_label": "Tempo asse Y (s/div):",
+  "time_div_label": "Tiempo eje X (s/div):",
   "time_div_placeholder": "es: 100k, 1n1, 0.001",
   "open_project": "Abrir proyecto",
   "add_file": "Aggiungi file",

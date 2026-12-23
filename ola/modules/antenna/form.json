@@ -363,7 +363,8 @@
             "fr": "Contrôle réussi / échoué facultatif, normalement un minimum : {\"min\": 10}, ou par bande {\"bands\": [{\"from\": 860e6, \"to\": 870e6, \"min\": 10}]}.",
             "es": "Comprobación aprobado / suspendido opcional, normalmente un mínimo: {\"min\": 10}, o por banda {\"bands\": [{\"from\": 860e6, \"to\": 870e6, \"min\": 10}]}.",
             "de": "Optionale Bestanden / Nicht-bestanden-Prüfung, normalerweise ein Minimum: {\"min\": 10}, oder je Band {\"bands\": [{\"from\": 860e6, \"to\": 870e6, \"min\": 10}]}."
-          }
+          },
+          "placeholder": "{\"min\": 10}"
         },
         {
           "path": "golden.name",
@@ -399,7 +400,8 @@
             "fr": "{\"curves\": [{\"trace\": \"return_loss_db\", \"view\": \"value\", \"tolerance\": 0.5}]} = à 0,5 dB près de l'échantillon à chaque fréquence. Aussi les valeurs du résumé : \"summary\": {\"valeur\": 0.3} ou {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} ne limite qu'un côté.",
             "es": "{\"curves\": [{\"trace\": \"return_loss_db\", \"view\": \"value\", \"tolerance\": 0.5}]} = a menos de 0,5 dB de la muestra en cada frecuencia. También los valores del resumen: \"summary\": {\"valor\": 0.3} o {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} limita un solo lado.",
             "de": "{\"curves\": [{\"trace\": \"return_loss_db\", \"view\": \"value\", \"tolerance\": 0.5}]} = innerhalb 0,5 dB vom Referenzmuster bei jeder Frequenz. Auch Werte der Zusammenfassung: \"summary\": {\"Wert\": 0.3} oder {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} begrenzt nur eine Seite."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"return_loss_db\", \"view\": \"value\", \"tolerance\": 0.5}]}"
         },
         {
           "path": "averages",

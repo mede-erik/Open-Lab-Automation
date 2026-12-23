@@ -374,7 +374,7 @@ class RippleNoise(Measurement):
                 f"{format_si(self._per_div or 0, 's')}/div"
             )
         if load is None:
-            self._measure(ctx, scope, None, 0, 1)
+            self._measure(ctx, scope, None, 1, 1)
             finish(ctx)
             return
         load.call("set_mode", mode="CC")

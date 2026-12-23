@@ -332,13 +332,13 @@ def test_the_instrument_window_gives_the_limits_of_each_output(app, tmp_path, mo
 
 
 # ---- the small visual defects -------------------------------------------------------------------
-@open_defect("#202")
+@solved("#202")
 def test_the_wiring_with_resistors_has_no_electronic_load():
     text = (MODULES / "resistive_efficiency" / "wiring.json").read_text(encoding="utf-8")
     assert "electronic load" not in text.lower()
 
 
-@open_defect("#202")
+@solved("#202")
 def test_the_time_of_the_oscilloscope_is_not_on_the_y_axis():
     wrong = {}
     for language in LANGUAGES:
@@ -349,7 +349,7 @@ def test_the_time_of_the_oscilloscope_is_not_on_the_y_axis():
     assert wrong == {}
 
 
-@open_defect("#202")
+@solved("#202")
 @pytest.mark.gui
 @pytest.mark.parametrize("name", ["ripple: SDS824X HD, AC", "pulse_load: Siglent_SDL1030X_E"])
 def test_a_finished_run_has_its_bar_full(saved_run, name):
@@ -357,7 +357,7 @@ def test_a_finished_run_has_its_bar_full(saved_run, name):
     assert bar.value() == bar.maximum()
 
 
-@open_defect("#202")
+@solved("#202")
 @pytest.mark.gui
 def test_the_x_axis_of_the_s_parameters_has_a_name_and_a_unit(saved_run):
     window = saved_run("sparameters: SNA5004A, the four parameters, three sweeps, a mask")
@@ -368,7 +368,7 @@ def test_the_x_axis_of_the_s_parameters_has_a_name_and_a_unit(saved_run):
     assert window.trace_plot.x_unit == "Hz" and window.trace_plot.xlabel
 
 
-@open_defect("#202")
+@solved("#202")
 @pytest.mark.gui
 @pytest.mark.parametrize("which", ["resistor kits", "GPIB bus"])
 def test_the_headers_of_a_table_are_not_cut(app, user, which):
@@ -398,7 +398,7 @@ def test_the_headers_of_a_table_are_not_cut(app, user, which):
     assert cut == {}
 
 
-@open_defect("#202")
+@solved("#202")
 @pytest.mark.gui
 def test_the_button_of_the_arguments_has_room_for_its_text(app):
     from frontend.ui.efficiency_widgets import CallEdit
@@ -413,7 +413,7 @@ def test_the_button_of_the_arguments_has_room_for_its_text(app):
     assert have >= need
 
 
-@open_defect("#202")
+@solved("#202")
 @pytest.mark.gui
 def test_the_link_of_the_about_box_is_readable(app, dark_window, monkeypatch):
     from PyQt6.QtWidgets import QLabel, QMessageBox
@@ -446,7 +446,7 @@ def test_the_link_of_the_about_box_is_readable(app, dark_window, monkeypatch):
     assert best >= READABLE
 
 
-@open_defect("#202")
+@solved("#202")
 @pytest.mark.gui
 def test_the_example_of_a_field_is_one_of_that_field(app, user):
     """The grey example of a JSON field has the keys its explanation asks for."""

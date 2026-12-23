@@ -28,8 +28,8 @@ python scripts/simulated_campaign.py --keep runs --report campaign.md   # keep t
 ```
 
 A scenario is a measurement on some instruments and a simulated circuit. It knows what the circuit really is and compares it with
-what the measurement says. It also looks at the outputs left on at the end, at the commands an instrument did not understand and at
-how a fault (an instrument that stops answering, a Stop, an overload) is told.
+what the measurement says. It also looks at the outputs left on at the end, at the commands an instrument did not understand, at the
+progress bar (100 % at the end of a finished run) and at how a fault (an instrument that stops answering, a Stop, an overload) is told.
 
 | Mark | Meaning |
 |---|---|

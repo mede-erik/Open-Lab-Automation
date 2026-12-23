@@ -105,9 +105,9 @@ class ResistorKitsDialog(QDialog):
         main.addLayout(note_row)
         self.table = QTableWidget(0, len(COLUMNS))
         self.table.setHorizontalHeaderLabels([self._t(f"res_col_{c}") for c in COLUMNS])
-        self.table.horizontalHeader().setSectionResizeMode(
-            len(COLUMNS) - 1, QHeaderView.ResizeMode.Stretch
-        )
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)  # titles not cut
+        header.setSectionResizeMode(len(COLUMNS) - 1, QHeaderView.ResizeMode.Stretch)
         self.table.itemChanged.connect(lambda _i: self._changed())
         self.table.itemSelectionChanged.connect(self._update_reference)
         main.addWidget(self.table, 1)

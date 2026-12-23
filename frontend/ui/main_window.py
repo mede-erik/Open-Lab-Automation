@@ -49,6 +49,7 @@ from ola.duts import default_path as default_duts_path
 from ola.measurement import MeasurementError
 from ola.project import LEGACY_KEYS, Project
 from ola.assets import default_path as default_assets_path
+from frontend.ui.efficiency_widgets import text_color
 from frontend.ui.module_translator import CatalogTranslator
 from frontend.core.LoadInstruments import LoadInstruments, get_library_path
 from frontend.core.logger import Logger
@@ -331,7 +332,9 @@ class MainWindow(QMainWindow):
         text = f"<b>{info.get('app_name','')}</b><br>Version: {info.get('version','')}<br>Author: {info.get('author','')}<br>"
         repo = info.get('repository','')
         if repo:
-            text += f"<br><a href='{repo}'>Repository</a>"
+            # (a style sheet does not give its colour to the links)
+            colour = text_color("link", self)
+            text += f"<br><a href='{repo}' style='color: {colour}'>Repository</a>"
         
         msg = QMessageBox(self)
         msg.setWindowTitle(self.translator.t('about_software'))

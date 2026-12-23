@@ -19,7 +19,7 @@
   "project_created": "New project created in: ",
   "save": "Save",
   "apply_to_data": "Apply to data",
-  "time_div_label": "Y axis time (s/div):",
+  "time_div_label": "X axis time (s/div):",
   "time_div_placeholder": "e.g.: 100k, 1n1, 0.001",
   "open_project": "Open project",
   "add_file": "Add file",

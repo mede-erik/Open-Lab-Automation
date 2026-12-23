@@ -151,6 +151,7 @@ class PulseLoad(Measurement):
             ctx.checkpoint()
             elapsed = time.monotonic() - start
             if duration is not None and elapsed >= duration:
+                ctx.progress(duration, duration, "pulse ended")
                 break
             if can_read:
                 voltage, current = (

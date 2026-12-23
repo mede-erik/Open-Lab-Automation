@@ -233,7 +233,8 @@
             "fr": "Les arguments de l'appel. Un enregistreur : {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multimètre n'a pas de voies : {\"range\": \"DEF\", \"resolution\": \"DEF\"} (calibre automatique) ou des nombres, {\"range\": 10, \"resolution\": 0.001}.",
             "es": "Los argumentos de la llamada. Un registrador: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multímetro no tiene canales: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (rango automático) o números, {\"range\": 10, \"resolution\": 0.001}.",
             "de": "Die Argumente des Aufrufs. Ein Datenlogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Ein Multimeter hat keine Kanäle: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (automatischer Bereich) oder Zahlen, {\"range\": 10, \"resolution\": 0.001}."
-          }
+          },
+          "placeholder": "{\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}"
         },
         {
           "path": "output_reading.scale",
@@ -339,7 +340,8 @@
             "fr": "Les arguments de l'appel. Un enregistreur : {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multimètre n'a pas de voies : {\"range\": \"DEF\", \"resolution\": \"DEF\"} (calibre automatique) ou des nombres, {\"range\": 10, \"resolution\": 0.001}.",
             "es": "Los argumentos de la llamada. Un registrador: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multímetro no tiene canales: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (rango automático) o números, {\"range\": 10, \"resolution\": 0.001}.",
             "de": "Die Argumente des Aufrufs. Ein Datenlogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Ein Multimeter hat keine Kanäle: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (automatischer Bereich) oder Zahlen, {\"range\": 10, \"resolution\": 0.001}."
-          }
+          },
+          "placeholder": "{\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}"
         },
         {
           "path": "input_reading.scale",
@@ -379,7 +381,8 @@
             "fr": "Les tensions d'entrée à essayer : {\"start\": 9, \"stop\": 15, \"points\": 7} ou {\"values\": [9, 12, 15]}. Vide = pas d'essai en ligne.",
             "es": "Las tensiones de entrada a probar: {\"start\": 9, \"stop\": 15, \"points\": 7} o {\"values\": [9, 12, 15]}. Vacío = sin prueba de línea.",
             "de": "Die zu prüfenden Eingangsspannungen: {\"start\": 9, \"stop\": 15, \"points\": 7} oder {\"values\": [9, 12, 15]}. Leer = kein Linientest."
-          }
+          },
+          "placeholder": "{\"start\": 9, \"stop\": 15, \"points\": 7}"
         },
         {
           "path": "line_test.load_a",
@@ -416,7 +419,8 @@
             "fr": "Les courants de charge à essayer : {\"start\": 0, \"stop\": 2, \"points\": 5}. Vide = pas d'essai en charge.",
             "es": "Las corrientes de carga a probar: {\"start\": 0, \"stop\": 2, \"points\": 5}. Vacío = sin prueba de carga.",
             "de": "Die zu prüfenden Laststromwerte: {\"start\": 0, \"stop\": 2, \"points\": 5}. Leer = kein Lasttest."
-          }
+          },
+          "placeholder": "{\"start\": 0, \"stop\": 2, \"points\": 5}"
         },
         {
           "path": "load_test.vin_v",
@@ -537,7 +541,8 @@
             "fr": "Réussi / échoué facultatif : {\"max_line_pct\": 1, \"max_load_pct\": 1, \"vout_min_v\": 4.75, \"vout_max_v\": 5.25}.",
             "es": "Aprobado / suspendido opcional: {\"max_line_pct\": 1, \"max_load_pct\": 1, \"vout_min_v\": 4.75, \"vout_max_v\": 5.25}.",
             "de": "Optional bestanden / nicht bestanden: {\"max_line_pct\": 1, \"max_load_pct\": 1, \"vout_min_v\": 4.75, \"vout_max_v\": 5.25}."
-          }
+          },
+          "placeholder": "{\"max_line_pct\": 1, \"max_load_pct\": 1, \"vout_min_v\": 4.75, \"vout_max_v\": 5.25}"
         },
         {
           "path": "golden.name",
@@ -573,7 +578,8 @@
             "fr": "{\"rows\": {\"match\": [\"test\", \"vin\", \"i\"], \"columns\": {\"vout\": 0.01}}} : voir docs/golden.md.",
             "es": "{\"rows\": {\"match\": [\"test\", \"vin\", \"i\"], \"columns\": {\"vout\": 0.01}}}: vea docs/golden.md.",
             "de": "{\"rows\": {\"match\": [\"test\", \"vin\", \"i\"], \"columns\": {\"vout\": 0.01}}}: siehe docs/golden.md."
-          }
+          },
+          "placeholder": "{\"rows\": {\"match\": [\"test\", \"vin\", \"i\"], \"columns\": {\"vout\": 0.01}}}"
         },
         {
           "path": "confirm_setup",

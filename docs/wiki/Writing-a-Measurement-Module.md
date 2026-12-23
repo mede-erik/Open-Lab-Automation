@@ -167,6 +167,7 @@ own (`frontend/ui/FormEditorDialog.py`, opened by *Edit* in the project window).
   (`433M`, `2.4 GHz`); an empty field means "not given" and removes the key.
 * `label`, `help`, `placeholder`, the `title` of a section and the `label` of a choice are a text or
   `{"en": ..., "it": ..., "fr": ..., "es": ..., "de": ...}` (the language of the application, then English).
+  The `placeholder` of a `json` field is an example of its value, the same in every language.
 * `visible_if`: `{"path": ..., "equals": ...}` or `{"path": ..., "in": [...]}`: the field is shown only then.
 
 The **problems** shown at each field are the ones the module reports itself: give the measurement a method

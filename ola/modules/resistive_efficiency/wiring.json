@@ -73,11 +73,11 @@
         0
       ],
       "title": {
-        "en": "Electronic load",
-        "it": "Carico elettronico",
-        "fr": "Charge électronique",
-        "es": "Carga electrónica",
-        "de": "Elektronische Last"
+        "en": "Load resistors",
+        "it": "Resistenze di carico",
+        "fr": "Résistances de charge",
+        "es": "Resistencias de carga",
+        "de": "Lastwiderstände"
       },
       "ports": [
         {

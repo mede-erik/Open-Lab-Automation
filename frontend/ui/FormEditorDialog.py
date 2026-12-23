@@ -283,7 +283,7 @@ class FormEditorDialog(QDialog):
         elif field.kind == "json":
             widget = QPlainTextEdit()
             widget.setMaximumHeight(90)
-            widget.setPlaceholderText('{"max": 1.5}')
+            widget.setPlaceholderText(self._text(field.placeholder))  # an example of this field
             widget.textChanged.connect(lambda f=field: self._edited(f))
         else:  # text, number, int, numlist
             widget = QLineEdit()

@@ -367,7 +367,8 @@
             "fr": "Contrôle réussi / échoué facultatif à la place de la valeur nominale et de la tolérance. L'atténuation est positive : {\"bands\": [{\"from\": 0, \"to\": 6e9, \"min\": 9, \"max\": 11}]} = entre 9 et 11 dB jusqu'à 6 GHz.",
             "es": "Comprobación aprobado / suspendido opcional en lugar del valor nominal y la tolerancia. La atenuación es positiva: {\"bands\": [{\"from\": 0, \"to\": 6e9, \"min\": 9, \"max\": 11}]} = entre 9 y 11 dB hasta 6 GHz.",
             "de": "Optionale Bestanden-Prüfung anstelle von Nennwert und Toleranz. Die Dämpfung ist positiv: {\"bands\": [{\"from\": 0, \"to\": 6e9, \"min\": 9, \"max\": 11}]} = zwischen 9 und 11 dB bis 6 GHz."
-          }
+          },
+          "placeholder": "{\"bands\": [{\"from\": 0, \"to\": 6e9, \"min\": 9, \"max\": 11}]}"
         },
         {
           "path": "golden.name",
@@ -403,7 +404,8 @@
             "fr": "{\"curves\": [{\"trace\": \"attenuation_db\", \"view\": \"value\", \"tolerance\": 0.5}]} = à 0,5 dB près de l'échantillon à chaque fréquence. Aussi les valeurs du résumé : \"summary\": {\"valeur\": 0.3} ou {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} ne limite qu'un côté.",
             "es": "{\"curves\": [{\"trace\": \"attenuation_db\", \"view\": \"value\", \"tolerance\": 0.5}]} = a menos de 0,5 dB de la muestra en cada frecuencia. También los valores del resumen: \"summary\": {\"valor\": 0.3} o {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} limita un solo lado.",
             "de": "{\"curves\": [{\"trace\": \"attenuation_db\", \"view\": \"value\", \"tolerance\": 0.5}]} = innerhalb 0,5 dB vom Referenzmuster bei jeder Frequenz. Auch Werte der Zusammenfassung: \"summary\": {\"Wert\": 0.3} oder {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} begrenzt nur eine Seite."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"attenuation_db\", \"view\": \"value\", \"tolerance\": 0.5}]}"
         },
         {
           "path": "averages",

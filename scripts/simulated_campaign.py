@@ -69,7 +69,10 @@ def scenario(module, title, **options):
 
 
 class Result:
-    """What a run did: the state, the rows, the log, the questions and the error."""
+    """What a run did: the state, the rows, the log, the questions, the error and where the
+    progress bar was left (``done`` and ``total``)."""
+
+    progress = None
 
     def __init__(self, state, run, error, seconds, questions):
         self.state, self.error, self.seconds = state, error or "", seconds
@@ -144,6 +147,8 @@ class Lab:
         empty = {"points": [], "tables": {}, "traces": [], "logs": []}
         try:
             runner, path = session.build_runner(ref, keep_failed=True)
+            progress = []
+            runner.add_listener(lambda e: progress.append(e.data) if e.kind == "progress" else None)
             runner.start()
         except MeasurementError as exc:
             result = Result("not started", empty, str(exc), 0, [])
@@ -168,6 +173,7 @@ class Lab:
         run = read_run(path) if path.exists() else empty
         error = f"{runner.error['type']}: {runner.error['message']}" if runner.error else ""
         result = Result(runner.state.value, run, error, time.monotonic() - begun, questions)
+        result.progress = progress[-1] if progress else None
         self.runs.append(result)
         return result
 
@@ -183,8 +189,12 @@ class Lab:
         return bool(condition)
 
     def finished(self, result):
-        """The run must have finished, with every command understood."""
+        """The run must have finished, with the bar at 100 % and every command understood."""
         ok = self.expect(result.state == "finished", f"{result.state}: {result.error}")
+        bar = result.progress or {}
+        if ok and bar.get("total") is not None:
+            self.expect(bar["done"] == bar["total"],
+                        f"it ended at {bar['done']:g} of {bar['total']:g}")  # fmt: skip
         for name, errors in self.rack.errors().items():
             self.problems.append(f"{name} did not understand: {', '.join(errors[:3])}")
         return ok
