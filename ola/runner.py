@@ -168,16 +168,18 @@ class Runner:
     @property
     def pending_questions(self) -> List[Dict[str, Any]]:
         """The questions waiting for an answer (``id``, ``text``, ``choices``, ``default``,
-        ``data``), oldest first. An interface that missed the ``question`` event can poll this."""
+        ``data``), oldest first. An interface that missed the ``question`` event can poll this. A
+        question is not here any more as soon as it is answered, also if the measurement has not
+        gone on yet: an interface must not ask it a second time."""
         with self._lock:
-            return [dict(q["question"]) for q in self._pending.values()]
+            return [dict(q["question"]) for q in self._pending.values() if q["choice"] is None]
 
     def answer(self, question_id: str, choice: str) -> None:
         """Answer a question of the measurement. ``MeasurementError`` if there is no such pending
         question, ``ValueError`` if ``choice`` is not one of its choices."""
         with self._lock:
             entry = self._pending.get(question_id)
-            if entry is None:
+            if entry is None or entry["choice"] is not None:
                 raise MeasurementError(f"no pending question with id {question_id!r}")
             if choice not in entry["question"]["choices"]:
                 raise ValueError(

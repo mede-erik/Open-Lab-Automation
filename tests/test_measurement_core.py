@@ -510,6 +510,20 @@ def test_invalid_answers_are_refused_and_the_question_stays_open():
         r.answer(qid, "retry")  # a second answer is too late
 
 
+def test_a_question_is_closed_as_soon_as_it_is_answered():
+    """Also before the thread of the measurement wakes up: the window looks again right after the
+    click, and would show the same pop-up a second time."""
+    r = Runner(Scripted(lambda ctx: None), {})
+    question = {"id": "q1", "text": "q", "choices": ["retry", "abort"], "default": "retry"}
+    r._pending["q1"] = {"question": question, "event": threading.Event(), "choice": None}
+    assert question_ids(r) == ["q1"]
+    r.answer("q1", "retry")
+    assert question_ids(r) == []
+    with pytest.raises(MeasurementError, match="no pending question"):
+        r.answer("q1", "abort")  # the first answer stays
+    assert r._pending["q1"]["choice"] == "retry"
+
+
 @pytest.mark.parametrize(
     "choices,default",
     [

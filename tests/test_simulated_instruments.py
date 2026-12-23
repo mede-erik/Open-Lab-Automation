@@ -215,7 +215,7 @@ TOUR = {  # the parts of the tour that run together, with the windows they show 
     "main,remote,tools,files": 30,
     "editors": 30,
     "wiring": 14,
-    "runs,results": 90,
+    "runs,results": 80,
 }
 
 

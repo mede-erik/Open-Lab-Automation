@@ -930,17 +930,16 @@ class RunWindow(QWidget):
     # ================================================================ questions
     def _handle_questions(self) -> None:
         """Show the oldest open question in a pop-up; close the pop-up if it is no longer open."""
-        open_ids = {q["id"] for q in self.runner.pending_questions}
+        questions = self.runner.pending_questions
         if self._dialog is not None:
-            if self._dialog.question["id"] not in open_ids:
+            if self._dialog.question["id"] not in {q["id"] for q in questions}:
                 self._dialog.close_now()
                 self._dialog = None
             else:
                 return
-        if not open_ids:
+        if not questions:
             return
-        question = self.runner.pending_questions[0]
-        dialog = QuestionDialog(question, self.tr_, self)
+        dialog = QuestionDialog(questions[0], self.tr_, self)
         dialog.finished.connect(lambda _r, d=dialog: self._answered(d))
         self._dialog = dialog
         dialog.open()
