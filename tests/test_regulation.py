@@ -388,8 +388,11 @@ def test_the_calls_exist_for_the_supplies_loads_and_data_loggers_of_the_library(
     for (who, name), args in seen.items():
         for model in models[who]:
             assert plan_call(lib, model, name, args).steps, (model, name)
-    # a multimeter has no channels and wants numbers, not keywords
-    meter = {"range": 10, "resolution": 0.001}
-    assert plan_call(lib, "MTR_Agilent_34401A", "measure_dc_voltage", meter).steps
+    # a multimeter has no channels; the arguments of a new file work with it as they are
+    new_file = reg.default_params()["output_reading"]["args"]
+    for meter in ({"range": 10, "resolution": 0.001}, new_file):
+        assert plan_call(lib, "MTR_Agilent_34401A", "measure_dc_voltage", meter).steps
+        args = {**meter, "channels": "103"}
+        assert plan_call(lib, "DL_Keysight_34972A", "measure_dc_voltage", args).steps
     with pytest.raises(Exception, match="needs argument 'range'"):  # the call says what is missing
         plan_call(lib, "DL_Keysight_34972A", "measure_dc_voltage", {"channels": "103"})

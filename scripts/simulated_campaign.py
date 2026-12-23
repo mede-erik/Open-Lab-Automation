@@ -715,7 +715,7 @@ def regulation_no_channel(lab):
     result = lab.run("regulation", regulation_params(), ROLES)
     lab.told(result, "channel")
     if result.state != "finished":
-        lab.expect("supply_channel" in result.error or result.state == "not started",
+        lab.expect("supply_channel" in result.error,
                    f"the error does not say to give supply_channel: {result.error}")  # fmt: skip
 
 
@@ -744,8 +744,14 @@ for _meter in ("MTR_Agilent_34401A", "DL_Agilent_34970A"):
             device.sources[101] = c.vout
         params = default_params()
         params["timing"] = {"settle_s": 0.0, "samples": 1}
-        result = lab.run("regulation", params, {**ROLES, "meter": ["METER"]})
-        lab.finished(result)
+        roles = {**ROLES, "meter": ["METER"]}
+        if meter.startswith("DL"):  # nobody can guess its channel: the field, before the question
+            result = lab.run("regulation", params, roles)
+            lab.expect("output_reading.args" in result.error and "'channels'" in result.error
+                       and not result.questions,
+                       f"the field is not named: {result.error}")  # fmt: skip
+            params["output_reading"]["args"]["channels"] = "101"
+        check_regulation(lab, c, lab.run("regulation", params, roles))
 
 
 @scenario("regulation", "the converter gives no output")
@@ -1505,16 +1511,6 @@ KNOWN = {
     "efficiency: PSU1 stops answering": NOT_NAMED,
     "efficiency: LOAD1 stops answering": NOT_NAMED,
     "efficiency: DAQ1 stops answering": NOT_NAMED,
-    "regulation: output 2 of Keysight_E36312A, input read by the supply":
-        ("#186", "call 'read_voltage' needs argument 'channel_number'"),
-    "regulation: output 3 of Rohde_Schwarz_HMP4040, input read by the supply":
-        ("#186", "call 'read_voltage' needs argument 'channel_number'"),
-    "regulation: a supply with more outputs and no channel in the file":
-        ("#186", "the error does not say to give supply_channel"),
-    "regulation: the starting parameters of the editor with Agilent_34401A":
-        ("#186", "argument 'range' of 'measure_dc_voltage': 'AUTO'"),
-    "regulation: the starting parameters of the editor with Agilent_34970A":
-        ("#186", "call 'measure_dc_voltage' needs argument 'channels'"),
     "regulation: the converter gives no output": ("#185", "ZeroDivisionError"),
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "time_log: a range written as text, as in docs/time-log.md":
@@ -1550,6 +1546,11 @@ SOLVED = {
     "ripple: a memory depth the scope has not (20000)": "#184",
     "bode: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
     "pulse_load: the load stays at its old static level while it is switched off": "#193",
+    "regulation: output 2 of Keysight_E36312A, input read by the supply": "#186",
+    "regulation: output 3 of Rohde_Schwarz_HMP4040, input read by the supply": "#186",
+    "regulation: a supply with more outputs and no channel in the file": "#186",
+    "regulation: the starting parameters of the editor with Agilent_34401A": "#186",
+    "regulation: the starting parameters of the editor with Agilent_34970A": "#186",
 }
 
 

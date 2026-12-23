@@ -7,7 +7,7 @@
 Parameters (``.reg`` file)::
 
     {"device": {"label": "5 V buck", "nominal_v": 5.0},            # nominal_v is optional
-     "supply_channel": 1,                                           # optional
+     "supply_channel": 1,                          # for a supply with several outputs
      "output_reading": {"call": "measure_dc_voltage",
                         "args": {"range": "AUTO", "resolution": "DEF", "channels": "103"}},
      "input_reading": {"call": "measure_dc_voltage",                  # optional
@@ -22,9 +22,9 @@ Parameters (``.reg`` file)::
 A supply feeds the input (role ``supply``), an electronic load draws the current (role ``load``)
 and the output voltage is read by a multimeter or one channel of a datalogger (role ``meter``,
 which instrument and which channel is in ``output_reading``: any instrument that answers
-``measure_dc_voltage``). The arguments of that call are the instrument's: a **datalogger** wants
-``range`` and ``resolution`` (``"AUTO"`` and ``"DEF"`` are fine) and the ``channels``; a
-**multimeter** has no channels and wants **numbers** (``{"range": 10, "resolution": 0.001}``).
+``measure_dc_voltage``). The arguments of that call are the instrument's: ``range`` and
+``resolution`` are numbers or ``"DEF"`` (the automatic range), and a **datalogger** wants the
+``channels`` too; a **multimeter** has no channels.
 At least one of the two tests is needed.
 
 * **Line regulation** (``line_test``): the input voltage is swept at a fixed load current and the
@@ -40,7 +40,8 @@ At least one of the two tests is needed.
 With ``input_reading`` the input voltage used for the line test and the drop in the cables between
 the supply and the converter (the *input* at the converter pins, not the supply setpoint) is what is
 measured: with a long cable the supply setpoint is not the voltage the converter sees. A reading
-with ``role`` ``supply`` takes the voltage the supply itself reports (``read_voltage``).
+with ``role`` ``supply`` takes the voltage the supply itself reports (``read_voltage``, on
+``supply_channel``).
 
 Safe by construction: the load is set to 0 A before the supply is switched on, ``safety`` refuses a
 point above ``max_vin_v`` / ``max_load_a`` before anything is switched on, and the load (set to 0 A
@@ -52,7 +53,7 @@ the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, no
 
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from ola.channel_call import call_on_channel
+from ola.channel_call import CHANNEL, call_on_channel
 from ola.golden import check_golden_param, finish, recording
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
@@ -69,10 +70,11 @@ READING_KEYS = ("role", "call", "args", "scale", "offset")
 
 
 def default_params() -> Dict[str, Any]:
-    """The starting parameters of a new regulation measurement (used by the editor)."""
+    """The starting parameters of a new regulation measurement (used by the editor). They work with
+    a multimeter; a datalogger needs its channel, which nobody can guess."""
     return {
         "device": {"label": ""},
-        "output_reading": {"call": DEFAULT_CALL, "args": {"range": "AUTO", "resolution": "DEF"}},
+        "output_reading": {"call": DEFAULT_CALL, "args": {"range": "DEF", "resolution": "DEF"}},
         "line_test": {"vin_v": {"start": 9, "stop": 15, "points": 7}, "load_a": 1.0},
         "load_test": {"i_a": {"start": 0, "stop": 2, "points": 5}, "vin_v": 12},
         "timing": {"settle_s": 1.0, "samples": 3, "interval_s": 0.1},
@@ -320,6 +322,12 @@ def build_points(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     return points
 
 
+def _takes_channel(handle: Any, call: str) -> bool:
+    """True if the call of this model wants the channel (an instrument with several outputs)."""
+    arguments = getattr(handle, "call_arguments", None)
+    return callable(arguments) and CHANNEL in arguments(call)
+
+
 class Regulation(Measurement):
     """Line and load regulation; see the module docstring."""
 
@@ -337,11 +345,14 @@ class Regulation(Measurement):
         supply, meter = ctx.instrument("supply"), ctx.instrument("meter")
         loads = ctx.instruments("load")
         channel = {"channel_number": p["supply_channel"]} if p.get("supply_channel") else {}
+        # the field to fill in, if the supply has several outputs and the file does not say which
+        no_channel = "" if channel else "supply_channel"
         calls: List[PlannedCall] = []
         for point in build_points(p):
             where = f"{point['test']}_test"
             args = {"value": float(point["vin"]), **channel}
-            calls.append(PlannedCall(supply, "set_voltage", args, f"{where}.vin_v"))
+            field = no_channel if _takes_channel(supply, "set_voltage") else ""
+            calls.append(PlannedCall(supply, "set_voltage", args, field or f"{where}.vin_v"))
             if loads:
                 args = {"value": float(point["i"])}
                 calls.append(PlannedCall(loads[0], "set_current_level", args, where))
@@ -353,8 +364,11 @@ class Regulation(Measurement):
             calls += [PlannedCall(loads[0], "load_on"), PlannedCall(loads[0], "load_off")]
         for field in ("output_reading", "input_reading"):
             if p.get(field):
-                handle, call, args = self._reading_call(p[field], supply, meter)
-                calls.append(PlannedCall(handle, call, args, field))
+                handle, call, args, number = self._reading_call(p[field], supply, meter)
+                where = f"{field}.args"
+                if handle is supply and CHANNEL not in args and _takes_channel(supply, call):
+                    where = no_channel or where
+                calls += planned_on_channel(handle, call, number, where, **args)
         return calls
 
     def setup(self, ctx: MeasurementContext) -> None:
@@ -444,18 +458,18 @@ class Regulation(Measurement):
                    data={"text_key": key}) == "abort":
             raise Stopped()
 
-    @staticmethod
-    def _reading_call(spec, supply, meter) -> Tuple[Any, str, Dict[str, Any]]:
-        """The instrument, the call and the arguments of a reading of the file."""
-        role = spec.get("role", "meter")
-        handle = supply if role == "supply" else meter
-        call = spec.get("call", "read_voltage" if role == "supply" else DEFAULT_CALL)
-        return handle, call, dict(spec.get("args") or {})
+    def _reading_call(self, spec, supply, meter) -> Tuple[Any, str, Dict[str, Any], Optional[int]]:
+        """The instrument, the call, the arguments and the channel of a reading of the file: the
+        supply is read on the output that feeds the converter (``supply_channel``)."""
+        own = spec.get("role", "meter") == "supply"
+        call = spec.get("call", "read_voltage" if own else DEFAULT_CALL)
+        channel = self.params.get("supply_channel") if own else None
+        return supply if own else meter, call, dict(spec.get("args") or {}), channel
 
     def _reading(self, name, spec, supply, meter) -> Optional[float]:
         """One reading, or ``None`` if the instrument is in overload (``name`` is for the log)."""
-        handle, call, args = self._reading_call(spec, supply, meter)
-        value = handle.call(call, **args)
+        handle, call, args, channel = self._reading_call(spec, supply, meter)
+        value = call_on_channel(handle, call, channel, **args)
         if not is_number(value):
             raise MeasurementError(f"{call} did not return a number: {value!r}")
         value = self._watch.value(value, handle.name, reading_name(name, args))

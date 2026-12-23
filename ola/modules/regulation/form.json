@@ -174,11 +174,11 @@
             "de": "Ausgangskanal des Netzteils"
           },
           "help": {
-            "en": "Optional, for a supply with several outputs.",
-            "it": "Facoltativo, per un alimentatore con più uscite.",
-            "fr": "Facultatif, pour une alimentation à plusieurs sorties.",
-            "es": "Opcional, para una fuente con varias salidas.",
-            "de": "Optional, für ein Netzteil mit mehreren Ausgängen."
+            "en": "Needed for a supply with several outputs.",
+            "it": "Serve per un alimentatore con più uscite.",
+            "fr": "Nécessaire pour une alimentation à plusieurs sorties.",
+            "es": "Necesario para una fuente con varias salidas.",
+            "de": "Nötig für ein Netzteil mit mehreren Ausgängen."
           }
         }
       ]
@@ -228,11 +228,11 @@
             "de": "Ausgangsmessung: Argumente"
           },
           "help": {
-            "en": "The arguments of the call. A datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. A multimeter has no channels and wants numbers: {\"range\": 10, \"resolution\": 0.001}.",
-            "it": "Gli argomenti della chiamata. Un datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multimetro non ha canali e vuole numeri: {\"range\": 10, \"resolution\": 0.001}.",
-            "fr": "Les arguments de l'appel. Un enregistreur : {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multimètre n'a pas de voies et veut des nombres : {\"range\": 10, \"resolution\": 0.001}.",
-            "es": "Los argumentos de la llamada. Un registrador: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multímetro no tiene canales y quiere números: {\"range\": 10, \"resolution\": 0.001}.",
-            "de": "Die Argumente des Aufrufs. Ein Datenlogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Ein Multimeter hat keine Kanäle und will Zahlen: {\"range\": 10, \"resolution\": 0.001}."
+            "en": "The arguments of the call. A datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. A multimeter has no channels: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (automatic range) or numbers, {\"range\": 10, \"resolution\": 0.001}.",
+            "it": "Gli argomenti della chiamata. Un datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multimetro non ha canali: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (portata automatica) o numeri, {\"range\": 10, \"resolution\": 0.001}.",
+            "fr": "Les arguments de l'appel. Un enregistreur : {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multimètre n'a pas de voies : {\"range\": \"DEF\", \"resolution\": \"DEF\"} (calibre automatique) ou des nombres, {\"range\": 10, \"resolution\": 0.001}.",
+            "es": "Los argumentos de la llamada. Un registrador: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Un multímetro no tiene canales: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (rango automático) o números, {\"range\": 10, \"resolution\": 0.001}.",
+            "de": "Die Argumente des Aufrufs. Ein Datenlogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}. Ein Multimeter hat keine Kanäle: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (automatischer Bereich) oder Zahlen, {\"range\": 10, \"resolution\": 0.001}."
           }
         },
         {
@@ -334,11 +334,11 @@
             "de": "Eingangsmessung: Argumente"
           },
           "help": {
-            "en": "The arguments of the call. A datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. A multimeter has no channels and wants numbers: {\"range\": 10, \"resolution\": 0.001}.",
-            "it": "Gli argomenti della chiamata. Un datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multimetro non ha canali e vuole numeri: {\"range\": 10, \"resolution\": 0.001}.",
-            "fr": "Les arguments de l'appel. Un enregistreur : {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multimètre n'a pas de voies et veut des nombres : {\"range\": 10, \"resolution\": 0.001}.",
-            "es": "Los argumentos de la llamada. Un registrador: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multímetro no tiene canales y quiere números: {\"range\": 10, \"resolution\": 0.001}.",
-            "de": "Die Argumente des Aufrufs. Ein Datenlogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Ein Multimeter hat keine Kanäle und will Zahlen: {\"range\": 10, \"resolution\": 0.001}."
+            "en": "The arguments of the call. A datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. A multimeter has no channels: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (automatic range) or numbers, {\"range\": 10, \"resolution\": 0.001}.",
+            "it": "Gli argomenti della chiamata. Un datalogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multimetro non ha canali: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (portata automatica) o numeri, {\"range\": 10, \"resolution\": 0.001}.",
+            "fr": "Les arguments de l'appel. Un enregistreur : {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multimètre n'a pas de voies : {\"range\": \"DEF\", \"resolution\": \"DEF\"} (calibre automatique) ou des nombres, {\"range\": 10, \"resolution\": 0.001}.",
+            "es": "Los argumentos de la llamada. Un registrador: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Un multímetro no tiene canales: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (rango automático) o números, {\"range\": 10, \"resolution\": 0.001}.",
+            "de": "Die Argumente des Aufrufs. Ein Datenlogger: {\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"101\"}. Ein Multimeter hat keine Kanäle: {\"range\": \"DEF\", \"resolution\": \"DEF\"} (automatischer Bereich) oder Zahlen, {\"range\": 10, \"resolution\": 0.001}."
           }
         },
         {

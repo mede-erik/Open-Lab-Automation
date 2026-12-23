@@ -688,7 +688,7 @@ At least one of the two tests is needed; both can be in one run (the line test f
 | Field | Meaning |
 |---|---|
 | `device.label`, `device.dut_id`, `device.version`, `device.nominal_v` | the converter, its code and version in the DUT archive ([Devices under test (DUT): the archive](Cables-Devices-and-DUTs#devices-under-test-dut-the-archive)) and its output voltage (the regulation in % refers to it) |
-| `supply_channel` | the output channel of the supply (for a supply with several outputs): the voltage is set there and only that output is switched on and off |
+| `supply_channel` | the output channel of the supply, **needed for a supply with several outputs**: the voltage is set and read there and only that output is switched on and off |
 | `output_reading` | how the output voltage is read: `call` (`measure_dc_voltage`), `args`, and `scale` / `offset` (the voltage is `reading * scale + offset`: a 1/2 divider has `scale` 2) |
 | `input_reading` | the same for the input voltage **at the converter**; `role` can be `supply` to take the supply's own reading. Without it the setpoint is the input voltage |
 | `line_test.vin_v` | the input voltages to try: `{"start", "stop", "points"}` (or `"step"`) or `{"values": [...]}` |
@@ -708,9 +708,11 @@ The arguments of that call are the instrument's own, and are written in `args`:
 | Instrument | `args` |
 |---|---|
 | a **datalogger** (Keysight 34970A / 34972A, DAQ970A / DAQ973A) | `{"range": "AUTO", "resolution": "DEF", "channels": "103"}`: the channel is the one wired to the output |
-| a **multimeter** (Agilent 34401A) | `{"range": 10, "resolution": 0.001}`: no channels, and **numbers**, not `AUTO` / `DEF` |
+| a **multimeter** (Agilent 34401A) | `{"range": "DEF", "resolution": "DEF"}` (automatic range) or numbers, `{"range": 10, "resolution": 0.001}`: no channels, and `AUTO` is not accepted |
 
-The call needs `range` and `resolution`: without them the instrument's library says so (*"needs argument 'range'"*). The
+The call needs `range` and `resolution`: without them the instrument's library says so (*"needs argument 'range'"*). A new
+file starts with `DEF` for both, which works as it is with a multimeter; with a datalogger add `channels`, otherwise the
+run is refused before the question and the message names the field (`output_reading.args`). The
 HP 3478A does not have this call yet. One datalogger can read the output and the input at the converter on two channels
 (`output_reading` and `input_reading` with different `channels`).
 
