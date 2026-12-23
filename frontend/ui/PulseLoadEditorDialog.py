@@ -10,13 +10,15 @@ module); this window adds what only a window can do:
 
 * the **preview**, the trapezoid of the pulse (``ola.pulse_load.pulse_profile``), redrawn at every
   change; it is a view of the same data, the edges are for the drawing only;
+* the **edges** that are not in the file: the fastest ones of the load, shown in grey in the empty
+  fields, or an error at the field if the library does not give the slew rate of the load;
 * the **limits of the load** chosen in the file (``limits(name)``, the numbers the library gives for
   its model): a current above the maximum is brought back to it, and a pulse whose peak or average
   power (current x working voltage) exceeds the power limit has the parameter changed last
   corrected to the largest value that keeps it within the limit, with a message that says so.
 """
 
-from typing import Any, Callable, Mapping, Optional, Sequence
+from typing import Any, Callable, List, Mapping, Optional, Sequence
 
 from PyQt6.QtWidgets import QGroupBox, QVBoxLayout, QWidget
 
@@ -25,7 +27,14 @@ from frontend.core.Translator import Translator
 from frontend.ui.FormEditorDialog import FormEditorDialog
 from frontend.ui.trace_plot import TracePlot
 from ola.compat import CURRENT, POWER
-from ola.pulse_load import power_of, pulse_profile
+from ola.pulse_load import (
+    EDGES,
+    SLEW_RATE,
+    edge_times,
+    missing_edges,
+    power_of,
+    pulse_profile,
+)
 from ola.pulse_power import corrected_parameter
 
 # the parameters the power depends on: the name used by the correction -> the field of the file
@@ -69,14 +78,15 @@ class PulseLoadEditorDialog(FormEditorDialog):
         limits: Optional[Callable[[str], Mapping[str, float]]] = None,
     ):
         """``limits(name)``: what the library gives for the model of the instrument ``name`` of the
-        project (``max_current``, ``max_power`` in A and W; empty if it gives none)."""
+        project (``ola.pulse_load.load_limits``; empty if it gives nothing)."""
         self._app_t = (translator or Translator()).t
         super().__init__(
             file_path, registry, type_id, translator, instruments,
             role_instruments=role_instruments, assets=assets, parent=parent, duts=duts,
         )  # fmt: skip
         self._limits = limits
-        self._draw_preview()
+        self.model.refresh()  # the edges depend on the load, known only now
+        self._refresh_state()
 
     # ================================================================ window
     def _build_ui(self, module_name: str) -> None:
@@ -93,17 +103,34 @@ class PulseLoadEditorDialog(FormEditorDialog):
         super()._refresh_state()
         self._draw_preview()
 
+    def _extra_problems(self, params: Mapping[str, Any]) -> List[Any]:
+        if self._limits is None or not self.model.instrument("load"):
+            return []  # no load yet: that is already a problem of the file
+        return missing_edges(params, self._load_limits().get(SLEW_RATE))
+
+    def _edges(self) -> Any:
+        """The rise and the fall time of the drawing, shown in the fields left empty."""
+        try:
+            edges = edge_times(self.model.params, self._load_limits().get(SLEW_RATE))
+        except (KeyError, TypeError):  # a level that is not valid
+            edges = (None, None)
+        for path, value in zip(EDGES, edges):
+            row = self.rows.get(path)
+            if row is not None:
+                row.widget.setPlaceholderText("" if value is None else f"{value:g}")
+        return edges
+
     def _draw_preview(self) -> None:
         """The pulse of the file as it is now; nothing is drawn while a value is not valid."""
         preview = getattr(self, "preview", None)
         if preview is None:
             return
         p = self.model.params
+        rise, fall = self._edges()
         try:
             times, currents = pulse_profile(
                 float(p["amplitude_a"]), float(p["base_level_a"]), float(p["width_us"]),
-                float(p["frequency_hz"]), float(p.get("rise_time_us", 10.0)),
-                float(p.get("fall_time_us", 10.0)),
+                float(p["frequency_hz"]), float(rise), float(fall),
             )  # fmt: skip
         except (KeyError, TypeError, ValueError, ZeroDivisionError):
             preview.set_curves([])

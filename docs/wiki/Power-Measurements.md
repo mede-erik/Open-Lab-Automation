@@ -909,7 +909,7 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 | `amplitude_a`, `base_level_a` | the high and the low current in A, 0 or more |
 | `width_us` | the time at the high level in every period, in microseconds (1 or more); it must fit in the period of `frequency_hz` |
 | `frequency_hz` | the repetition frequency; with the width it gives the duty cycle sent to the load (`width × frequency / 10000` %) |
-| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges |
+| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges. An edge that is not in the file is the **fastest the load can make**: the difference between the two levels divided by the slew rate that the library gives for the model (`current_slew_rate_a_per_ms`). If the library does not give it the value is **required**: the editor marks the field and the run is refused before anything is switched on |
 | `voltage_v` | the voltage across the load, which the circuit under test decides. Needed when the load has a power limit and the load cannot read it |
 | `duration_s` | optional: how long the pulse runs; without it, until *Stop* |
 | `read_interval_s` | the time between two readings, 0.05 s or more (0.5 s by default) |

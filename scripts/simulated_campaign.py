@@ -854,8 +854,11 @@ def pulse_edges(lab):
     supply = lab.rack.devices["PSU1"].outputs[1]
     supply.volts, supply.on = 12.0, True
     params = pulse_params()
-    del params["rise_time_us"], params["fall_time_us"]  # "required": false in module.json
-    lab.finished(lab.run("pulse_load", params, {"load": ["LOAD1"]}))
+    del params["rise_time_us"], params["fall_time_us"]
+    result = lab.run("pulse_load", params, {"load": ["LOAD1"]})
+    # the library does not say how fast this load is: the times must be entered
+    lab.told(result, "rise_time_us", "fall_time_us", "slew rate", state=("failed",))
+    lab.expect(not lab.rack.devices["LOAD1"].input_on, "the load was switched on")
 
 
 @scenario("pulse_load", "more power than the load takes")
@@ -1525,7 +1528,6 @@ def sparameters_abort(lab):
 # of these finds something **else** and when one does not find it any more: move it to SOLVED with
 # the change that solves it.
 KNOWN = {
-    "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
 }  # fmt: skip
@@ -1566,6 +1568,7 @@ SOLVED = {
     "time_log: an instrument stops answering in the middle": "#194",
     "attenuator: a nominal value with no tolerance": "#189",
     "sparameters: more points than the analyzer takes": "#196",
+    "pulse_load: the optional edges left out": "#192",
 }
 
 

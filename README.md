@@ -499,6 +499,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 - [ ] Pulse on an electronic load (`.pls`, replaces the Pulse Generator tool)
   - [ ] the pulse made by the dynamic mode of the load, with the voltage and the current read during it
   - [ ] a pulse above the power limit refused before anything is switched on
+  - [ ] the edges drawn as the load makes them (slew rate of the library, or the value entered)
   - [ ] the load switched off after an error and after a stop
   - [ ] editor: preview and correction of the parameter changed last
 - [ ] Time log of a variable

@@ -7,7 +7,7 @@
 Parameters (``.pls`` file)::
 
     {"amplitude_a": 1.0, "base_level_a": 0.0, "width_us": 100, "frequency_hz": 1000,
-     "rise_time_us": 10, "fall_time_us": 10,       # the edges: for the drawing only
+     "rise_time_us": 10, "fall_time_us": 10,       # the edges: for the drawing only, see below
      "voltage_v": 12,                              # across the load: the power check
      "duration_s": 10, "read_interval_s": 0.5}     # duration is optional: without it, until Stop
 
@@ -17,6 +17,10 @@ and then the load input on. It uses only the logical calls ``set_dynamic_level_h
 ``set_dynamic_level_low``, ``set_dynamic_timing``, ``enable_dynamic_mode``, ``load_on``,
 ``disable_dynamic_mode`` and ``load_off`` (and ``read_voltage`` / ``read_current``), so every load
 of the library that has them works the same way.
+
+The edges are not sent to the load, which makes its own. One that is not in the file is the fastest
+the load can make, from the slew rate that the library gives for its model; for a load without that
+number it must be written, and the run is refused before anything is switched on.
 
 Safe by construction: before anything is switched on the peak and the average power of the pulse
 (current x voltage) are checked against the power limit of the load, with the larger of the
@@ -32,14 +36,19 @@ and their product) and the curve ``profile``, the shape of the pulse that was as
 import time
 from typing import Any, List
 
-from ola.compat import CURRENT, POWER, handle_characteristics
+from ola.compat import CURRENT, POWER
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError
 from ola.overload import OverloadWatch, is_overload
 from ola.pulse_load import (
+    EDGES,
     REQUIRED_CALLS,
+    SLEW_RATE,
     check_params,
     duty_percent,
+    edge_times,
+    limits_of,
+    missing_edges,
     power_message,
     power_of,
     pulse_profile,
@@ -70,8 +79,10 @@ class PulseLoad(Measurement):
                 raise MeasurementError(
                     f"the load does not have the calls the pulse needs: {', '.join(missing)}"
                 )
-        limits = handle_characteristics(self._load)
+        limits = limits_of(self._load)
+        self._slew_rate = limits.get(SLEW_RATE)
         problems = check_params(self.params, limits.get(CURRENT))
+        problems += missing_edges(self.params, self._slew_rate)
         errors = [p for p in problems if p.severity == "error"]
         if errors:
             raise MeasurementError("; ".join(str(p) for p in errors))
@@ -104,10 +115,13 @@ class PulseLoad(Measurement):
     def run(self, ctx: MeasurementContext) -> None:
         """Start the pulse and read the voltage and the current until the end or a stop."""
         p, load = self.params, self._load
+        rise, fall = edge_times(p, self._slew_rate)
+        if any(p.get(key) is None for key in EDGES):
+            ctx.log(f"edges drawn: rise {rise:.3g} us, fall {fall:.3g} us (what is not in the file "
+                    f"is the fastest of the load, {self._slew_rate:g} A/us)")  # fmt: skip
         times, currents = pulse_profile(
-            p["amplitude_a"], p["base_level_a"], p["width_us"], p["frequency_hz"],
-            p.get("rise_time_us", 10.0), p.get("fall_time_us", 10.0),
-        )  # fmt: skip
+            p["amplitude_a"], p["base_level_a"], p["width_us"], p["frequency_hz"], rise, fall
+        )
         ctx.emit_trace(
             "profile", times, currents, kind="real",
             xlabel="Time", x_unit="s", ylabel="Current (A)",

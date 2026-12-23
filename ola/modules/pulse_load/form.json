@@ -105,11 +105,11 @@
           },
           "unit": "us",
           "help": {
-            "en": "Used only for the drawing of the pulse: the load makes its own edges.",
-            "it": "Serve solo per il disegno dell'impulso: il carico fa i suoi fronti.",
-            "fr": "Sert seulement au dessin de l'impulsion : la charge fait ses propres fronts.",
-            "es": "Solo sirve para el dibujo del pulso: la carga hace sus propios flancos.",
-            "de": "Nur für die Zeichnung des Impulses: die Last erzeugt ihre eigenen Flanken."
+            "en": "Used only for the drawing of the pulse: the load makes its own edges. Empty: the fastest edge of the load, from the library. If the library does not have it, enter the value.",
+            "it": "Serve solo per il disegno dell'impulso: il carico fa i suoi fronti. Vuoto: il fronte più veloce del carico, dalla libreria. Se la libreria non lo ha, inserisci il valore.",
+            "fr": "Sert seulement au dessin de l'impulsion : la charge fait ses propres fronts. Vide : le front le plus rapide de la charge, d'après la bibliothèque. Si elle ne l'a pas, saisissez la valeur.",
+            "es": "Solo sirve para el dibujo del pulso: la carga hace sus propios flancos. Vacío: el flanco más rápido de la carga, de la biblioteca. Si la biblioteca no lo tiene, introduzca el valor.",
+            "de": "Nur für die Zeichnung des Impulses: die Last erzeugt ihre eigenen Flanken. Leer: die schnellste Flanke der Last aus der Bibliothek. Fehlt sie dort, den Wert eingeben."
           }
         },
         {
@@ -124,11 +124,11 @@
           },
           "unit": "us",
           "help": {
-            "en": "Used only for the drawing of the pulse: the load makes its own edges.",
-            "it": "Serve solo per il disegno dell'impulso: il carico fa i suoi fronti.",
-            "fr": "Sert seulement au dessin de l'impulsion : la charge fait ses propres fronts.",
-            "es": "Solo sirve para el dibujo del pulso: la carga hace sus propios flancos.",
-            "de": "Nur für die Zeichnung des Impulses: die Last erzeugt ihre eigenen Flanken."
+            "en": "Used only for the drawing of the pulse: the load makes its own edges. Empty: the fastest edge of the load, from the library. If the library does not have it, enter the value.",
+            "it": "Serve solo per il disegno dell'impulso: il carico fa i suoi fronti. Vuoto: il fronte più veloce del carico, dalla libreria. Se la libreria non lo ha, inserisci il valore.",
+            "fr": "Sert seulement au dessin de l'impulsion : la charge fait ses propres fronts. Vide : le front le plus rapide de la charge, d'après la bibliothèque. Si elle ne l'a pas, saisissez la valeur.",
+            "es": "Solo sirve para el dibujo del pulso: la carga hace sus propios flancos. Vacío: el flanco más rápido de la carga, de la biblioteca. Si la biblioteca no lo tiene, introduzca el valor.",
+            "de": "Nur für die Zeichnung des Impulses: die Last erzeugt ihre eigenen Flanken. Leer: die schnellste Flanke der Last aus der Bibliothek. Fehlt sie dort, den Wert eingeben."
           }
         }
       ]

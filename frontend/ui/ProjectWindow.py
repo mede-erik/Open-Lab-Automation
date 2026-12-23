@@ -578,10 +578,10 @@ class ProjectWindow(QMainWindow):
 
     def _load_limits(self, name: str) -> Dict[str, float]:
         """What the library gives for the model of the instrument ``name`` of the project: the
-        largest voltage, current and power (``ola.compat.characteristics``); empty if it is not in
-        the library."""
+        largest voltage, current and power and the slew rate (``ola.pulse_load.load_limits``);
+        empty if it is not in the library."""
         from frontend.ui.connector_setup import default_library_path, load_library
-        from ola.compat import characteristics
+        from ola.pulse_load import load_limits
 
         entry = self._inst_entries().get(name) or {}
         try:
@@ -590,7 +590,7 @@ class ProjectWindow(QMainWindow):
             return {}
         key = entry.get("model_id") or entry.get("model") or ""
         model_id = library.resolve_model_id(key) if key else None
-        return characteristics(library, model_id) if model_id else {}
+        return load_limits(library, model_id) if model_id else {}
 
     def edit_measurement(self) -> None:
         """Open the editor of the selected measurement's type."""

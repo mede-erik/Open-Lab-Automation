@@ -10,17 +10,24 @@ import time
 import pytest
 
 from ola.efficiency_spec import Problem
+from ola.library import Library
 from ola.pulse_load import (
     REQUIRED_CALLS,
+    SLEW_RATE,
     check_params,
     default_params,
     duty_percent,
+    edge_times,
+    limits_of,
+    load_limits,
+    missing_edges,
     power_of,
     pulse_profile,
 )
 from ola.pulse_power import corrected_parameter
 from ola.registry import default_registry
 from ola.runner import Runner, RunState
+from tests.conftest import LIBRARY_PATH
 from tests.measurement_helpers import FakeHandle, run_to_end
 
 
@@ -45,7 +52,8 @@ class Load(FakeHandle):
 
 
 def params(**extra):
-    base = {"duration_s": 0.3, "read_interval_s": 0.1, "voltage_v": 12.0}
+    base = {"duration_s": 0.3, "read_interval_s": 0.1, "voltage_v": 12.0,
+            "rise_time_us": 10.0, "fall_time_us": 10.0}  # fmt: skip
     return {**default_params(), **base, **extra}
 
 
@@ -95,6 +103,43 @@ def test_the_duty_cycle_and_the_shape():
     assert times[-1] == pytest.approx(0.002)  # two periods of 1 kHz, in seconds
 
 
+def test_the_edges_are_those_of_the_file_or_the_fastest_of_the_load():
+    p = {"amplitude_a": 5.0, "base_level_a": 1.0}
+    assert edge_times(p, 0.5) == (8.0, 8.0)  # 4 A at 0.5 A/us
+    assert edge_times({**p, "fall_time_us": 20.0}, 0.5) == (8.0, 20.0)
+    assert edge_times({"amplitude_a": 1.0, "base_level_a": 5.0}, 0.5) == (8.0, 8.0)
+    assert edge_times(p, None) == (None, None)
+    assert edge_times({**p, "rise_time_us": 3.0}, None) == (3.0, None)
+    times, currents = pulse_profile(1.0, 1.0, 100, 1000, *edge_times(
+        {"amplitude_a": 1.0, "base_level_a": 1.0}, 0.5))  # fmt: skip
+    assert set(currents) == {1.0}  # no step, no edge: and no division by zero
+
+
+def test_an_edge_is_required_only_if_the_load_does_not_say_how_fast_it_is():
+    p = default_params()
+    assert "rise_time_us" not in p and "fall_time_us" not in p
+    assert missing_edges(p, 0.5) == []
+    assert [x.path for x in missing_edges(p, None)] == ["rise_time_us", "fall_time_us"]
+    assert [x.path for x in missing_edges({**p, "rise_time_us": 5}, None)] == ["fall_time_us"]
+    assert problems({**p, "fall_time_us": "x"}) == {"fall_time_us"}  # one that is there is checked
+
+
+@pytest.mark.skipif(LIBRARY_PATH is None, reason="instrument library not available")
+def test_the_slew_rate_comes_from_the_library():
+    library = Library.load(LIBRARY_PATH)
+    keysight = load_limits(library, "EL_Keysight_EL4913A")
+    assert keysight[SLEW_RATE] == pytest.approx(0.01)  # 10 A/ms
+    assert keysight["max_current"] == 40 and keysight["max_power"] == 2000
+    assert SLEW_RATE not in load_limits(library, "EL_Chroma_6330A")
+    assert load_limits(library, "nothing") == {} and load_limits(None, "x") == {}
+
+    class Handle:
+        pass
+
+    Handle.library, Handle.model_id = library, "EL_Keysight_EL4913A"
+    assert limits_of(Handle()) == keysight
+
+
 def test_the_power_of_a_pulse():
     assert power_of({**default_params(), "amplitude_a": 2.0}, 10.0, 15.0).exceeded == ["peak"]
     assert power_of({**default_params(), "amplitude_a": 2.0}, 10.0, 25.0).exceeded == []
@@ -127,6 +172,34 @@ def test_a_run_makes_the_pulse_reads_the_load_and_switches_it_off(registry):
     assert rows[0]["power_w"] == pytest.approx(12.0)
     traces = [e.data for e in events if e.kind == "trace"]
     assert [t["name"] for t in traces] == ["profile"]  # the shape, drawn in the run window
+
+
+def without_edges(**extra):
+    return {k: v for k, v in params(**extra).items() if k not in ("rise_time_us", "fall_time_us")}
+
+
+def test_the_edges_left_out_are_the_fastest_of_the_load(registry):
+    load = Load({"max_power": 100.0, SLEW_RATE: 0.05})
+    p = without_edges(amplitude_a=2.0, base_level_a=0.0, width_us=100.0)  # 2 A: 40 us
+    runner = run_to_end(Runner(registry.create("pulse_load", p), {"load": [load]}))
+    assert runner.state is RunState.FINISHED, runner.error
+    events = runner.drain()
+    (trace,) = [e.data for e in events if e.kind == "trace"]
+    flat = [t for t, i in zip(trace["x"], trace["y"]) if i == 2.0 and t < 0.001]
+    assert flat[0] == pytest.approx(40e-6, abs=3e-6)
+    assert flat[-1] == pytest.approx(140e-6, abs=3e-6)
+    logs = [e.data["message"] for e in events if e.kind == "log"]
+    assert any("rise 40 us, fall 40 us" in m and "0.05 A/us" in m for m in logs)
+    assert not any("slew" in name for name in names(load))  # the drawing only
+
+
+def test_the_edges_left_out_are_refused_if_the_library_does_not_have_the_slew_rate(registry):
+    load = Load({"max_power": 100.0})
+    runner = run_to_end(Runner(registry.create("pulse_load", without_edges()), {"load": [load]}))
+    assert runner.state is RunState.FAILED
+    message = runner.error["message"]
+    assert "rise_time_us" in message and "fall_time_us" in message and "slew rate" in message
+    assert load.calls == []
 
 
 def test_a_pulse_above_the_power_limit_is_refused_before_anything_is_switched_on(registry):
