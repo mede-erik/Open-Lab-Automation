@@ -875,8 +875,9 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 3. **Reads** `read_voltage` and `read_current` every `read_interval_s` until `duration_s` has passed or you press *Stop*,
    and records the time, the voltage, the current and their product (table `points`, shown as curves in the run window).
    The run window also draws **the shape of the pulse** that was asked for (the curve `profile`).
-4. **Switches the load off at the end**, also after an error or a stop: the dynamic mode first, then the load input. If
-   the first call fails the second is still sent, and the failure is written in the log.
+4. **Switches the load off at the end**, also after an error or a stop: the load input first, then the dynamic mode. In the
+   other order the load would draw, for a moment, the static current that was set before the measurement. If a call fails
+   the others are still sent, `load_off` a second time, and the failure is written in the log.
 
 ### The file
 

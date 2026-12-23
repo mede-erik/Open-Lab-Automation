@@ -21,8 +21,9 @@ of the library that has them works the same way.
 Safe by construction: before anything is switched on the peak and the average power of the pulse
 (current x voltage) are checked against the power limit of the load, with the larger of the
 entered working voltage and the voltage read from the load; a pulse above the limit, or a power
-limit with no known voltage, is refused. The dynamic mode and the load input are switched off at
-the end, also after an error or a stop.
+limit with no known voltage, is refused. The load input is switched off at the end, also after an
+error or a stop, and only then the dynamic mode: the static mode has the level that somebody set
+before, and with the input still on the load would draw it.
 
 The results are the table ``points`` (the time, the voltage and the current read from the load,
 and their product) and the curve ``profile``, the shape of the pulse that was asked for.
@@ -151,11 +152,19 @@ class PulseLoad(Measurement):
             ctx.sleep(interval if duration is None else min(interval, max(duration - elapsed, 0.0)))
 
     def teardown(self, ctx: MeasurementContext) -> None:
-        """The dynamic mode and the load input off: always, whatever happened."""
+        """The load input off, then the dynamic mode: always, whatever happened."""
         if not getattr(self, "_touched", False):
             return
-        for name in ("disable_dynamic_mode", "load_off"):
-            try:
-                self._load.call(name)
-            except Exception as exc:  # keep going: the load must still be switched off
-                ctx.log(f"could not switch the load off ({name}): {exc}", "error")
+        off = self._leave(ctx, "load_off")
+        self._leave(ctx, "disable_dynamic_mode")
+        if not off:  # a load that does not take it while the pulse runs
+            self._leave(ctx, "load_off")
+
+    def _leave(self, ctx: MeasurementContext, name: str) -> bool:
+        """One call of the teardown; False if it failed (the next ones are made anyway)."""
+        try:
+            self._load.call(name)
+        except Exception as exc:
+            ctx.log(f"could not switch the load off ({name}): {exc}", "error")
+            return False
+        return True

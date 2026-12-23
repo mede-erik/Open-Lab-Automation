@@ -119,7 +119,7 @@ def test_a_run_makes_the_pulse_reads_the_load_and_switches_it_off(registry):
         "set_dynamic_level_high", "set_dynamic_level_low", "set_dynamic_timing",
         "enable_dynamic_mode", "load_on",
     ]  # fmt: skip
-    assert called[-2:] == ["disable_dynamic_mode", "load_off"]
+    assert called[-2:] == ["load_off", "disable_dynamic_mode"]
     assert ("set_dynamic_timing", {"frequency": 1000.0, "duty": pytest.approx(10.0)}) in load.calls
     events = runner.drain()
     rows = [e.data["values"] for e in events if e.kind == "point"]
@@ -174,7 +174,7 @@ def test_the_load_is_switched_off_after_an_error(registry):
     load = Load({"max_power": 1000.0}, fail_on="read_current")
     runner = run_to_end(Runner(registry.create("pulse_load", params()), {"load": [load]}))
     assert runner.state is RunState.FAILED
-    assert names(load)[-2:] == ["disable_dynamic_mode", "load_off"]
+    assert names(load)[-2:] == ["load_off", "disable_dynamic_mode"]
 
 
 def test_the_load_is_switched_off_after_a_stop(registry):
@@ -188,12 +188,15 @@ def test_the_load_is_switched_off_after_a_stop(registry):
     runner.stop()
     assert runner.join(5)
     assert runner.state is RunState.STOPPED
-    assert names(load)[-2:] == ["disable_dynamic_mode", "load_off"]
+    assert names(load)[-2:] == ["load_off", "disable_dynamic_mode"]
 
 
-def test_a_failing_switch_off_does_not_stop_the_other(registry):
-    load = Load({"max_power": 1000.0}, fail_on="disable_dynamic_mode")
+@pytest.mark.parametrize("failing,calls", [
+    ("load_off", ["load_off", "disable_dynamic_mode", "load_off"]),  # once more, in static mode
+    ("disable_dynamic_mode", ["load_off", "disable_dynamic_mode"]),
+])  # fmt: skip
+def test_a_failing_switch_off_does_not_stop_the_other(registry, failing, calls):
+    load = Load({"max_power": 1000.0}, fail_on=failing)
     runner = run_to_end(Runner(registry.create("pulse_load", params()), {"load": [load]}))
-    assert names(load)[-1] == "load_off"  # the load input is still switched off
-    assert any(e.kind == "log" and "disable_dynamic_mode" in e.data["message"]
-               for e in runner.drain())  # fmt: skip
+    assert names(load)[names(load).index("load_off"):] == calls
+    assert any(e.kind == "log" and failing in e.data["message"] for e in runner.drain())

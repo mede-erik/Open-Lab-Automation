@@ -1517,8 +1517,6 @@ KNOWN = {
         ("#186", "call 'measure_dc_voltage' needs argument 'channels'"),
     "regulation: the converter gives no output": ("#185", "ZeroDivisionError"),
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
-    "pulse_load: the load stays at its old static level while it is switched off":
-        ("#193", "the load drew 10 A"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
     "time_log: an instrument stops answering in the middle": NOT_NAMED,
@@ -1551,6 +1549,7 @@ SOLVED = {
     "ripple: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
     "ripple: a memory depth the scope has not (20000)": "#184",
     "bode: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
+    "pulse_load: the load stays at its old static level while it is switched off": "#193",
 }
 
 
