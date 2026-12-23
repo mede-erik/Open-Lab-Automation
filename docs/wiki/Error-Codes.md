@@ -1609,12 +1609,12 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 - Raised directly by code that uses the base error class
 
 **Solution**:
-1. Read the message: it names the call and, when known, the step
+1. Read the message: it names the instrument, the call and, when known, the step
 2. Check the log for the cause that is attached to the error
 
 **Log Example**:
 ```
-[13:49:00] ERROR-CALL-000-call 'read_waveform' failed
+[13:49:00] ERROR-CALL-000-OSC1 (OSC_Siglent_SDS824X_HD): call 'read_waveform' failed
 ```
 
 ---
@@ -1633,7 +1633,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:50:00] ERROR-CALL-001-call 'query_waveform_all' is not supported by OSC_Siglent_SDS824X_HD
+[13:50:00] ERROR-CALL-001-OSC1 (OSC_Siglent_SDS824X_HD): call 'query_waveform_all' is not supported by OSC_Siglent_SDS824X_HD
 ```
 
 ---
@@ -1650,7 +1650,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:51:00] ERROR-CALL-002-value 'EITHER' of argument 'slope' is not handled by model OSC_Siglent_SDS824X_HD
+[13:51:00] ERROR-CALL-002-OSC1 (OSC_Siglent_SDS824X_HD): value 'EITHER' of argument 'slope' is not handled by model OSC_Siglent_SDS824X_HD
 ```
 
 ---
@@ -1668,7 +1668,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:52:00] ERROR-CALL-003-argument 'channel_number' of 'set_channel_scale': 9 > maximum 4
+[13:52:00] ERROR-CALL-003-OSC1 (OSC_Siglent_SDS824X_HD): argument 'channel_number' of 'set_channel_scale': 9 > maximum 4
 ```
 
 ---
@@ -1680,12 +1680,12 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 - The instrument closed the connection
 
 **Solution**:
-1. Check the connection and the instrument state
+1. Check the connection and the state of the instrument that the message names (its name in the project, then its model)
 2. Retry; the input buffer is flushed before the next call
 
 **Log Example**:
 ```
-[13:53:00] ERROR-CALL-004-call 'acquire_single' failed at step 1: TransportTimeout
+[13:53:00] ERROR-CALL-004-LOAD1 (EL_Siglent_SDL1030X_E): call 'read_current' failed at step 0: TransportTimeout: [TRN-003] timeout waiting for the instrument
 ```
 
 ---
@@ -1702,7 +1702,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:54:00] ERROR-CALL-005-answer 'Trig'd' is not in the response map of OSC_Tek_MSO54
+[13:54:00] ERROR-CALL-005-OSC2 (OSC_Tek_MSO54): answer 'Trig'd' is not in the response map of OSC_Tek_MSO54
 ```
 
 ---

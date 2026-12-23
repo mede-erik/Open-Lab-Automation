@@ -489,9 +489,7 @@ for _name, _command in (("PSU1", "VOLT 12"), ("LOAD1", "MEAS:CURR"), ("DAQ1", "M
         converter_lab(lab)
         lab.rack.devices[name].fail(command, after=0 if name == "PSU1" else 3)
         result = lab.run("efficiency", efficiency_params(), INSTRUMENTS)
-        lab.told(result, state=("failed",))
-        lab.expect(name in result.error or result.logged(name),
-                   f"nobody says which instrument it was: {result.error}")  # fmt: skip
+        lab.told(result, name, state=("failed",))
         for other in ("PSU1", "LOAD1"):
             device = lab.rack.devices[other]
             on = device.outputs[1].on if other == "PSU1" else device.input_on
@@ -955,7 +953,7 @@ def log_fault(lab):
     result = lab.run("time_log", params, INSTRUMENTS)
     rows = result.tables.get("daq", [])
     lab.expect(result.state == "failed" or len(rows) == 20, f"{result.state} with {len(rows)} rows")
-    lab.expect("LOAD1" in result.error or result.logged("LOAD1") or result.logged("load"),
+    lab.expect("LOAD1" in result.error or result.logged("LOAD1"),
                f"nobody says which instrument it was: {result.error}")  # fmt: skip
 
 
@@ -1525,15 +1523,10 @@ def sparameters_abort(lab):
 # they find. The campaign (and its test) complains when another scenario finds something, when one
 # of these finds something **else** and when one does not find it any more: move it to SOLVED with
 # the change that solves it.
-NOT_NAMED = ("#194", "nobody says which instrument it was: StepFailedError")
 KNOWN = {
-    "efficiency: PSU1 stops answering": NOT_NAMED,
-    "efficiency: LOAD1 stops answering": NOT_NAMED,
-    "efficiency: DAQ1 stops answering": NOT_NAMED,
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
-    "time_log: an instrument stops answering in the middle": NOT_NAMED,
     "attenuator: a nominal value with no tolerance": ("#189", "of difference is a FAIL"),
     "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
 }  # fmt: skip
@@ -1568,6 +1561,10 @@ SOLVED = {
     "ripple: the signal goes off the screen, volts_per_div only on the scope": "#191",
     "ripple: the file gives a slow time base (100 ms/div)": "#190",
     "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3": "#190",
+    "efficiency: PSU1 stops answering": "#194",
+    "efficiency: LOAD1 stops answering": "#194",
+    "efficiency: DAQ1 stops answering": "#194",
+    "time_log: an instrument stops answering in the middle": "#194",
 }
 
 

@@ -457,6 +457,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [ ] converter under test written in the file (`device`, optional; devices under test get their own database later)
   - [ ] two outputs of the same supply (power order, always on, cooldown of one of them)
 - [ ] A measurement refused before the question when an instrument does not have a call or does not take a value (efficiency, regulation, ripple, Bode plot)
+- [ ] An instrument that stops answering during a run (cable pulled out): the error has its name, the outputs of the others are switched off
 - [ ] An efficiency of 100 % or more (`.eff` and `.rfe`)
   - [ ] The question: measure the point again, skip it, stop
   - [ ] The points in error as red crosses in the plot and in the comparison

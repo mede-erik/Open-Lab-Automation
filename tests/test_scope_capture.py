@@ -10,6 +10,7 @@ import math
 import numpy as np
 import pytest
 
+from ola.call_errors import StepFailedError
 from ola.demo_lab import INSTRUMENTS, DemoHandle, DemoLab, demo_params
 from ola.efficiency_spec import validate_params
 from ola.measurement import MeasurementError
@@ -179,6 +180,25 @@ def test_a_scope_that_fails_at_one_step_does_not_stop_the_run(registry, tmp_path
     assert any("no answer" in m for m in warnings)
     assert 0 < len(tables["waves"]) < 10  # the others were captured
     assert len(list(wave_folder(path).iterdir())) == len(tables["waves"])
+
+
+def test_the_warning_of_a_scope_that_fails_has_its_name_once(registry, tmp_path):
+    class Deaf(SimScope):
+        named = False
+
+        def read_waveform_full(self, channel_number, bits=8, stop=True):
+            error = StepFailedError("read_waveform", 0, TimeoutError("no answer"))
+            if self.named:  # as the handle of a real instrument does
+                error.name_instrument(self.name, "MODEL")
+            raise error
+
+    for named in (False, True):
+        scope = Deaf(name="osc1", default_depth=500)
+        scope.named = named
+        runner, _, _, logs, _ = run(registry, params(), tmp_path / str(named), scope=scope)
+        assert runner.state is RunState.FINISHED
+        told = [m for lvl, m in logs if lvl == "warning" and "no answer" in m]
+        assert told and all(m.count("osc1") == 1 for m in told)
 
 
 def test_the_trigger_is_forced_when_it_does_not_arrive(registry, tmp_path):
