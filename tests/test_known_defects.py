@@ -192,22 +192,17 @@ def form_fields():
 
 
 # ---- the editor of the efficiency with a resistive load -----------------------------------------
-@open_defect("#181")
+@solved("#181")
 def test_the_summary_of_a_valid_resistive_efficiency():
     from ola.efficiency_editor import EfficiencyEditor
-    from ola.efficiency_spec import SpecError
 
     editor = EfficiencyEditor(
         campaign.resistive_params(), ["PSU1", "DAQ1"], type="resistive_efficiency"
     )
     if [p for p in editor.problems() if p.severity == "error"]:
         raise RuntimeError("the parameters of the campaign are not valid any more")
-    refused = None
-    try:
-        editor.summary()
-    except SpecError as exc:
-        refused = str(exc)
-    assert refused is None
+    summary = editor.summary()
+    assert summary["valid"] and summary["points"] == editor.step_count() > 1
 
 
 # ---- the run window -----------------------------------------------------------------------------

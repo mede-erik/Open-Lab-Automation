@@ -193,8 +193,9 @@ def test_scenario(name, tmp_path):
 
 
 # ---- the tour of the windows --------------------------------------------------------------------
-def test_the_tour_tells_what_is_not_known():
-    (step, (issue, text)), *_others = tour.KNOWN.items()
+def test_the_tour_tells_what_is_not_known(monkeypatch):
+    step, issue, text = "editor_bode", "#1", "a text of the defect"
+    monkeypatch.setattr(tour, "KNOWN", {step: (issue, text)})
     assert tour.news([step], {step: f"Traceback\nSpecError: {text}"}, [], {}) == []
     assert tour.news([step], {step: "Traceback\nKeyError: 'x'"}, [], {}) == [
         f"{step} failed: KeyError: 'x'"

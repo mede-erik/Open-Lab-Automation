@@ -45,10 +45,8 @@ PARTS = ("main", "remote", "editors", "wiring", "runs", "results", "tools", "fil
 LANGUAGES = ("en", "it", "fr", "es", "de")
 SCREEN = (1920, 1080)
 
-# The steps that fail for a defect of the program: its issue and a text of the failure
-KNOWN = {
-    "editor_resistive_efficiency": ("#181", "a resistive load is only in the efficiency with"),
-}
+# The steps that fail for a defect of the program: ``{step: (issue, a text of the failure)}``
+KNOWN = {}
 # The message boxes that are right, with a text they have in every language: a VNA with no
 # calibration, a measurement with no diagram
 RF = ("cable", "return_loss", "antenna", "filter", "attenuator", "amplifier", "component",

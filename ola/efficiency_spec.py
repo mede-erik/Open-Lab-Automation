@@ -89,6 +89,7 @@ TOP_KEYS = (
 OUTPUT_MODES = ("keep_on", "off_during_cooldown", "always_on")
 MAX_SAMPLES = 10_000
 LOAD_MODES = ("manual", "mux")
+LOAD_ENDS = ("_min", "_max")  # what a resistive load adds to its name in the formulas
 
 
 @dataclass(frozen=True)
@@ -988,7 +989,7 @@ class _Checker:
 def load_names(variables: Mapping[str, Variable]) -> set:
     """The extra names a resistive load gives to the formulas: ``rload_min`` and ``rload_max``,
     the resistance with the tolerances of the resistors at their worst."""
-    return {f"{n}{s}" for n, var in variables.items() if var.load for s in ("_min", "_max")}
+    return {f"{n}{s}" for n, var in variables.items() if var.load for s in LOAD_ENDS}
 
 
 def _check_learning(c: "_Checker", variables: Mapping[str, Variable]) -> None:

@@ -23,7 +23,14 @@ import copy
 import re
 from typing import Any, Collection, Dict, List, Optional, Sequence, Union
 
-from .efficiency_spec import CallChecker, Problem, SpecError, parse_params, validate_params
+from .efficiency_spec import (
+    LOAD_ENDS,
+    CallChecker,
+    Problem,
+    SpecError,
+    parse_params,
+    validate_params,
+)
 from .project import MeasurementFile
 from .sweep import SweepError, axis_values
 
@@ -332,7 +339,14 @@ class EfficiencyEditor:
         if new in self.names() or new in (self.params.get("derived") or {}):
             raise EditorError(f"the name '{new}' is already used")
         self.variables[index]["name"] = new
-        changed = self._rewrite_formulas(lambda text: _replace_name(text, old, new))
+        ends = ("", *LOAD_ENDS) if "load" in self.variables[index] else ("",)
+
+        def renamed(text: str) -> str:
+            for end in ends:
+                text = _replace_name(text, old + end, new + end)
+            return text
+
+        changed = self._rewrite_formulas(renamed)
         order = self.params.get("power_order")
         if isinstance(order, list):
             self.params["power_order"] = [new if n == old else n for n in order]
@@ -464,6 +478,17 @@ class EfficiencyEditor:
         except SweepError:
             return None
 
+    def value_count(self, index: int) -> Optional[int]:
+        """How many values the parameter takes (a resistive load: its loads); ``None`` if not
+        valid."""
+        self._check(index)
+        if "load" in self.variables[index]:
+            load = self.variables[index]["load"]
+            loads = load.get("loads") if isinstance(load, dict) else None
+            return len(loads) if isinstance(loads, list) and loads else None
+        values = self.sweep_values(index)
+        return len(values) if values else None
+
     def sweep_error(self, index: int) -> Optional[str]:
         """Why the sweep of a parameter is not valid, or ``None``."""
         self._check(index)
@@ -512,8 +537,9 @@ class EfficiencyEditor:
         return [n for n in changed if n != new] + ([new] if new in changed else [])
 
     def available_names(self) -> Dict[str, List[str]]:
-        """The names a formula may use: ``setpoints`` (``vin``), ``readings`` (``vin@daq``) and
-        ``derived`` (the other formulas)."""
+        """The names a formula may use: ``setpoints`` (``vin``; a resistive load gives ``rload``,
+        ``rload_min`` and ``rload_max``), ``readings`` (``vin@daq``) and ``derived`` (the other
+        formulas)."""
         setpoints, readings = [], []
         for var in self.variables:
             name = var.get("name")
@@ -521,6 +547,8 @@ class EfficiencyEditor:
                 continue
             if isinstance(var.get("set"), dict):
                 setpoints.append(name)
+            elif "load" in var:
+                setpoints += [name, *(name + end for end in LOAD_ENDS)]
             for label in var.get("reads") or {}:
                 readings.append(f"{name}@{label}")
         derived = list(self.params.get("derived") or {})
@@ -618,7 +646,9 @@ class EfficiencyEditor:
         cooldowns and the time spent waiting. ``valid`` is False (and the rest empty) otherwise."""
         if self.has_errors():
             return {"valid": False}
-        spec = parse_params(self.params, self.instruments, self.checker)
+        spec = parse_params(
+            self.params, self.instruments, self.checker, self.type == "resistive_efficiency"
+        )
         return {
             "valid": True,
             "points": spec.point_count(),
