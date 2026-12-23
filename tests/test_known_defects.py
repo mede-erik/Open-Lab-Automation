@@ -257,7 +257,7 @@ def test_the_run_window_follows_the_dark_theme(app, dark_window, run_file):
     assert contrast_ratio(colour, behind) >= READABLE, f"{colour} on {behind}"
 
 
-@open_defect("#200")
+@solved("#200")
 @pytest.mark.gui
 def test_the_curves_of_a_regulation_that_start_shown_have_the_same_x(saved_run):
     window = saved_run("regulation: TDK + SDL1030X-E + 34970A")

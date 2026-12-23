@@ -314,7 +314,7 @@ QCheckBox {
     color: #2c3e50;
 }
 
-QCheckBox::indicator {
+QCheckBox::indicator, QAbstractItemView::indicator {
     width: 16px;
     height: 16px;
     border: 1px solid #7d8a97;
@@ -322,7 +322,7 @@ QCheckBox::indicator {
     background-color: #ffffff;
 }
 
-QCheckBox::indicator:checked {
+QCheckBox::indicator:checked, QAbstractItemView::indicator:checked {
     background-color: #2271b3;
     border: 1px solid #2271b3;
     image: url("@ICONS@/check_light.svg");

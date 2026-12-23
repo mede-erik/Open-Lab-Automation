@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -1004,3 +1005,84 @@ def test_a_change_of_theme_changes_the_colours_already_on_the_window(app, window
     assert w.log_view.toPlainText().count("careful") == 1
     told = [r for r in caplog.records if r.name == "frontend.run"]
     assert len(told) == 1  # not told again to the log of the application
+
+
+# ---- curves with a different x axis -------------------------------------------------------------
+def curve(name, **meta):
+    from ola.measurement import Event
+
+    data = {"name": name, "x": [1, 2, 3], "y": [4, 5, 6], "trace_kind": "real", "meta": meta}
+    return Event("trace", data, 0.0)
+
+
+def ticked(w):
+    return [t["name"] for t in w._shown_traces()]
+
+
+def tick(w, name, on=True):
+    item = next(w.trace_list.item(i) for i in range(w.trace_list.count())
+                if w.trace_list.item(i).text() == name)  # fmt: skip
+    item.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+
+
+def test_curves_with_a_different_x_are_not_drawn_together(app, windows):
+    runner = FedRunner()
+    w = window(windows, runner)
+    runner.events = [curve("line", xlabel="Input voltage", x_unit="V"),
+                     curve("line2", xlabel="Input voltage", x_unit="V"),
+                     curve("load", xlabel="Load current", x_unit="A"), curve("plain")]
+    w._tick()
+    assert ticked(w) == ["line", "line2", "plain"]  # what does not say its x is not judged
+    tick(w, "load")
+    assert ticked(w) == ["load", "plain"]
+    assert (w.trace_plot.xlabel, w.trace_plot.x_unit) == ("Load current", "A")
+    assert [c[0] for c in w.trace_plot.curves] == ["load", "plain"]
+    tick(w, "line2")
+    assert ticked(w) == ["line2", "plain"] and w.trace_plot.x_unit == "V"
+    tick(w, "line2", on=False)
+    assert ticked(w) == ["plain"]
+    runner.events = [curve("load", xlabel="Load current", x_unit="A")]  # the same again
+    w._tick()
+    assert ticked(w) == ["plain"]  # what the user hid stays hidden
+
+
+def test_the_logarithmic_axis_is_the_one_of_the_curve_on_show(app, windows):
+    """The waveform of a ripple is not on a logarithmic axis because its spectrum, hidden, is."""
+    runner = FedRunner()
+    w = window(windows, runner)
+    runner.events = [curve("waveform", xlabel="Time", x_unit="s"),
+                     curve("spectrum", xlabel="Frequency", x_unit="Hz", log_x=True, hidden=True)]
+    w._tick()
+    assert ticked(w) == ["waveform"] and not w.log_x_box.isChecked()
+    tick(w, "spectrum")
+    assert ticked(w) == ["spectrum"] and w.trace_plot.log_x
+    w.log_x_box.setChecked(False)  # the choice of the user stays with this axis
+    tick(w, "spectrum", on=False)
+    tick(w, "spectrum")
+    assert not w.log_x_box.isChecked()
+    tick(w, "waveform")
+    tick(w, "spectrum")
+    assert w.log_x_box.isChecked()
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_a_curve_that_is_not_ticked_has_a_box_that_can_be_seen(app, windows, theme):
+    from collections import Counter
+
+    from frontend.ui.LogPanel import contrast_ratio
+    from frontend.ui.main_window import MainWindow
+
+    MainWindow.load_theme_file(SimpleNamespace(), f"{theme}_theme.qss")  # (no main window here)
+    runner = FedRunner()
+    w = window(windows, runner)
+    w.show()
+    w.tabs.setCurrentIndex(2)
+    runner.events = [curve("volts", x_unit="V"), curve("amperes", x_unit="A")]
+    w._tick()
+    app.processEvents()
+    row = w.trace_list.visualItemRect(w.trace_list.item(1))
+    image = w.trace_list.viewport().grab(row).toImage()
+    side = range(1, row.height() - 2)  # the square on the left, without the line under the row
+    left = [image.pixelColor(x, y).name() for x in side for y in side]
+    behind = Counter(left).most_common(1)[0][0]
+    assert max(contrast_ratio(c, behind) for c in left) >= 3  # WCAG AA for a control

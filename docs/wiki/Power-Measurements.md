@@ -737,7 +737,8 @@ connections: [Connection diagrams (wiring.json)](Wiring-Diagrams#connection-diag
   `line_regulation_mv_per_v`, the reference and the output range. Load: the current range, the output at the lowest and at
   the highest current, `load_regulation_pct`, `output_resistance_mohm`. And the `verdict`, and `max_vin_drop_v` with an
   input reading.
-* **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in.
+* **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in. They have a different x axis (V and A), so only one is
+  shown at a time: with both tests the first is the line regulation, tick the other one to see it.
 
 If the meter is in **overload** (it answers `9.9E+37`: the voltage is beyond its range) the voltage of that point is empty
 and the log says which instrument and channel. The figures and the verdict of a test with an empty point are **not

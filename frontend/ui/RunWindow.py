@@ -77,6 +77,7 @@ from ola.run_view import (
     axis_key,
     format_si,
     question_kind,
+    same_x,
     smith_compatible,
     trace_views,
     trace_xy,
@@ -408,6 +409,7 @@ class RunWindow(QWidget):
         self._axes_chosen = False
         self._traces_dirty = False
         self._pending_view = None  # a view the measurement asks to open with ("smith")
+        self._x_axis: Optional[dict] = None  # the trace that gave the x axis of the curves
         self._tab_chosen = False  # the user picked a tab: do not switch tabs by ourselves
         self._bench_view = None  # the Benchmark tab, added when the report arrives
         self._waves_seen = 0
@@ -884,7 +886,8 @@ class RunWindow(QWidget):
 
     # ================================================================ curves
     def _update_traces(self) -> None:
-        """A trace arrived: refresh the list (new ones are shown), then draw."""
+        """A trace arrived: refresh the list, then draw. A new one is shown, unless it asks to be
+        hidden or its x axis is not the one of the curves already shown (volts and amperes)."""
         self._traces_dirty = False
         m = self.model
         self.trace_list.blockSignals(True)
@@ -893,20 +896,39 @@ class RunWindow(QWidget):
             if name not in have:
                 item = QListWidgetItem(name)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                hidden = m.traces[name].get("meta", {}).get("hidden")
+                hidden = m.traces[name].get("meta", {}).get("hidden") or not all(
+                    same_x(m.traces[name], other) for other in self._shown_traces()
+                )
                 item.setCheckState(Qt.CheckState.Unchecked if hidden else Qt.CheckState.Checked)
                 self.trace_list.addItem(item)
                 if not have and m.traces[name].get("meta", {}).get("default_view"):
                     self._pending_view = m.traces[name]["meta"]["default_view"]
-                if not have and m.traces[name].get("meta", {}).get("log_x"):
-                    self.log_x_box.setChecked(True)
+                if not hidden:
+                    self._use_axis_of(m.traces[name])
         self.trace_list.blockSignals(False)
         if not self._tab_chosen and len(m.points) <= 1:  # curves are the result: show them
             self.tabs.setCurrentIndex(2)
         self._draw_traces()
 
-    def _trace_choice_changed(self, _item) -> None:
+    def _trace_choice_changed(self, item: QListWidgetItem) -> None:
+        """A curve was ticked or unticked. One with another x axis takes the place of the others."""
+        chosen = self.model.traces.get(item.text())
+        if chosen and item.checkState() == Qt.CheckState.Checked:
+            self.trace_list.blockSignals(True)
+            for i in range(self.trace_list.count()):
+                other = self.trace_list.item(i)
+                if not same_x(chosen, self.model.traces.get(other.text(), {})):
+                    other.setCheckState(Qt.CheckState.Unchecked)
+            self.trace_list.blockSignals(False)
+            self._use_axis_of(chosen)
         self._draw_traces()
+
+    def _use_axis_of(self, trace: dict) -> None:
+        """When the x axis becomes that of ``trace``, it is logarithmic if the trace asks for it.
+        As long as the axis stays the same, the choice of the user stays."""
+        if self._x_axis is None or not same_x(self._x_axis, trace):
+            self._x_axis = trace
+            self.log_x_box.setChecked(bool(trace.get("meta", {}).get("log_x")))
 
     def _shown_traces(self) -> list:
         names = [

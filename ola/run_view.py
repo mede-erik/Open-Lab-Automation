@@ -360,6 +360,18 @@ def smith_compatible(traces: Sequence[Mapping[str, Any]]) -> bool:
     return bool(traces) and all(t.get("kind", "real") == "complex" for t in traces)
 
 
+def same_x(one: Mapping[str, Any], other: Mapping[str, Any]) -> bool:
+    """True if two traces can be drawn on the same x axis: they have the same unit (or the same
+    label, without a unit). A trace that does not say what its x is goes with any other."""
+
+    def quantity(trace: Mapping[str, Any]) -> str:
+        meta = trace.get("meta") or {}
+        return str(meta.get("x_unit") or meta.get("xlabel") or "")
+
+    a, b = quantity(one), quantity(other)
+    return not a or not b or a == b
+
+
 def axis_key(trace: Mapping[str, Any], view: str) -> str:
     """Which y scale a trace belongs to, so that curves of the same kind share an axis and the
     others get their own. A complex trace is shown in ``view``, so its scale is the view; a real

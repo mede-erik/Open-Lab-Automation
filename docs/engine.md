@@ -211,7 +211,8 @@ the window only draws it. A timer takes `runner.drain()` every 100 ms.
 * **Curves:** the traces the measurement emits (S-parameters, spectra, waveforms). A list with a check box for
   each, a view (magnitude, loss, phase, real, imaginary, **Smith chart**), a logarithmic x axis, dashed limit
   lines, a read-out under the mouse (the value of each curve; on the Smith chart the reflection coefficient, the
-  impedance and the VSWR), and export to CSV and Touchstone. A measurement that produces only curves opens on
+  impedance and the VSWR), and export to CSV and Touchstone. Curves with a different x axis (volts and amperes, time
+  and frequency) are not drawn together: ticking one unticks the others. A measurement that produces only curves opens on
   this tab. What a module can ask of the window is in [`measurement-modules.md`](measurement-modules.md#curves-limits-and-rf-helpers).
 * **Log:** messages, warnings and errors.
 * **Benchmark:** only for a run started with the *Measure timing (benchmark)* box checked (or

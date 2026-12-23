@@ -130,7 +130,7 @@ window shows the newest. The `meta` keys that the run window understands (all op
 | key | meaning |
 |---|---|
 | `xlabel`, `ylabel` | axis titles (`ylabel` is used for a real trace) |
-| `x_unit` | unit of x, for the tick labels: `"Hz"` gives `1 MHz`, `2 GHz` |
+| `x_unit` | unit of x, for the tick labels: `"Hz"` gives `1 MHz`, `2 GHz`. Traces with a different unit are not drawn together: the ones after the first start hidden |
 | `log_x` | `True`: the x axis starts logarithmic (frequency sweeps) |
 | `limits` | `{"view": "loss_db", "min": [[f, v], ...], "max": [[f, v], ...]}`: limit lines, dashed in red, drawn when the window shows that view |
 
