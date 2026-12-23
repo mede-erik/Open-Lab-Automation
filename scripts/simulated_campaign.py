@@ -1376,13 +1376,14 @@ def attenuator(lab, model):
 
 @scenario("attenuator", "a nominal value with no tolerance")
 def attenuator_nominal(lab):
-    given = {"label": "", "nominal_db": 10}
     params = defaults("attenuator")
-    params["attenuator"] = given
-    lab.add("VNA1", ANALYZERS["ZVL6"], device=SimVna(attenuator_db=10.001))
+    params["attenuator"] = {"label": "", "nominal_db": 4}
+    lab.add("VNA1", ANALYZERS["ZVL6"], device=SimVna(attenuator_db=2.0))
     result = lab.run("attenuator", params, VNA)
     if lab.finished(result):
-        lab.expect(result.summary.get("verdict") != "FAIL", "1 mdB of difference is a FAIL")
+        row = result.summary
+        lab.expect("verdict" not in row, f"{row.get('verdict')} with no tolerance in the file")
+        lab.near("deviation", row["mean_deviation_db"], -2.0, 0, 0.05)
 
 
 @on_every_vna("amplifier", "gain, band and compression")
@@ -1527,7 +1528,6 @@ KNOWN = {
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
-    "attenuator: a nominal value with no tolerance": ("#189", "of difference is a FAIL"),
     "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
 }  # fmt: skip
 
@@ -1565,6 +1565,7 @@ SOLVED = {
     "efficiency: LOAD1 stops answering": "#194",
     "efficiency: DAQ1 stops answering": "#194",
     "time_log: an instrument stops answering in the middle": "#194",
+    "attenuator: a nominal value with no tolerance": "#189",
 }
 
 

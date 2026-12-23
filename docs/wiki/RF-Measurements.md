@@ -504,7 +504,7 @@ An attenuator that keeps its value is also a handy check of the VNA itself: meas
 | `attenuator.label` | identifies the attenuator; saved in the run |
 | `attenuator.asset_id` | its code in the registry (`ATT-0007`), see [Cables and devices: codes, cards and labels](Cables-Devices-and-DUTs#cables-and-devices-codes-cards-and-labels); the name is filled from the card |
 | `attenuator.nominal_db` | the value written on it; the deviation is measured from it |
-| `attenuator.tolerance_db` | plus / minus around the nominal value; with it the verdict is made (whole sweep inside) |
+| `attenuator.tolerance_db` | plus / minus around the nominal value; with it the verdict is made (whole sweep inside). Without it there is **no verdict**: the difference from the nominal value is only reported, however large it is. `0` is a tolerance |
 | `attenuator.setting` | which step is set on a step attenuator; free text, written in the result. One setting per measurement |
 | `sweep` | `start_hz`, `stop_hz`, `points`, `scale` (`linear` or `log`); optional `if_bandwidth_hz`, `power_dbm` |
 | `frequencies_of_interest` | the attenuation is reported at these frequencies (inside the sweep) |

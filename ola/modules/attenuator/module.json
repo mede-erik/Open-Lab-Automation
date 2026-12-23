@@ -12,7 +12,7 @@
   ],
   "params_schema": {
     "attenuator": {"type": "object", "required": true,
-                   "description": "label (identifies the attenuator), asset_id (its code in the registry), nominal_db (the value it should have), tolerance_db (plus / minus, around the nominal value) and setting (which step, for a step attenuator; free text)"},
+                   "description": "label (identifies the attenuator), asset_id (its code in the registry), nominal_db (the value it should have), tolerance_db (plus / minus, around the nominal value; without it there is no verdict) and setting (which step, for a step attenuator; free text)"},
     "sweep": {"type": "object", "required": true,
               "description": "start_hz, stop_hz, points, scale (linear|log), if_bandwidth_hz, power_dbm"},
     "frequencies_of_interest": {"type": "list", "unit": "Hz", "required": false,

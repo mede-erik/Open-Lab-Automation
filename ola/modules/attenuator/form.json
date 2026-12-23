@@ -103,11 +103,11 @@
             "de": "Toleranz (plus / minus)"
           },
           "help": {
-            "en": "Optional. Ignored if you give a mask below.",
-            "it": "Facoltativa. Ignorata se scrivi una maschera sotto.",
-            "fr": "Facultative. Ignorée si vous donnez un gabarit ci-dessous.",
-            "es": "Opcional. Se ignora si da una máscara abajo.",
-            "de": "Optional. Wird ignoriert, wenn unten eine Maske steht."
+            "en": "Optional: without it there is no pass / fail check, the difference from the nominal value is only reported. Ignored if you give a mask below.",
+            "it": "Facoltativa: senza, non c'è il controllo promosso / non promosso e la differenza dal valore nominale viene solo riportata. Ignorata se scrivi una maschera sotto.",
+            "fr": "Facultative : sans elle, pas de contrôle réussi / échoué, l'écart avec la valeur nominale est seulement indiqué. Ignorée si vous donnez un gabarit ci-dessous.",
+            "es": "Opcional: sin ella no hay comprobación aprobado / suspendido, la diferencia con el valor nominal solo se indica. Se ignora si da una máscara abajo.",
+            "de": "Optional: ohne sie gibt es keine Bestanden-Prüfung, die Abweichung vom Nennwert wird nur angegeben. Wird ignoriert, wenn unten eine Maske steht."
           }
         },
         {
