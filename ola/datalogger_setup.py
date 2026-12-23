@@ -5,7 +5,8 @@
 """Datalogger channels of a project ``.inst`` file -> logical calls.
 
 A datalogger entry of the ``.inst`` file lists its enabled channels (``slot_number``,
-``channel_id`` such as ``"103"``, ``meas_type``, optional ``range`` and ``resolution``, and for
+``channel_id`` such as ``"103"``, ``meas_type``, optional ``range`` and ``resolution``, a number,
+also written as text, or a word such as ``AUTO``, and for
 temperature ``probe_type`` and ``sensor_type`` with the values of the library, e.g. ``TCouple``
 and ``K``). This module turns them into the ordered list of
 logical calls that configure the instrument: one ``configure_...`` call per group of channels
@@ -67,6 +68,23 @@ def _setting(channel: Dict[str, Any], key: str, default: Any) -> Any:
     return default if value in (None, "") else value
 
 
+def _level(channel: Dict[str, Any], key: str, default: str) -> Any:
+    """The ``range`` or the ``resolution`` of a channel: a number written as text (``"10"``) is that
+    number, as everywhere in the ``.inst`` file; the calls take only numbers and the keywords."""
+    from .channel_setup import ChannelSetupError, parse_range  # (it imports this module)
+
+    value = _setting(channel, key, default)
+    if not isinstance(value, str):
+        return value
+    try:
+        return parse_range(value)
+    except ChannelSetupError:
+        raise DataloggerSetupError(
+            f"channel {channel.get('name', '?')!r}: the {key} {value!r} is not AUTO or a number "
+            "above 0"
+        ) from None
+
+
 def datalogger_calls(
     channels: List[Dict[str, Any]], supports: Optional[Callable[[str], bool]] = None
 ) -> List[Call]:
@@ -94,9 +112,9 @@ def datalogger_calls(
                     f"channel {ch.get('name', '?')!r}: a TEMP channel needs 'probe_type' "
                     "and 'sensor_type' in the .inst file"
                 )
-            key = (call, str(probe), str(sensor), _setting(ch, "resolution", "DEF"))
+            key = (call, str(probe), str(sensor), _level(ch, "resolution", "DEF"))
         else:
-            key = (call, _setting(ch, "range", "AUTO"), _setting(ch, "resolution", "DEF"))
+            key = (call, _level(ch, "range", "AUTO"), _level(ch, "resolution", "DEF"))
         groups.setdefault(key, []).append(number)
 
     calls: List[Call] = []

@@ -52,6 +52,31 @@ def test_groups_by_function_and_settings_then_scan_list():
     assert [c["name"] for c in scan_order(channels)] == ["b", "c", "a", "d"]
 
 
+@pytest.mark.parametrize(
+    "text,value", [("10", 10.0), (" 0,1 ", 0.1), ("1e-3", 0.001), ("auto", "AUTO"), ("Max", "MAX")]
+)
+def test_a_range_and_a_resolution_can_be_written_as_text(text, value):
+    (call, args), _ = datalogger_calls([ch("a", 101, range=text, resolution=text)])
+    assert call == "configure_dc_voltage"
+    assert args == {"range": value, "resolution": value, "channels": "101"}
+    probe = {"probe_type": "TCouple", "sensor_type": "K"}
+    assert datalogger_calls([ch("t", 101, "TEMP", resolution=text, **probe)])[0][1][
+        "resolution"
+    ] == value
+
+
+def test_the_same_range_as_text_and_as_a_number_is_one_group():
+    calls = datalogger_calls([ch("a", 101, range="10"), ch("b", 102, range=10)])
+    assert [args["channels"] for _, args in calls] == ["101,102", "101,102"]
+
+
+@pytest.mark.parametrize("key", ["range", "resolution"])
+@pytest.mark.parametrize("text", ["10 V", "wide", "0", "-1", "nan"])
+def test_a_text_that_is_not_a_range_says_which_channel(key, text):
+    with pytest.raises(DataloggerSetupError, match=f"channel 'vout': the {key} '{text}' is not"):
+        datalogger_calls([ch("vout", 103, **{key: text})])
+
+
 def test_temperature_needs_probe_and_sensor():
     with pytest.raises(DataloggerSetupError):
         datalogger_calls([ch("t", 101, "TEMP")])
@@ -79,7 +104,8 @@ def test_calls_are_known_to_the_datalogger_models(model):
     library = Library.load(LIB)
     resolved = library.resolve_model_id(model) or library.resolve_model_id(model.split("_")[-1])
     assert resolved, "datalogger model not found in the library"
-    channels = [ch("a", 101), ch("b", 102, "VOLT:AC"), ch("c", 103, "RES", range=1000)]
+    channels = [ch("a", 101), ch("b", 102, "VOLT:AC"), ch("c", 103, "RES", range=1000),
+                ch("d", 104, range="10", resolution="0.001")]  # fmt: skip
     for name, args in datalogger_calls(channels):
         plan = plan_call(library, resolved, name, args)
         assert plan.steps, name

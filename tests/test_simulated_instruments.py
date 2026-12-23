@@ -170,9 +170,10 @@ def test_the_known_problems_are_scenarios_with_an_issue():
     assert all(len(known) > 1 and all(known) for known in campaign.KNOWN.values())
 
 
-def test_a_known_defect_does_not_hide_another_one():
-    name, (_issue, text, *_more) = next(iter(campaign.KNOWN.items()))
-    other = next(n for n in campaign.SCENARIOS if n not in campaign.KNOWN)
+def test_a_known_defect_does_not_hide_another_one(monkeypatch):
+    name, other, *_rest = campaign.SCENARIOS
+    text = "a text of the defect"
+    monkeypatch.setattr(campaign, "KNOWN", {name: ("#1", text)})
     assert campaign.verdict(name, [f"... {text} ..."]) == "known"
     assert campaign.verdict(name, [text, "the output 1 was left on"]) == "LOOK"
     assert campaign.verdict(name, []) == "FIXED"

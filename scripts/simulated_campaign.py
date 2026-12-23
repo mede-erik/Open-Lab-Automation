@@ -1527,10 +1527,7 @@ def sparameters_abort(lab):
 # they find. The campaign (and its test) complains when another scenario finds something, when one
 # of these finds something **else** and when one does not find it any more: move it to SOLVED with
 # the change that solves it.
-KNOWN = {
-    "time_log: a range written as text, as in docs/time-log.md":
-        ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
-}  # fmt: skip
+KNOWN = {}
 
 # The scenarios that found a defect, now solved: the test suite always runs them.
 SOLVED = {
@@ -1569,6 +1566,7 @@ SOLVED = {
     "attenuator: a nominal value with no tolerance": "#189",
     "sparameters: more points than the analyzer takes": "#196",
     "pulse_load: the optional edges left out": "#192",
+    "time_log: a range written as text, as in docs/time-log.md": "#195",
 }
 
 

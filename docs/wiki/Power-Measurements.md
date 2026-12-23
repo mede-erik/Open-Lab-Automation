@@ -1013,7 +1013,7 @@ ones are bound.
 #### A datalogger read with one scan
 
 A datalogger can be read **all its channels together**: a source with `"scan": true` has `channels` instead of `readings`. The
-channels are the ones of the instrument file (`channel_id`, `meas_type`, optional `range`, `resolution`, `probe_type`,
+channels are the ones of the instrument file (`channel_id`, `meas_type`, optional `range` and `resolution` (`AUTO` or a number, also written as text: `"10"`), `probe_type`,
 `sensor_type`, `attenuation`); a channel with an `attenuation` has its value divided by it, as in the remote control tab. The datalogger is configured once at the start of the run, and every sample is one scan whose values go to the
 channels in channel-number order. The same channel checks as the remote control tab apply, so a channel the datalogger cannot
 configure is refused before the run starts.
