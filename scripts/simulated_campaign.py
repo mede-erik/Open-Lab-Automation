@@ -1455,11 +1455,14 @@ def tdr(lab, model):
 @scenario("tdr", "one fault, far end matched, with a limit")
 def tdr_matched(lab):
     device = SimVna(length_m=5.0, mismatch=0.0, fault_at_m=2.0, fault_gamma=0.3)
-    result = measure(lab, "tdr", ANALYZERS["ZVL6"], device, limits={"max_fault_reflection": 0.1})
-    if lab.finished(result):
-        lab.expect(result.summary.get("verdict") != "PASS",
-                   f"a fault with reflection {result.summary.get('first_reflection'):.2f} passes a "
-                   "limit of 0.1")  # fmt: skip
+    limits = {"max_fault_reflection": 0.1}
+    for known, verdict in (({}, None), ({"expected_length_m": 5.0}, "FAIL")):
+        result = measure(lab, "tdr", ANALYZERS["ZVL6"], device, limits=limits, **known)
+        if lab.finished(result):
+            lab.expect(result.summary.get("verdict") == verdict,
+                       f"a fault with reflection {result.summary.get('first_reflection'):.2f} and "
+                       f"a limit of 0.1, {known}: {result.summary.get('verdict')}")  # fmt: skip
+            lab.expect(result.logged("expected_length_m"), f"the reason is not said, {known}")
 
 
 def _touchstone(run, path):
@@ -1522,7 +1525,6 @@ KNOWN = {
     "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3":
         ("#190", "stopped before the end of the screen"),
     "attenuator: a nominal value with no tolerance": ("#189", "of difference is a FAIL"),
-    "tdr: one fault, far end matched, with a limit": ("#188", "passes a limit of 0.1"),
     "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
 }  # fmt: skip
 
@@ -1551,6 +1553,7 @@ SOLVED = {
     "regulation: a supply with more outputs and no channel in the file": "#186",
     "regulation: the starting parameters of the editor with Agilent_34401A": "#186",
     "regulation: the starting parameters of the editor with Agilent_34970A": "#186",
+    "tdr: one fault, far end matched, with a limit": "#188",
 }
 
 

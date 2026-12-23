@@ -291,14 +291,56 @@ def test_the_verdict_counts_only_what_is_before_the_end(registry):
     _, bad, _, logs = run(registry, params(limits={"max_fault_reflection": 0.1}), **sim)
     assert bad["points"][0]["verdict"] == "FAIL"
     assert any(lv == "warning" and "before the end" in m and "2 m" in m for lv, m in logs)
-    _, ok, _, _ = run(registry, params(limits={"max_fault_reflection": 0.5}), **sim)
+    known = {"expected_length_m": 5.0}
+    _, ok, _, _ = run(registry, params(limits={"max_fault_reflection": 0.5}, **known), **sim)
     assert ok["points"][0]["verdict"] == "PASS"  # the end (0.6) is not a fault
-    _, clean, _, _ = run(
-        registry, params(limits={"max_fault_reflection": 0.1}), length_m=5.0, termination="open"
-    )
+    _, clean, _, logs = run(
+        registry, params(limits={"max_fault_reflection": 0.1}, **known), length_m=5.0,
+        termination="open",
+    )  # fmt: skip
     assert clean["points"][0]["verdict"] == "PASS"  # only the end
+    assert not any(lv == "warning" for lv, _ in logs)
     _, none, _, _ = run(registry, params(), **sim)
     assert "verdict" not in none["points"][0]
+
+
+def verdict(registry, changes, **sim):
+    """The verdict with a limit of 0.1, and the warnings."""
+    p = params(limits={"max_fault_reflection": 0.1}, **changes)
+    runner, tables, _, logs = run(registry, p, **sim)
+    assert runner.state is RunState.FINISHED, runner.error
+    return tables["points"][0].get("verdict"), [m for lv, m in logs if lv == "warning"]
+
+
+@pytest.mark.parametrize("sim", [
+    dict(termination="thru", mismatch=0.0, fault_at_m=2.0, fault_gamma=0.3),  # the end is matched
+    dict(length_m=2.0, termination="open"),  # or the cable is cut there
+], ids=["matched", "cut"])  # fmt: skip
+def test_a_fault_that_is_the_last_reflection_does_not_pass(registry, sim):
+    sim = {"length_m": 5.0, **sim}
+    told, warnings = verdict(registry, {"expected_length_m": 5.0}, **sim)
+    assert told == "FAIL" and len(warnings) == 1
+    assert "at 2 m is above 0.1" in warnings[0] and "none at 5 m" in warnings[0]
+    told, warnings = verdict(registry, {}, **sim)  # it can be the end: nobody knows
+    assert told is None and len(warnings) == 1
+    assert warnings[0].startswith("no verdict") and "give expected_length_m" in warnings[0]
+
+
+def test_the_end_of_the_line_is_the_reflection_at_the_expected_length(registry):
+    sim = dict(length_m=5.0, termination="open")
+    for vf in (0.62, 0.70):  # some percent of error of the velocity factor
+        assert verdict(registry, {"expected_length_m": 5.0, "velocity_factor": vf}, **sim) == (
+            "PASS", [])  # fmt: skip
+    told, warnings = verdict(registry, {"expected_length_m": 5.0, "velocity_factor": 0.5}, **sim)
+    assert told == "FAIL" and "velocity_factor is wrong" in warnings[0]
+    near = {**sim, "fault_at_m": 4.7, "fault_gamma": 0.3}  # a fault near the end is not the end
+    told, warnings = verdict(registry, {"expected_length_m": 5.0}, **near)
+    assert told == "FAIL" and "4.71 m" in warnings[0] and "before the end" in warnings[0]
+
+
+def test_a_last_reflection_below_the_limit_passes_without_the_length(registry):
+    sim = dict(length_m=5.0, termination="thru", mismatch=0.0, fault_at_m=2.0, fault_gamma=0.09)
+    assert verdict(registry, {}, **sim) == ("PASS", [])
 
 
 def test_a_matched_line_has_no_reflection_and_says_so(registry):

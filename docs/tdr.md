@@ -59,9 +59,9 @@ the default threshold).
 | `pad` | zero padding, 1 to 64 (8 by default): the curve is computed at that many times more points; it makes the peaks smooth and the distances exact |
 | `min_reflection` | a peak below this coefficient is not counted (0.05 by default) |
 | `max_distance_m` | show and look only up to this distance |
-| `expected_length_m` | the length, if known: with an open or short far end the **length error** and the **velocity factor that fits** are given |
+| `expected_length_m` | the length, if known: with an open or short far end the **length error** and the **velocity factor that fits** are given. It also tells the **end of the line from a fault** for the verdict |
 | `step_response` | also give the step response and the impedance profile (below) |
-| `limits` | `max_fault_reflection`: the largest reflection allowed **before the end of the line** |
+| `limits` | `max_fault_reflection`: the largest reflection allowed **before the end of the line**. Give `expected_length_m` too (see *The verdict*) |
 | `golden` | optional: check the result against a **golden sample** of the project: `name` and `tolerances` ([`golden.md`](golden.md#as-a-step-of-a-measurement)) |
 
 The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
@@ -84,9 +84,17 @@ The fields that every VNA measurement has (`z0`, `require_calibration`, `average
   (`vf * length / distance of the last reflection`: the velocity factor that would make the line as long as you know it is), and the verdict.
 
 The loss of the cable **weakens the far reflections** (the round trip is twice its loss): a reflection of 1 at the end of a long, lossy
-cable reads much less, and the same fault reads smaller the farther it is. The verdict counts only the reflections **before the end**: the
-last peak is the open, the short or the device, not a fault. If nothing is above `min_reflection` the log says the line is matched, or the
-end is too far or too weak (lower the threshold).
+cable reads much less, and the same fault reads smaller the farther it is. If nothing is above `min_reflection` the log says the line is
+matched, or the end is too far or too weak (lower the threshold).
+
+### The verdict
+
+`max_fault_reflection` is for the reflections **before the end** of the line: the end is the open, the short or the device, not a fault.
+
+* **With `expected_length_m`** the end is the reflection at that length (within 10 %, or the resolution if it is larger). If there is none
+  there, **every reflection is checked**: the far end is matched, the cable is cut before its end, or the `velocity_factor` is wrong.
+* **Without it** the last reflection can be the end or a fault. If it is above the limit there is **no verdict** and the log asks for the
+  length; a reflection above the limit before the last one is a `FAIL` anyway.
 
 ### Step response and impedance profile
 

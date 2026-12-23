@@ -357,7 +357,7 @@ stay there. The README lists what has still to be tried on real hardware ("Softw
   impedance = open, lower = short) and the impedance; **resolution** `c·vf/(2B)` and **range** `c·vf/(2·df)` declared; expected
   length → length error and **velocity factor** that fits; step response and impedance profile for a cable in
   sections (requires start = multiple of the step; below the start the phase of the first point continued backwards, DC = real part),
-  verdict on the reflections **before the end** (the last peak is the open/short/device). `SimVna(fault_at_m, fault_gamma)`.
+  verdict on the reflections **before the end** (the one at `expected_length_m`; without the length a last peak above the limit gives no verdict). `SimVna(fault_at_m, fault_gamma)`.
   Guide `docs/tdr.md`, image 19. To do: removing the cable loss from the amplitude of the far reflections, multiple echoes,
   gating to measure a single reflection. The other two VNA extensions are done (2026-11-07):
   **comparison with a "good" sample** (`ola/golden.py`, `scripts/golden_check.py`, `docs/golden.md`: tolerance on the curves as a number,

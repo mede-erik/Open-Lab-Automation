@@ -34,7 +34,9 @@ delay), and each peak into a distance ``d = c * vf * t / 2`` from the plane of t
   needs a sweep that starts at its own step: ``start_hz`` a multiple of ``(stop - start) / (points -
   1)``);
 * a verdict: ``limits.max_fault_reflection`` is the largest reflection allowed **before the end** of
-  the line (the last peak is the open, the short or the device, and is not a fault).
+  the line (the open, the short or the device, which is not a fault). The end is the reflection at
+  ``expected_length_m``; if there is none there (a matched far end) every reflection is checked.
+  Without the length a last reflection above the limit can be the end or a fault: no verdict.
 
 The cable loss weakens the far reflections (the round trip is twice its loss): a ``rho`` of 0.3 at
 the far end of a lossy cable reads less. A fault that is not found is not invented: a peak must be
@@ -59,6 +61,9 @@ from ola.vna_common import (
 
 LIMIT_KEYS = ("max_fault_reflection",)
 MIN_POINTS = 16
+# The end of the line is looked for within this part of the expected length: the velocity factor
+# of a cable is not known better than some percent.
+END_TOLERANCE = 0.1
 DEFAULT_VF = 0.66
 
 
@@ -213,18 +218,10 @@ class Tdr(Measurement):
                 table="faults",
             )
         summary = self._summary(faults, found, vf)
-        limits = p.get("limits") or {}
-        if "max_fault_reflection" in limits:
-            before_end = faults[:-1]
-            worst = max(before_end, key=lambda f: f["reflection"], default=None)
-            cap = limits["max_fault_reflection"]
-            summary["verdict"] = "FAIL" if worst and worst["reflection"] > cap else "PASS"
-            if worst and worst["reflection"] > cap:
-                ctx.log(
-                    f"a reflection of {worst['reflection']:.3g} at "
-                    f"{format_si(worst['distance_m'], 'm')} is above {cap:g} (before the end)",
-                    "warning",
-                )
+        if "max_fault_reflection" in (p.get("limits") or {}):
+            verdict = self._verdict(ctx, faults, found["resolution_m"])
+            if verdict:
+                summary["verdict"] = verdict
         label = (p.get("device") or {}).get("label", "")
         ctx.log(
             f"{label + ': ' if label else ''}{len(faults)} reflection(s) in "
@@ -237,6 +234,41 @@ class Tdr(Measurement):
                 "warning",
             )
         ctx.emit_point({"device": label, **summary})
+
+    def _verdict(self, ctx: MeasurementContext, faults: List[Dict[str, Any]], resolution: float):
+        """PASS or FAIL of the reflections before the end of the line against the limit, or None
+        if the last one is above it and may be the end or a fault. The reason goes in the log."""
+        cap = self.params["limits"]["max_fault_reflection"]
+        length = self.params.get("expected_length_m")
+        checked, where = faults[:-1], "before the end"
+        if length is not None:
+            near = max(resolution, END_TOLERANCE * length)
+            ends = [n for n, f in enumerate(faults) if abs(f["distance_m"] - length) <= near]
+            if ends:
+                checked = faults[: ends[-1]]
+            else:
+                checked = faults
+                where = (
+                    f"none at {format_si(length, 'm')}, the expected_length_m: the far end is "
+                    "matched, or the velocity_factor is wrong"
+                )
+        worst = max(checked, key=lambda f: f["reflection"], default=None)
+        if worst and worst["reflection"] > cap:
+            ctx.log(
+                f"a reflection of {worst['reflection']:.3g} at "
+                f"{worst['distance_m']:.3g} m is above {cap:g} ({where})",
+                "warning",
+            )
+            return "FAIL"
+        if length is None and faults and faults[-1]["reflection"] > cap:
+            ctx.log(
+                f"no verdict: the last reflection ({faults[-1]['reflection']:.3g} at "
+                f"{faults[-1]['distance_m']:.3g} m) is above {cap:g} and can be the end "
+                "of the line or a fault; give expected_length_m",
+                "warning",
+            )
+            return None
+        return "PASS"
 
     def _step(self, ctx, freq, s11, scale, z0, found, meta) -> None:
         delays, step = tdr.step_response(freq, s11, int(self.params.get("pad", 8)))
