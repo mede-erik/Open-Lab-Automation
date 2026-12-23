@@ -31,7 +31,7 @@ import sys
 import time
 from typing import Any, Dict, Optional
 
-from PyQt6.QtCore import QByteArray, QSize, Qt, QTimer
+from PyQt6.QtCore import QByteArray, QEvent, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QFontDatabase, QImage, QPainter, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
@@ -398,6 +398,7 @@ class RunWindow(QWidget):
         self.model = RunModel()
         self._dialog: Optional[QuestionDialog] = None
         self._logs_shown = 0
+        self._logs_told = 0  # how many went to the log of the application too
         self._rows_shown = 0
         self._table_columns: list = []
         self._table = MAIN_TABLE  # the table on show in Results and in Plot
@@ -786,14 +787,30 @@ class RunWindow(QWidget):
             self.resize(size)
             QTimer.singleShot(0, self._widen_for_table)  # the tabs have their new width then
 
+    def changeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.StyleChange and hasattr(self, "_timer"):
+            self._recolour()
+
+    def _recolour(self) -> None:
+        """The theme changed: the coloured texts already written are written again."""
+        self.log_view.clear()
+        self._logs_shown = 0
+        self._update_log()
+        if self.model.points_in_error:
+            self._rows_shown = 0
+            self._update_table()
+        self._refresh()
+
     def _update_log(self) -> None:
         colors = {"error": "error", "warning": "warning"}
-        start = self._logs_shown
-        live = not getattr(self.runner, "replay", False)  # a replayed run is not news
-        for stamp, level, message in self.model.logs[start:]:
-            if live:  # the main window shows it too, in its log panel
+        if not getattr(self.runner, "replay", False):  # a replayed run is not news
+            for _stamp, level, message in self.model.logs[self._logs_told :]:
+                # the main window shows it too, in its log panel
                 level_no = RUN_LEVELS.get(level, logging.INFO)
                 RUN_LOGGER.log(level_no, "%s: %s", self.windowTitle(), message)
+            self._logs_told = len(self.model.logs)
+        for stamp, level, message in self.model.logs[self._logs_shown :]:
             clock = time.strftime("%H:%M:%S", time.localtime(stamp))
             color = text_color(colors.get(level, "muted"), self)
             safe = message.replace("&", "&amp;").replace("<", "&lt;")

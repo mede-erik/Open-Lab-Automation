@@ -510,21 +510,31 @@ class MainWindow(QMainWindow):
                     # The icons of the theme (arrows) are found by their real path
                     icons_dir = os.path.join(os.path.dirname(styles_dir), 'icons').replace('\\', '/')
                     stylesheet = stylesheet.replace('@ICONS@', icons_dir)
-                    self.setStyleSheet(stylesheet)
                     # The themes are style sheets, so the Qt palette does not say whether the
                     # background is dark: the code that picks a text colour reads this instead
+                    # (set first: a window that is told that the style changed reads it at once)
                     app = QApplication.instance()
-                    if app is not None:
-                        app.setProperty('ola_dark_theme', theme_filename.startswith('dark'))
+                    app.setProperty('ola_dark_theme', theme_filename.startswith('dark'))
+                    # On the application, not on this window: the windows with no parent (a run,
+                    # a pop-up) have the theme too
+                    app.setStyleSheet(stylesheet)
                     if hasattr(self, 'log_panel'):  # the log colours follow the theme
                         self.log_panel.apply_theme(theme_filename.startswith('dark'))
                     logger.info(f"Theme '{theme_filename}' applied ({len(stylesheet)} chars)")
             else:
                 logger.warning(f"Theme file not found: {theme_path}, using defaults")
-                self.setStyleSheet("")
+                self.clear_theme()
         except Exception as e:
             logger.error(f"Error loading theme file {theme_filename}: {e}")
-            self.setStyleSheet("")
+            self.clear_theme()
+
+    @staticmethod
+    def clear_theme():
+        """The look of the system, for a theme that cannot be read: its palette decides whether
+        the texts are on a dark background."""
+        app = QApplication.instance()
+        app.setProperty('ola_dark_theme', None)
+        app.setStyleSheet("")
     
     def update_translations(self):
         """

@@ -240,7 +240,7 @@ def test_the_samples_of_a_time_log_can_be_exported(saved_run):
     assert window.export_btn.isEnabled()
 
 
-@open_defect("#199")
+@solved("#199")
 @pytest.mark.gui
 def test_the_run_window_follows_the_dark_theme(app, dark_window, run_file):
     from frontend.ui.LogPanel import contrast_ratio

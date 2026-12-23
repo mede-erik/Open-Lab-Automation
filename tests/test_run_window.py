@@ -972,3 +972,35 @@ def test_a_long_line_is_drawn_with_few_points_and_keeps_its_peaks():
     assert drawn_points(xs[:900], ys[:900], 100) == (xs[:900], ys[:900])
     same = [1.0] * 5000  # a column that does not change
     assert drawn_points(same, ys[:5000], 100) == (same, ys[:5000])
+
+
+# ---- the theme ----------------------------------------------------------------------------------
+def test_a_change_of_theme_changes_the_colours_already_on_the_window(app, windows, caplog):
+    from ola.measurement import Event
+
+    runner = FedRunner()
+    runner.replay = False
+    app.setProperty("ola_dark_theme", True)
+    app.setStyleSheet("QWidget { color: #f0f0f0; background-color: #232629; }")
+    w = window(windows, runner)
+    w.show()
+    bad = {"vin": 12, "efficiency": 120.0, "point_error": "efficiency 120 % >= 100 %"}
+    runner.events = [Event("state", {"state": "running", "run_id": "x"}, 0.0),
+                     Event("log", {"level": "warning", "message": "careful"}, 1.0),
+                     sample("points", 1, **bad), Event("state", {"state": "finished"}, 2.0)]
+    w._tick()
+    dark = text_color("ok", w), text_color("warning", w), text_color("error", w)
+
+    def colours():
+        cell = w.table.item(0, 1).foreground().color().name()
+        return [w.state_label.text().count(dark[0]), w.log_view.document().toHtml().count(dark[1]),
+                cell == dark[2]]  # fmt: skip
+
+    assert colours() == [1, 1, True]
+    app.setProperty("ola_dark_theme", False)
+    app.setStyleSheet("QWidget { color: #202020; background-color: #ffffff; }")
+    assert colours() == [0, 0, False]
+    assert text_color("ok", w) in w.state_label.text()
+    assert w.log_view.toPlainText().count("careful") == 1
+    told = [r for r in caplog.records if r.name == "frontend.run"]
+    assert len(told) == 1  # not told again to the log of the application
