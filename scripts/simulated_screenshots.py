@@ -363,11 +363,6 @@ class Tour:
     def runs(self):
         """Every measurement, started from the tab, its questions answered with a click."""
         self.tab.wiring_before_run = False
-        with self.studio.step("run_ticked"):  # the instrument file as the program writes it
-            self.tab.show_measurement(self.refs["efficiency"].id)
-            self.tab.run_measurement()
-        self.lab.rack.enable_channels(False)  # with a ticked channel an instrument is refused
-        self.lab.rack.write_inst(self.lab.folder / "Converter" / "bench.inst")
         supply = self.lab.rack.devices["PSU1"].outputs[2]
         for kind, ref in self.refs.items():
             with self.studio.step(f"run_{kind}"):

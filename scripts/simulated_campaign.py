@@ -1385,7 +1385,6 @@ def sparameters_abort(lab):
 KNOWN = {
     "efficiency: two outputs of the same R&S HMP4040": "#182",
     "efficiency: two outputs of the same supply (vin and vaux)": "#182",
-    "efficiency: the channels ticked in the window of the instruments": "#180",
     "efficiency: the datalogger is overloaded (9.9E37)": "#183",
     "efficiency: PSU1 stops answering": "#194",
     "efficiency: LOAD1 stops answering": "#194",
@@ -1405,8 +1404,6 @@ KNOWN = {
     "time_log: an open thermocouple (9.9E37)": "#183",
     "ripple: the signal goes off the screen, volts_per_div only on the scope": "#191",
     "ripple: an oscilloscope with no read_waveform (Rigol DHO804)": "#184",
-    "ripple: the channels ticked in the window of the instruments": "#180",
-    "regulation: a multimeter with its channel ticked": "#180",
     "ripple: the file gives a slow time base (100 ms/div)": "#190",
     "ripple: a memory depth the scope has not (20000)": "#184",
     "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3": "#190",
