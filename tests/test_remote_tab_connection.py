@@ -312,3 +312,19 @@ def test_the_connection_error_window_offers_the_diagnostics(tab, monkeypatch):
     tab.show_connection_diagnostics = asked.append
     tab._show_connection_error_with_diagnostics("it did not answer", INST["visa_address"])
     assert shown == ["it did not answer"] and asked == [INST["visa_address"]]
+
+
+# ----- a connection that broke -----------------------------------------------------------------
+@needs_library
+def test_a_connection_that_broke_is_opened_again(tab):
+    address = INST["visa_address"]
+    tab.rm = Manager()
+    tab._ensure_visa_initialized = lambda: True
+    first = tab.get_visa_instrument(INST)
+    executor = tab._get_instrument_executor(address, first, "PSU")
+    assert tab.get_visa_instrument(INST) is first  # still good: kept
+    executor.transport.close()  # what the transport does when the instrument is switched off
+    second = tab.get_visa_instrument(INST)
+    assert second is not None and second is not first
+    assert tab._get_instrument_executor(address, second, "PSU") is not executor
+    assert tab.rm.opened == [address, address]

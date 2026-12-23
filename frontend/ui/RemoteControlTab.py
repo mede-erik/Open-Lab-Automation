@@ -343,6 +343,7 @@ class RemoteControlTab(QWidget):
         if not self._ensure_visa_initialized():
             self._scope_note("error", "rc_scope_visa", name=osc_name)
             return
+        self._forget_broken_connection(visa_addr)
         try:
             if visa_addr in self.visa_connections:
                 instr = self.visa_connections[visa_addr]
@@ -417,6 +418,18 @@ class RemoteControlTab(QWidget):
             entry = (instr, Instrument(name, connection, driver))
             executors[visa_addr] = entry
         return entry[1]
+
+    def _forget_broken_connection(self, visa_addr):
+        """Drop a connection that broke (instrument switched off, network lost), so the next use
+        opens it again instead of failing on the closed one."""
+        entry = self.__dict__.get('_executors', {}).get(visa_addr)
+        if entry is None or entry[0] is not self.visa_connections.get(visa_addr):
+            return
+        if getattr(entry[1].transport, 'is_open', True):
+            return
+        self.visa_connections.pop(visa_addr, None)
+        self._executors.pop(visa_addr, None)
+        self.__dict__.get('_remote_sent', set()).discard(visa_addr)
 
     def _apply_was_settings_to_oscilloscope(self, executor, library, model_id, was_data):
         """Apply the settings of the .was file with logical calls (the same for every brand):
@@ -1876,6 +1889,7 @@ class RemoteControlTab(QWidget):
             print("[DEBUG] no VISA address!")
             return None
 
+        self._forget_broken_connection(visa_addr)
         if visa_addr in self.visa_connections:
             print(f"[DEBUG] connection already open for {visa_addr}")
             return self.visa_connections[visa_addr]

@@ -30,7 +30,7 @@ Runner                    ola/runner.py                      thread, stop/pause,
 instrument layer          ola/instrument.py, ola/steps.py    steps under one lock per instrument
    v
 transport                 ola/transport.py                   TCP / serial (Rust or Python)
-                          ola/_visa.py                       USB-TMC / GPIB / VXI-11 (pyvisa)
+                          ola/_visa.py                       USB-TMC / GPIB / VXI-11 / HiSLIP (pyvisa)
 ```
 
 A *measurement* never touches a socket or a command string. It asks an **instrument handle** for a
@@ -381,8 +381,12 @@ Turning the raw results into the logical value (response maps, splitting, boolea
 |---|---|---|
 | `ola.transport.open_tcp(host, port=5025)` | LXI instruments with a raw socket | **Not** VXI-11: `TCPIP0::ip::inst0::INSTR` is VXI-11 and not every instrument also accepts the socket on 5025 |
 | `ola.transport.open_serial(path, baud, ...)` | serial and USB-CDC instruments | baud, data bits, parity, stop bits |
-| `ola._visa.VisaConnection.open(resource, timeout_ms)` | USB-TMC, GPIB, VXI-11, ASRL through pyvisa | backend `""` = installed VISA, `"@py"` = pure-Python pyvisa-py |
+| `ola._visa.VisaConnection.open(resource, timeout_ms)` | USB-TMC, GPIB, VXI-11, HiSLIP, ASRL through pyvisa | backend `""` = installed VISA, `"@py"` = pure-Python pyvisa-py |
 | `ola.sim.SimTransport(responder)` | tests and dry runs | records everything sent in `.log` |
+
+LXI is the standard for instruments on a network, not a protocol. The address chooses the protocol
+(`ola/lan_address.py`): `inst0` is VXI-11, `hislip0` is HiSLIP (port 4880), `<port>::SOCKET` is a raw
+socket. The library lists in `transports` the ones the manual of a model documents.
 
 All of them implement the same `Transport` contract (`ola/transport.py`). `ola.transport` uses the
 native Rust module when it is installed, and an identical pure-Python implementation otherwise

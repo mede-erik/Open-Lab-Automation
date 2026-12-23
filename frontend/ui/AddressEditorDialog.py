@@ -2,7 +2,10 @@
 # This file is part of Open Lab Automation.
 # Licensed under the GNU General Public License v3.0; see the LICENSE file.
 
+import ipaddress
 import logging
+import re
+from dataclasses import replace
 from PyQt6.QtWidgets import QDialog, QVBoxLayout, QComboBox, QLabel, QLineEdit, QDialogButtonBox, QWidget, QFormLayout
 from PyQt6.QtWidgets import QHBoxLayout, QPushButton
 from PyQt6.QtCore import QSettings
@@ -10,11 +13,22 @@ from frontend.core import gpib_settings
 from frontend.core.LoadInstruments import LoadInstruments
 from frontend.core.Translator import Translator
 from frontend.ui.module_translator import CatalogTranslator
+from ola.lan_address import (
+    HISLIP, PROTOCOL_NAMES, RAW_SOCKET, VXI11, lan_options, parse_lan_address,
+)
 from ola.gpib_adapter import FAMILY_PROLOGIX, FAMILY_VISA, GpibError
 from frontend.ui.theme_utils import set_class
 from frontend.core.errorhandler import show_problem
 
 logger = logging.getLogger('frontend.ui.AddressEditorDialog')
+
+# LXI is not a protocol: the entry of the list says which one the address uses
+LAN_LABELS = {VXI11: 'LXI (VXI-11)', HISLIP: 'LXI (HiSLIP)', RAW_SOCKET: 'LXI (Socket)'}
+LAN_TEMPLATES = {
+    VXI11: 'TCPIP0::{ip}::inst0::INSTR',
+    HISLIP: 'TCPIP0::{ip}::hislip0::INSTR',
+    RAW_SOCKET: 'TCPIP0::{ip}::{port}::SOCKET',
+}
 
 
 class AddressEditorDialog(QDialog):
@@ -31,6 +45,8 @@ class AddressEditorDialog(QDialog):
         self.conn_type = None
         self.address_type = None  # the connection type of the address, see type_of_address
         self.fields = {}
+        self.lan_ports = {}  # label -> port the library gives for the raw socket of the model
+        self.undeclared = {}  # label -> LAN protocol the library does not list for the model
         self.templates = self.get_templates_for_instrument()
         # GPIB: the adapters configured in Tools > GPIB adapters (GPIB0, GPIB1, Prologix...)
         self.gpib_adapters = gpib_settings.adapters_or_default()
@@ -57,12 +73,18 @@ class AddressEditorDialog(QDialog):
             # Controlla se ha 'supported_connection_types' (nuovo formato)
             if 'supported_connection_types' in interface_data:
                 templates = {}
+                lan = lan_options(interface_data['supported_connection_types'])
                 for conn_type in interface_data['supported_connection_types']:
                     conn_name = conn_type.get('type', '')
                     template = conn_type.get('address_format_example', '')
                     
-                    if conn_name == 'LXI':
-                        templates['LXI (VXI-11)'] = 'TCPIP0::{ip}::inst0::INSTR'
+                    if conn_name.upper().startswith('LXI'):
+                        for option in lan:
+                            if option.declared:
+                                label = LAN_LABELS[option.protocol]
+                                templates[label] = LAN_TEMPLATES[option.protocol]
+                                if option.port and option.protocol == RAW_SOCKET:
+                                    self.lan_ports[label] = option.port
                     elif conn_name == 'USB-TMC':
                         templates['USB-TMC'] = 'USB0::{vendor_id}::{product_id}::{serial}::INSTR'
                     elif conn_name == 'GPIB':
@@ -80,7 +102,13 @@ class AddressEditorDialog(QDialog):
                     elif template:
                         # Usa il template personalizzato se disponibile
                         templates[conn_name] = template
-                
+                # last, the LAN protocols the instrument may have but the library does not list
+                for option in lan:
+                    if not option.declared:
+                        label = LAN_LABELS[option.protocol]
+                        templates[label] = LAN_TEMPLATES[option.protocol]
+                        self.undeclared[label] = option.protocol
+
                 if templates:
                     logger.debug(f"Templates found: {list(templates.keys())}")
                     return templates
@@ -92,9 +120,7 @@ class AddressEditorDialog(QDialog):
         logger.debug("No templates found, using defaults")
         # Default con tutte le opzioni disponibili
         return {
-            'LXI (VXI-11)': 'TCPIP0::{ip}::inst0::INSTR',
-            'LXI (HiSLIP)': 'TCPIP0::{ip}::hislip0::INSTR', 
-            'LXI (Socket)': 'TCPIP0::{ip}::{port}::SOCKET',
+            **{LAN_LABELS[p]: LAN_TEMPLATES[p] for p in LAN_LABELS},
             'USB-TMC': 'USB0::{vendor_id}::{product_id}::{serial}::INSTR',
             'GPIB': 'GPIB0::{gpib_addr}::INSTR',
             'SERIAL': 'ASRL{com_port}::INSTR',
@@ -132,6 +158,10 @@ class AddressEditorDialog(QDialog):
             layout.insertWidget(0, note)
         # Mostra campi iniziali
         self.on_conn_type_changed(self.conn_combo.currentText())
+        self.opened_with = (self.conn_type, self.field_texts())
+
+    def field_texts(self):
+        return {name: edit.text().strip() for name, edit in self.fields.items()}
 
     @staticmethod
     def is_gpib_address(address):
@@ -146,6 +176,9 @@ class AddressEditorDialog(QDialog):
             return None
         if self.is_gpib_address(a):
             return next((k for k in self.templates if self.is_gpib_type(k)), None)
+        lan = parse_lan_address(address)
+        if lan is not None and LAN_LABELS[lan.protocol] in self.templates:
+            return LAN_LABELS[lan.protocol]
         for name, template in self.templates.items():
             if a == 'DWF' and (template or '').upper().startswith('DWF'):
                 return name  # a Digilent device with no serial: the first one found
@@ -224,6 +257,8 @@ class AddressEditorDialog(QDialog):
             elif param == 'port':
                 edit.setPlaceholderText(t("addr_example").format(example="5025"))
                 edit.setToolTip(t("addr_port_tip"))
+                if conn_type in self.lan_ports:
+                    edit.setText(str(self.lan_ports[conn_type]))
 
             self.fields[param] = edit
             label = self._t(f"addr_field_{param}")
@@ -244,6 +279,13 @@ class AddressEditorDialog(QDialog):
             info_label.setStyleSheet("font-size: 10px; margin: 5px;")
             self.fields_layout.addRow(info_label)
         
+        if conn_type in self.undeclared:
+            note = QLabel("⚠️ " + self._t("addr_lan_undeclared").format(
+                protocol=PROTOCOL_NAMES[self.undeclared[conn_type]]))
+            note.setWordWrap(True)
+            set_class(note, "warning")
+            self.fields_layout.addRow(note)
+
         # Se già presente un indirizzo, prova a precompilare i campi
         if self.address and template and '{' in template:
             self.populate_fields_from_address()
@@ -325,14 +367,12 @@ class AddressEditorDialog(QDialog):
                     self.fields['com_port'].setText(port)
             
             # Per indirizzi TCPIP
-            elif 'TCPIP' in self.address:
-                import re
-                match = re.search(r'TCPIP0::([^:]+)::', self.address)
-                if match and 'ip' in self.fields:
-                    self.fields['ip'].setText(match.group(1))
-                socket = re.search(r'TCPIP0::[^:]+::(\d+)::SOCKET', self.address, re.I)
-                if socket and 'port' in self.fields:
-                    self.fields['port'].setText(socket.group(1))
+            elif self.address.strip().upper().startswith('TCPIP'):
+                lan = parse_lan_address(self.address)
+                if lan and 'ip' in self.fields:
+                    self.fields['ip'].setText(lan.host)
+                if lan and 'port' in self.fields and lan.protocol == RAW_SOCKET:
+                    self.fields['port'].setText(str(lan.port))
             
             # Per indirizzi GPIB (qualsiasi scheda GPIBn o adattatore Prologix)
             elif self.is_gpib_address(self.address):
@@ -362,8 +402,14 @@ class AddressEditorDialog(QDialog):
         if not template:
             return self.address
             
-        vals = {k: self.fields[k].text() for k in self.fields}
-        if self.address and not self.address_type and not any(v.strip() for v in vals.values()):
+        vals = self.field_texts()
+        if (self.address or '').strip().upper().startswith('TCPIP') and (
+                self.address_type is None or parse_lan_address(self.address)):
+            if (self.conn_type, vals) == self.opened_with:
+                return self.address  # nothing was changed: the address as it was written
+        typed = {k: v for k, v in vals.items()
+                 if not (k == 'port' and v == str(self.lan_ports.get(self.conn_type)))}
+        if self.address and not self.address_type and not any(v.strip() for v in typed.values()):
             return self.address  # an address the library does not list for the model: unchanged
         
         try:
@@ -410,6 +456,10 @@ class AddressEditorDialog(QDialog):
                 addr = f'USB::1A86::5537::{serial}' if serial else 'USB'  # empty: the first one
             else:
                 addr = template.format(**vals)
+                if self.conn_type in LAN_LABELS.values():
+                    addr = self.lan_address(addr, vals)
+                    if addr is None:
+                        return None
             logger.debug(f"Generated address: {addr}")
             return addr
             
@@ -417,3 +467,36 @@ class AddressEditorDialog(QDialog):
             logger.error(f"Address format error: {e}")
             show_problem(self, self._t("error"), f"{self._t('addr_format_error')} {e}", code="VALID-006", exception=e)
             return None
+
+    def lan_address(self, addr, vals):
+        """``addr`` with its host and port checked (None, and the reason shown, if one is wrong).
+        If the protocol is still the one of the existing address, its board and device name typed
+        by hand are kept."""
+        host = vals['ip']
+        if not is_host(host):
+            show_problem(self, self._t("addr_invalid_title"), self._t("addr_invalid_host"),
+                         code="VALID-002")
+            return None
+        port = vals.get('port')
+        if port is not None and not (port.isascii() and port.isdigit() and 1 <= int(port) <= 65535):
+            show_problem(self, self._t("addr_invalid_title"), self._t("addr_invalid_tcp_port"),
+                         code="VALID-003")
+            return None
+        lan = parse_lan_address(self.address)
+        if lan is None or LAN_LABELS[lan.protocol] != self.conn_type:
+            return addr
+        return (lan if port is None else replace(lan, device=port)).with_host(host)
+
+
+def is_host(text):
+    """True for an IP address or a host name (pyvisa-py also accepts ``host,port``)."""
+    if not re.fullmatch(r"[^\s:]+", text):
+        return False
+    name = text.split(",")[0]
+    if not re.fullmatch(r"[\d.]+", name):
+        return bool(name)
+    try:
+        ipaddress.IPv4Address(name)
+    except ValueError:
+        return False
+    return True

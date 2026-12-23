@@ -590,7 +590,7 @@ def fake_visa(addresses, fail_open=()):
         def __init__(self, *args):
             pass
 
-        def list_resources(self):
+        def list_resources(self, query="?*::INSTR"):
             return tuple(addresses)
 
         def open_resource(self, address):
@@ -790,7 +790,7 @@ def test_a_resource_that_answers_with_write_and_read_still_gets_its_idn(
         def __init__(self, *args):
             pass
 
-        def list_resources(self):
+        def list_resources(self, query="?*::INSTR"):
             return ("GPIB0::3::INSTR",)
 
         def open_resource(self, address):

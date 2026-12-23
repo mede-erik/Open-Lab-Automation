@@ -88,7 +88,7 @@ def fake_visa(addresses):
         def __init__(self, *args):
             pass
 
-        def list_resources(self):
+        def list_resources(self, query="?*::INSTR"):
             return tuple(addresses)
 
         def open_resource(self, address):
@@ -312,7 +312,7 @@ def idn_visa(answers):
         def __init__(self, *args):
             pass
 
-        def list_resources(self):
+        def list_resources(self, query="?*::INSTR"):
             return tuple(answers)
 
         def open_resource(self, address):

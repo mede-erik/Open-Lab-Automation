@@ -151,6 +151,13 @@ def test_diagnose_port_from_address(address, port, monkeypatch):
     assert result["port"] == port and calls == [("127.0.0.1", port)]
 
 
+def test_diagnose_names_the_protocol_of_the_address():
+    port = _free_port()
+    result = tools.diagnose_connection(f"TCPIP0::127.0.0.1::hislip0,{port}::INSTR")
+    assert "HiSLIP service" in result["recommendations"][0]
+    assert "VXI-11" not in result["recommendations"][0]
+
+
 def test_diagnose_unrecognised_address():
     result = tools.diagnose_connection("USB0::0x1AB1::0x04CE::X::INSTR")
     assert not result["address_valid"] and not result["port_open"]

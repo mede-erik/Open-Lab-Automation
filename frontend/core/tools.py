@@ -260,14 +260,14 @@ def generate_unique_filename(base_path: str, extension: str = "") -> str:
 _RECOMMENDATIONS = {
     'diag_rec_unresolved': "Host '{host}' could not be resolved. Check the hostname/IP address and network configuration.",
     'diag_rec_unverified': "Could not verify host reachability for '{host}': {error}",
-    'diag_rec_refused': 'Host {host} responded (TCP RST), but port {port} is refusing connections. Verify VXI-11 service is running on instrument.',
-    'diag_rec_timeout': 'Connection to {host}:{port} timed out. Verify VXI-11 service is running on instrument.',
-    'diag_rec_filtered': 'Port {port} on {host} is closed or filtered. Verify VXI-11 service is running on instrument.',
+    'diag_rec_refused': 'Host {host} responded (TCP RST), but port {port} is refusing connections. Verify the {service} service is running on instrument.',
+    'diag_rec_timeout': 'Connection to {host}:{port} timed out. Verify the {service} service is running on instrument.',
+    'diag_rec_filtered': 'Port {port} on {host} is closed or filtered. Verify the {service} service is running on instrument.',
     'diag_rec_bad_format': 'VISA address format not recognized: {address}\nExpected formats:\n  TCPIP0::<host>::inst0::INSTR  (VXI-11)\n  TCPIP0::<host>::hislip0::INSTR  (HiSLIP)\n  TCPIP0::<host>::<port>::SOCKET  (raw socket)',
     'diag_rec_parse': 'Error parsing VISA address: {error}',
     'diag_rec_no_pyvisa': 'PyVISA is not available. Install it with: pip install pyvisa pyvisa-py',
     'diag_rec_unreachable': "Host '{host}' is not reachable. Check:\n  - Instrument is powered on\n  - IP address/hostname is correct\n  - Network cable is connected\n  - Instrument and PC are on the same network",
-    'diag_rec_closed_port': 'Port {port} is closed on {host}. Common causes:\n  VXI-11 Protocol (port 111):\n    - Use format: TCPIP0::{host}::inst0::INSTR\n    - Enable VXI-11/LXI service on instrument\n    - Check firewall settings\n  HiSLIP Protocol (port 4880):\n    - Use format: TCPIP0::{host}::hislip0::INSTR\n    - Enable HiSLIP service on instrument\n  Socket Protocol (custom port):\n    - Use format: TCPIP0::{host}::{port}::SOCKET\n    - Verify correct port number in instrument settings\n\nTry changing the protocol in Address Editor if connection fails.',
+    'diag_rec_closed_port': 'Port {port} is closed on {host}. Common causes:\n  VXI-11 Protocol (port 111):\n    - Use format: TCPIP0::{host}::inst0::INSTR\n    - Enable VXI-11/LXI service on instrument\n    - Check firewall settings\n  HiSLIP Protocol (port 4880):\n    - Use format: TCPIP0::{host}::hislip0::INSTR\n    - Enable HiSLIP service on instrument\n  Socket Protocol (custom port):\n    - Use format: TCPIP0::{host}::<port>::SOCKET\n    - Verify correct port number in instrument settings\n\nTry changing the protocol in Address Editor if connection fails.',
     'diag_rec_open_port': 'Port is open but connection may still fail. If using VXI-11:\n  - Ensure RPC portmapper is running on instrument\n  - Try HiSLIP protocol instead: TCPIP0::{host}::hislip0::INSTR',
     'diag_rec_enable_remote': 'Enable remote control/LXI interface on instrument.',
     'diag_rec_manual': 'Check instrument manual for VXI-11 or SCPI-over-LAN setup.',
@@ -305,8 +305,9 @@ def diagnose_connection(visa_address: str, translate=None) -> dict:
         ``recommendations``, and optionally ``host``, ``port``,
         ``resolved_addresses``.
     """
-    import re
     import socket as _socket
+
+    from ola.lan_address import PROTOCOL_NAMES, parse_lan_address
 
     try:
         import pyvisa as _pv  # noqa: F401
@@ -329,37 +330,14 @@ def diagnose_connection(visa_address: str, translate=None) -> dict:
     }
 
     # Parse VISA address to extract host and port.
-    # Accepts all common TCPIP forms:
-    #   TCPIP0::host::INSTR                      (VXI-11, port 111)
-    #   TCPIP0::host::inst0::INSTR               (VXI-11 named resource)
-    #   TCPIP0::host::hislip0[,port]::INSTR      (HiSLIP, port 4880)
-    #   TCPIP0::host::<numeric_port>::SOCKET      (raw socket)
-    #   TCPIP0::host::<numeric_port>::INSTR       (numeric port)
+    # Accepts all common TCPIP forms (VXI-11, HiSLIP, raw socket), see ola.lan_address
     try:
-        tcpip_pattern = (
-            r'^TCPIP\d*::([^:]+)'
-            r'(?:::((?:inst\d+)|(?:hislip\d+(?:,\d+)?)|(?:\d+)))?'
-            r'::(?:INSTR|SOCKET)$'
-        )
-        match = re.match(tcpip_pattern, visa_address, re.IGNORECASE)
+        lan = parse_lan_address(visa_address)
 
-        if match:
+        if lan is not None:
             results['address_valid'] = True
-            host = match.group(1)
-            resource_seg = match.group(2) or ''  # e.g. 'inst0', 'hislip0', 'hislip0,4880', '5025', ''
-
-            # Determine port from resource segment
-            if re.match(r'^\d+$', resource_seg):
-                port = int(resource_seg)
-            elif resource_seg.lower().startswith('hislip'):
-                # HiSLIP may include an explicit port: hislip0,4880
-                hislip_match = re.match(r'^hislip\d+(?:,(\d+))?$', resource_seg, re.IGNORECASE)
-                if hislip_match and hislip_match.group(1):
-                    port = int(hislip_match.group(1))
-                else:
-                    port = 4880  # HiSLIP default
-            else:
-                port = 111   # VXI-11 / portmapper default
+            host, port = lan.host, lan.port
+            service = PROTOCOL_NAMES[lan.protocol]
 
             results['host'] = host
             results['port'] = port
@@ -396,17 +374,17 @@ def diagnose_connection(visa_address: str, translate=None) -> dict:
                     results['host_reachable'] = True
                     results['port_open'] = False
                     results['recommendations'].append(
-                        _recommendation(translate, 'diag_rec_refused', host=host, port=port)
+                        _recommendation(translate, 'diag_rec_refused', host=host, port=port, service=service)
                     )
                 except (_socket.timeout, TimeoutError):
                     results['port_open'] = False
                     results['recommendations'].append(
-                        _recommendation(translate, 'diag_rec_timeout', host=host, port=port)
+                        _recommendation(translate, 'diag_rec_timeout', host=host, port=port, service=service)
                     )
                 except OSError:
                     results['port_open'] = False
                     results['recommendations'].append(
-                        _recommendation(translate, 'diag_rec_filtered', host=host, port=port)
+                        _recommendation(translate, 'diag_rec_filtered', host=host, port=port, service=service)
                     )
                 except Exception as e:
                     results['port_test_error'] = str(e)

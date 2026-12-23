@@ -56,7 +56,7 @@ cd native && maturin build --release && pip install target/wheels/ola_native-*.w
 
 ## Optional: a VISA library
 
-USB-TMC, GPIB and VXI-11 instruments go through VISA: NI-VISA, or the pure-Python `pyvisa-py` that `requirements.txt` installs.
+USB-TMC, GPIB, VXI-11 and HiSLIP instruments go through VISA: NI-VISA, or the pure-Python `pyvisa-py` that `requirements.txt` installs.
 
 ## Platform notes
 

@@ -102,6 +102,10 @@ hiddenimports += modules_of("frontend")
 # pyvisa-py loads its session classes by name; pyserial lists ports through a platform module
 hiddenimports += collect_submodules("pyvisa_py")
 hiddenimports += collect_submodules("serial.tools")
+# pyvisa-py finds the HiSLIP and VXI-11 instruments of the network with these; the compiled modules
+# of zeroconf import each other where the analysis cannot see it
+hiddenimports += collect_submodules("zeroconf")
+hiddenimports += ["psutil"]
 hiddenimports += ["matplotlib.backends.backend_qtagg"]
 # segno draws the QR codes of the labels; it is imported inside a function (the layout works
 # without it and says how to install it), so name it here: a bundle without it would print labels

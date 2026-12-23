@@ -55,9 +55,12 @@ A **DUT** (the thing being tested: an antenna, a filter, a converter) is kept ap
 
 ## Connection
 
-Connections stay open between runs. The address can be:
+Connections stay open between runs. The address editor offers the protocols that the library lists for the model; for a LAN instrument it also offers the others, with a warning to check the manual. The address can be:
 
-- LAN / LXI: `TCPIP0::<ip>::inst0::INSTR` (raw socket or VXI-11)
+- LAN / LXI, over one of three protocols:
+  - VXI-11: `TCPIP0::<ip>::inst0::INSTR`
+  - HiSLIP: `TCPIP0::<ip>::hislip0::INSTR`, newer and faster; only some instruments have it
+  - raw socket: `TCPIP0::<ip>::<port>::SOCKET`, with the port of the instrument (often 5025)
 - USB-TMC: `USB0::...::INSTR` through pyvisa
 - GPIB: `GPIB0::<address>::INSTR`, or a Prologix-compatible adapter (`PROLOGIX::<port>::<address>::INSTR`)
 - Serial (RS-232): `ASRL<port>::INSTR`, with the settings of the library

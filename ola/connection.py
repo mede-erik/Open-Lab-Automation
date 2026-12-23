@@ -181,7 +181,9 @@ class ProjectConnector:
         key = (model_id, address, json.dumps(serial, sort_keys=True), timeout_ms)
         with self._lock:
             known = self._open.get(name)
-            if known is not None and known[0] == key:
+            # a link that broke is closed: it is opened again, not reused
+            alive = known is not None and getattr(known[2], "is_open", True)
+            if alive and known[0] == key:
                 instrument, fresh = known[1], False
             else:
                 if known is not None:

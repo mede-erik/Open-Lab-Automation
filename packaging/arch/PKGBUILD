@@ -35,6 +35,8 @@ depends=(
     'python'
     'python-pyqt6'
     'python-pyserial'
+    'python-zeroconf'
+    'python-psutil'
     'python-numpy'
     'python-matplotlib'
     'python-typing_extensions'

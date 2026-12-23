@@ -413,10 +413,9 @@ def _vendor_of(library: str) -> str:
 
 def _boards(rm) -> List[str]:
     """The GPIB interfaces a resource manager sees (``GPIB0::INTFC``...)."""
-    try:
-        return [r for r in rm.list_resources("GPIB?*::INTFC")]
-    except Exception:  # no GPIB support in this backend / nothing found
-        return []
+    from ._visa import list_resources
+
+    return list_resources(rm, "GPIB?*::INTFC")  # empty: no GPIB support, or nothing found
 
 
 def check_environment(
@@ -641,10 +640,13 @@ class BusDevice:
 
 def _listed_addresses(config: GpibAdapterConfig, rm_factory) -> List[int]:
     """Addresses the VISA library reports as listeners (Keysight / NI VISA search the bus)."""
+    from ._visa import list_resources
+
     try:
-        resources = rm_factory(config.backend).list_resources(f"GPIB{config.board}::?*::INSTR")
-    except Exception:  # nothing found, or the backend cannot search the bus
+        manager = rm_factory(config.backend)
+    except Exception:  # the backend is not installed
         return []
+    resources = list_resources(manager, f"GPIB{config.board}::?*::INSTR")
     found = []
     for r in resources:
         m = re.match(rf"GPIB{config.board}::(\d+)::INSTR$", r, re.I)

@@ -40,7 +40,7 @@ Full description: [The engine: how a measurement runs](Engine#the-engine-how-a-m
 ## Transport
 
 - `ola/transport.py` uses the Rust module when installed, otherwise the pure-Python one (same behaviour; `OLA_TRANSPORT=python` forces the latter).
-- `ola/_visa.py` wraps pyvisa for USB-TMC, GPIB and VXI-11.
+- `ola/_visa.py` wraps pyvisa for USB-TMC, GPIB, VXI-11 and HiSLIP.
 - `ola/prologix.py` drives Prologix-compatible GPIB adapters.
 - `ola/drivers/` holds drivers for instruments without text commands (LiteVNA, Analog Discovery).
 
