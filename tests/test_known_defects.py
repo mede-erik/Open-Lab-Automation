@@ -301,7 +301,7 @@ DIFFERENT = ["PSU_Keysight_E36312A", "PSU_OWON_ODP3033"]
 
 
 @needs_library
-@open_defect("#201")
+@solved("#201")
 @pytest.mark.parametrize("model_id", DIFFERENT)
 def test_a_completed_supply_has_the_limits_of_each_output(model_id):
     from ola.inst_complete import complete_entry
@@ -312,7 +312,7 @@ def test_a_completed_supply_has_the_limits_of_each_output(model_id):
 
 
 @needs_library
-@open_defect("#201")
+@solved("#201")
 @pytest.mark.gui
 @pytest.mark.parametrize("model_id", DIFFERENT)
 def test_the_instrument_window_gives_the_limits_of_each_output(app, tmp_path, model_id):

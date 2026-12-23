@@ -623,7 +623,9 @@ class InstrumentConfigDialog(QDialog):
                 'name': ch_id,
             }
             if is_power:
-                limits = self.load_instruments.get_channel_limits(type_name, series_id, model_id)
+                # the limits of this output: those of a supply can be different
+                limits = self.load_instruments.get_channel_limits(
+                    type_name, series_id, model_id, ch_id)
                 new_ch['max_current'] = limits.get('max_current', 0.0)
                 new_ch['max_voltage'] = limits.get('max_voltage', 0.0)
                 if limits.get('max_power'):
