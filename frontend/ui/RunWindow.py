@@ -442,6 +442,7 @@ class RunWindow(QWidget):
         self.tabs.addTab(self._build_plot_tab(), self._t("run_tab_plot"))
         self.tabs.addTab(self._build_traces_tab(), self._t("run_tab_traces"))
         self.tabs.tabBarClicked.connect(lambda _i: setattr(self, "_tab_chosen", True))
+        self.tabs.currentChanged.connect(self._tab_changed)
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumBlockCount(5000)
@@ -732,6 +733,12 @@ class RunWindow(QWidget):
         position = box.findData(keep)
         box.setCurrentIndex(position if position >= 0 else 0)
         box.blockSignals(False)
+
+    def _tab_changed(self, index: int) -> None:
+        """The plot is drawn when its tab is opened: the timer does not run after the end of the
+        measurement, nor on a saved run."""
+        if index == 1 and self._plot_dirty:
+            self._update_plot()
 
     def _update_plot(self) -> None:
         self._plot_dirty = False

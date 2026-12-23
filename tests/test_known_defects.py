@@ -210,7 +210,7 @@ EFFICIENCY = "efficiency: TDK_GEN80_19 + Siglent_SDL1030X_E"
 TIME_LOG = "time_log: scan of Agilent_34970A, supply and load"
 
 
-@open_defect("#197")
+@solved("#197")
 @pytest.mark.gui
 def test_the_plot_tab_opened_after_the_end_shows_the_points(saved_run):
     window = saved_run(EFFICIENCY)
