@@ -69,6 +69,7 @@ from ola.labels import render_svg
 from ola.resistors import Open, describe, formula as load_formula, schematic
 from ola.scope_capture import ScopeCapture
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
+from ola.overload import OverloadWatch, mean, reading_name
 from ola.sweep import iter_points
 
 
@@ -90,6 +91,7 @@ class Efficiency(Measurement):
             raise MeasurementError(str(exc)) from exc
         self._handles = {h.name: h for h in ctx.instruments("instruments")}
         self._touched = False  # becomes True when the first instrument is changed
+        self._watch = OverloadWatch(ctx.log)  # a reading in overload is an empty value
         self._capture = ScopeCapture.from_params(
             self.params, ctx.instruments("scope"), getattr(self, "_run_path", None)
         )  # the waveforms asked for (None: no); an error here is before anything is touched
@@ -331,6 +333,11 @@ class Efficiency(Measurement):
         found = {}
         for row in rows:
             ohms = row[var.name]
+            if row[label] is None:
+                raise MeasurementError(
+                    f"learning: the output voltage of the converter ({label}) was in overload: the "
+                    "loads cannot be planned without it (is the range of the reading too low?)"
+                )
             current = 0.0 if math.isinf(ohms) else row[label] / ohms
             found.setdefault(round(current, 9), []).append(row[label])
         known = sorted((i, statistics.fmean(v)) for i, v in found.items())
@@ -451,9 +458,18 @@ class Efficiency(Measurement):
             self._closed.pop(name, None)
 
     def _guard(self, reading) -> None:
-        """Stop if a resistor of a connected load is above its rating at the voltage read."""
+        """Stop if a resistor of a connected load is above its rating at the voltage read, or if it
+        cannot be known because that reading is in overload."""
         for name, (load, spec) in self._connected.items():
             label = self._vout_label(spec)
+            if reading[label] is None:
+                rated, _fraction = load.most_loaded(0.0)
+                if rated is not None:
+                    raise MeasurementError(
+                        f"the voltage on the load {load.name} ({name}) is not known, {label} is in "
+                        "overload: the power of its resistors cannot be checked: stopped"
+                    )
+                continue
             resistor, fraction = load.most_loaded(reading[label])
             if resistor is not None and fraction > 1.0:
                 raise MeasurementError(
@@ -577,7 +593,9 @@ class Efficiency(Measurement):
                         f"reading {var.name}@{label} ({r.instrument}.{r.call}): "
                         f"expected a number, got {raw!r}"
                     )
-                reading[f"{var.name}@{label}"] = raw * r.scale + r.offset
+                name = f"{var.name}@{label}"
+                value = self._watch.value(raw, r.instrument, reading_name(name, r.args))
+                reading[name] = None if value is None else value * r.scale + r.offset
         return reading
 
     def _sample_point(self, ctx, index, attempt, targets, table="samples"):
@@ -598,40 +616,48 @@ class Efficiency(Measurement):
                 return None
             if k < timing.samples - 1:
                 ctx.sleep(max(0.0, first + (k + 1) * timing.interval_s - time.monotonic()))
-        means = {key: statistics.fmean(s[key] for s in samples) for key in samples[0]}
+        means = {key: mean([s[key] for s in samples]) for key in samples[0]}
         return means, skipped
 
     def _verify(self, ctx, index, k, targets, reading, skipped):
-        """Compare the verified parameters with their setpoint; ask / warn / stop if they differ."""
+        """Compare the verified parameters with their setpoint; ask / warn / stop if they differ, or
+        if the reading is in overload (it cannot be said that the instrument did what was asked).
+        """
         for var in self._spec.variables.values():
             v = var.verify
             if v is None or var.name in skipped:
                 continue
             set_value, read_value = targets[var.name], reading[f"{var.name}@{v.read}"]
-            error = abs(read_value - set_value)
-            if error <= v.tol_abs + v.tol_rel * abs(set_value):
+            error = None if read_value is None else abs(read_value - set_value)
+            if error is not None and error <= v.tol_abs + v.tol_rel * abs(set_value):
                 continue
             if self._accepted.get(var.name) == set_value:
                 skipped.add(var.name)  # already skipped for this setpoint: flag it, do not ask
                 continue
-            relative = error / abs(set_value) if set_value else None
-            how = f"{relative * 100:.1f}%" if relative is not None else f"{error:g} (set value 0)"
-            # the question is translated from these (the text above is for the log)
-            args = {
-                "variable": var.name, "reading": v.read, "read": f"{read_value:g}",
-                "set": f"{set_value:g}", "tol_abs": f"{v.tol_abs:g}",
-                "tol_rel": f"{v.tol_rel * 100:g}",
-            }
-            if relative is not None:
-                args["pct"] = f"{relative * 100:.1f}"
-                text_key = "run_q_verify_pct"
+            args = {"variable": var.name, "reading": v.read, "set": f"{set_value:g}"}
+            relative = None
+            # the question is translated from the key and the arguments (the text is for the log)
+            if error is None:
+                text_key = "run_q_verify_overload"
+                text = (
+                    f"'{var.name}' read by {v.read} is in overload: it cannot be compared with the "
+                    f"set value ({set_value:g})"
+                )
             else:
-                args["error"] = f"{error:g}"
-                text_key = "run_q_verify_zero"
-            text = (
-                f"'{var.name}' read by {v.read} ({read_value:g}) differs from the set value "
-                f"({set_value:g}) by {how}; allowed: {v.tol_abs:g} + {v.tol_rel * 100:g}%"
-            )
+                args.update(
+                    read=f"{read_value:g}", tol_abs=f"{v.tol_abs:g}", tol_rel=f"{v.tol_rel * 100:g}"
+                )
+                if set_value:
+                    relative = error / abs(set_value)
+                    how, text_key = f"{relative * 100:.1f}%", "run_q_verify_pct"
+                    args["pct"] = f"{relative * 100:.1f}"
+                else:
+                    how, text_key = f"{error:g} (set value 0)", "run_q_verify_zero"
+                    args["error"] = f"{error:g}"
+                text = (
+                    f"'{var.name}' read by {v.read} ({read_value:g}) differs from the set value "
+                    f"({set_value:g}) by {how}; allowed: {v.tol_abs:g} + {v.tol_rel * 100:g}%"
+                )
             data = {
                 "variable": var.name, "reading": v.read, "set_value": set_value,
                 "read_value": read_value, "error_abs": error, "error_rel": relative,

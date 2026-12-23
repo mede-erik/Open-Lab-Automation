@@ -271,6 +271,8 @@ class QuestionDialog(QDialog):
     @staticmethod
     def _details(kind: str, data: Dict[str, Any], t) -> str:
         if kind == QUESTION_VERIFY:
+            if data.get("read_value") is None:  # in overload: the question says all there is
+                return ""
             return t(
                 "run_q_verify_details",
                 variable=data.get("variable", "?"),

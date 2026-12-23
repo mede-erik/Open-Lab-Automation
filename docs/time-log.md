@@ -20,6 +20,10 @@ Each source ends after its `samples`, or when its next sample would fall after t
 source needs `samples`, otherwise the log would never end. If a reading fails the log **stops with an error** and what was recorded
 is kept.
 
+A reading in **overload** (the instrument answers `9.9E+37`: the input is beyond the range, or a thermocouple is open) is an empty
+cell and the log goes on: a warning names the instrument, the reading and the channel when the overload begins, another line says
+when it ends.
+
 ## The file
 
 ```json temperatures.tlg

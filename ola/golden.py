@@ -205,8 +205,9 @@ def check_rows(
     a table of many rows (ripple for each load current, efficiency for each input and output...).
     ``spec`` is ``{"match": [columns], "columns": {column: tolerance}}``: the rows are paired by
     the values of the ``match`` columns, and each of the ``columns`` gets a check over all the
-    pairs (its largest difference and where). The run must have at least ``min_overlap`` of the
-    golden rows, like a curve."""
+    pairs (its largest difference and where). A value that the golden sample has and the run has not
+    (a reading in overload) is out of tolerance: it is not skipped. The run must have at least
+    ``min_overlap`` of the golden rows, like a curve."""
     match = list(spec["match"])
     golden_rows = {}
     for row in golden.points:
@@ -235,9 +236,10 @@ def check_rows(
         worst: Optional[float] = None
         worst_key: Optional[tuple] = None
         margin: Optional[float] = None
-        compared = bad = 0
+        compared = bad = empty = 0
         for key, row, gold in pairs:
             got, want = row.get(column), gold.get(column)
+            empty += column in row and got is None and _number(want)
             if not (_number(got) and _number(want)):
                 continue
             compared += 1
@@ -248,15 +250,19 @@ def check_rows(
                 worst, worst_key = delta, key
             margin = room if margin is None else min(margin, room)
         name = f"{column} (rows)"
+        missing = f"{empty} row(s) of the run have no value" if empty else ""
         if not compared:
-            checks.append(Check(name, False, "no pair of rows has this column"))
+            why = missing or "no pair of rows has this column"
+            checks.append(Check(name, False, why))
             continue
         where = ", ".join(f"{c}={v:g}" if isinstance(v, float) else f"{c}={v}"
                           for c, v in zip(match, worst_key or ()))  # fmt: skip
         text = f"largest difference {worst:+.3g} at {where}"
         if bad:
             text += f"; {bad} of {compared} rows out of tolerance"
-        checks.append(Check(name, not bad, text, worst, None, margin))
+        if missing:
+            text += f"; {missing}"
+        checks.append(Check(name, not (bad or empty), text, worst, None, margin))
     return checks
 
 

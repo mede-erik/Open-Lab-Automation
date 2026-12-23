@@ -34,6 +34,7 @@ from typing import Any, List
 from ola.compat import CURRENT, POWER, handle_characteristics
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError
+from ola.overload import OverloadWatch, is_overload
 from ola.pulse_load import (
     REQUIRED_CALLS,
     check_params,
@@ -81,9 +82,15 @@ class PulseLoad(Measurement):
             return
         voltage = float(self.params.get("voltage_v") or 0.0)
         try:
-            voltage = max(voltage, float(self._load.call("read_voltage")))
+            answer = float(self._load.call("read_voltage"))
         except Exception:  # the load could not be read: only the entered voltage is known
-            pass
+            answer = 0.0
+        if is_overload(answer):
+            raise MeasurementError(
+                f"{self._load.name}: the voltage across the load is in overload (the instrument "
+                f"answered {answer:g}): the power of the pulse cannot be checked"
+            )
+        voltage = max(voltage, answer)
         if voltage <= 0:
             raise MeasurementError(
                 "the voltage across the load is not known: enter the working voltage, "
@@ -123,6 +130,7 @@ class PulseLoad(Measurement):
         can_read = supports is None or all(supports(call) for call in READINGS)
         if not can_read:
             ctx.log("the load cannot be read: the pulse runs without readings", "warning")
+        watch = OverloadWatch(ctx.log)  # a reading in overload is an empty value
         start = time.monotonic()
         while True:
             ctx.checkpoint()
@@ -130,11 +138,14 @@ class PulseLoad(Measurement):
             if duration is not None and elapsed >= duration:
                 break
             if can_read:
-                voltage = float(load.call("read_voltage"))
-                current = float(load.call("read_current"))
+                voltage, current = (
+                    watch.value(float(load.call(call)), load.name, name)
+                    for call, name in zip(READINGS, ("voltage", "current"))
+                )
+                known = voltage is not None and current is not None
                 ctx.emit_point(
                     {"t_s": elapsed, "voltage_v": voltage, "current_a": current,
-                     "power_w": voltage * current}
+                     "power_w": voltage * current if known else None}
                 )  # fmt: skip
             ctx.progress(min(elapsed, duration) if duration else elapsed, duration, "pulse running")
             ctx.sleep(interval if duration is None else min(interval, max(duration - elapsed, 0.0)))

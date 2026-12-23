@@ -110,6 +110,7 @@
   "run_q_outputs_on_end": "Queste uscite sono già accese e verranno spente alla fine della misura: {names}. Continuare, o fermarsi per cambiare il file?",
   "run_q_verify_pct": "'{variable}' letto da {reading} ({read}) differisce dal valore impostato ({set}) del {pct} %; ammesso: {tol_abs} + {tol_rel} %",
   "run_q_verify_zero": "'{variable}' letto da {reading} ({read}) differisce dal valore impostato (0) di {error}; ammesso: {tol_abs} + {tol_rel} %",
+  "run_q_verify_overload": "'{variable}' letto da {reading} è fuori portata (overload): non si può confrontare con il valore impostato ({set})",
   "run_q_bode_nosw": "Collega il generatore all'ingresso del circuito e al canale {input} dell'oscilloscopio, e l'uscita del circuito al canale {output}. ATTENZIONE: questo generatore non ha un comando per accendere e spegnere l'uscita, quindi è acceso appena si imposta l'ampiezza ({amp} Vpp) e resta acceso alla fine: spegnilo a mano. Continuare, o interrompere (non si imposta nulla).",
   "run_q_bode_setup": "Collega il generatore all'ingresso del circuito e al canale {input} dell'oscilloscopio, e l'uscita del circuito al canale {output}. Il generatore è acceso dalla misura ({amp} Vpp) e spento alla fine. Poi continua.",
   "run_q_reg_setup": "Collega l'alimentatore all'ingresso del convertitore, il voltmetro (o il canale del datalogger) alla sua uscita. L'alimentatore è acceso dalla misura e spento alla fine. Poi continua.",

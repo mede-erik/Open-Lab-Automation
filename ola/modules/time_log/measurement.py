@@ -61,6 +61,7 @@ from typing import Any, Dict, List, Optional
 
 from ola.datalogger_setup import DataloggerSetupError, datalogger_calls, scan_order
 from ola.measurement import Measurement, MeasurementContext, MeasurementError
+from ola.overload import OverloadWatch, reading_name
 
 RESERVED_NAMES = ("points", "t_s")  # "points" is the main table of the results, "t_s" the time
 
@@ -225,6 +226,7 @@ class TimeLog(Measurement):
                     group["scan"] = {
                         "setup": datalogger_calls(order),
                         "names": [c["name"] for c in order],
+                        "numbers": [c.get("channel_id", "?") for c in order],
                         "attenuation": [float(c.get("attenuation") or 1.0) for c in order],
                     }
                 else:
@@ -315,8 +317,9 @@ class TimeLog(Measurement):
         )
 
     @staticmethod
-    def _scan(group: Dict[str, Any]) -> Dict[str, Any]:
-        """One scan of the datalogger: its values go to the channels in channel-number order."""
+    def _scan(group: Dict[str, Any], watch: OverloadWatch) -> Dict[str, Any]:
+        """One scan of the datalogger: its values go to the channels in channel-number order (a
+        channel in overload has no value)."""
         readings = group["scan_handle"].call("read_scan")
         names = group["scan"]["names"]
         if not isinstance(readings, (list, tuple)) or len(readings) < len(names):
@@ -325,12 +328,16 @@ class TimeLog(Measurement):
                 f"source {group['table']!r}: the datalogger gave {got} readings for "
                 f"{len(names)} channels"
             )
-        # the value at the input of a divider or a shunt is divided by its attenuation, as the
-        # remote control tab does
-        return {
-            name: value / att if att != 1.0 and isinstance(value, (int, float)) else value
-            for name, value, att in zip(names, readings, group["scan"]["attenuation"])
-        }
+        row: Dict[str, Any] = {}
+        for name, number, answer, att in zip(
+            names, group["scan"]["numbers"], readings, group["scan"]["attenuation"]
+        ):
+            value = watch.value(answer, group["instrument"], f"{name} (channel {number})")
+            # the value at the input of a divider or a shunt is divided by its attenuation, as the
+            # remote control tab does
+            scaled = att != 1.0 and isinstance(value, (int, float))
+            row[name] = value / att if scaled else value
+        return row
 
     def run(self, ctx: MeasurementContext) -> None:
         """Take each source's samples at its own interval until every source is finished."""
@@ -338,6 +345,7 @@ class TimeLog(Measurement):
         states = [{"group": g, "k": 0, "n": 0} for g in self._groups]
         total = self._total(duration)
         done = 0
+        watch = OverloadWatch(ctx.log)
         t0 = time.monotonic()
         while True:
             ctx.checkpoint()
@@ -353,11 +361,14 @@ class TimeLog(Measurement):
             values = {}
             t_sample = time.monotonic() - t0  # when the acquisition of this sample starts
             if group["scan"] is not None:
-                values.update(self._scan(group))
+                values.update(self._scan(group, watch))
             for name, handle, call, args, select in group["handles"]:
                 if select is not None:  # a multichannel load: the channel is selected first
                     handle.call("select_channel", channel_number=select)
-                values[name] = handle.call(call, **args)
+                channel = {"channel": select} if select is not None else args
+                values[name] = watch.value(
+                    handle.call(call, **args), handle.name, reading_name(name, channel)
+                )
             values["t_s"] = t_sample
             ctx.emit_point(values, table=group["table"])
             state["n"] += 1

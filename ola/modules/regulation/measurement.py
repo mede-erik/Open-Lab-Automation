@@ -50,13 +50,13 @@ readings), the table ``summary`` (a row per test with the regulation figures and
 the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, not an error.
 """
 
-import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from ola.channel_call import call_on_channel
 from ola.golden import check_golden_param, finish, recording
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
+from ola.overload import OverloadWatch, mean, reading_name
 from ola.run_view import format_si
 from ola.sweep import SweepError, axis_values
 from ola.vna_common import check_asset, is_number
@@ -334,6 +334,7 @@ class Regulation(Measurement):
         """Nothing is switched on before the question."""
         self._supply_on = False
         self._load_on = False
+        self._watch = OverloadWatch(ctx.log)  # a reading in overload is an empty value
 
     # ----- running ------------------------------------------------------------------------
     def run(self, ctx: MeasurementContext) -> None:
@@ -415,44 +416,49 @@ class Regulation(Measurement):
                    data={"text_key": key}) == "abort":
             raise Stopped()
 
-    def _reading(self, ctx, spec, supply, meter) -> float:
+    def _reading(self, name, spec, supply, meter) -> Optional[float]:
+        """One reading, or ``None`` if the instrument is in overload (``name`` is for the log)."""
         role = spec.get("role", "meter")
         handle = supply if role == "supply" else meter
         call = spec.get("call", "read_voltage" if role == "supply" else DEFAULT_CALL)
         value = handle.call(call, **(spec.get("args") or {}))
         if not is_number(value):
             raise MeasurementError(f"{call} did not return a number: {value!r}")
+        value = self._watch.value(value, handle.name, reading_name(name, spec.get("args")))
+        if value is None:
+            return None
         return float(value) * float(spec.get("scale", 1.0)) + float(spec.get("offset", 0.0))
 
     def _read_point(self, ctx, supply, meter, point, timing) -> Dict[str, Any]:
         p = self.params
         n = int(timing.get("samples", 3))
-        outs: List[float] = []
-        ins: List[float] = []
+        outs: List[Optional[float]] = []
+        ins: List[Optional[float]] = []
         for k in range(n):
             ctx.checkpoint()
-            outs.append(self._reading(ctx, p["output_reading"], supply, meter))
+            outs.append(self._reading("output voltage", p["output_reading"], supply, meter))
             if p.get("input_reading"):
-                ins.append(self._reading(ctx, p["input_reading"], supply, meter))
+                ins.append(self._reading("input voltage", p["input_reading"], supply, meter))
             if k + 1 < n:
                 ctx.sleep(float(timing.get("interval_s", 0.1)))
-        vout = sum(outs) / n
+        vout, vin = mean(outs), mean(ins) if ins else point["vin"]
         row: Dict[str, Any] = {
             "test": point["test"],
             "vin_set_v": point["vin"],
-            "vin_v": sum(ins) / n if ins else point["vin"],
+            "vin_v": vin,
             "load_a": point["i"],
             "vout_v": vout,
-            "vout_spread_mv": (max(outs) - min(outs)) * 1000,
+            "vout_spread_mv": None if vout is None else (max(outs) - min(outs)) * 1000,
             "samples": n,
         }
         if ins:
-            row["vin_drop_v"] = point["vin"] - row["vin_v"]
+            row["vin_drop_v"] = None if vin is None else point["vin"] - vin
         return row
 
     def _draw(self, ctx: MeasurementContext, rows: List[Dict[str, Any]]) -> None:
-        line = [r for r in rows if r["test"] == "line"]
-        load = [r for r in rows if r["test"] == "load"]
+        known = [r for r in rows if r["vout_v"] is not None]
+        line = [r for r in known if r["test"] == "line" and r["vin_v"] is not None]
+        load = [r for r in known if r["test"] == "load"]
         if line:
             ctx.emit_trace(
                 "vout_vs_vin", [r["vin_v"] for r in line], [r["vout_v"] for r in line],
@@ -474,6 +480,17 @@ class Regulation(Measurement):
         for test in ("line", "load"):
             part = [r for r in rows if r["test"] == test]
             if not part:
+                continue
+            # the figures are the extremes over the whole range: without a point (perhaps the
+            # worst one) they would be those of another test
+            used = ("vin_v", "vout_v") if test == "line" else ("vout_v",)
+            empty = sum(any(r[key] is None for key in used) for r in part)
+            if empty:
+                ctx.log(
+                    f"{test} regulation{named} not computed: {empty} of {len(part)} points have no "
+                    "voltage (overload of the meter: is its range too low?)",
+                    "warning",
+                )
                 continue
             if test == "line":
                 figures = line_figures(
@@ -501,11 +518,8 @@ class Regulation(Measurement):
                 summary["verdict"], reasons = verdict(figures, limits, test)
                 for why in reasons:
                     ctx.log(f"limit exceeded ({test} test): {why}", "warning")
-            if any("vin_drop_v" in r for r in part):
-                summary["max_vin_drop_v"] = max(
-                    abs(r["vin_drop_v"]) for r in part if "vin_drop_v" in r
-                )
+            drops = [abs(r["vin_drop_v"]) for r in part if r.get("vin_drop_v") is not None]
+            if drops:
+                summary["max_vin_drop_v"] = max(drops)
             ctx.log(text)
             ctx.emit_point(summary, table="summary")
-        if not math.isfinite(sum(r["vout_v"] for r in rows)):
-            ctx.log("a reading is not a finite number", "warning")

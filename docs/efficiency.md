@@ -215,6 +215,11 @@ The point is the **average of each reading**; the formulas are computed on the a
 every 10 s" is `samples: 5, interval_s: 10`; "one reading after 8 s" is `settle_s: 8, samples: 1`. Every
 single reading is also stored, so you can see the converter warming up.
 
+A meter whose input is **beyond its range** (or a thermocouple that is open) answers `9.9E+37`: it is an
+**overload**, not a value. The reading is left empty, the average of a point with a sample in overload is empty
+too, and so is every formula that uses it; the log names the instrument, the reading and the channel, once
+when the overload begins and once when it ends. The sweep goes on.
+
 ## Checking that the instrument did what was asked
 
 With `verify` the program compares the setpoint (`vin`) with the reading you name (`vin@daq`) on every
@@ -225,6 +230,8 @@ sample. The tolerance is `tol_abs + tol_rel * |setpoint|`. If the reading is off
 | `ask` (default) | the measurement **stops and asks**: *"vin read by daq (10.8) differs from the set value (9) by 20.0%"* with the buttons **Retry**, **Abort**, **Skip** |
 | `warn` | a warning in the log, the measurement goes on |
 | `stop` | the measurement fails without asking |
+
+A reading in overload cannot be compared, so it is treated like one that is off (it asks, warns or stops).
 
 * **Retry** sets every parameter again, waits, and measures the point again.
 * **Abort** ends the measurement (state *stopped*); the shutdown calls are made.

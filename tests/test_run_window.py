@@ -700,3 +700,24 @@ def test_a_run_that_failed_and_was_not_kept_has_nothing_to_export(app, windows, 
     assert w.file_kept()
     w._refresh()
     assert w.export_btn.isEnabled()
+
+
+def test_the_question_of_a_reading_in_overload_has_no_difference_to_show(app):
+    from PyQt6.QtWidgets import QLabel
+
+    from frontend.ui.module_translator import CatalogTranslator
+
+    question = {
+        "id": 1, "text": "english", "choices": ["retry", "abort", "skip"], "default": "abort",
+        "data": {"variable": "vin", "reading": "daq", "set_value": 9.0, "read_value": None,
+                 "error_abs": None, "error_rel": None, "tol_abs": 0.1, "tol_rel": 0.0,
+                 "text_key": "run_q_verify_overload",
+                 "text_args": {"variable": "vin", "reading": "daq", "set": "9"}},
+    }  # fmt: skip
+    d = QuestionDialog(question, CatalogTranslator("run", lang="en"))
+    assert d.windowTitle() == "The reading does not match" and set(d.buttons) == {
+        "retry", "abort", "skip"
+    }
+    assert [x.text() for x in d.findChildren(QLabel)] == [
+        "'vin' read by daq is in overload: it cannot be compared with the set value (9)"
+    ]

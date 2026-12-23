@@ -90,6 +90,10 @@ connections: [`wiring.md`](wiring.md)).
   input reading.
 * **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in.
 
+If the meter is in **overload** (it answers `9.9E+37`: the voltage is beyond its range) the voltage of that point is empty
+and the log says which instrument and channel. The figures and the verdict of a test with an empty point are **not
+computed**, and the log says so: the point that is missing could be the worst one.
+
 ## What the instruments must provide
 
 The logical calls `set_voltage` and `output_on` / `output_off` of the supply, `set_mode`, `set_current_level` and

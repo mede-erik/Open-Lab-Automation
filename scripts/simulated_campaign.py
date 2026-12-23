@@ -420,9 +420,11 @@ def efficiency_overload(lab):
     params["variables"][3]["reads"]["daq"] = daq(103, range_=1)  # 5 V on the 1 V range
     result = lab.run("efficiency", params, INSTRUMENTS)
     row = result.summary
-    lab.expect(result.state == "failed" or result.logged("overload"),
+    empty = row.get("vout@daq") is None and row.get("efficiency") is None
+    lab.expect(empty and result.logged("DAQ1, vout@daq (channel 103): overload"),
                f"an overload is taken as a value: vout = {row.get('vout@daq')}, "
                f"efficiency = {row.get('efficiency')}")  # fmt: skip
+    lab.all_off()
 
 
 @scenario("efficiency", "the supply is in current limit")
@@ -729,8 +731,10 @@ def regulation_overload(lab):
     params["output_reading"]["args"]["range"] = 1
     result = lab.run("regulation", params, ROLES)
     rows = [r.get("vout_v") for r in result.points if "vout_v" in r]
-    lab.expect(result.state == "failed" or result.logged("overload"),
+    empty = set(rows) == {None} and not result.tables.get("summary")
+    lab.expect(empty and result.logged("DAQ1, output voltage (channel 103): overload"),
                f"an overload is taken as a voltage: {rows[:1]}")  # fmt: skip
+    lab.all_off()
 
 
 @scenario("regulation", "Stop in the middle")
@@ -914,9 +918,11 @@ def log_overload(lab):
     params = {"sources": [{"name": "daq", "instrument": "DAQ1", "interval_s": 0.05, "samples": 2,
                            "scan": True, "channels": scan_channels()}]}  # fmt: skip
     result = lab.run("time_log", params, {"instruments": ["DAQ1"]})
-    value = (result.tables.get("daq") or [{}])[-1].get("temp")
-    lab.expect(value is None or value < 1e30 or result.logged("overload"),
-               f"an open thermocouple is logged as {value} degrees")  # fmt: skip
+    if lab.finished(result):
+        row = (result.tables.get("daq") or [{}])[-1]
+        lab.expect(row.get("temp") is None and result.logged("DAQ1, temp (channel 105): overload"),
+                   f"an open thermocouple is logged as {row.get('temp')} degrees")  # fmt: skip
+        lab.expect(row.get("vout") is not None, "the other channels have no value either")
 
 
 # ----- ripple -----------------------------------------------------------------------------------
@@ -1444,8 +1450,6 @@ def sparameters_abort(lab):
 # the change that solves it.
 NOT_NAMED = ("#194", "nobody says which instrument it was: StepFailedError")
 KNOWN = {
-    "efficiency: the datalogger is overloaded (9.9E37)":
-        ("#183", "an overload is taken as a value"),
     "efficiency: PSU1 stops answering": NOT_NAMED,
     "efficiency: LOAD1 stops answering": NOT_NAMED,
     "efficiency: DAQ1 stops answering": NOT_NAMED,
@@ -1461,15 +1465,12 @@ KNOWN = {
     "regulation: the starting parameters of the editor with Agilent_34970A":
         ("#186", "call 'measure_dc_voltage' needs argument 'channels'"),
     "regulation: the converter gives no output": ("#185", "ZeroDivisionError"),
-    "regulation: the datalogger is overloaded (9.9E37)":
-        ("#183", "an overload is taken as a voltage"),
     "pulse_load: the optional edges left out": ("#192", "rise_time_us: must be a number"),
     "pulse_load: the load stays at its old static level while it is switched off":
         ("#193", "the load drew 10 A"),
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
     "time_log: an instrument stops answering in the middle": NOT_NAMED,
-    "time_log: an open thermocouple (9.9E37)": ("#183", "an open thermocouple is logged"),
     "ripple: the signal goes off the screen, volts_per_div only on the scope":
         ("#191", "nothing says that the signal is cut"),
     "ripple: an oscilloscope with no read_waveform (Rigol DHO804)":
@@ -1498,6 +1499,9 @@ SOLVED = {
     "efficiency: cooldown of one of the two outputs of a supply": "#182",
     "regulation: only the output of the converter is switched, on the E36312A": "#182",
     "amplifier: compression with no power in the sweep": "#187",
+    "efficiency: the datalogger is overloaded (9.9E37)": "#183",
+    "regulation: the datalogger is overloaded (9.9E37)": "#183",
+    "time_log: an open thermocouple (9.9E37)": "#183",
 }
 
 

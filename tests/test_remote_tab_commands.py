@@ -337,6 +337,19 @@ def test_the_refresh_formats_each_value_and_applies_the_attenuation(tab):
 
 
 @needs_library
+def test_an_overload_is_not_shown_as_a_voltage(tab):
+    tab.get_visa_instrument = lambda inst: object()
+    log = {"instrument_type": "datalogger", "instance_name": "LOG", "visa_address": "x"}
+    chans = [{"name": f"c{n}", "channel_id": str(100 + n), "unit": "V", "attenuation": 100.0}
+             for n in (1, 2)]  # fmt: skip
+    labels = meas_tab(tab, [(log, c) for c in chans] + [(DMM, {"name": "m", "unit": "V"})])
+    tab.run_call.answers.update(read_scan=[9.9e37, 250.0], read_measurement=-9.9e37)
+    tab.refresh_measurements_auto()
+    assert [lab.text() for lab in labels] == ["c1 = OL V", "c2 = 2.500 V", "m = OL V"]
+    assert labels[0].property("state") == "error" and labels[1].property("state") == "normal"
+
+
+@needs_library
 def test_the_refresh_marks_what_cannot_be_read(tab, popups):
     tab.get_visa_instrument = lambda inst: None if inst["instance_name"] == "OFF" else object()
     off = {**DMM, "instance_name": "OFF"}

@@ -27,6 +27,7 @@ from ola.manual_instrument import manual_handle_from_inst
 from ola.datalogger_setup import signature as datalogger_signature
 from ola.multimeter_setup import accepts_from, measured_channel, multimeter_calls
 from ola.multimeter_setup import signature as multimeter_signature
+from ola.overload import is_overload
 from frontend.ui.theme_utils import set_class
 from frontend.core.errorhandler import show_problem, with_code
 
@@ -2194,6 +2195,11 @@ class RemoteControlTab(QWidget):
                 else:
                     self._configure_multimeter(inst, ch)
                     numeric_val = float(self.run_call(inst, None, 'read_measurement'))
+
+                if is_overload(numeric_val):  # as a meter shows it: beyond the range, or open
+                    label.setText(f"{var_name} = OL {unit}")
+                    label.setProperty("state", "error")
+                    continue
 
                 final_val = numeric_val / attenuation if attenuation != 0 else numeric_val
 

@@ -110,6 +110,7 @@
   "run_q_outputs_on_end": "Estas salidas ya están encendidas y se apagarán al terminar la medida: {names}. ¿Continuar, o parar para cambiar el archivo?",
   "run_q_verify_pct": "'{variable}' leído por {reading} ({read}) difiere del valor ajustado ({set}) en {pct} %; admitido: {tol_abs} + {tol_rel} %",
   "run_q_verify_zero": "'{variable}' leído por {reading} ({read}) difiere del valor ajustado (0) en {error}; admitido: {tol_abs} + {tol_rel} %",
+  "run_q_verify_overload": "'{variable}' leído por {reading} está en sobrecarga: no se puede comparar con el valor ajustado ({set})",
   "run_q_bode_nosw": "Conecte el generador a la entrada del circuito y al canal {input} del osciloscopio, y la salida del circuito al canal {output}. ATENCIÓN: este generador no tiene un comando para encender y apagar su salida: está activo en cuanto se ajusta la amplitud ({amp} Vpp) y sigue activo al final: apáguelo a mano. Continuar, o cancelar (no se ajusta nada).",
   "run_q_bode_setup": "Conecte el generador a la entrada del circuito y al canal {input} del osciloscopio, y la salida del circuito al canal {output}. El generador lo enciende la medida ({amp} Vpp) y lo apaga al final. Después continúe.",
   "run_q_reg_setup": "Conecte la fuente a la entrada del convertidor, el voltímetro (o el canal del registrador) a su salida. La fuente la enciende la medida y la apaga al final. Después continúe.",

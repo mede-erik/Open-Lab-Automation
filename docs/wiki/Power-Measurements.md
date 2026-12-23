@@ -231,6 +231,11 @@ The point is the **average of each reading**; the formulas are computed on the a
 every 10 s" is `samples: 5, interval_s: 10`; "one reading after 8 s" is `settle_s: 8, samples: 1`. Every
 single reading is also stored, so you can see the converter warming up.
 
+A meter whose input is **beyond its range** (or a thermocouple that is open) answers `9.9E+37`: it is an
+**overload**, not a value. The reading is left empty, the average of a point with a sample in overload is empty
+too, and so is every formula that uses it; the log names the instrument, the reading and the channel, once
+when the overload begins and once when it ends. The sweep goes on.
+
 ### Checking that the instrument did what was asked
 
 With `verify` the program compares the setpoint (`vin`) with the reading you name (`vin@daq`) on every
@@ -241,6 +246,8 @@ sample. The tolerance is `tol_abs + tol_rel * |setpoint|`. If the reading is off
 | `ask` (default) | the measurement **stops and asks**: *"vin read by daq (10.8) differs from the set value (9) by 20.0%"* with the buttons **Retry**, **Abort**, **Skip** |
 | `warn` | a warning in the log, the measurement goes on |
 | `stop` | the measurement fails without asking |
+
+A reading in overload cannot be compared, so it is treated like one that is off (it asks, warns or stops).
 
 * **Retry** sets every parameter again, waits, and measures the point again.
 * **Abort** ends the measurement (state *stopped*); the shutdown calls are made.
@@ -684,6 +691,10 @@ connections: [Connection diagrams (wiring.json)](Wiring-Diagrams#connection-diag
   input reading.
 * **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in.
 
+If the meter is in **overload** (it answers `9.9E+37`: the voltage is beyond its range) the voltage of that point is empty
+and the log says which instrument and channel. The figures and the verdict of a test with an empty point are **not
+computed**, and the log says so: the point that is missing could be the worst one.
+
 ### What the instruments must provide
 
 The logical calls `set_voltage` and `output_on` / `output_off` of the supply, `set_mode`, `set_current_level` and
@@ -807,8 +818,8 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 1. **Checks before anything is switched on.** The parameters must be valid (the width must fit in the period). The peak
    and the average power of the pulse (power = current × voltage) are compared with the maximum power the library gives
    for the load. The voltage is the larger of the *working voltage* of the file and the voltage the load reads at that
-   moment. A pulse above the limit, a current above the maximum of the load, or a power limit with no known voltage is
-   **refused**, with the powers and the limit in the message, and nothing is switched on.
+   moment. A pulse above the limit, a current above the maximum of the load, a power limit with no known voltage, or a
+   voltage in overload (the load answers `9.9E+37`) is **refused**, with the powers and the limit in the message, and nothing is switched on.
 2. **Starts the pulse** with logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`,
    `set_dynamic_timing` (frequency and duty cycle), `enable_dynamic_mode`, `load_on`. A load model that lacks one of
    them (or `disable_dynamic_mode`, `load_off`) is refused, naming the calls.
@@ -893,6 +904,10 @@ samples that fell due in the meantime are **skipped** and a warning is written t
 Each source ends after its `samples`, or when its next sample would fall after the common `duration_s`. Without `duration_s` every
 source needs `samples`, otherwise the log would never end. If a reading fails the log **stops with an error** and what was recorded
 is kept.
+
+A reading in **overload** (the instrument answers `9.9E+37`: the input is beyond the range, or a thermocouple is open) is an empty
+cell and the log goes on: a warning names the instrument, the reading and the channel when the overload begins, another line says
+when it ends.
 
 ### The file
 

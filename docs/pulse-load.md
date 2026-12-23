@@ -10,8 +10,8 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 1. **Checks before anything is switched on.** The parameters must be valid (the width must fit in the period). The peak
    and the average power of the pulse (power = current × voltage) are compared with the maximum power the library gives
    for the load. The voltage is the larger of the *working voltage* of the file and the voltage the load reads at that
-   moment. A pulse above the limit, a current above the maximum of the load, or a power limit with no known voltage is
-   **refused**, with the powers and the limit in the message, and nothing is switched on.
+   moment. A pulse above the limit, a current above the maximum of the load, a power limit with no known voltage, or a
+   voltage in overload (the load answers `9.9E+37`) is **refused**, with the powers and the limit in the message, and nothing is switched on.
 2. **Starts the pulse** with logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`,
    `set_dynamic_timing` (frequency and duty cycle), `enable_dynamic_mode`, `load_on`. A load model that lacks one of
    them (or `disable_dynamic_mode`, `load_off`) is refused, naming the calls.
