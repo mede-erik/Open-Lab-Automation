@@ -8,6 +8,7 @@ to Python through PyO3. It replaced the former C backend (removed in November 20
 * IEEE 488.2 definite-length blocks (waveforms), `read_exact`, `read_until`, custom terminators.
 * The GIL is released during every blocking call.
 * Errors carry `[TRN-xxx]` codes (see `ERROR_CODES.md`).
+* The capture core of the **WeAct Logic Analyzer V2** (`WeactDevice`, `WeactEngine`): the USB stream of up to 400 MB/s is read here (pure Rust `nusb` crate, no libusb to install; feature `usb`, on with `python`), with the software trigger and the pre-trigger samples. About 4-7 GB/s on the engine alone (`cargo test --release -- --ignored --nocapture throughput`).
 
 The Python entry point is `ola.transport`; it falls back to a pure-Python implementation
 with identical behaviour if this module is not installed (`OLA_TRANSPORT=python` forces it).
@@ -17,6 +18,7 @@ with identical behaviour if this module is not installed (`OLA_TRANSPORT=python`
 | File | Content |
 |---|---|
 | `src/conn.rs` | `Connection`: TCP / serial link, buffered deadline-bounded reads, blocks, terminators |
+| `src/weact/` | WeAct logic analyzer: `protocol.rs` (framing, rate tables, threshold), `engine.rs` (byte stream to 16-bit words, trigger, pre-trigger; no USB, fully tested), `usb.rs` (device, 32 transfers of 256 kB in flight, reader thread, the old samples the device still holds are read and dropped before START; feature `usb`) |
 | `src/error.rs` | `Error` with the stable `TRN-001`..`TRN-006` codes |
 | `src/python.rs` | PyO3 bindings (feature `python`); a `Mutex` serialises use of one connection from several threads |
 | `tests/tcp.rs` | integration tests against a fake instrument on a real socket, including the 44 ms latency regression |

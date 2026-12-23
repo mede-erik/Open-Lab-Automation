@@ -74,6 +74,9 @@ class AddressEditorDialog(QDialog):
                     elif conn_name == 'WAVEFORMS':
                         # Digilent device through the WaveForms runtime, not VISA
                         templates['WAVEFORMS'] = 'DWF::{serial}'
+                    elif conn_name == 'USB':
+                        # USB logic analyzer read by the native module, not VISA (WeAct)
+                        templates['USB'] = 'USB::1A86::5537::{serial}'
                     elif template:
                         # Usa il template personalizzato se disponibile
                         templates[conn_name] = template
@@ -212,6 +215,9 @@ class AddressEditorDialog(QDialog):
                     edit.setCompleter(QCompleter(serials, edit))
                 except Exception:
                     pass  # the WaveForms runtime is not installed or sees nothing
+            elif param == 'serial' and conn_type == 'USB':
+                edit.setPlaceholderText(t("addr_dwf_placeholder"))
+                edit.setToolTip(t("addr_usb_tip"))
             elif param == 'serial':
                 edit.setPlaceholderText(t("addr_example").format(example="MY12345678"))
                 edit.setToolTip(t("addr_serial_tip"))
@@ -399,6 +405,9 @@ class AddressEditorDialog(QDialog):
                 serial = vals.get('serial', '').strip()
                 serial = serial[3:] if serial.upper().startswith('SN:') else serial
                 addr = f'DWF::{serial}' if serial else 'DWF'  # empty: the first device found
+            elif self.conn_type == 'USB':
+                serial = vals.get('serial', '').strip()
+                addr = f'USB::1A86::5537::{serial}' if serial else 'USB'  # empty: the first one
             else:
                 addr = template.format(**vals)
             logger.debug(f"Generated address: {addr}")
