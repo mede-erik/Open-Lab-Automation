@@ -540,7 +540,8 @@ def test_kofen_long_command_is_split_below_127_characters():
         conn = ga.open_device(cfg, 3, 1000)
         conn.send("LIST:DATA " + "1," * 150)
         deadline = time.monotonic() + 2
-        while fake.eoi != 1 or len(fake.lines) < 3:
+        # the last chunk arrives after "++eoi 1": wait for the terminator itself
+        while not (fake.lines and fake.lines[-1][1].endswith(b"\n")):
             assert time.monotonic() < deadline
             time.sleep(0.01)
         conn.close()
