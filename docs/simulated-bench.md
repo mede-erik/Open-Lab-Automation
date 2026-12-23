@@ -6,6 +6,17 @@ the parsers, the runner and the run file. Only the link to the instrument is rep
 
 A simulated run is **not** a hardware test: it does not tick a box of the test status in the [README](../README.md).
 
+## Which simulator for what
+
+| Simulator | It answers | Use it for |
+|---|---|---|
+| `ola/sim_scpi.py`, `ola/sim_rack.py` (this page) | the **commands** of the real models, behind the addresses of an instrument file | a whole run, as on the bench: library, call planner, parsers. The campaign and the pictures use it |
+| `ola/demo_lab.py` (`DemoLab`) | the **logical calls** (`set_voltage`, `read_ch`...) of an ideal converter, without library and files | the run window alone: `python -m frontend.ui.RunWindow`, and its tests |
+| `ola/sim_bench.py`, `ola/sim_scope.py`, `ola/sim_bode.py`, `ola/sim_vna.py` | the **logical calls** of the instruments of one measurement, around a circuit whose figures are known | the tests of the figures a measurement module works out |
+
+The last two are quick and do not depend on the library, but they do not see a wrong command. A new measurement gets the
+tests of its figures on a simulator of the logical calls, and at least a scenario of the campaign.
+
 ## The campaign
 
 ```bash

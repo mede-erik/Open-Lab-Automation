@@ -18,7 +18,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import QWidget
 
-from frontend.ui.plot_widget import LINE_COLORS, draw_empty_chart
+from frontend.ui.plot_widget import LINE_COLORS, Cross, CrossLayer, draw_empty_chart
 from ola import rf
 from ola.run_view import format_si, log_ticks, nice_ticks
 
@@ -48,6 +48,7 @@ class TracePlot(QWidget):
         self.x_unit = ""  # unit of x for the tick labels ("Hz": 1 MHz, 2 GHz...)
         self.log_x = False
         self.empty_text = ""  # shown while there is no data (the panel gives it, translated)
+        self.crosses = CrossLayer()  # points in error, apart from the curves (first y axis)
         self._hover: Optional[float] = None
         self._plot = QRectF()
         self.setMouseTracking(True)
@@ -64,12 +65,15 @@ class TracePlot(QWidget):
         curve_axes: Sequence[str] = (),
         limit_axes: Sequence[str] = (),
         axis_labels=None,
+        crosses: Sequence[Cross] = (),
     ) -> None:
         """Replace what is drawn. ``log_x`` is ignored if x has values that are not positive.
 
         ``curve_axes`` (one key per curve) and ``limit_axes`` put curves of different kinds on
         their own y scales (the first on the left, the others on the right); ``axis_labels`` maps
-        a key to the title of its axis. Without them every curve shares one axis."""
+        a key to the title of its axis. Without them every curve shares one axis. ``crosses`` are
+        points in error, drawn as red crosses (see ``plot_widget.CrossLayer``)."""
+        self.crosses.set(crosses)
         self.curves, self.limits = list(curves), list(limits)
         self.curve_axes = list(curve_axes)
         self.limit_axes = list(limit_axes)
@@ -83,9 +87,10 @@ class TracePlot(QWidget):
         """``(xmin, xmax, ymin, ymax)`` over curves and limits, or None if there is nothing."""
         xs = [x for c in self.curves + self.limits for x in c[1]]
         ys = [y for c in self.curves + self.limits for y in c[2] if math.isfinite(y)]
-        if not xs or not ys:
+        xs += [c[0] for c in self.crosses.items]
+        if not xs or not (ys or self.crosses.items):
             return None
-        return min(xs), max(xs), min(ys), max(ys)
+        return min(xs), max(xs), *self.crosses.y_range(ys)
 
     def y_axes(self) -> List[Tuple[str, str, List[int], float, float]]:
         """The y scales: ``(key, title, indexes of its curves, ymin, ymax)``, first the left one.
@@ -107,7 +112,10 @@ class TracePlot(QWidget):
                     values += [y for y in limit[2] if math.isfinite(y)]
             if values:
                 title = self.axis_labels.get(key, self.ylabel if len(order) == 1 else key)
-                axes.append((key, title, members, min(values), max(values)))
+                low, high = self.crosses.y_range(values) if not axes else (min(values), max(values))
+                axes.append((key, title, members, low, high))
+        if not axes and self.crosses.items:  # every point is in error: no curve, only crosses
+            axes.append(("", self.ylabel, [], *self.crosses.y_range([])))
         return axes
 
     def readout(self, x: float) -> List[str]:
@@ -124,10 +132,15 @@ class TracePlot(QWidget):
     def mouseMoveEvent(self, event) -> None:  # noqa: N802 (Qt name)
         pos = event.position()
         self._hover = self._x_at(pos.x()) if self._plot.contains(pos) else None
+        self.crosses.hover = self.crosses.find(pos)
+        self.update()
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        self.crosses.click(event.position())
         self.update()
 
     def leaveEvent(self, _event) -> None:  # noqa: N802 (Qt name)
-        self._hover = None
+        self._hover = self.crosses.hover = None
         self.update()
 
     def _x_at(self, px: float) -> Optional[float]:
@@ -265,8 +278,10 @@ class TracePlot(QWidget):
                     painter.drawEllipse(p, 3, 3)
         painter.setClipping(False)
         self._legend(painter, plot, metrics, palette)
-        if self._hover is not None:
+        self.crosses.draw(painter, plot, px, pys[0])
+        if self._hover is not None and self.crosses.hover is None:  # one box at a time
             self._draw_hover(painter, plot, metrics, palette, px)
+        self.crosses.draw_text(painter, plot, metrics, palette)
 
     def _legend(self, painter, plot: QRectF, metrics, palette) -> None:
         entries = [(c[0], LINE_COLORS[n % len(LINE_COLORS)]) for n, c in enumerate(self.curves)]

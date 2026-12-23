@@ -427,19 +427,38 @@ def efficiency_overload(lab):
     lab.all_off()
 
 
-@scenario("efficiency", "the input ammeter has an offset (efficiency above 100 %)")
+@scenario("efficiency", "the input ammeter has an offset: the points of 100 % or more are skipped")
 def efficiency_impossible(lab):
     converter_lab(lab)
     params = efficiency_params(vins=[12])
     params["variables"][2]["reads"]["daq"]["offset"] = -0.06  # it matters at the light loads only
-    result = lab.run("efficiency", params, INSTRUMENTS)
+    result = lab.run("efficiency", params, INSTRUMENTS, answer="skip_point")
     if lab.finished(result):
         found = [(r["iout"], r.get("efficiency"), r.get("point_error")) for r in result.points]
         lab.expect([f[0] for f in found if f[2]] == [0.5, 1.0], f"points in error: {found}")
-        lab.expect(all((f[1] is None) == bool(f[2]) for f in found),
-                   f"an efficiency above 100 % is taken as a result: {found}")  # fmt: skip
+        lab.expect(all((f[1] >= 100) == bool(f[2]) for f in found),
+                   f"an efficiency of 100 % or more is taken as a result: {found}")  # fmt: skip
+        lab.expect(len(result.questions) == 2, f"{len(result.questions)} questions instead of 2")
         lab.expect(result.logged("DAQ1, iin@daq (channel 102)", "error"),
                    "the log does not say which readings gave it")  # fmt: skip
+    lab.all_off()
+
+
+@scenario("efficiency", "a disturbance gives 100 % or more: the point is measured again")
+def efficiency_disturbed(lab):
+    c = converter_lab(lab)
+    sources = lab.rack.devices["DAQ1"].sources
+    good = sources[102]
+    sources[102] = lambda: good() * 0.5  # the input current, until the operator answers
+
+    def answer(_question):
+        sources[102] = good
+        return "remeasure"
+
+    result = lab.run("efficiency", efficiency_params(), INSTRUMENTS, answer)
+    lab.expect(len(result.questions) == 1, f"{len(result.questions)} questions instead of 1")
+    lab.expect(not any(r.get("point_error") for r in result.points), "a point is still in error")
+    check_efficiency(lab, c, result, 9)
     lab.all_off()
 
 
@@ -613,20 +632,20 @@ def resistive_power(lab):
     lab.expect("OUTPut:STATe ON" not in lab.rack.devices["PSU1"].log, "the supply was switched on")
 
 
-@scenario("resistive_efficiency", "the resistor is not the one in the file (above 100 %)")
+@scenario("resistive_efficiency", "the resistor is not the one in the file (100 % or more)")
 def resistive_wrong(lab):
     c = converter_lab(lab, load=None)
     params = resistive_params(loads=[{"name": "5R", "r_ohm": 5, "tol_pct": 1, "power_w": 20}])
 
     def answer(_question):
         c.fixed_ohm = 10.0  # half the power that the file computes
-        return "continue"
+        return "continue"  # the load is connected; an efficiency that cannot be: its default
 
     result = lab.run("resistive_efficiency", params, {"instruments": ["PSU1", "DAQ1"]}, answer)
     if lab.finished(result):
         found = [(r.get("efficiency"), r.get("point_error")) for r in result.points]
-        lab.expect(len(found) == 2 and all(e is None and why for e, why in found),
-                   f"an efficiency above 100 % is taken as a result: {found}")  # fmt: skip
+        lab.expect(len(found) == 2 and all(e > 100 and why for e, why in found),
+                   f"an efficiency of 100 % or more is taken as a result: {found}")  # fmt: skip
     lab.all_off()
 
 

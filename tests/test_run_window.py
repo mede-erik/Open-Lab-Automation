@@ -14,12 +14,15 @@ import pytest
 
 pytest.importorskip("PyQt6")
 
-from PyQt6.QtCore import Qt  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PyQt6.QtCore import QEvent, QPointF, Qt  # noqa: E402
+from PyQt6.QtGui import QColor, QMouseEvent  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
 from frontend.ui import RunWindow as run_module  # noqa: E402
 from frontend.ui.efficiency_widgets import text_color  # noqa: E402
+from frontend.ui.plot_widget import LinePlot  # noqa: E402
 from frontend.ui.RunWindow import QuestionDialog, RunWindow  # noqa: E402
+from frontend.ui.trace_plot import TracePlot  # noqa: E402
 from ola.demo_lab import INSTRUMENTS, DemoHandle, DemoLab, demo_params  # noqa: E402
 from ola.registry import default_registry  # noqa: E402
 from ola.runner import Runner  # noqa: E402
@@ -125,17 +128,106 @@ def test_a_run_fills_table_plot_and_log(app, windows, tmp_path):
     assert "WARNING" in w.log_view.toPlainText() and "careful <b>" in w.log_view.toPlainText()
 
 
-def test_the_points_with_an_impossible_efficiency_are_red_and_counted(app, windows, monkeypatch):
+def test_an_impossible_efficiency_opens_a_popup_and_the_skipped_point_is_a_red_cross(
+    app, windows, monkeypatch
+):
     monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 1.25)  # the input current is read too low
     runner, _ = make()
     w = window(windows, runner, auto_start=True)
+    assert pump(app, lambda: w._dialog is not None)
+    first = w._dialog
+    assert first.windowTitle() == w._t("run_q_efficiency_title") != "run_q_efficiency_title"
+    texts = " ".join(label.text() for label in first.findChildren(QLabel))
+    assert "125 %" in texts and "iin@daq (channel 102)" in texts
+    assert [b.text() for b in first.buttons.values()] == [
+        w._t(f"run_choice_{c}") for c in ("remeasure", "skip_point", "abort")
+    ]
+    assert not any(b.text().startswith("run_") for b in first.buttons.values())
+    first.buttons["remeasure"].click()
+    assert pump(app, lambda: w._dialog not in (None, first))
+    texts = " ".join(label.text() for label in w._dialog.findChildren(QLabel))
+    assert w._t("run_q_efficiency_found", n=2, values="125 %; 125 %") in texts
+    monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 0.9)  # the next points are good
+    w._dialog.buttons["skip_point"].click()
     assert pump(app, lambda: w.model.finished)
-    assert w.model.state == "finished" and w.model.points_in_error == 9
-    banner = w._t("run_points_in_error", n=9)
-    assert banner != "run_points_in_error" and banner in w.banner.text()
+    assert w.model.state == "finished" and w.model.points_in_error == 1
+    assert w._t("run_points_in_error", n=1) in w.banner.text()
     column = w.model.columns.index("efficiency") + 1
+    assert w.table.item(0, column).text() == "125"  # what was measured is there, in red
     assert w.table.item(0, column).foreground().color().name() == text_color("error", w)
+    assert w.table.item(1, column).foreground().color().name() != text_color("error", w)
     assert "[MEAS-011]" in w.log_view.toPlainText()
+    # the plot: a cross apart from the lines
+    w.tabs.setCurrentIndex(1)
+    assert sum(len(xs) for _label, xs, _ys in w.plot.series) == 8
+    ((x, y, text),) = w.plot.crosses.items
+    assert x == w.model.points[0]["vin"] and y == pytest.approx(125)
+    assert text[0] == "#1: efficiency 125 % >= 100 %" and "efficiency = 125" in text[1]
+
+
+def cross_plot(app, crosses, series=(("a", [1, 2, 3], [90, 91, 92]),)):
+    plot = LinePlot()
+    plot.resize(500, 300)
+    plot.set_series(series, "iout", "efficiency", crosses=crosses)
+    plot.grab()  # draws it
+    return plot
+
+
+def move(plot, pos, click=False):
+    kind = QEvent.Type.MouseButtonPress if click else QEvent.Type.MouseMove
+    button = Qt.MouseButton.LeftButton if click else Qt.MouseButton.NoButton
+    event = QMouseEvent(kind, pos, plot.mapToGlobal(pos), button, button,
+                        Qt.KeyboardModifier.NoModifier)  # fmt: skip
+    (plot.mousePressEvent if click else plot.mouseMoveEvent)(event)
+
+
+@pytest.mark.parametrize("kind", ["run", "comparison"])
+def test_a_cross_shows_its_text_under_the_mouse_and_keeps_it_after_a_click(app, kind):
+    crosses = [(2.0, 120.0, ["#2: efficiency 120 % >= 100 %", "iout = 2"])]
+    if kind == "run":
+        plot = cross_plot(app, crosses)
+    else:
+        plot = TracePlot()
+        plot.resize(500, 300)
+        plot.set_curves([("a", [1, 2, 3], [90, 91, 92])], "iout", "efficiency", crosses=crosses)
+    without = plot.grab().toImage()
+    (place,) = plot.crosses.places
+    red = QColor(without.pixel(place.toPoint()))
+    assert red.red() > 180 and red.green() < 120  # the middle of the X
+    move(plot, place + QPointF(4, 3))
+    text = plot.grab().toImage()
+    assert plot.crosses.hover == 0 and text != without  # the text is there
+    paper = QColor(text.pixel(int(place.x()) + 18, int(place.y())))  # not the colour of a curve
+    assert paper == plot.palette().base().color()
+    move(plot, place + QPointF(60, 0))
+    assert plot.crosses.hover is None
+    move(plot, place, click=True)
+    move(plot, place + QPointF(60, 0))
+    assert plot.crosses.selected == 0
+    move(plot, place + QPointF(60, 0), click=True)  # elsewhere: it goes away
+    assert plot.crosses.selected is None
+
+
+def test_a_cross_near_the_line_is_in_the_scale_and_a_far_one_is_at_the_edge(app):
+    near = cross_plot(app, [(2.0, 120.0, ["x"])])
+    assert near.ranges() == (1, 3, 90, 121.5)  # a little room above the cross
+    assert near.crosses.places[0].y() > 14 + near.crosses.SIZE  # where it is, not at the edge
+    far = cross_plot(app, [(4.0, 5000.0, ["x"])])
+    _x0, x1, _y0, y1 = far.ranges()
+    assert x1 == 4.0 and y1 < 150  # the line is not flattened
+    assert far.crosses.places[0].y() < 40  # the top of the plot
+
+
+@pytest.mark.parametrize("plot_type", ["run", "comparison"])
+def test_a_plot_with_only_points_in_error_has_their_crosses(app, plot_type):
+    crosses = [(1.0, 120.0, ["x"]), (2.0, 125.0, ["y"])]
+    if plot_type == "run":
+        plot = cross_plot(app, crosses, series=())
+    else:
+        plot = TracePlot()
+        plot.set_curves([], "a", "b", crosses=crosses)
+        plot.grab()
+    assert len(plot.crosses.places) == 2 and plot.ranges() == (1.0, 2.0, 119.75, 125.25)
 
 
 def test_a_run_with_no_point_in_error_says_nothing_of_it(app, windows):

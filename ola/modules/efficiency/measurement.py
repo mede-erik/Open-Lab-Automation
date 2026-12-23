@@ -32,8 +32,9 @@ than the tolerance the measurement stops and asks (retry / abort / skip), or onl
 depending on ``on_fail``. *Skip* is remembered while the setpoint stays the same (the points are
 still flagged ``verify_skipped``); a new setpoint is checked and asked about again.
 
-An efficiency above 100 % is impossible: the point is in error (``ola/efficiency_check.py``), its
-efficiency is left empty, the log says which readings it comes from and the sweep goes on.
+An efficiency of 100 % or more is impossible (``ola/efficiency_check.py``): the measurement asks,
+at that point, whether to measure it again (as many times as wanted), to skip it, or to stop. A
+point that is skipped is saved with its values, marked ``point_error``.
 
 At the end, and after any error or stop, the ``shutdown`` calls are made and the outputs are
 switched off in the reverse ``power_order`` -- except those marked ``always_on``, which this
@@ -178,9 +179,9 @@ class Efficiency(Measurement):
         self._run_path = path
 
     def derived(self, values):
-        """The formulas of the ``derived`` section, computed on the averaged point (``None`` for one
-        that cannot be computed). An efficiency above 100 % is left empty, and the point has the
-        reason in ``point_error`` (see ``ola.efficiency_check``)."""
+        """The formulas of the ``derived`` section, computed on the averaged point (``None`` for
+        one that cannot be computed). A point with an efficiency of 100 % or more has the reason
+        in ``point_error`` (see ``ola.efficiency_check``)."""
         spec = getattr(self, "_spec", None)
         if spec is None:
             return {}
@@ -189,28 +190,50 @@ class Efficiency(Measurement):
             out[POINT_ERROR] = "; ".join(i.text for i in impossible)
         return out
 
-    def _report_impossible(self, ctx, index, row) -> None:
-        """An error in the log for each efficiency of the point that is above 100 %, with the
-        readings it comes from and the instruments that gave them."""
+    def _ask_impossible(self, ctx, index, row, found):
+        """If the efficiency of the point is 100 % or more, an error in the log with the readings it
+        comes from, and the question: ``remeasure``, ``skip_point`` or ``abort`` (the answer; None
+        if the point is good). ``found`` has the values of this point so far, and gets the new one:
+        values that change are a disturbance, always the same one is a connection or a scale."""
         spec = self._spec
+        impossible = evaluate(spec.derived, row)[1]
         where = ", ".join(f"{name} = {row[name]:g}" for name, _values in spec.axes)
-        for wrong in evaluate(spec.derived, row)[1]:
-            terms = ", ".join(f"{name} = {value:.4g}" for name, value in wrong.terms.items())
-            sources = []
+        point = f"point {index + 1}{f' ({where})' if where else ''}"
+        if not impossible:
+            if found:
+                ctx.log(f"{point}: measured again, now the efficiency is possible")
+            return None
+        found.append(", ".join(wrong.shown for wrong in impossible))
+        readings = {}
+        for wrong in impossible:
             for name, value in wrong.sources.items():
                 var, _, label = name.partition("@")
-                text = name
                 if label:
                     read = spec.variables[var].reads[label]
-                    text = f"{read.instrument}, {reading_name(name, read.args)}"
-                sources.append(f"{text} = {value:.4g}")
-            ctx.log(
-                f"{CODE} point {index + 1}{f' ({where})' if where else ''}: {wrong.text}, which is "
-                "impossible: the point is in error and the value is left empty. "
-                f"{f'It comes from {terms}. ' if terms else ''}One of these readings is wrong: "
-                f"{'; '.join(sources)}. Check the connections, the scale (the shunt) and the range",
-                "error",
-            )
+                    name = f"{read.instrument}, {reading_name(name, read.args)}"
+                readings[name] = f"{value:.4g}"
+        errors = "; ".join(wrong.text for wrong in impossible)
+        listed = "; ".join(f"{name} = {value}" for name, value in readings.items())
+        ctx.log(
+            f"{CODE} {point}: {errors}, which is impossible: one of these readings is wrong: "
+            f"{listed}. Check the connections, the scale (the shunt) and the range",
+            "error",
+        )
+        data = {
+            "kind": "efficiency", "point": index + 1, "found": list(found), "readings": readings,
+            "text_key": "run_q_efficiency" if where else "run_q_efficiency_one",
+            "text_args": {"point": index + 1, "where": where, "value": found[-1]},
+        }  # fmt: skip
+        choice = ctx.ask(
+            f"{point}: {errors}, which is impossible. Measure the point again, skip it (it is "
+            "saved as a point in error) or stop?",
+            ["remeasure", "skip_point", "abort"],
+            default="skip_point",  # also with nobody to answer: the point is saved, and marked
+            data=data,
+        )
+        if choice == "skip_point":
+            ctx.log(f"{point}: skipped, it is saved as a point in error", "warning")
+        return choice
 
     # ----- the measurement ------------------------------------------------------------------
     def run(self, ctx: MeasurementContext) -> None:
@@ -265,7 +288,7 @@ class Efficiency(Measurement):
                     changed.append((var, load))
             if changed:
                 self._down = self._change_loads(ctx, changed, managed, self._down, last)
-            attempt = 1
+            attempt, found, choice = 1, [], None
             while True:
                 self._apply(setters, targets, last)
                 if not self._started:
@@ -279,19 +302,22 @@ class Efficiency(Measurement):
                 ctx.sleep(spec.timing.settle_s)
                 result = self._sample_point(ctx, index, attempt, targets, samples)
                 if result is not None:
-                    break
+                    means, skipped = result
+                    row = {**targets, **means, "n_samples": spec.timing.samples}
+                    if points == "points":  # (the formulas are not computed while it learns)
+                        choice = self._ask_impossible(ctx, index, row, found)
+                    if choice != "remeasure":
+                        break
                 last.clear()  # retry: set every parameter again
                 attempt += 1
-            means, skipped = result
-            row = {**targets, **means, "n_samples": spec.timing.samples}
             if sweep_length:
                 row["sweep"] = index // sweep_length
             if skipped:
                 row["verify_skipped"] = ",".join(sorted(skipped))
             ctx.emit_point(row, points)
             rows.append(row)
-            if points == "points":
-                self._report_impossible(ctx, index, row)
+            if choice == "abort":  # the point is saved too: it is the reason of the stop
+                raise Stopped()
             if self._capture is not None and points == "points":
                 env = {**row, **self.derived(row)} if self._capture.when else row
                 why = self._capture.due(index, env)

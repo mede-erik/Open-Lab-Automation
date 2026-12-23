@@ -2220,9 +2220,10 @@ Errors of the *Measurements* tab: the measurement files, their runs and results.
 
 ---
 
-#### MEAS-011: Efficiency Above 100 %
-**Description**: A point of an efficiency measurement has more output power than input power, which is impossible. The efficiency of that point is left empty and the measurement goes on  
+#### MEAS-011: Efficiency of 100 % or More
+**Description**: At a point of an efficiency measurement the output power is not less than the input power, which is impossible. The measurement asks: measure the point again, skip it (it is saved as a point in error, a red cross in the plot) or stop  
 **Common Cause**:
+- A disturbance: the value changes if the point is measured again
 - An ammeter with an offset, or a current read on a range that is too low
 - The scale of the reading is not that of the shunt that is mounted
 - Two channels are exchanged, or a voltage is not measured at the terminals of the converter
@@ -2230,11 +2231,11 @@ Errors of the *Measurements* tab: the measurement files, their runs and results.
 **Solution**:
 1. Read in the message which readings the value comes from, and on which instrument
 2. Check the connections, the scale and the range of those readings
-3. Measure again
+3. Measure the point again; if the value is always the same, stop and measure everything again after the correction
 
 **Log Example**:
 ```
-[15:11:00] ERROR-MEAS-011-point 4 (iout = 0.5, vin = 12): efficiency 104.3 % > 100 %, which is impossible
+[15:11:00] ERROR-MEAS-011-point 4 (iout = 0.5, vin = 12): efficiency 104.3 % >= 100 %, which is impossible
 ```
 
 ---

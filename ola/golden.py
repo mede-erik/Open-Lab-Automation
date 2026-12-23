@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
 from .compare import CompareError, RunData, curve, difference, difference_stats, load_run
+from .efficiency_check import in_error
 from .limits import LimitError, Limits
 
 DEFAULT_OVERLAP = 0.9
@@ -206,13 +207,15 @@ def check_rows(
     ``spec`` is ``{"match": [columns], "columns": {column: tolerance}}``: the rows are paired by
     the values of the ``match`` columns, and each of the ``columns`` gets a check over all the
     pairs (its largest difference and where). A value that the golden sample has and the run has not
-    (a reading in overload) is out of tolerance: it is not skipped. The run must have at least
-    ``min_overlap`` of the golden rows, like a curve."""
+    (a reading in overload) is out of tolerance: it is not skipped. A point of the run that is in
+    error (an efficiency of 100 % or more) does not pass, whatever its values; one of the golden
+    sample is not a reference, and is not used. The run must have at least ``min_overlap`` of the
+    golden rows, like a curve."""
     match = list(spec["match"])
     golden_rows = {}
     for row in golden.points:
         key = _row_key(row, match)
-        if key is not None:
+        if key is not None and not in_error(row):
             golden_rows.setdefault(key, row)
     pairs = []
     for row in run.points:
@@ -236,9 +239,12 @@ def check_rows(
         worst: Optional[float] = None
         worst_key: Optional[tuple] = None
         margin: Optional[float] = None
-        compared = bad = empty = 0
+        compared = bad = empty = wrong = 0
         for key, row, gold in pairs:
             got, want = row.get(column), gold.get(column)
+            if in_error(row):
+                wrong += _number(want)
+                continue
             empty += column in row and got is None and _number(want)
             if not (_number(got) and _number(want)):
                 continue
@@ -251,6 +257,8 @@ def check_rows(
             margin = room if margin is None else min(margin, room)
         name = f"{column} (rows)"
         missing = f"{empty} row(s) of the run have no value" if empty else ""
+        if wrong:
+            missing += f"{'; ' if empty else ''}{wrong} row(s) of the run are in error"
         if not compared:
             why = missing or "no pair of rows has this column"
             checks.append(Check(name, False, why))
@@ -262,7 +270,7 @@ def check_rows(
             text += f"; {bad} of {compared} rows out of tolerance"
         if missing:
             text += f"; {missing}"
-        checks.append(Check(name, not (bad or empty), text, worst, None, margin))
+        checks.append(Check(name, not (bad or empty or wrong), text, worst, None, margin))
     return checks
 
 
@@ -624,7 +632,8 @@ def derive_tolerances(
         spec["summary"] = summary
     if rows:
         match = list(rows.get("match") or [])
-        gold = {k: r for r in reference.points if (k := _row_key(r, match)) is not None}
+        gold = {k: r for r in reference.points
+                if (k := _row_key(r, match)) is not None and not in_error(r)}  # fmt: skip
         columns: Dict[str, float] = {}
         for column in rows.get("columns") or []:
             diffs = [
@@ -632,6 +641,7 @@ def derive_tolerances(
                 for unit in good
                 for row in unit.points
                 if (key := _row_key(row, match)) in gold
+                and not in_error(row)
                 and _number(row.get(column))
                 and _number(gold[key].get(column))
             ]

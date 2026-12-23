@@ -23,7 +23,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from .efficiency_check import POINT_ERROR
+from .efficiency_check import POINT_ERROR, in_error
 from .measurement import Event
 from .runner import FINAL_STATES, RunState
 
@@ -36,6 +36,7 @@ QUESTION_CALIBRATION = (
 )
 QUESTION_ZERO = "zero"  # short the terminals of a channel (and connect them back): zero its offset
 QUESTION_LOAD = "load"  # connect this load of resistors by hand: the diagram is in the data
+QUESTION_EFFICIENCY = "efficiency"  # 100 % or more: measure the point again / skip it / stop
 QUESTION_GENERIC = "generic"
 
 
@@ -52,6 +53,8 @@ def question_kind(question: Mapping[str, Any]) -> str:
         return QUESTION_LOAD
     if data.get("kind") == "zero":
         return QUESTION_ZERO
+    if data.get("kind") == "efficiency":
+        return QUESTION_EFFICIENCY
     return QUESTION_GENERIC
 
 
@@ -97,8 +100,8 @@ class RunModel:
 
     @property
     def points_in_error(self) -> int:
-        """How many points have a result that cannot be (an efficiency above 100 %)."""
-        return sum(bool(row.get(POINT_ERROR)) for row in self.points)
+        """How many points have a result that cannot be (an efficiency of 100 % or more)."""
+        return sum(in_error(row) for row in self.points)
 
     def apply(self, event: Event) -> None:
         """Take one event into account."""
@@ -236,10 +239,10 @@ class RunModel:
     ) -> List[Tuple[str, List[float], List[float]]]:
         """Lines for a plot: ``[(label, xs, ys), ...]``, each line sorted by ``x``. With
         ``group_by`` there is one line for every combination of those columns; rows without a
-        number in ``x`` or ``y`` are left out."""
+        number in ``x`` or ``y`` are left out, and so are the points in error (see ``crosses``)."""
         groups: Dict[Tuple[Any, ...], List[Tuple[float, float]]] = {}
         for row in self.points:
-            if not (is_number(row.get(x)) and is_number(row.get(y))):
+            if in_error(row) or not (is_number(row.get(x)) and is_number(row.get(y))):
                 continue
             key = tuple(row.get(g) for g in (group_by or ()))
             groups.setdefault(key, []).append((float(row[x]), float(row[y])))
@@ -249,6 +252,21 @@ class RunModel:
             label = ", ".join(f"{g}={_short(v)}" for g, v in zip(group_by or (), key)) or y
             out.append((label, [p[0] for p in pairs], [p[1] for p in pairs]))
         out.sort(key=lambda s: s[0])
+        return out
+
+    def crosses(
+        self, x: str, y: str, group_by: Optional[Sequence[str]] = None
+    ) -> List[Tuple[float, float, List[str]]]:
+        """The points in error of a plot, which are not in its lines: ``[(x, y, text), ...]``. The
+        text (some lines) has the number of the point, its error and its coordinates."""
+        out = []
+        for number, row in enumerate(self.points, 1):
+            if not in_error(row) or not (is_number(row.get(x)) and is_number(row.get(y))):
+                continue
+            names = [n for n in dict.fromkeys((x, y, *(group_by or ()))) if n in row]
+            where = ", ".join(f"{n} = {_short(row[n])}" for n in names)
+            text = [f"#{number}: {row[POINT_ERROR]}", where]
+            out.append((float(row[x]), float(row[y]), text))
         return out
 
 

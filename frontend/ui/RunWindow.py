@@ -61,10 +61,11 @@ from frontend.ui.module_translator import CatalogTranslator
 from frontend.ui.plot_widget import LinePlot
 from frontend.ui.trace_plot import SmithChart, TracePlot
 from ola import bench as ola_bench
-from ola.efficiency_check import POINT_ERROR
+from ola.efficiency_check import in_error
 from ola.measurement import MeasurementError
 from ola.run_view import (
     QUESTION_CALIBRATION,
+    QUESTION_EFFICIENCY,
     QUESTION_LOAD,
     QUESTION_OUTPUTS_ON,
     QUESTION_VERIFY,
@@ -305,6 +306,17 @@ class QuestionDialog(QDialog):
                 load=data.get("load", "?"),
                 description=str(data.get("formula") or data.get("description", "")),
             )
+        if kind == QUESTION_EFFICIENCY:
+            rows = [
+                f"{html.escape(name)} = <b>{html.escape(value)}</b>"
+                for name, value in (data.get("readings") or {}).items()
+            ]
+            lines = [t("run_q_efficiency_readings"), *rows]
+            found = data.get("found") or []
+            if len(found) > 1:  # it was measured again: do the values change?
+                values = html.escape("; ".join(found))
+                lines = [t("run_q_efficiency_found", n=len(found), values=values), "", *lines]
+            return "<br>".join(lines)
         if kind == QUESTION_OUTPUTS_ON:
             names = ", ".join(
                 f"{o.get('variable')} ({o.get('instrument')})" for o in data.get("outputs", [])
@@ -676,7 +688,7 @@ class RunWindow(QWidget):
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                if m.points[row_index].get(POINT_ERROR):  # a result that cannot be
+                if in_error(m.points[row_index]):  # an efficiency that cannot be
                     item.setForeground(QColor(text_color("error", self)))
                 self.table.setItem(row_index, column, item)
         self._rows_shown = len(m.points)
@@ -775,7 +787,10 @@ class RunWindow(QWidget):
         if x is None or y is None:
             self.plot.set_series([])
             return
-        self.plot.set_series(self.model.series(x, y, [group] if group else None), x, y)
+        lines = [group] if group else None
+        self.plot.set_series(
+            self.model.series(x, y, lines), x, y, crosses=self.model.crosses(x, y, lines)
+        )
 
     # ================================================================ curves
     def _update_traces(self) -> None:

@@ -46,6 +46,8 @@ least `min_overlap` of the golden curve.
 the largest difference with its sign and where, the RMS, and how many points are out of tolerance. For each figure: the two values, the
 difference and what was allowed. A curve or a figure that the run (or the golden sample) does not have **fails with a sentence**,
 it is not skipped; the same for a row whose value is empty in the run (a reading in overload) and not in the golden sample.
+A row of the run that is in error (an efficiency of 100 % or more) fails too, whatever its values; a row of the golden sample that is in
+error is not a reference and is not used.
 
 ```
 FAIL: 1 of 2 checks ok  (RG58 #3 - 2026-11-05 10:00 against golden RG58)

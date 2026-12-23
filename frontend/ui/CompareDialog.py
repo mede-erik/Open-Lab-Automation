@@ -524,15 +524,17 @@ class CompareDialog(QDialog):
             self.y_box.currentData(),
             self.group_box.currentData(),
         )
-        curves = []
+        curves, crosses = [], []
         if x and y:
             for run in self.checked_runs():
+                for cx, cy, text in compare.points_crosses(run, x, y, [group] if group else None):
+                    crosses.append((cx, cy, [run.label, *text]))
                 if len(run.points) > 1:
                     for label, xs, ys in compare.points_series(
                         run, x, y, [group] if group else None
                     ):
                         curves.append((f"{run.label}: {label}" if group else run.label, xs, ys))
-        self.table_plot.set_curves(curves, x or "", y or "")
+        self.table_plot.set_curves(curves, x or "", y or "", crosses=crosses)
 
     # ================================================================ export
     def export_csv(self) -> None:

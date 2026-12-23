@@ -2,13 +2,15 @@
 # This file is part of Open Lab Automation.
 # Licensed under the GNU General Public License v3.0; see the LICENSE file.
 
-"""An efficiency above 100 % is an error of the measurement, not a result (no Qt).
+"""An efficiency of 100 % or more is an error of the measurement, not a result (no Qt).
 
-A converter cannot give more power than it takes. A point where the computed efficiency is above
-100 % comes from a wrong reading: an ammeter with an offset, the scale of another shunt, two
-channels exchanged, a range that is too low. The measurement cannot tell which reading is wrong,
-but it knows that the point is: the value is left empty (and what is computed from it too), the
-point has the reason in the column ``point_error``, and the log names the readings it comes from.
+A converter always loses something: it cannot give the power it takes, or more. A point where the
+computed efficiency is 100 % or more comes from a wrong reading: an ammeter with an offset, the
+scale of another shunt, two channels exchanged, a range that is too low, a disturbance. The
+measurement cannot tell which reading is wrong, but it knows that the point is, and asks: measure
+the point again, or skip it. A point that is skipped is **saved with its values**, and has the
+reason in the column ``point_error``: whoever draws or compares the points looks at that column
+(``in_error``), so that the point is a red cross apart and not a part of the curve.
 
 The efficiency is a formula of the file (``derived``), with the name and the scale the user chose:
 
@@ -19,7 +21,7 @@ The efficiency is a formula of the file (``derived``), with the name and the sca
   0.01``) or its name ends with ``pct``: the limit is 100. Otherwise, if it is a ratio (``pout /
   pin``), the limit is 1. A name that is neither (``efficiency_loss_w = pin - pout``) has no limit.
 
-There is no tolerance: 100.2 % is an error too. Only the rounding of the arithmetic is allowed.
+There is no tolerance: 100 % is an error too, whatever the rounding of the arithmetic.
 """
 
 from __future__ import annotations
@@ -37,6 +39,11 @@ NAMES = frozenset(
     ("efficiency", "eff", "eta", "efficienza", "rendimento", "rendement", "eficiencia",
      "rendimiento", "effizienz", "wirkungsgrad")
 )  # fmt: skip
+
+
+def in_error(row: Mapping[str, Any]) -> bool:
+    """True if a point of the results has an efficiency that cannot be."""
+    return bool(row.get(POINT_ERROR))
 
 
 def is_efficiency(name: str) -> bool:
@@ -59,7 +66,7 @@ def _is_percent(name: str, derived: Mapping[str, Formula]) -> bool:
 
 
 def limits(derived: Mapping[str, Formula]) -> Dict[str, float]:
-    """The largest possible value of each efficiency of ``derived``: ``{"efficiency": 100.0}``."""
+    """What each efficiency of ``derived`` must be below: ``{"efficiency": 100.0}``."""
     found = {}
     for name, formula in derived.items():
         if is_efficiency(name):
@@ -82,12 +89,19 @@ class Impossible:
 
     @property
     def text(self) -> str:
-        """``efficiency 104.3 % > 100 %``: the same in every language."""
+        """``efficiency 104.3 % >= 100 %``: the same in every language."""
         unit = " %" if self.limit == 100 else ""
-        digits = 4  # as many as it takes to see that it is above the limit
-        while digits < 12 and float(f"{self.value:.{digits}g}") <= self.limit:
-            digits += 1
-        return f"{self.name} {self.value:.{digits}g}{unit} > {self.limit:g}{unit}"
+        return f"{self.name} {self.shown} >= {self.limit:g}{unit}"
+
+    @property
+    def shown(self) -> str:
+        """The value with its unit (``104.3 %``), with as many digits as it takes to tell it from
+        the limit."""
+        digits = 4
+        if abs(self.value - self.limit) > ROUNDING * self.limit:
+            while digits < 12 and float(f"{self.value:.{digits}g}") == self.limit:
+                digits += 1
+        return f"{self.value:.{digits}g}{' %' if self.limit == 100 else ''}"
 
 
 def _sources(formula: Formula, derived: Mapping[str, Formula]) -> List[str]:
@@ -103,15 +117,15 @@ def evaluate(
     derived: Mapping[str, Formula], values: Mapping[str, Any]
 ) -> Tuple[Dict[str, Optional[float]], List[Impossible]]:
     """The formulas computed on ``values`` (``derived`` in an order where each one needs only
-    earlier ones), and the efficiencies that cannot be: those are ``None`` in the result, like
-    everything computed from them."""
+    earlier ones), and the efficiencies that cannot be."""
     highest = limits(derived)
     known = dict(values)
     out: Dict[str, Optional[float]] = {}
     impossible: List[Impossible] = []
     for name, formula in derived.items():
-        value, limit = formula.evaluate(known), highest.get(name)
-        if value is not None and limit is not None and value > limit * (1 + ROUNDING):
+        known[name] = out[name] = value = formula.evaluate(known)
+        limit = highest.get(name)
+        if value is not None and limit is not None and value >= limit * (1 - ROUNDING):
             impossible.append(
                 Impossible(
                     name, value, limit,
@@ -119,6 +133,4 @@ def evaluate(
                     {n: known.get(n) for n in _sources(formula, derived)},
                 )
             )  # fmt: skip
-            value = None
-        known[name] = out[name] = value
     return out, impossible

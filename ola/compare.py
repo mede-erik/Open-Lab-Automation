@@ -35,7 +35,7 @@ from . import rf
 from .assets import asset_ids_in
 from .duts import dut_ids_in
 from .variants import variant_of, variant_text
-from .run_view import trace_xy
+from .run_view import RunModel, trace_xy
 from .runs import last_traces, read_run
 
 # keys of the measurement parameters that hold the name of what was measured
@@ -235,11 +235,18 @@ def summary_table(runs: Sequence[RunData], reference: int = 0) -> List[Dict[str,
 
 def points_columns(runs: Sequence[RunData]) -> List[str]:
     """The numeric columns of the main tables that every run with a table has (to compare an
-    efficiency run with another: the same set-points and results)."""
+    efficiency run with another: the same set-points and results). A value may be missing in some
+    rows (a reading in overload): the column is still there."""
+
+    def numeric(run: RunData, key: str) -> bool:
+        values = [p.get(key) for p in run.points]
+        found = [v for v in values if v is not None]
+        return bool(found) and all(_is_number(v) for v in found)
+
     sets = []
     for run in runs:
         if len(run.points) > 1:
-            sets.append({k for k in run.points[0] if all(_is_number(p.get(k)) for p in run.points)})
+            sets.append({k for k in run.points[0] if numeric(run, k)})
     if len(sets) < 1:
         return []
     common = set.intersection(*sets)
@@ -252,12 +259,22 @@ def points_series(
 ) -> List[Tuple[str, List[float], List[float]]]:
     """Lines from the main table of a run (an efficiency run: ``y`` against ``x``, one line per
     value of the ``group_by`` columns); same as the *Plot* tab of the run window."""
-    from .run_view import RunModel
+    return _points_model(run).series(x, y, group_by)
 
+
+def points_crosses(
+    run: RunData, x: str, y: str, group_by: Optional[Sequence[str]] = None
+) -> List[Tuple[float, float, List[str]]]:
+    """The points in error of a run (an efficiency of 100 % or more), which are not in the lines:
+    ``(x, y, text)``, same as the *Plot* tab of the run window."""
+    return _points_model(run).crosses(x, y, group_by)
+
+
+def _points_model(run: RunData) -> RunModel:
     model = RunModel()
     model.points = [dict(p) for p in run.points]
     model.columns = list(run.points[0]) if run.points else []
-    return model.series(x, y, group_by)
+    return model
 
 
 def export_overlay_csv(
