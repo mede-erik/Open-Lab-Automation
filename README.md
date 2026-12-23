@@ -209,7 +209,7 @@ transport  ola/transport.py                          TCP raw socket, serial (Rus
 | `native/` | Rust crate `ola_native` (PyO3): TCP (`TCP_NODELAY`, deadline-bounded buffered reads), serial, IEEE 488.2 blocks. The GIL is released during I/O. |
 | `ola/transport.py`, `ola/_pyconn.py` | Entry point; uses `ola_native` if installed, otherwise a pure-Python implementation with identical behaviour (`OLA_TRANSPORT=python` forces it). |
 | `ola/_visa.py` | pyvisa adapter with the same interface. It never leaves a shared pyvisa resource modified. |
-| `ola/gpib_adapter.py`, `ola/prologix.py`, `ola/gpib_linux.py`, `frontend/ui/GpibAdapterDialog.py` | **GPIB adapters** (*Tools > GPIB adapters*): profiles of the supported adapters (Keysight 82357B / 82357A, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIBn` board, Prologix GPIB-USB / GPIB-ETHERNET, AR488 on Arduino and ESP32), their configuration, the driver check, the bus scan, IFC / REN and a console. `ola/prologix.py` is the transport for the Prologix-compatible adapters (address `PROLOGIX::<port>::<gpib address>::INSTR`; several instruments share one link). `ola/gpib_linux.py` checks and does the Linux set-up of an adapter driven by linux-gpib (a new Keysight 82357B: linux-gpib, firmware and fxload, udev, `/etc/gpib.conf`, `gpib` group), as administrator through `pkexec`. Guide: [`docs/gpib-adapters.md`](docs/gpib-adapters.md); the checklist to run with a real adapter: [`docs/gpib-testing.md`](docs/gpib-testing.md). |
+| `ola/gpib_adapter.py`, `ola/prologix.py`, `ola/gpib_linux.py`, `frontend/ui/GpibAdapterDialog.py` | **GPIB adapters** (*Tools > GPIB adapters*): profiles of the supported adapters (Keysight 82357B / 82357A, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIBn` board, Prologix GPIB-USB / GPIB-ETHERNET, Kofen PoE adapter in Prologix mode, AR488 on Arduino and ESP32), their configuration, the driver check, the bus scan, IFC / REN and a console. `ola/prologix.py` is the transport for the Prologix-compatible adapters (address `PROLOGIX::<port>::<gpib address>::INSTR`; several instruments share one link). `ola/gpib_linux.py` checks and does the Linux set-up of an adapter driven by linux-gpib (a new Keysight 82357B: linux-gpib, firmware and fxload, udev, `/etc/gpib.conf`, `gpib` group), as administrator through `pkexec`. Guide: [`docs/gpib-adapters.md`](docs/gpib-adapters.md); the checklist to run with a real adapter: [`docs/gpib-testing.md`](docs/gpib-testing.md). |
 | `ola/steps.py`, `ola/instrument.py` | A call is a list of steps (`write`, `query`, `read`, `delay`) run in order; the first failure stops it (`CALL-004` with the step index). `driver` plans (e.g. Analog Discovery via its SDK) are dispatched to a driver object. |
 | `ola/measurement.py`, `ola/runner.py` | `Measurement` base class and the thread runner: `setup`, `run`, and **always** `teardown`; stop, pause/resume, errors with code and traceback. |
 | `ola/registry.py`, `ola/modules/` | Measurement modules, found from their `module.json`. Finding a module never runs its code; a module that is not built in needs explicit permission to load. |
@@ -418,6 +418,10 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [ ] ESP32 AR488 over USB
   - [ ] ESP32 AR488 over WiFi (TCP port 23)
   - [ ] the adapter's memory is not rewritten at every connection (`++savecfg` not sent)
+- [ ] Kofen PoE Ethernet GPIB adapter, Prologix firmware, through the GPIB adapter tool, test guide in [`docs/gpib-testing.md`](docs/gpib-testing.md#kofen-poe-ethernet-adapter-prologix-mode)
+  - [ ] bus scan and `*IDN?` on two instruments alternating
+  - [ ] long command (more than 127 characters) arrives whole
+  - [ ] second program connecting while the first is connected: the message is clear
 - [ ] LAN (LXI), USB-TMC and serial connections from the instrument editor
 - [ ] Serial settings overridden per instrument (baud, parity, stop bits, flow control)
 

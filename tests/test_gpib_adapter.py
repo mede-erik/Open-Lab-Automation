@@ -9,6 +9,7 @@ import json
 import os
 import re
 import threading
+import time
 from contextlib import closing
 
 import pytest
@@ -299,8 +300,8 @@ def test_interface_clear_prologix():
     fake = FakePrologix({})
     try:
         ga.interface_clear(GpibAdapterConfig(name="P", profile="prologix_ethernet", port=fake.port))
-        deadline = __import__("time").monotonic() + 2
-        while "++ifc" not in fake.commands and __import__("time").monotonic() < deadline:
+        deadline = time.monotonic() + 2
+        while "++ifc" not in fake.commands and time.monotonic() < deadline:
             pass
         assert "++ifc" in fake.commands
     finally:
@@ -499,3 +500,81 @@ def test_check_ar488_reports_firmware_and_warns_about_slow_wifi():
     assert "diag_ar488_note" in keys(items)
     assert "diag_ar488_slow_wifi" in keys(items)  # 127.0.0.1:port is a network address
     assert items[-1].key == "hint_ar488_esp32"
+
+
+# ----- Kofen PoE Ethernet adapter, Prologix mode -------------------------------------------------
+KOFEN_VER = b"AR488 GPIB controller, ver. 0.53.39, 29/01/2026"  # what firmware 2.5 answers
+
+
+def test_kofen_profile_is_network_only():
+    cfg = GpibAdapterConfig(name="K", profile="kofen_poe_prologix", port="192.168.7.105")
+    assert cfg.validate().address(7) == "PROLOGIX::192.168.7.105::7::INSTR"  # port 1234 implicit
+    cfg.port = "kofen-gpib.lan"
+    assert cfg.validate().address(7) == "PROLOGIX::kofen-gpib.lan::7::INSTR"
+    for serial in ("COM5", "/dev/ttyACM0"):
+        cfg.port = serial
+        with pytest.raises(GpibError, match="GPIB-006"):
+            cfg.validate()
+
+
+def test_kofen_scan_with_two_instruments_never_saves_and_splits():
+    fake = FakePrologix(
+        {3: answers({"*IDN?": "HP,34401A,0,1"}), 9: answers({"*IDN?": "KEITHLEY,2000,1,A"})},
+        KOFEN_VER,
+        True,
+        127,  # the firmware holds 127 characters per write
+    )
+    with closing(fake):
+        cfg = fast(name="K", profile="kofen_poe_prologix", port=fake.port, scan_last=10)
+        assert [(d.address, d.idn) for d in ga.scan_bus(cfg)] == [
+            (3, "HP,34401A,0,1"),
+            (9, "KEITHLEY,2000,1,A"),
+        ]
+        assert fake.saves == 0
+
+
+def test_kofen_long_command_is_split_below_127_characters():
+    fake = FakePrologix({3: lambda cmd: None}, KOFEN_VER, True, 127)
+    with closing(fake):
+        cfg = GpibAdapterConfig(name="K", profile="kofen_poe_prologix", port=fake.port)
+        conn = ga.open_device(cfg, 3, 1000)
+        conn.send("LIST:DATA " + "1," * 150)
+        deadline = time.monotonic() + 2
+        while fake.eoi != 1 or len(fake.lines) < 3:
+            assert time.monotonic() < deadline
+            time.sleep(0.01)
+        conn.close()
+        assert fake.overflows == 0
+        assert (
+            b"".join(line for _, line, _ in fake.lines)
+            == ("LIST:DATA " + "1," * 150 + "\n").encode()
+        )
+
+
+def test_kofen_check_current_firmware_is_quiet():
+    fake = FakePrologix({}, KOFEN_VER, True, 127)
+    with closing(fake):
+        cfg = GpibAdapterConfig(name="K", profile="kofen_poe_prologix", port=fake.port)
+        items = ga.check_environment(cfg, usb_devices=lambda: [], platform="linux")
+    assert "diag_prologix_ok" in keys(items) and "diag_ar488_note" in keys(items)
+    assert "diag_kofen_old_firmware" not in keys(items)
+    assert items[-1].key == "hint_kofen_poe"
+
+
+def test_kofen_check_old_firmware_warns():
+    fake = FakePrologix({}, b"AR488 GPIB controller, ver. 0.53.03, 01/01/2025", True, 127)
+    with closing(fake):
+        cfg = GpibAdapterConfig(name="K", profile="kofen_poe_prologix", port=fake.port)
+        items = ga.check_environment(cfg, usb_devices=lambda: [], platform="linux")
+    assert "diag_kofen_old_firmware" in keys(items)
+
+
+def test_kofen_unreachable_explains_single_client():
+    cfg = GpibAdapterConfig(name="K", profile="kofen_poe_prologix", port="127.0.0.1:9")
+    items = ga.check_environment(cfg, usb_devices=lambda: [], platform="linux")
+    assert "diag_prologix_failed" in keys(items)
+    assert "diag_single_client" in keys(items)
+    other = GpibAdapterConfig(name="P", profile="prologix_ethernet", port="127.0.0.1:9")
+    assert "diag_single_client" not in keys(
+        ga.check_environment(other, usb_devices=lambda: [], platform="linux")
+    )

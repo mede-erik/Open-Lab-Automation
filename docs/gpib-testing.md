@@ -93,6 +93,26 @@ by *Driver check* (`++ver`).
 8. **In a project**: pick the instruments with **Pick from the GPIB bus...** and run a measurement
    that uses two of them.
 
+## Kofen PoE Ethernet adapter, Prologix mode
+
+Not tried on real hardware (issue #168). It needs an adapter with the **Prologix** firmware (the
+VXI-11 build is another model). Note the firmware release (serial menu over USB, or the version in
+*Driver check*), the instrument models and the network (DHCP / fixed address).
+
+1. *Tools > GPIB adapters* > **Add**, model *Kofen PoE Ethernet GPIB (Prologix mode)*, IP address or
+   name. **Driver check**: the version line (`AR488 ... ver. 0.53.39`) and the AR488 note appear, no
+   old-firmware warning.
+2. **Bus > Scan the bus** with two or more instruments: all must appear; run the scan twice (the
+   adapter must accept the second connection after the first closed; note how long it needs).
+3. **Console**: `*IDN?` on A, B, A.
+4. **Long command**: a command of more than 127 characters to an instrument that accepts it: it must
+   arrive whole.
+5. **Second client**: with the tool connected (console open), connect a second program (`nc <ip> 1234`).
+   Note what happens to each: the *Driver check* of the program must explain the single-client limit.
+6. Instruments that were off or have weak pull-ups: power one off, scan: the others must still answer.
+7. **In a project**: pick the instruments with **Pick from the GPIB bus...** and run a measurement
+   with two of them.
+
 ## When a test fails: what to send
 
 Open an issue (or send it to the maintainer) with:

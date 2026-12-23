@@ -12,6 +12,7 @@ Prologix on a serial port), each with its own name.
 | Measurement Computing USB-488, any other board the VISA library shows as `GPIBn` | VISA board | `GPIB<board>::<address>::INSTR` |
 | Prologix GPIB-USB, AR488 (Arduino) | Prologix-compatible, serial port | `PROLOGIX::<port>::<address>::INSTR` |
 | Prologix GPIB-ETHERNET | Prologix-compatible, TCP port 1234 | `PROLOGIX::<ip>::<address>::INSTR` |
+| Kofen PoE Ethernet GPIB Adapter, Prologix firmware | Prologix-compatible, TCP port 1234 | `PROLOGIX::<ip>::<address>::INSTR` |
 | AR488 on an ESP32 (USB or WiFi) | Prologix-compatible, serial port or TCP port 23 | `PROLOGIX::<port>::<address>::INSTR`, `PROLOGIX::<ip>:23::<address>::INSTR` |
 
 The engine is `ola/gpib_adapter.py` (no Qt, tested without hardware); `ola/prologix.py` is the transport
@@ -112,6 +113,24 @@ and the button **Pick from the GPIB bus...**, which lists the instruments found 
 scans now) and fills the address in. The address is built for the chosen adapter (`GPIB1::7::INSTR`,
 `PROLOGIX::COM5::7::INSTR`). Measurements open these addresses like any other: `PROLOGIX::...`
 addresses go to `ola/prologix.py`, the others to pyvisa.
+
+**Kofen PoE Ethernet GPIB Adapter** ([Kofen/PoE_Ethernet_GPIB_Adapter](https://github.com/Kofen/PoE_Ethernet_GPIB_Adapter)),
+firmware built with `-DINTERFACE_PROLOGIX`: choose the model *Kofen PoE Ethernet GPIB (Prologix mode)* and
+give its IP address or host name (a serial port is refused: GPIB over USB-C is not available in the
+firmware yet). The adapter takes its address by DHCP; the LED is blue while it waits, red on a network
+error, slow green when idle, and a fixed address is set in the serial menu over USB. Its `++ver`
+answer is the one of the AR488 core it contains (`AR488 GPIB controller, ver. 0.53.39`, firmware 2.5),
+so it is handled as an AR488 (see below). Limits to know:
+
+* **One client at a time**, one instrument addressed at a time: close the *GPIB adapters* tool's
+  connection before a measurement (the tool does it after every action) and do not run two programs.
+  A second connection gets no answer; the *Driver check* says so when the adapter does not answer.
+* **127 characters per write**: longer commands are split like on any AR488 (chunks of 100 bytes).
+* Firmware older than 2.2 (AR488 core older than 0.53.39) has problems with instruments with weak bus
+  pull-ups and with long answers: the *Driver check* warns.
+* Serial poll works only on the adapter itself, not on the instruments: use `*STB?`. The firmware has
+  no web page in this mode.
+* The other build of the same hardware, with VXI-11.2, is a different adapter model (issue #169).
 
 ### AR488 firmware
 

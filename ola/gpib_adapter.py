@@ -99,6 +99,10 @@ class AdapterProfile:
     """Prologix family: TCP port used when the network address has none."""
     usb_vendors: Tuple[int, ...] = ()
     """USB vendor ids that identify the adapter as a serial port (ESP32 boards: Espressif)."""
+    network_only: bool = False
+    """Prologix family: the adapter is reached over the network only (no serial port)."""
+    min_firmware: Tuple[int, ...] = ()
+    """AR488 version (from ``++ver``) below which the *Driver check* warns, ``()`` for none."""
 
 
 PROFILES: Dict[str, AdapterProfile] = {
@@ -161,6 +165,15 @@ PROFILES: Dict[str, AdapterProfile] = {
             FAMILY_PROLOGIX,
             hint_windows="hint_prologix_serial",
             hint_linux="hint_prologix_serial",
+        ),
+        AdapterProfile(
+            "kofen_poe_prologix",
+            "Kofen PoE Ethernet GPIB (Prologix mode)",
+            FAMILY_PROLOGIX,
+            hint_windows="hint_kofen_poe",
+            hint_linux="hint_kofen_poe",
+            network_only=True,
+            min_firmware=(0, 53, 39),  # AR488 core of firmware 2.2 and later
         ),
         AdapterProfile(
             "ar488_esp32",
@@ -232,6 +245,12 @@ class GpibAdapterConfig:
             bad("the board number must be between 0 and 31")
         if family == FAMILY_PROLOGIX and not str(self.port).strip():
             bad("the serial port or network address of the adapter is empty")
+        if (
+            family == FAMILY_PROLOGIX
+            and profile(self.profile).network_only
+            and not is_network_port(self.port)
+        ):
+            bad("this adapter is reached over the network: give its IP address or host name")
         if self.backend not in BACKENDS:
             bad(f"unknown VISA backend '{self.backend}'")
         if not 1 <= int(self.timeout_ms) <= 600000:
@@ -349,6 +368,10 @@ MESSAGES: Dict[str, str] = {
     "sent in pieces of at most {size} bytes",
     "diag_ar488_slow_wifi": "This ESP32 firmware ({version}) sends every byte of an answer in its "
     "own TCP packet: long answers over WiFi are very slow. Update it (0.49.16 or newer)",
+    "diag_kofen_old_firmware": "Firmware of this adapter is old ({version}): update it to 2.2 or "
+    "newer (it fixes instruments with weak bus pull-ups and long answers)",
+    "diag_single_client": "This adapter accepts one connection at a time: close every other "
+    "program that uses it (a second connection gets no answer) and try again",
     "hint_windows_keysight": "Windows: install the Keysight IO Libraries Suite, plug the adapter "
     "in and check in Keysight Connection Expert which interface it is (GPIB0, GPIB1...). With "
     "NI-VISA installed too, enable 'VISA coexistence' or set the IVI backend.",
@@ -367,6 +390,10 @@ MESSAGES: Dict[str, str] = {
     "or /dev/ttyACMx on Linux). On Linux add your user to the 'dialout' group.",
     "hint_prologix_ethernet": "Set the IP address of the adapter (Prologix NetFinder); the tool "
     "connects to TCP port 1234.",
+    "hint_kofen_poe": "Network address of the adapter (DHCP by default: the LED is blue while "
+    "waiting for the address, red on a network error, slow green when idle; a fixed address is set "
+    "in the serial menu over USB). The tool connects to TCP port 1234. Only one client at a time "
+    "and at most 127 characters per write (the program splits longer commands).",
     "hint_ar488_esp32": "USB: a serial port (COMx / /dev/ttyACMx), DTR on, never opened at 1200 "
     "baud (that restarts the adapter in update mode). WiFi: its IP address or name "
     "(ar488-xxxxxx.local), TCP port 23 is used; only one client at a time, so do not use USB and "
@@ -582,8 +609,13 @@ def _check_prologix(config, serial_ports, find_spec, opener) -> List[DiagItem]:
             number = firmware_version(version)
             if is_network_port(port) and number[:2] == (0, 49) and number < (0, 49, 16):
                 items.append(DiagItem("warn", "diag_ar488_slow_wifi", {"version": version}))
+            minimum = profile(config.profile).min_firmware
+            if minimum and firmware_version(version) < minimum:
+                items.append(DiagItem("warn", "diag_kofen_old_firmware", {"version": version}))
     except TransportError as exc:
         items.append(DiagItem("error", "diag_prologix_failed", {"port": port, "error": str(exc)}))
+        if profile(config.profile).network_only:
+            items.append(DiagItem("info", "diag_single_client"))
     return items
 
 
