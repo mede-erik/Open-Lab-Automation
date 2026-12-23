@@ -368,13 +368,11 @@ def test_stop_interrupts_a_wait_inside_an_instrument_call():
 
     cancel = threading.Event()
     inst = Instrument("psu", SimTransport())
-    in_call = threading.Event()
 
     class Handle:
         name = "psu"
 
         def call(self, name, **args):
-            in_call.set()
             plan = {
                 "call": name,
                 "access": "scpi",
@@ -391,11 +389,13 @@ def test_stop_interrupts_a_wait_inside_an_instrument_call():
     )
     runner = Runner(m, {"psu": Handle()}, stop_event=cancel)
     runner.start()
-    assert in_call.wait(2)
+    end = time.perf_counter() + 5
+    while not inst.transport.log and time.perf_counter() < end:  # the first write is done: the
+        time.sleep(0.001)  # call is in its delay (a Stop before that write is another case)
     t = time.perf_counter()
     runner.stop()
-    assert runner.join(2)
-    assert time.perf_counter() - t < 0.5
+    assert runner.join(5)
+    assert time.perf_counter() - t < 2  # far less than the 30 s of the delay
     assert runner.state is RunState.STOPPED and runner.error is None
     assert m.order[-1] == "teardown" and inst.transport.log == ["OUTP ON"]
 
