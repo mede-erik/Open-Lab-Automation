@@ -437,11 +437,11 @@
             "de": "Wartezeit vor dem Lesen"
           },
           "help": {
-            "en": "Optional. Time for the oscilloscope to fill its memory after it is started (0.5 s by default).",
-            "it": "Facoltativa. Tempo perché l'oscilloscopio riempia la memoria dopo l'avvio (0,5 s di default).",
-            "fr": "Facultatif. Temps pour que l'oscilloscope remplisse sa mémoire après le démarrage (0,5 s par défaut).",
-            "es": "Opcional. Tiempo para que el osciloscopio llene su memoria tras iniciarse (0,5 s por defecto).",
-            "de": "Optional. Zeit, bis das Oszilloskop nach dem Start seinen Speicher füllt (standardmäßig 0,5 s)."
+            "en": "Optional. Time for the oscilloscope to fill its memory after it is started (0.5 s by default). With a slow time base the wait is longer: at least the time of the screen.",
+            "it": "Facoltativa. Tempo perché l'oscilloscopio riempia la memoria dopo l'avvio (0,5 s di default). Con una base tempi lenta l'attesa è più lunga: almeno il tempo dello schermo.",
+            "fr": "Facultatif. Temps pour que l'oscilloscope remplisse sa mémoire après le démarrage (0,5 s par défaut). Avec une base de temps lente l'attente est plus longue : au moins le temps de l'écran.",
+            "es": "Opcional. Tiempo para que el osciloscopio llene su memoria tras iniciarse (0,5 s por defecto). Con una base de tiempos lenta la espera es mayor: al menos el tiempo de la pantalla.",
+            "de": "Optional. Zeit, bis das Oszilloskop nach dem Start seinen Speicher füllt (standardmäßig 0,5 s). Bei langsamer Zeitbasis ist die Wartezeit länger: mindestens die Zeit des Bildschirms."
           }
         }
       ]

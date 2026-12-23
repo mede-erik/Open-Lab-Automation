@@ -11,6 +11,10 @@ capture, and reads the blocks one after the other until the whole memory is tran
 ``setting_in_use`` asks the oscilloscope for a setting that a measurement needs to judge the
 waveform (the volts per division, the offset): the file may not give it, and the oscilloscope may
 have rounded what was asked.
+
+A capture takes the time of the screen: an oscilloscope stopped before has a part of the record, or
+the one of before. ``capture_time`` says how long to wait after ``run_acquisition``, and
+``short_record`` if the record that came back does not fill the screen.
 """
 
 from __future__ import annotations
@@ -18,9 +22,13 @@ from __future__ import annotations
 import math
 import re
 from array import array
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Mapping, Optional
 
 from .call_errors import CallError
+
+SCREEN_DIVISIONS = 10  # horizontal
+SCREEN_WAIT = 1.5  # screens: the one to fill, and a half for the trigger to arrive
+SHORT_RECORD = 0.9  # of the screen: a record below this part is not whole
 
 _POINTS = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([KkMm]?)\s*(?:pts)?\s*$")
 _MULTIPLIER = {"": 1, "K": 1_000, "M": 1_000_000}
@@ -49,6 +57,27 @@ def setting_in_use(
         return given
     known = isinstance(value, (int, float)) and not isinstance(value, bool)
     return float(value) if known and math.isfinite(value) else given
+
+
+def capture_time(time_per_div: Optional[float], at_least: float = 0.0) -> float:
+    """The seconds to wait between ``run_acquisition`` and the reading for a whole screen, never
+    less than ``at_least`` (all there is if the time per division is not known)."""
+    return max(at_least, SCREEN_WAIT * SCREEN_DIVISIONS * (time_per_div or 0.0))
+
+
+def short_record(wave: Mapping[str, Any], time_per_div: Optional[float]) -> Optional[str]:
+    """What to write in the log if the record of ``wave`` is shorter than the screen, else None."""
+    count, time = len(wave["voltage"]), wave["time"]
+    if not time_per_div or count < 2:
+        return None
+    interval = wave.get("sample_interval") or (time[-1] - time[0]) / (count - 1)
+    record, screen = count * interval, SCREEN_DIVISIONS * time_per_div
+    if record >= SHORT_RECORD * screen:
+        return None
+    return (
+        f"the record is short, {record:.3g} s of the {screen:.3g} s of the screen: raise "
+        "capture_wait_s"
+    )
 
 
 def read_waveform_full(

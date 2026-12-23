@@ -22,7 +22,7 @@
     "captures": {"type": "integer", "min": 1, "max": 100, "required": false,
                  "description": "number of captures; the worst peak-to-peak is also reported"},
     "capture_wait_s": {"type": "number", "unit": "s", "required": false,
-                       "description": "time to wait after starting an acquisition before reading it (0.5 s by default)"},
+                       "description": "time to wait after starting an acquisition before reading it (0.5 s by default; at least one screen and a half with a slow time base)"},
     "conditions": {"type": "object", "required": false,
                    "description": "currents_a (list of load currents in A) and settle_s: one row per current; needs the 'load' role"},
     "spectrum": {"type": "boolean", "required": false,

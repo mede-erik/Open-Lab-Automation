@@ -1116,8 +1116,18 @@ def ripple_slow(lab):
     check_ripple(lab, c, result, 0.1)
     row = result.summary
     seconds = row.get("samples", 0) / row.get("sample_rate_hz", 1)
-    lab.expect(seconds > 0.9 or result.logged("short"),
-               f"the record is of {seconds:.2f} s and not of 1 s, nothing says it")  # fmt: skip
+    lab.expect(seconds > 0.9, f"the record is of {seconds:.2f} s and not of 1 s")
+
+
+@scenario("ripple", "the scope is at 50 ms/div and the file does not say it")
+def ripple_slow_scope(lab):
+    c = ripple_lab(lab, SCOPES["SDS824X HD"], fsw_hz=100.0)
+    lab.rack.devices["SCOPE1"].timebase = 0.05
+    params = defaults("ripple", scope={"volts_per_div": 0.01}, capture_wait_s=0.1)
+    result = lab.run("ripple", params, {"oscilloscope": ["SCOPE1"]})
+    check_ripple(lab, c, result, 0.1)
+    lab.expect(not lab.rack.devices["SCOPE1"].short_captures and not result.logged("short"),
+               "the scope was read before the end of the screen")  # fmt: skip
 
 
 @scenario("ripple", "a memory depth the scope has not (20000)")
@@ -1224,7 +1234,7 @@ for _wait in (0.3, 2.6):
                              capture_wait_s=wait)  # fmt: skip
         result = lab.run("bode", params, BODE)
         check_bode(lab, plant, result, 3, db=0.3, degrees=3)
-        lab.expect(not scope.short_captures or result.logged("short"),
+        lab.expect(not scope.short_captures and not result.logged("short"),
                    f"{scope.short_captures} captures were stopped before the end of the screen")
 
 
@@ -1524,9 +1534,6 @@ KNOWN = {
     "time_log: a range written as text, as in docs/time-log.md":
         ("#195", "argument 'range' of 'configure_dc_voltage': '10'"),
     "time_log: an instrument stops answering in the middle": NOT_NAMED,
-    "ripple: the file gives a slow time base (100 ms/div)": ("#190", "nothing says it"),
-    "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3":
-        ("#190", "stopped before the end of the screen"),
     "attenuator: a nominal value with no tolerance": ("#189", "of difference is a FAIL"),
     "sparameters: more points than the analyzer takes": ("#196", "fewer points than asked"),
 }  # fmt: skip
@@ -1559,6 +1566,8 @@ SOLVED = {
     "tdr: one fault, far end matched, with a limit": "#188",
     "regulation: the converter gives no output": "#185",
     "ripple: the signal goes off the screen, volts_per_div only on the scope": "#191",
+    "ripple: the file gives a slow time base (100 ms/div)": "#190",
+    "bode: low frequencies (2 to 50 Hz), capture_wait_s 0.3": "#190",
 }
 
 

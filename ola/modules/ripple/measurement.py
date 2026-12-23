@@ -13,7 +13,7 @@ Parameters (``.rpl`` file)::
                "time_per_div": 2e-6, "memory_depth": 100000,    # optional
                "acquisition": "NORMAL", "bits": 8},             # optional
      "trigger": {"level_v": 0, "slope": "RISE", "mode": "AUTO"},   # optional
-     "captures": 1, "capture_wait_s": 0.5,                      # optional
+     "captures": 1, "capture_wait_s": 0.5,       # optional: never less than a screen
      "conditions": {"currents_a": [0.1, 0.5, 1.0], "settle_s": 1.0},   # optional (a load)
      "spectrum": true, "peaks": 5,
      "limits": {"max_pp_v": 0.05, "max_rms_v": 0.01},           # optional
@@ -36,7 +36,8 @@ volts at the probe tip:
 * a verdict against ``limits`` (``max_pp_v``, ``max_rms_v``): too much ripple is a *result*.
 
 Warnings in the log say when the figures cannot be trusted: the signal clips the screen, only a
-few levels of the converter are used (raise the sensitivity), the record holds fewer than five
+few levels of the converter are used (raise the sensitivity), the record is shorter than the screen
+(the scope was read too early) or holds fewer than five
 periods of the ripple, or the sample rate is close to twice the ripple frequency. The scale and the
 offset of the screen are asked to the scope, so the check works without ``volts_per_div`` too.
 """
@@ -51,7 +52,7 @@ from ola.measurement import Measurement, MeasurementContext, MeasurementError
 from ola.preflight import PlannedCall, waveform_calls
 from ola.run_view import format_si
 from ola.vna_common import check_asset, is_number
-from ola.waveform import setting_in_use
+from ola.waveform import capture_time, setting_in_use, short_record
 
 COUPLINGS = ("AC", "DC")
 ACQUISITIONS = ("NORMAL", "AVERAGE", "HIRES")
@@ -63,6 +64,7 @@ MAX_CONDITIONS = 50
 MIN_LEVELS = 20  # fewer distinct converter levels than this: the resolution is the limit
 DRAWN_POINTS = 4000  # the waveform shown has at most this many points (a min/max envelope)
 SPECTRUM_FLOOR_DBV = -160.0
+LONG_WAIT_S = 3.0  # a capture that takes this long is told in the log
 # what the oscilloscope is asked, if its model has the call, to know what the screen holds
 SCREEN_QUERIES = ("query_channel_scale", "query_channel_offset")
 
@@ -329,6 +331,8 @@ class RippleNoise(Measurement):
         for query in SCREEN_QUERIES:
             if scope.supports(query):
                 calls.append(PlannedCall(scope, query, {"channel_number": ch}))
+        if scope.supports("query_timebase_scale"):
+            calls.append(PlannedCall(scope, "query_timebase_scale"))
         currents = (self.params.get("conditions") or {}).get("currents_a")
         if currents is not None and ctx.instruments("load"):
             load = ctx.instrument("load")
@@ -360,6 +364,15 @@ class RippleNoise(Measurement):
             self._ask_setup(ctx, load is not None)
         for planned in self._scope_calls(scope):
             planned.handle.call(planned.call, **planned.args)
+        self._per_div = setting_in_use(
+            scope, "query_timebase_scale", p["scope"].get("time_per_div")
+        )
+        self._wait = capture_time(self._per_div, float(p.get("capture_wait_s", 0.5)))
+        if self._wait >= LONG_WAIT_S:
+            ctx.log(
+                f"every capture takes {self._wait:.3g} s: the oscilloscope is at "
+                f"{format_si(self._per_div or 0, 's')}/div"
+            )
         if load is None:
             self._measure(ctx, scope, None, 0, 1)
             finish(ctx)
@@ -446,7 +459,7 @@ class RippleNoise(Measurement):
     def _capture(self, ctx: MeasurementContext, scope: Any) -> Dict[str, Any]:
         s = self.params["scope"]
         scope.call("run_acquisition")
-        ctx.sleep(float(self.params.get("capture_wait_s", 0.5)))
+        ctx.sleep(self._wait)
         return scope.read_waveform_full(int(s.get("channel", 1)), bits=int(s.get("bits", 8)))
 
     def _measure(self, ctx, scope, current: Optional[float], number: int, total: int) -> None:
@@ -518,7 +531,8 @@ class RippleNoise(Measurement):
         elif clipped(wave["voltage"], scale, offset or 0.0):
             ctx.log(f"the signal touches the edge of the screen{suffix}: the peaks are cut, "
                     "use a larger V/div or move the offset", "warning")  # fmt: skip
-        for warning in result["warnings"]:
+        short = short_record(wave, self._per_div)
+        for warning in ([short] if short else []) + result["warnings"]:
             ctx.log(f"{warning}{suffix}", "warning")
         ctx.log(
             f"ripple{suffix}: {row['pp_v'] * 1000:.3g} mV peak-to-peak, "

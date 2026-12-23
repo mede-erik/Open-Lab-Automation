@@ -463,6 +463,8 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 - [ ] A meter in overload (input beyond the range, open thermocouple): empty value and warning in efficiency, regulation, pulse on a load and time log; `OL` in the *Remote control* tab
 - [ ] Line and load regulation (multimeter, datalogger)
 - [ ] Ripple and noise
+  - [ ] a slow time base (100 ms/div): the record holds the whole screen
+  - [ ] a signal off the screen is told when the scale is set only on the oscilloscope
 - [ ] RF with a VNA
   - [ ] S-parameters and return loss
     - [ ] editor of the `.spm` file (S-parameters as tick boxes)
@@ -491,6 +493,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [ ] warning in the log when a measurement reads a parameter the calibration made with the program does not correct
     - [ ] calibration with an electronic calibration unit (Siglent, R&S ZNx)
 - [ ] Bode plot with a generator and a scope (bandwidth, phase and gain margin)
+  - [ ] a sweep that starts at some hertz: the record holds the whole screen at every frequency
 - [ ] Pulse on an electronic load (`.pls`, replaces the Pulse Generator tool)
   - [ ] the pulse made by the dynamic mode of the load, with the voltage and the current read during it
   - [ ] a pulse above the power limit refused before anything is switched on

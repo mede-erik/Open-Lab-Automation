@@ -239,6 +239,49 @@ def test_a_first_order_low_pass_is_measured_at_every_frequency(registry):
     assert not lab.generator_on
 
 
+@pytest.mark.parametrize("slower", [1.0, 2.0])
+def test_the_wait_follows_the_time_base_at_every_frequency(registry, slower):
+    """``slower``: what the scope makes of a time base that it does not have."""
+    lab = SimBodeLab(lowpass())
+    waits, call, read = [], lab.scope.call, lab.scope.read_waveform_full
+
+    def timed_call(name, **args):
+        if name == "run_acquisition":
+            waits.append([lab.timebase, time.monotonic(), None])
+        if name == "set_timebase_scale":
+            args = {"value": args["value"] * slower}
+        return call(name, **args)
+
+    def timed_read(*args, **kwargs):
+        waits[-1][2] = waits[-1][2] or time.monotonic()
+        return read(*args, **kwargs)
+
+    lab.scope.call, lab.scope.read_waveform_full = timed_call, timed_read
+    p = params(sweep={"start_hz": 50, "stop_hz": 5000, "points": 3})
+    runner, _ = run(registry, p, lab=lab)
+    assert runner.state is RunState.FINISHED, runner.error
+    assert len({round(base, 9) for base, _, _ in waits}) == 3
+    for base, start, end in waits:
+        assert 15 * base <= end - start < 15 * base + 0.5
+    assert not any("the record is short" in m for _, m in results(runner)[3])
+
+
+def test_a_record_that_does_not_fill_the_screen_warns(registry):
+    lab = SimBodeLab(lowpass())
+    read = lab.scope.read_waveform_full
+
+    def half(*args, **kwargs):
+        wave = read(*args, **kwargs)
+        n = wave["points"] // 2
+        return {**wave, "points": n, "time": wave["time"][:n], "voltage": wave["voltage"][:n]}
+
+    lab.scope.read_waveform_full = half
+    p = params(sweep={"start_hz": 1000, "stop_hz": 5000, "points": 2})
+    logs = results(run(registry, p, lab=lab)[0])[3]
+    told = [m for lv, m in logs if lv == "warning" and "the record is short" in m]
+    assert len(told) == 2 and told[0].startswith("1 kHz")
+
+
 def test_a_resonance_shows_the_peaking(registry):
     p = params(sweep={"start_hz": 500, "stop_hz": 5e4, "points": 81})
     runner, _ = run(registry, p, plant=second_order(dc_gain=1.0, f0_hz=5e3, q=3.0), noise_v=0.0002)

@@ -274,6 +274,67 @@ def test_a_scope_that_does_not_tell_its_scale(registry):
     assert "was not checked, give volts_per_div" in told
 
 
+class Timed(SimScope):
+    """Keeps how long the measurement waited between the start and the reading."""
+
+    waits = ()
+    slower = 1.0  # what the scope makes of the time base it is asked for
+    points = 1.0  # the part of the record that comes back
+
+    def call(self, name, **args):
+        if name == "run_acquisition":
+            self.started = time.monotonic()
+        if name == "set_timebase_scale":
+            args = {**args, "value": args["value"] * self.slower}
+        return super().call(name, **args)
+
+    def read_waveform_full(self, *args, **kwargs):
+        self.waits = (*self.waits, time.monotonic() - self.started)
+        wave = super().read_waveform_full(*args, **kwargs)
+        n = int(wave["points"] * self.points)
+        return {**wave, "points": n, "time": wave["time"][:n], "voltage": wave["voltage"][:n]}
+
+
+def test_the_wait_is_at_least_the_time_of_the_screen(registry):
+    slow = params(scope={"time_per_div": 0.01, "memory_depth": 2000}, captures=2)
+    _, scope = run(registry, slow, scope=Timed(fsw_hz=100))
+    assert len(scope.waits) == 2 and all(0.15 <= w < 0.5 for w in scope.waits)
+    rounded = Timed(fsw_hz=100)
+    rounded.slower = 2.0  # it has no 10 ms/div: the screen is of 200 ms
+    run(registry, slow, scope=rounded)
+    assert min(rounded.waits) >= 0.3
+    del slow["scope"]["time_per_div"]  # only the scope knows its time base
+    kept = Timed(fsw_hz=100)
+    kept.settings["timebase"] = 0.01
+    runner, _ = run(registry, slow, scope=kept)
+    assert min(kept.waits) >= 0.15
+    assert not any("the record is short" in m for _, m in results(runner)[2])
+    _, fast = run(registry, params(capture_wait_s=0.2), scope=Timed())
+    assert fast.waits[0] >= 0.2  # what the file asks for, if it is more
+
+
+def test_a_record_that_does_not_fill_the_screen_warns(registry):
+    scope = Timed()
+    scope.points = 0.5
+    runner, _ = run(registry, BASE, scope=scope)
+    assert runner.state is RunState.FINISHED, runner.error
+    assert [m for lv, m in results(runner)[2] if lv == "warning" and "the record is short" in m]
+
+
+def test_a_long_wait_is_told_and_can_be_stopped(registry):
+    p = params(scope={"time_per_div": 10})
+    runner = Runner(registry.create("ripple", p), {"oscilloscope": [Timed()]})
+    runner.start()
+    deadline = time.monotonic() + 10
+    logs = []
+    while not any("every capture takes 150 s" in m for m in logs):
+        assert time.monotonic() < deadline, logs
+        time.sleep(0.01)
+        logs += [e.data["message"] for e in runner.drain() if e.kind == "log"]
+    runner.stop()
+    assert runner.join(5) and runner.state is RunState.STOPPED
+
+
 def test_a_coarse_scale_warns_about_the_resolution(registry):
     runner, _ = run(
         registry, params(scope={"volts_per_div": 0.5}), ripple_pp_v=0.003, noise_rms_v=0

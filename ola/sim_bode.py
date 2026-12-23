@@ -92,6 +92,7 @@ SCOPE_CALLS = (
     "set_channel_state", "set_probe_attenuation", "set_channel_coupling", "set_channel_scale",
     "set_channel_offset", "set_channel_bandwidth_limit", "set_timebase_scale",
     "set_acquisition_depth", "run_acquisition", "stop_acquisition", "query_sample_rate",
+    "query_timebase_scale",
 )  # fmt: skip
 
 
@@ -179,6 +180,8 @@ class SimBodeLab:
             self.timebase = float(args["value"])
         elif call == "set_acquisition_depth":
             self.depth = int(args["depth"])
+        elif call == "query_timebase_scale":
+            return self.timebase
         elif call == "query_sample_rate":
             return self.depth / (DIVISIONS * self.timebase)
         return None

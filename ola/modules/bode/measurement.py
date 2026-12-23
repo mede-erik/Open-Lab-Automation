@@ -54,6 +54,7 @@ from ola.measurement import Measurement, MeasurementContext, MeasurementError, S
 from ola.preflight import PlannedCall, waveform_calls
 from ola.run_view import format_si
 from ola.vna_common import check_asset, check_sweep, is_number, sweep_frequencies
+from ola.waveform import capture_time, setting_in_use, short_record
 
 COUPLINGS = ("AC", "DC")
 LIMIT_KEYS = ("min_phase_margin_deg", "min_gain_margin_db", "min_bandwidth_hz", "max_peaking_db")
@@ -333,6 +334,8 @@ class Bode(Measurement):
             calls.append(PlannedCall(gen, "set_frequency", {**channel, "value": float(f)}, "sweep"))
             timebase = {"value": self._timebase(f)}
             calls.append(PlannedCall(scope, "set_timebase_scale", timebase, "sweep"))
+        if scope.supports("query_timebase_scale"):
+            calls.append(PlannedCall(scope, "query_timebase_scale"))
         calls.append(PlannedCall(scope, "run_acquisition"))
         for number in self._scope_channels():
             calls += waveform_calls(scope, number, int(self.params["scope"].get("bits", 8)))
@@ -516,7 +519,7 @@ class Bode(Measurement):
         sc = self.params["scope"]
         bits = int(sc.get("bits", 8))
         scope.call("run_acquisition")
-        ctx.sleep(float(self.params.get("capture_wait_s", 0.3)))
+        ctx.sleep(capture_time(self._per_div, float(self.params.get("capture_wait_s", 0.3))))
         a = scope.read_waveform_full(self._channels[0], bits=bits, stop=True)
         b = scope.read_waveform_full(self._channels[1], bits=bits, stop=False)  # the same capture
         return a, b
@@ -524,6 +527,8 @@ class Bode(Measurement):
     def _measure(self, ctx: MeasurementContext, scope: Any, f: float) -> Dict[str, Any]:
         p = self.params
         scope.call("set_timebase_scale", value=self._timebase(f))
+        # an oscilloscope has only some time bases: the screen can be longer than what was asked
+        self._per_div = setting_in_use(scope, "query_timebase_scale", self._timebase(f))
         gains: List[complex] = []
         info: Dict[str, Any] = {}
         for _ in range(int(p.get("averages", 1))):
@@ -554,6 +559,9 @@ class Bode(Measurement):
             self._retarget(
                 scope, number, amplitude
             )  # the next frequency starts near the right scale
+        short = short_record(info["waves"][0], self._per_div)
+        if short:
+            ctx.log(f"{format_si(f, 'Hz')}: {short}", "warning")
         if dt and dt * f > 1.0 / MIN_SAMPLES_PER_CYCLE:
             ctx.log(f"{format_si(f, 'Hz')}: fewer than {MIN_SAMPLES_PER_CYCLE} samples a cycle: "
                     "the result is not reliable, raise the memory depth", "warning")  # fmt: skip

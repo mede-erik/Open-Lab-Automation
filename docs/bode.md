@@ -60,7 +60,7 @@ all of it (180 for a loop measured with an inverting injection).
 | `scope.memory_depth` | optional, in points; most oscilloscopes accept only some values (`10000`, `100000`, `1000000`...). At the highest frequency it must give at least 8 samples a cycle (a warning says when not) |
 | `scope.bandwidth_limit_hz` | optional; a limit lowers the noise but also changes the phase near it |
 | `scope.input_volts_per_div`, `scope.output_volts_per_div` | optional: where the scales **start** (then they follow the signal) |
-| `settle_s`, `capture_wait_s` | the wait after a change of frequency (0.5 s by default; a slow loop needs more) and after starting an acquisition (0.3 s) |
+| `settle_s`, `capture_wait_s` | the wait after a change of frequency (0.5 s by default; a slow loop needs more) and after starting an acquisition (0.3 s). The second is never less than **one screen and a half**: with 5 cycles on the screen it is 3.75 s at 2 Hz, so a sweep that starts at some hertz takes longer. A record shorter than the screen gives a warning |
 | `averages` | captures averaged at every frequency (the complex ratio is averaged) |
 | `loop` | the circuit is a **loop gain**: the crossover and the margins are found |
 | `phase_offset_deg`, `phase_start_deg` | see above |
