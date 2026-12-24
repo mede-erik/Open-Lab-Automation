@@ -165,8 +165,9 @@ class SParameters(Measurement):
             for name in names:
                 values = traces[name]
                 ctx.emit_trace(
-                    name, frequency, values, kind="complex", sweep=index + 1, calibrated=calibrated
-                )
+                    name, frequency, values, kind="complex", xlabel="Frequency", x_unit="Hz",
+                    sweep=index + 1, calibrated=calibrated,
+                )  # fmt: skip
                 db = [magnitude_db(v) for v in values]
                 lowest = min(range(len(db)), key=db.__getitem__)
                 point[f"{name}_min_db"] = db[lowest]

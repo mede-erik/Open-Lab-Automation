@@ -36,7 +36,8 @@ port. ``sweep.power_dbm`` is the source power; with ``input_attenuation_db`` (an
 of the amplifier) the power at the amplifier input is lower by that much. If ``max_input_dbm`` is
 given, a sweep or a compression test that would go above it is an error and nothing is sent. The
 set-up question reminds the user of both limits. After a compression test the source power is put
-back to ``sweep.power_dbm``, also if the test is stopped or fails.
+back to ``sweep.power_dbm``, also if the test is stopped or fails; without it the source is left at
+the lowest power of the test (no VNA of the library tells the power it had before).
 
 **Compression.** At ``compression.frequency_hz`` the source power is stepped from ``start_dbm`` to
 ``stop_dbm`` (VNA powers; the power at the amplifier is lower by ``input_attenuation_db``) and the
@@ -390,9 +391,19 @@ class AmplifierResponse(Measurement):
             self._compression(ctx, handle)
 
     def teardown(self, ctx: MeasurementContext) -> None:
-        """Put the source power back to the (low) one of the sweep after a compression test."""
-        if getattr(self, "_power_changed", False):
-            set_sweep(ctx.instrument("vna"), self.params["sweep"])
+        """After a compression test put the source power back to the (low) one of the sweep or, if
+        the file has none, to the lowest one of the test: never leave it at the highest."""
+        if not getattr(self, "_power_changed", False):
+            return
+        sweep = dict(self.params["sweep"])
+        if sweep.get("power_dbm") is None:
+            sweep["power_dbm"] = min(power_steps(self.params["compression"]))
+            ctx.log(
+                f"the file has no sweep.power_dbm to go back to: the source is left at "
+                f"{sweep['power_dbm']:g} dBm, the lowest power of the compression test",
+                "warning",
+            )
+        set_sweep(ctx.instrument("vna"), sweep)
 
     def _connect_text(self) -> str:
         p = self.params

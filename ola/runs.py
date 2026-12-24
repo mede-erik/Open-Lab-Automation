@@ -32,13 +32,16 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
 
 from .identity import snapshot
 from .measurement import Event
 from .provenance import provenance
 from .runner import FINAL_STATES, Runner
+
+MAIN_TABLE = "points"
 
 
 def _last_line(path: Union[str, Path], size: int = 4096) -> Optional[bytes]:
@@ -267,6 +270,27 @@ def read_run(path: Union[str, Path]) -> Dict[str, Any]:
             elif kind == "end":
                 run["end"] = obj
     return run
+
+
+def tables_with_rows(points: Sequence[Any], tables: Mapping[str, Any]) -> List[str]:
+    """The names of the tables of a run to show and to export: the main one (``points``) first, if
+    it has rows, then the others in order of appearance. The index of the waveform files is not
+    one of them: the waveforms have their own window."""
+    return ([MAIN_TABLE] if points else []) + [name for name in tables if name != "waves"]
+
+
+def row_count(run: Mapping[str, Any]) -> int:
+    """How many rows were measured in a read run: those of the main table or, in a run without it
+    (a time log has a table for each source), those of the others."""
+    if run["points"]:
+        return len(run["points"])
+    return sum(len(run["tables"][name]) for name in tables_with_rows((), run["tables"]))
+
+
+def csv_name(run_path: Union[str, Path], table: str) -> str:
+    """The file name proposed for a table that is not the main one: ``<run>_<table>.csv``."""
+    safe = re.sub(r"[^\w.-]+", "_", table)
+    return f"{Path(run_path).stem}_{safe}.csv"
 
 
 def export_points_csv(

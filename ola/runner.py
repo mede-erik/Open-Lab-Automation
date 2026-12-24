@@ -15,9 +15,11 @@
 Listeners are called in the runner thread; an exception in a listener is logged as a warning and
 never stops the measurement. A GUI listener must hand events over to its own thread.
 
-Before ``setup`` the runner calls ``prepare_run(ctx)`` of every handle that has it (a datalogger
-with settings for its channels, ``ola.channel_setup``): it may ask the operator, for example to
-short the terminals of a channel to zero it.
+First the runner checks the calls the measurement is going to make (``planned_calls``,
+``ola.preflight``): a call or a value that an instrument does not have refuses the run before
+anything is asked or sent. Then, before ``setup``, it calls ``prepare_run(ctx)`` of every handle
+that has it (a datalogger with settings for its channels, ``ola.channel_setup``): it may ask the
+operator, for example to short the terminals of a channel to zero it.
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ from .measurement import (
     Role,
     Stopped,
 )
+from .preflight import check_calls
 
 
 class RunFileError(Exception):
@@ -167,16 +170,18 @@ class Runner:
     @property
     def pending_questions(self) -> List[Dict[str, Any]]:
         """The questions waiting for an answer (``id``, ``text``, ``choices``, ``default``,
-        ``data``), oldest first. An interface that missed the ``question`` event can poll this."""
+        ``data``), oldest first. An interface that missed the ``question`` event can poll this. A
+        question is not here any more as soon as it is answered, also if the measurement has not
+        gone on yet: an interface must not ask it a second time."""
         with self._lock:
-            return [dict(q["question"]) for q in self._pending.values()]
+            return [dict(q["question"]) for q in self._pending.values() if q["choice"] is None]
 
     def answer(self, question_id: str, choice: str) -> None:
         """Answer a question of the measurement. ``MeasurementError`` if there is no such pending
         question, ``ValueError`` if ``choice`` is not one of its choices."""
         with self._lock:
             entry = self._pending.get(question_id)
-            if entry is None:
+            if entry is None or entry["choice"] is not None:
                 raise MeasurementError(f"no pending question with id {question_id!r}")
             if choice not in entry["question"]["choices"]:
                 raise ValueError(
@@ -356,6 +361,8 @@ class Runner:
         outcome = RunState.FINISHED
         try:
             ctx.checkpoint()
+            with _bench.span("phase", "check calls"):
+                check_calls(self.measurement.planned_calls(ctx))
             self._prepare_instruments(ctx)
             with _bench.span("phase", "setup"):
                 self.measurement.setup(ctx)

@@ -539,6 +539,21 @@ class ConfiguredHandle:
             return None
         return text
 
+    def check_call(self, name: str, **args: Any) -> None:
+        """Raise the error of a call the model does not have or a value it does not take. A reading
+        of a configured channel is not made as it is written: its settings are checked instead
+        (``problems``). For a channel without settings the call that configures it is checked too.
+        """
+        from .preflight import refusal
+
+        if self._configured_channel(name, args) is not None:
+            return
+        once = self._plain_channel(name, args) is not None
+        for call in (name, ONCE_CALLS[name]) if once else (name,):
+            reason = refusal(self._handle, call, args)
+            if reason is not None:
+                raise reason
+
     def _configured_channel(self, name: str, args: Mapping[str, Any]) -> Optional[ChannelSettings]:
         function = MEASURE_CALLS.get(name)
         text = str(args.get("channels", "")).strip()

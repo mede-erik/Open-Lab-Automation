@@ -5,6 +5,7 @@
 """Kits of resistors in the resistive efficiency: the kit made from typed resistors, the references
 resolved inside the load of a parameter, and the panel of the editor (no screen needed)."""
 
+import copy
 import json
 
 import pytest
@@ -14,6 +15,8 @@ from ola.project import Project
 from ola.project_session import ProjectSession
 from ola.registry import default_registry
 from ola.resistor_kits import Kit, KitError, KitRegistry, KitResistor, kit_from_loads
+
+from .test_resistive_efficiency import BASE
 
 
 def test_a_kit_is_made_from_the_resistors_typed_in():
@@ -99,6 +102,63 @@ def test_the_editor_shows_the_load_panel_only_for_a_load(app, tmp_path):
     dialog.param_list.setCurrentRow(0)  # vin
     assert dialog.load_panel.isHidden() and not dialog.set_group.isHidden()
     dialog.close()
+
+
+def loads_params(loads):
+    """A valid ``.rfe`` with these loads (the parameters of ``test_resistive_efficiency``)."""
+    params = copy.deepcopy(BASE)
+    variable = next(v for v in params["variables"] if "load" in v)
+    variable["load"] = {"loads": loads, "switching": {"mode": "manual"}, "vout": "vout@daq"}
+    return params
+
+
+LOADS = {
+    "typed": [{"name": "A", "r_ohm": 10}, {"name": "B", "r_ohm": 22}],
+    "of a kit": [{"kit": "PWR", "ref": "R10"}, {"kit": "PWR", "ref": "R22"}],
+    "with no load": [{"name": "0 A", "open": True}, {"name": "A", "r_ohm": 10}],
+}
+
+
+@pytest.mark.gui
+@pytest.mark.parametrize("which", LOADS)
+def test_the_editor_opens_a_valid_file(app, tmp_path, which):
+    """It raised a SpecError as soon as the file had no errors (#181)."""
+    from frontend.ui.EfficiencyEditorDialog import EfficiencyEditorDialog
+
+    editor = EfficiencyEditor(loads_params(LOADS[which]), type="resistive_efficiency")
+    path = tmp_path / "x.rfe"
+    editor.save(str(path))
+    dialog = EfficiencyEditorDialog(str(path), None, ["supply", "meter"])
+    try:
+        assert not dialog.editor.has_errors()
+        summary = dialog.editor.summary()
+        assert summary["valid"] and summary["points"] == dialog.editor.step_count()
+        assert str(summary["points"]) in dialog.summary_label.text()
+        index = dialog.editor.names().index("rload")
+        assert dialog.editor.value_count(index) == 2
+        assert "2" in dialog.param_list.item(index).text().split("(")[1]
+        assert "?" not in dialog.param_list.item(index).text()
+    finally:
+        dialog.close()
+
+
+def test_the_formulas_can_use_the_resistance_and_its_tolerance():
+    editor = EfficiencyEditor(loads_params(LOADS["typed"]), type="resistive_efficiency")
+    assert {"rload", "rload_min", "rload_max"} <= set(editor.available_names()["setpoints"])
+    editor.set_formula("best", "vout@daq ** 2 / rload_min + rload")
+    editor.rename_parameter(editor.names().index("rload"), "rl")
+    assert editor.get("derived")["best"] == "vout@daq ** 2 / rl_min + rl"
+    assert not editor.has_errors()
+
+
+def test_the_number_of_values_of_a_parameter():
+    editor = EfficiencyEditor(loads_params([]), type="resistive_efficiency")
+    index = editor.names().index("rload")
+    assert editor.value_count(index) is None  # not valid: at least one load
+    editor.set(f"variables[{index}].load", "10R")
+    assert editor.value_count(index) is None
+    vin = editor.names().index("vin")
+    assert editor.value_count(vin) == len(editor.sweep_values(vin))
 
 
 @pytest.mark.gui

@@ -49,7 +49,7 @@ From the volts at the probe tip:
 | `scope.bits` | 8 (the default) to 16: the resolution of the transfer |
 | `trigger` | `level_v`, `slope` (`RISE`, `FALL`, `EITHER`) and `mode` (`AUTO`, `NORMAL`); optional. With AC coupling 0 V is the middle of the ripple |
 | `captures` | number of captures (1 to 100) |
-| `capture_wait_s` | seconds to wait after starting an acquisition before reading it (0.5 by default) |
+| `capture_wait_s` | seconds to wait after starting an acquisition before reading it (0.5 by default). It is never less than **one screen and a half** at the time base the oscilloscope says it uses (at 100 ms/div: 1.5 s): the time to fill the screen and for the trigger to arrive |
 | `conditions` | `currents_a` (load currents, at most 50) and `settle_s`: needs an electronic load bound to the role `load`. It is set to constant current, switched on at the first current and **switched off at the end, also after an error or a stop** |
 | `spectrum`, `peaks` | compute the spectrum (the frequency of the ripple and the noise need it) and how many peaks to report (5 by default) |
 | `limits` | `max_pp_v` and `max_rms_v`, in volts |
@@ -69,7 +69,9 @@ ground lead**. A long lead picks up the switching spikes and shows them as rippl
 
 **Warnings** in the log say when the figures cannot be trusted: the signal touches the edge of the screen (the peaks are
 cut), only a few different levels are in the record (the resolution of the oscilloscope is the limit: use a smaller V/div),
-fewer than 5 periods of the ripple in the record, or a sample rate below 5 times the ripple frequency.
+a record shorter than the screen (the oscilloscope was read too early), fewer than 5 periods of the ripple in it, or a sample rate below 5 times the ripple frequency. The edge of the screen is
+found with the scale and the offset that the oscilloscope says it uses, so the check works also without `volts_per_div` in the
+file; if the oscilloscope does not tell them and the file has no `volts_per_div`, the log says that the check was not made.
 
 ## What the oscilloscope must provide
 
@@ -78,6 +80,9 @@ The logical calls of the oscilloscope category ([`Instruments_LIB/COMMAND_NAMES.
 `set_channel_offset`, `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, the trigger calls,
 `run_acquisition`, and the transfer of the whole memory (`handle.read_waveform_full`, which stops the acquisition and
 reads it in blocks). A test plans every one of them for the Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
+All of them, and those of the load, are **checked before the question** for the model that is bound: a call it does not have or a
+value it does not take refuses the run, naming the field. The Rigol and the Tektronix models are refused for now: their entry in
+the library has no `read_waveform` yet.
 `ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, used by the tests; the figures
 the module finds are checked against what the simulation contains. The spectrum is computed by [`ola/spectrum.py`](../ola/spectrum.py).
 

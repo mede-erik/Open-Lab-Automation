@@ -100,6 +100,31 @@ class Formula:
         else:
             raise FormulaError("only arithmetic is allowed in a formula")
 
+    # ----- what it looks like ------------------------------------------------------------
+    @property
+    def is_ratio(self) -> bool:
+        """True if the formula divides something."""
+        return any(
+            isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) for n in ast.walk(self._tree)
+        )
+
+    def multiplies_by(self, number: float) -> bool:
+        """True if ``number`` is written in the formula as a factor or a term of the result, not of
+        what it is divided by: 100 in ``100 * a / b``, ``a / (b / 100)``, ``a / b / 0.01`` and
+        ``100 - c``, but not in ``a / (b * 100)``."""
+
+        def found(node: ast.AST, below: bool) -> bool:
+            if isinstance(node, ast.Constant):
+                return math.isclose(node.value, 1 / number if below else number)
+            if isinstance(node, ast.BinOp):
+                over = below != isinstance(node.op, ast.Div)
+                return found(node.left, below) or found(node.right, over)
+            if isinstance(node, ast.UnaryOp):
+                return found(node.operand, below)
+            return isinstance(node, ast.Call) and any(found(a, below) for a in node.args)
+
+        return found(self._tree, False)
+
     # ----- evaluation ----------------------------------------------------------------------
     def evaluate(self, values: Mapping[str, Any]) -> Optional[float]:
         """Value of the formula for ``values`` (name to number), or ``None`` if it cannot be

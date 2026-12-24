@@ -289,7 +289,9 @@ class GpibAdapterDialog(QDialog):
         self.bus_table.setHorizontalHeaderLabels(
             [self._t("gpb_col_address"), self._t("gpb_col_resource"), self._t("gpb_col_idn")]
         )
-        self.bus_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        header = self.bus_table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)  # titles not cut
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         self.bus_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.bus_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.bus_table.verticalHeader().setVisible(False)
@@ -638,7 +640,6 @@ class GpibAdapterDialog(QDialog):
             idn = d.idn or self._t("gpb_no_idn")
             for col, text in enumerate((str(d.address), d.resource, idn)):
                 self.bus_table.setItem(r, col, QTableWidgetItem(text))
-        self.bus_table.resizeColumnsToContents()
 
     def selected_device(self) -> Optional[ga.BusDevice]:
         rows = {i.row() for i in self.bus_table.selectedItems()}

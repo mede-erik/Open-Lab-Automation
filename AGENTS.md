@@ -81,6 +81,7 @@ Tests live in `tests/` (engine, measurement modules, whole-library integrity, `f
 ```bash
 QT_QPA_PLATFORM=offscreen pytest   # everything (tests/ + test_*.py at root)
 pytest -m "not gui"                # without the Qt widgets
+pytest -m "not campaign"           # without the long part of the simulated bench
 pytest tests/test_library_integrity.py   # every call of every library model
 ```
 

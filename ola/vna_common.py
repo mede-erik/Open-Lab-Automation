@@ -396,6 +396,18 @@ def set_sweep(handle: Any, sweep: Mapping[str, Any]) -> List[str]:
     return notes
 
 
+def points_note(sweep: Mapping[str, Any], freq: Sequence[float]) -> Optional[str]:
+    """What to tell the user if the sweep that was read does not have the points asked, else None.
+    An analyzer that refuses the number (its maximum depends on the model and on its options) says
+    nothing and keeps the one it had."""
+    if len(freq) == int(sweep["points"]):
+        return None
+    return (
+        f"the VNA measured {len(freq)} points, not the {sweep['points']} asked: it may not take "
+        "that number"
+    )
+
+
 def _library_sweep(
     handle: Any, parameters: Sequence[str], nominal: Sequence[float]
 ) -> Tuple[List[float], Dict[str, List[complex]], bool]:
@@ -457,8 +469,8 @@ def acquire(
     An instrument with the library's calls reads all the parameters of one sweep together
     (``run_sweep``, then ``read_sparameters(sparameters=[...])``); one with the simple calls reads
     them one by one (``read_sparameter``). What the instrument cannot do (see ``sweep_notes``) is
-    reported in the log (``notes=False`` for a sweep that is repeated many times), and so is a
-    result that the instrument says is not calibrated.
+    reported in the log (``notes=False`` for a sweep that is repeated many times), and so are a
+    result that the instrument says is not calibrated and a sweep with fewer points than asked.
 
     ``require_corrected`` names parameters that must be corrected by the calibration: if the
     instrument says it did not correct one of them, ``MeasurementError`` is raised on the first
@@ -532,6 +544,9 @@ def acquire(
                     handle.call("read_sparameter", parameter=name), nominal, name
                 )
                 reads.append((name, values))
+        short = points_note(sweep, freq) if sweep_no == 1 and notes else None
+        if short:
+            ctx.log(short, "warning")
         for name, values in reads:
             if name in totals and len(totals[name]) != len(values):
                 raise MeasurementError(f"the number of points of {name} changed between sweeps")

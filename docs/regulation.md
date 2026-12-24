@@ -43,7 +43,7 @@ At least one of the two tests is needed; both can be in one run (the line test f
 | Field | Meaning |
 |---|---|
 | `device.label`, `device.dut_id`, `device.version`, `device.nominal_v` | the converter, its code and version in the DUT archive ([`duts.md`](duts.md)) and its output voltage (the regulation in % refers to it) |
-| `supply_channel` | the output channel of the supply (for a supply with several outputs) |
+| `supply_channel` | the output channel of the supply, **needed for a supply with several outputs**: the voltage is set and read there and only that output is switched on and off |
 | `output_reading` | how the output voltage is read: `call` (`measure_dc_voltage`), `args`, and `scale` / `offset` (the voltage is `reading * scale + offset`: a 1/2 divider has `scale` 2) |
 | `input_reading` | the same for the input voltage **at the converter**; `role` can be `supply` to take the supply's own reading. Without it the setpoint is the input voltage |
 | `line_test.vin_v` | the input voltages to try: `{"start", "stop", "points"}` (or `"step"`) or `{"values": [...]}` |
@@ -63,9 +63,11 @@ The arguments of that call are the instrument's own, and are written in `args`:
 | Instrument | `args` |
 |---|---|
 | a **datalogger** (Keysight 34970A / 34972A, DAQ970A / DAQ973A) | `{"range": "AUTO", "resolution": "DEF", "channels": "103"}`: the channel is the one wired to the output |
-| a **multimeter** (Agilent 34401A) | `{"range": 10, "resolution": 0.001}`: no channels, and **numbers**, not `AUTO` / `DEF` |
+| a **multimeter** (Agilent 34401A) | `{"range": "DEF", "resolution": "DEF"}` (automatic range) or numbers, `{"range": 10, "resolution": 0.001}`: no channels, and `AUTO` is not accepted |
 
-The call needs `range` and `resolution`: without them the instrument's library says so (*"needs argument 'range'"*). The
+The call needs `range` and `resolution`: without them the instrument's library says so (*"needs argument 'range'"*). A new
+file starts with `DEF` for both, which works as it is with a multimeter; with a datalogger add `channels`, otherwise the
+run is refused before the question and the message names the field (`output_reading.args`). The
 HP 3478A does not have this call yet. One datalogger can read the output and the input at the converter on two channels
 (`output_reading` and `input_reading` with different `channels`).
 
@@ -74,6 +76,8 @@ HP 3478A does not have this call yet. One datalogger can read the output and the
 * The load is set to constant current and to **0 A before the supply is switched on**.
 * `safety` refuses a test above `max_vin_v` or `max_load_a` **before** anything is switched on.
 * A test that draws current without an electronic load bound to the role `load` is refused before anything is switched on.
+* A call that one of the instruments does not have, or a value it does not take (any voltage or current of the test, the arguments
+  of a reading), refuses the run **before the question**, with the instrument, its model and the field of the file.
 * At the end, **also after an error or a stop**, the load goes back to 0 A and is switched off, then the supply is
   switched off. If one of them cannot be switched off the log says so and the other is still switched off.
 
@@ -88,7 +92,17 @@ connections: [`wiring.md`](wiring.md)).
   `line_regulation_mv_per_v`, the reference and the output range. Load: the current range, the output at the lowest and at
   the highest current, `load_regulation_pct`, `output_resistance_mohm`. And the `verdict`, and `max_vin_drop_v` with an
   input reading.
-* **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in.
+* **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in. They have a different x axis (V and A), so only one is
+  shown at a time: with both tests the first is the line regulation, tick the other one to see it.
+
+If the meter is in **overload** (it answers `9.9E+37`: the voltage is beyond its range) the voltage of that point is empty
+and the log says which instrument and channel. The figures and the verdict of a test with an empty point are **not
+computed**, and the log says so: the point that is missing could be the worst one.
+
+If the converter gives **no output** at any step (below 5 % of `device.nominal_v`, or below 10 mV without it) the points are
+kept, the regulation is left empty and the log asks whether the converter is on and connected. It never passes the limits: the
+verdict is `FAIL` if the output is below `vout_min_v`, otherwise there is none. If the output goes away only at some points (the
+converter stops, or the supply reaches its current limit) the log says how many and which is the first.
 
 ## What the instruments must provide
 

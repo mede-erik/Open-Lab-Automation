@@ -14,9 +14,11 @@ from typing import Optional
 
 
 class CallError(Exception):
-    """Base class. ``code`` is the stable ``CALL-xxx`` identifier."""
+    """Base class. ``code`` is the stable ``CALL-xxx`` identifier; ``instrument`` is the name of
+    the instrument in the project, once it is known (``name_instrument``)."""
 
     code = "CALL-000"
+    instrument: Optional[str] = None
 
     def __init__(
         self,
@@ -30,6 +32,16 @@ class CallError(Exception):
         self.cause = cause
         self.message = message
         super().__init__(f"[{self.code}] {message}")
+
+    def name_instrument(self, name: str, model: str = "") -> None:
+        """Write which instrument it was before the message: ``[CALL-004] LOAD1 (model): call...``.
+        The call layer knows the call and not who it was for, and two instruments of a bench often
+        have the same call. Only the first name is kept."""
+        if self.instrument is not None:
+            return
+        self.instrument = name
+        self.message = f"{name} ({model}): {self.message}" if model else f"{name}: {self.message}"
+        self.args = (f"[{self.code}] {self.message}",)
 
 
 class CallNotSupportedError(CallError):

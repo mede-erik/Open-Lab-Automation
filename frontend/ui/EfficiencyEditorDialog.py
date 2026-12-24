@@ -772,9 +772,8 @@ class EfficiencyEditorDialog(QDialog):
         )
         for i, var in enumerate(self.editor.variables):
             mode = self.editor.sweep_mode(i)
-            values = self.editor.sweep_values(i)
             if mode in ("list", "points", "step", "log"):
-                note = self._t("eff_note_sweep", n=len(values) if values else "?")
+                note = self._t("eff_note_sweep", n=self.editor.value_count(i) or "?")
                 note += " · " + self._t("eff_note_fastest") if i == fastest else ""
             elif mode == "fixed":
                 note = self._t("eff_note_fixed")

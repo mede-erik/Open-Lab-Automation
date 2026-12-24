@@ -437,11 +437,11 @@
             "de": "Wartezeit vor dem Lesen"
           },
           "help": {
-            "en": "Optional. Time for the oscilloscope to fill its memory after it is started (0.5 s by default).",
-            "it": "Facoltativa. Tempo perché l'oscilloscopio riempia la memoria dopo l'avvio (0,5 s di default).",
-            "fr": "Facultatif. Temps pour que l'oscilloscope remplisse sa mémoire après le démarrage (0,5 s par défaut).",
-            "es": "Opcional. Tiempo para que el osciloscopio llene su memoria tras iniciarse (0,5 s por defecto).",
-            "de": "Optional. Zeit, bis das Oszilloskop nach dem Start seinen Speicher füllt (standardmäßig 0,5 s)."
+            "en": "Optional. Time for the oscilloscope to fill its memory after it is started (0.5 s by default). With a slow time base the wait is longer: at least the time of the screen.",
+            "it": "Facoltativa. Tempo perché l'oscilloscopio riempia la memoria dopo l'avvio (0,5 s di default). Con una base tempi lenta l'attesa è più lunga: almeno il tempo dello schermo.",
+            "fr": "Facultatif. Temps pour que l'oscilloscope remplisse sa mémoire après le démarrage (0,5 s par défaut). Avec une base de temps lente l'attente est plus longue : au moins le temps de l'écran.",
+            "es": "Opcional. Tiempo para que el osciloscopio llene su memoria tras iniciarse (0,5 s por defecto). Con una base de tiempos lenta la espera es mayor: al menos el tiempo de la pantalla.",
+            "de": "Optional. Zeit, bis das Oszilloskop nach dem Start seinen Speicher füllt (standardmäßig 0,5 s). Bei langsamer Zeitbasis ist die Wartezeit länger: mindestens die Zeit des Bildschirms."
           }
         }
       ]
@@ -471,7 +471,8 @@
             "fr": "Facultatif, nécessite une charge électronique : {\"currents_a\": [0.1, 0.5, 1.0], \"settle_s\": 1} = une mesure par courant, avec 1 s d'attente après chaque changement. La charge est coupée à la fin.",
             "es": "Opcional, requiere una carga electrónica: {\"currents_a\": [0.1, 0.5, 1.0], \"settle_s\": 1} = una medición por corriente, esperando 1 s tras cada cambio. La carga se apaga al final.",
             "de": "Optional, braucht eine elektronische Last: {\"currents_a\": [0.1, 0.5, 1.0], \"settle_s\": 1} = eine Messung pro Strom, 1 s Wartezeit nach jeder Änderung. Die Last wird am Ende abgeschaltet."
-          }
+          },
+          "placeholder": "{\"currents_a\": [0.1, 0.5, 1.0], \"settle_s\": 1}"
         },
         {
           "path": "spectrum",
@@ -511,7 +512,8 @@
             "fr": "Contrôle réussi / échoué facultatif : {\"max_pp_v\": 0.05, \"max_rms_v\": 0.01} = au plus 50 mV crête-à-crête et 10 mV rms.",
             "es": "Comprobación aprobado / suspendido opcional: {\"max_pp_v\": 0.05, \"max_rms_v\": 0.01} = como máximo 50 mV pico a pico y 10 mV rms.",
             "de": "Optionale Bestanden / Nicht-bestanden-Prüfung: {\"max_pp_v\": 0.05, \"max_rms_v\": 0.01} = höchstens 50 mV Spitze-Spitze und 10 mV eff."
-          }
+          },
+          "placeholder": "{\"max_pp_v\": 0.05, \"max_rms_v\": 0.01}"
         },
         {
           "path": "golden.name",
@@ -547,7 +549,8 @@
             "fr": "{\"rows\": {\"match\": [\"load_current_a\"], \"columns\": {\"pp_v\": 0.005}}} : voir docs/golden.md.",
             "es": "{\"rows\": {\"match\": [\"load_current_a\"], \"columns\": {\"pp_v\": 0.005}}}: vea docs/golden.md.",
             "de": "{\"rows\": {\"match\": [\"load_current_a\"], \"columns\": {\"pp_v\": 0.005}}}: siehe docs/golden.md."
-          }
+          },
+          "placeholder": "{\"rows\": {\"match\": [\"load_current_a\"], \"columns\": {\"pp_v\": 0.005}}}"
         },
         {
           "path": "confirm_setup",

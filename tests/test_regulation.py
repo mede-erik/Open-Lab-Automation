@@ -15,6 +15,8 @@ from ola.registry import default_registry
 from ola.runner import Runner, RunState
 from ola.sim_bench import SimBench
 
+from .conftest import lose_the_answer
+
 BASE = {
     "device": {"label": "5 V buck", "nominal_v": 5.0},
     "output_reading": {
@@ -253,6 +255,60 @@ def test_a_regulation_beyond_the_limit_is_a_result_not_an_error(registry):
     assert any(lv == "warning" and "load test" in m and "1.6" in m for lv, m in logs)
 
 
+class NoOutput(SimBench):
+    """A converter that is off: the meter reads some hundreds of microvolts."""
+
+    volts = 0.0
+
+    def do(self, instrument, call, args):
+        value = super().do(instrument, call, args)
+        return self.volts if call == "measure_dc_voltage" else value
+
+
+@pytest.mark.parametrize("volts", [0.0, 0.0003, -0.0002])
+@pytest.mark.parametrize("nominal", [None, 5.0])
+def test_a_converter_with_no_output_has_no_regulation(registry, volts, nominal):
+    bench = NoOutput()
+    bench.volts = volts
+    changes = {"device": {"label": "x", **({"nominal_v": nominal} if nominal else {})}}
+    p = params(limits={"max_line_pct": 1.0, "max_load_pct": 1.0, "vout_max_v": 5.5})
+    p.update(changes)
+    runner, _ = run(registry, p, bench=bench)
+    assert runner.state is RunState.FINISHED, runner.error
+    _, points, summary, logs = results(runner)
+    assert len(points) == 12 and all(pt["vout_v"] == pytest.approx(volts) for pt in points)
+    told = [m for lv, m in logs if lv == "warning"]
+    assert len(told) == 2 and all("is the converter on and connected?" in m for m in told)
+    line, load = summary["line"], summary["load"]
+    assert line["line_regulation_pct"] is None and line["line_regulation_mv_per_v"] is None
+    assert load["load_regulation_pct"] is None and load["output_resistance_mohm"] is None
+    assert "verdict" not in line and "verdict" not in load  # 0 % is not a good regulation
+    p["limits"]["vout_min_v"] = 4.75
+    _, _, summary, _ = results(run(registry, p, bench=bench)[0])
+    assert summary["line"]["verdict"] == summary["load"]["verdict"] == "FAIL"
+
+
+def test_an_output_that_goes_away_with_the_load_is_not_a_dead_converter(registry):
+    """The protection trips at the highest current: with no nominal voltage the % has no value."""
+    figures = reg.load_figures([0.0, 1.0, 2.0], [5.0, 4.9, 0.0], None)
+    assert figures["load_regulation_pct"] is None and figures["output_resistance_mohm"] == 2500
+    told, why = reg.verdict(figures, {"max_load_pct": 1.0}, "load")
+    assert told == "FAIL" and "the output goes to 0 V" in why[0]
+    with_nominal = reg.load_figures([0.0, 1.0, 2.0], [5.0, 4.9, 0.0], 5.0)
+    assert with_nominal["load_regulation_pct"] == pytest.approx(100)
+
+    class Trips(SimBench):
+        def do(self, instrument, call, args):
+            value = super().do(instrument, call, args)
+            return 0.0 if call == "measure_dc_voltage" and self.current_a >= 1.9 else value
+
+    runner, _ = run(registry, params(limits={"max_load_pct": 1.0}), bench=Trips())
+    assert runner.state is RunState.FINISHED, runner.error
+    _, _, summary, logs = results(runner)
+    assert summary["load"]["verdict"] == "FAIL" and summary["line"]["verdict"] == "PASS"
+    assert [m for lv, m in logs if lv == "warning" and "1 of 5 points" in m and "12 V, 2 A" in m]
+
+
 def test_the_output_window_is_checked(registry):
     p = params(limits={"vout_min_v": 4.95, "vout_max_v": 5.05})
     runner, _ = run(registry, p)
@@ -388,8 +444,20 @@ def test_the_calls_exist_for_the_supplies_loads_and_data_loggers_of_the_library(
     for (who, name), args in seen.items():
         for model in models[who]:
             assert plan_call(lib, model, name, args).steps, (model, name)
-    # a multimeter has no channels and wants numbers, not keywords
-    meter = {"range": 10, "resolution": 0.001}
-    assert plan_call(lib, "MTR_Agilent_34401A", "measure_dc_voltage", meter).steps
+    # a multimeter has no channels; the arguments of a new file work with it as they are
+    new_file = reg.default_params()["output_reading"]["args"]
+    for meter in ({"range": 10, "resolution": 0.001}, new_file):
+        assert plan_call(lib, "MTR_Agilent_34401A", "measure_dc_voltage", meter).steps
+        args = {**meter, "channels": "103"}
+        assert plan_call(lib, "DL_Keysight_34972A", "measure_dc_voltage", args).steps
     with pytest.raises(Exception, match="needs argument 'range'"):  # the call says what is missing
         plan_call(lib, "DL_Keysight_34972A", "measure_dc_voltage", {"channels": "103"})
+
+
+@pytest.mark.parametrize("name,who", [("output_on", "supply"), ("load_on", "load")])
+def test_what_was_switched_on_goes_off_even_if_the_answer_was_lost(registry, name, who):
+    bench = SimBench()
+    lose_the_answer(getattr(bench, who), name)
+    runner, _ = run(registry, params(), bench)
+    assert runner.state is RunState.FAILED and (who, name, {}) in bench.log
+    assert not bench.supply_on and not bench.load_on

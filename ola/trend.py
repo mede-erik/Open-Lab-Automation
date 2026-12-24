@@ -32,6 +32,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Union
 
 from .assets import AssetRegistry, history
 from .compare import CompareError, load_run
+from .efficiency_check import in_error
 
 DAY = 86400.0
 YEAR = 365.25 * DAY
@@ -117,6 +118,7 @@ def series(
         value = run.summary.get(figure)
         if (
             run.state != "finished"
+            or in_error(run.summary)  # an efficiency that cannot be is not a value to follow
             or not isinstance(value, (int, float))
             or isinstance(value, bool)
             or not math.isfinite(value)

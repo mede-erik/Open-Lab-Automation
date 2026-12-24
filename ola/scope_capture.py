@@ -252,7 +252,7 @@ class ScopeCapture:
             except Stopped:
                 raise
             except Exception as exc:
-                ctx.log(f"waveform of step {index}, '{name}', {scope.name}: {exc}", "warning")
+                self._failed(ctx, index, name, scope, exc)
         rows: List[Dict[str, Any]] = []
         for scope in ready:
             try:
@@ -263,8 +263,14 @@ class ScopeCapture:
             except Stopped:
                 raise
             except Exception as exc:  # the oscilloscope failed: a warning, the run goes on
-                ctx.log(f"waveform of step {index}, '{name}', {scope.name}: {exc}", "warning")
+                self._failed(ctx, index, name, scope, exc)
         return rows
+
+    @staticmethod
+    def _failed(ctx, index, name, scope, exc) -> None:
+        """The warning of an oscilloscope that failed (the error of a call has its name already)."""
+        who = "" if getattr(exc, "instrument", None) else f", {scope.name}"
+        ctx.log(f"waveform of step {index}, '{name}'{who}: {exc}", "warning")
 
     def _read(self, ctx, index, acquisition, scope, numbers, forced, setpoints, why):
         handle = scope.handle

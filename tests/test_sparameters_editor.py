@@ -85,7 +85,8 @@ def test_every_text_of_the_form_is_in_all_five_languages(spec):
     for section in spec.sections:
         assert set(section.title) == LANGS
         for f in section.fields:
-            for text in (f.label, f.help, f.placeholder):
+            example = "" if f.kind == "json" else f.placeholder  # (JSON is not translated)
+            for text in (f.label, f.help, example):
                 assert text == "" or set(text) == LANGS, (f.path, text)
 
 

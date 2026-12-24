@@ -353,7 +353,8 @@
             "fr": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = |S21| à 0,5 dB près de l'échantillon à chaque fréquence du dernier balayage.",
             "es": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = |S21| a menos de 0,5 dB de la muestra en cada frecuencia del último barrido.",
             "de": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = |S21| innerhalb 0,5 dB vom Referenzmuster bei jeder Frequenz des letzten Sweeps."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]}"
         }
       ]
     }

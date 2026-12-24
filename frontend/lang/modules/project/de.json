@@ -51,6 +51,7 @@
   "prj_state_interrupted": "unterbrochen",
   "prj_compare": "Vergleichen...",
   "prj_export": "CSV exportieren",
+  "prj_export_table": "Zu exportierende Tabelle",
   "prj_export_done": "{n} Zeilen nach {path} geschrieben",
   "prj_export_failed": "Export fehlgeschlagen: {error}",
   "prj_confirm_close": "{n} Messung(en) laufen. Stoppen und schließen?",

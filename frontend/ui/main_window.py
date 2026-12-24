@@ -31,7 +31,7 @@ from PyQt6.QtCore import Qt, QSettings, QTimer
 from frontend.ui.RemoteControlTab import RemoteControlTab
 from frontend.ui.LogPanel import LogPanel
 from frontend.ui.ProjectFilesList import RUN_ROLE, RUNS_ROLE, ProjectFilesList
-from frontend.ui.ProjectWindow import ProjectWindow, not_connected
+from frontend.ui.ProjectWindow import ProjectWindow, ask_remove, not_connected
 from frontend.ui.connector_setup import default_library_path, make_connector
 from frontend.ui.SettingsDialog import SettingsDialog
 from frontend.core.Translator import Translator
@@ -49,6 +49,7 @@ from ola.duts import default_path as default_duts_path
 from ola.measurement import MeasurementError
 from ola.project import LEGACY_KEYS, Project
 from ola.assets import default_path as default_assets_path
+from frontend.ui.efficiency_widgets import text_color
 from frontend.ui.module_translator import CatalogTranslator
 from frontend.core.LoadInstruments import LoadInstruments, get_library_path
 from frontend.core.logger import Logger
@@ -331,7 +332,9 @@ class MainWindow(QMainWindow):
         text = f"<b>{info.get('app_name','')}</b><br>Version: {info.get('version','')}<br>Author: {info.get('author','')}<br>"
         repo = info.get('repository','')
         if repo:
-            text += f"<br><a href='{repo}'>Repository</a>"
+            # (a style sheet does not give its colour to the links)
+            colour = text_color("link", self)
+            text += f"<br><a href='{repo}' style='color: {colour}'>Repository</a>"
         
         msg = QMessageBox(self)
         msg.setWindowTitle(self.translator.t('about_software'))
@@ -510,21 +513,31 @@ class MainWindow(QMainWindow):
                     # The icons of the theme (arrows) are found by their real path
                     icons_dir = os.path.join(os.path.dirname(styles_dir), 'icons').replace('\\', '/')
                     stylesheet = stylesheet.replace('@ICONS@', icons_dir)
-                    self.setStyleSheet(stylesheet)
                     # The themes are style sheets, so the Qt palette does not say whether the
                     # background is dark: the code that picks a text colour reads this instead
+                    # (set first: a window that is told that the style changed reads it at once)
                     app = QApplication.instance()
-                    if app is not None:
-                        app.setProperty('ola_dark_theme', theme_filename.startswith('dark'))
+                    app.setProperty('ola_dark_theme', theme_filename.startswith('dark'))
+                    # On the application, not on this window: the windows with no parent (a run,
+                    # a pop-up) have the theme too
+                    app.setStyleSheet(stylesheet)
                     if hasattr(self, 'log_panel'):  # the log colours follow the theme
                         self.log_panel.apply_theme(theme_filename.startswith('dark'))
                     logger.info(f"Theme '{theme_filename}' applied ({len(stylesheet)} chars)")
             else:
                 logger.warning(f"Theme file not found: {theme_path}, using defaults")
-                self.setStyleSheet("")
+                self.clear_theme()
         except Exception as e:
             logger.error(f"Error loading theme file {theme_filename}: {e}")
-            self.setStyleSheet("")
+            self.clear_theme()
+
+    @staticmethod
+    def clear_theme():
+        """The look of the system, for a theme that cannot be read: its palette decides whether
+        the texts are on a dark background."""
+        app = QApplication.instance()
+        app.setProperty('ola_dark_theme', None)
+        app.setStyleSheet("")
     
     def update_translations(self):
         """
@@ -862,19 +875,11 @@ class MainWindow(QMainWindow):
         if self.project_tab.remove_file(file_name):
             return
 
-        # Conferma eliminazione
-        reply = QMessageBox.question(
-            self,
-            self.translator.t('delete_file'),
-            self.translator.t('mw_delete_file_question').format(file=file_name),
-            QMessageBox.StandardButton.Yes | 
-            QMessageBox.StandardButton.No | 
-            QMessageBox.StandardButton.Discard,
-            QMessageBox.StandardButton.No
-        )
-        
-        if reply == QMessageBox.StandardButton.No:
-            return  # Annulla operazione
+        text = self.translator.t('mw_delete_file_question').format(file=file_name)
+        project_texts = CatalogTranslator("project", self.translator).t
+        choice = ask_remove(self, project_texts, text, enter="cancel")
+        if choice is None:
+            return
         
         # Rimuovi dalla lista appropriata
         removed = False
@@ -896,8 +901,7 @@ class MainWindow(QMainWindow):
             # Salva il progetto aggiornato
             self.save_project_json()
             
-            # Se l'utente ha scelto "Discard", elimina anche il file fisico
-            if reply == QMessageBox.StandardButton.Discard:
+            if choice == "delete":
                 file_path = os.path.join(self.current_project_dir, file_name)
                 try:
                     if os.path.exists(file_path):

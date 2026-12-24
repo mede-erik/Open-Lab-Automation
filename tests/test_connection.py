@@ -21,6 +21,7 @@ from ola.call_errors import CallError  # noqa: E402
 from ola.connection import ConnectionProblem, ProjectConnector, read_inst_entries  # noqa: E402
 from ola.library import Library  # noqa: E402
 from ola.sim import SimTransport  # noqa: E402
+from tests.conftest import LIBRARY_PATH, REPO, needs_library  # noqa: E402
 
 SCHEMA = {
     "schema_version": 1,
@@ -324,3 +325,60 @@ def test_what_an_instrument_can_do_is_known_without_connecting(tmp_path):
     assert connector.characteristics("PSU") == {}  # the test library gives no numbers
     assert connector.characteristics("nobody") == {}
     assert opener.opened == []  # nothing was opened
+
+
+# ---- the channels ticked in the instrument file ------------------------------------------------
+def connector_for(path):
+    return ProjectConnector(Library.load(LIBRARY_PATH), lambda: path, opener=Opener())
+
+
+@needs_library
+@pytest.mark.parametrize(
+    "model,channel",
+    [
+        ("PSU_Keysight_E36312A", {"channel_id": "CH1", "name": "Vdrive"}),
+        ("PSU_TDK_GEN80_19", {"name": "Vin"}),  # an older file: no channel_id
+        ("EL_Siglent_SDL1030X_E", {"channel_id": "1", "name": "1"}),
+        ("OSC_Siglent_SDS824X_HD", {"channel_id": "C1", "name": "Vds"}),
+        ("MTR_Agilent_34401A", {"channel_id": "1", "name": "1", "meas_type": "VOLT:DC"}),
+    ],
+)
+@pytest.mark.parametrize("kind", ["right", ""])  # an entry may have no type
+def test_a_ticked_channel_is_read_as_a_datalogger_channel_only_on_a_datalogger(
+    tmp_path, model, channel, kind
+):
+    from ola.instrument_handle import InstrumentHandle
+
+    entry = {
+        "instance_name": "X", "model_id": model, "visa_address": "TCPIP0::1.2.3.4::inst0::INSTR",
+        "channels": [{**channel, "enabled": True}],
+    }  # fmt: skip
+    if kind:
+        prefix = {"PSU": "power_supply", "EL": "electronic_load", "OSC": "oscilloscope"}
+        entry["instrument_type"] = prefix.get(model.split("_")[0], "multimeter")
+    handle = connector_for(write_inst(tmp_path, [entry]))("X")
+    assert type(handle) is InstrumentHandle
+
+
+@needs_library
+def test_the_channels_of_a_datalogger_are_still_configured(tmp_path):
+    from ola.channel_setup import ConfiguredHandle
+
+    logger = {
+        "instance_name": "DAQ", "model_id": "DL_Keysight_34972A",
+        "visa_address": "TCPIP0::1.2.3.4::inst0::INSTR",
+        "channels": [{"channel_id": "101", "name": "Vout", "enabled": True, "nplc": 10}],
+    }  # fmt: skip
+    assert isinstance(connector_for(write_inst(tmp_path, [logger]))("DAQ"), ConfiguredHandle)
+    unknown = {**logger, "channels": [{"name": "Vout", "enabled": True}]}
+    with pytest.raises(ConnectionProblem, match="'DAQ': .*cannot tell its channel number"):
+        connector_for(write_inst(tmp_path, [unknown]))("DAQ")
+
+
+@needs_library
+@pytest.mark.parametrize("name", ["HC", "OSC", "DAQ"])
+def test_the_instruments_of_the_example_project_can_be_reached(name):
+    from pathlib import Path
+
+    path = Path(REPO) / "examples" / "test-dcdc-project" / "test_instruments.inst"
+    assert connector_for(path)(name).name == name

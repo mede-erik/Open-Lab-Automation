@@ -423,6 +423,17 @@ def test_output_blocks_are_parsed():
     assert spec.variables["iout"].output is None
 
 
+def test_the_output_calls_are_for_the_channel_of_the_set():
+    p = good()
+    p["variables"][VIN]["set"].setdefault("args", {})["channel_number"] = 2
+    p["variables"][VIN]["output"] = {
+        **out(), "state": {"instrument": "psu2", "call": "output_state_query"},
+    }  # fmt: skip
+    output = parse_params(p, INSTRUMENTS).variables["vin"].output
+    assert output.on.channel == output.off.channel == 2 and output.on.args == {}
+    assert output.state.channel is None  # another instrument: its channels are others
+
+
 def test_output_mode_defaults_to_keep_on():
     p = good()
     p["variables"][VIN]["output"] = out()
@@ -498,6 +509,12 @@ def test_a_shutdown_call_cannot_switch_off_an_always_on_output():
     path, msg = only_error(p)
     assert path == "shutdown[0]" and "'vaux', which is always on" in msg
     p["shutdown"] = [{"instrument": "psu1", "call": "output_off"}]  # another output: fine
+    assert errors(p) == []
+    # two outputs of the same supply: only the other one can be switched off
+    p["variables"][VAUX]["set"].setdefault("args", {})["channel_number"] = 1
+    p["shutdown"] = [{"instrument": "psu2", "call": "output_off", "args": {"channel_number": 1}}]
+    assert "'vaux', which is always on" in only_error(p)[1]
+    p["shutdown"][0]["args"]["channel_number"] = 2
     assert errors(p) == []
 
 

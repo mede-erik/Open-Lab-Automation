@@ -52,6 +52,7 @@ python_files = ["test_*.py"]
 norecursedirs = [".git", "Instruments_LIB", "native", "build", "dist", "*.egg-info", "examples"]
 markers = [
     "gui: builds Qt widgets (needs PyQt6 and the offscreen platform)",
+    "campaign: the long part of the simulated bench (in the CI: the job Simulated bench)",
 ]
 
 [tool.isort]

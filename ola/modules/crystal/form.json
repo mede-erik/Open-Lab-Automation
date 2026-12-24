@@ -278,7 +278,8 @@
             "fr": "\"summary\": {\"fs_hz\": 50, \"rm_ohm\": {\"rel\": 0.2}} = fs à 50 Hz près et Rm à 20 % près du quartz de référence.",
             "es": "\"summary\": {\"fs_hz\": 50, \"rm_ohm\": {\"rel\": 0.2}} = fs a menos de 50 Hz y Rm a menos del 20 % del cristal de referencia.",
             "de": "\"summary\": {\"fs_hz\": 50, \"rm_ohm\": {\"rel\": 0.2}} = fs innerhalb von 50 Hz und Rm innerhalb von 20 % des Referenzquarzes."
-          }
+          },
+          "placeholder": "{\"summary\": {\"fs_hz\": 50, \"rm_ohm\": {\"rel\": 0.2}}}"
         },
         {
           "path": "averages",

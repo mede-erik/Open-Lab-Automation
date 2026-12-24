@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from . import bench
 from .call_errors import (
@@ -126,8 +126,13 @@ class ManualInstrumentHandle:
         """True for the calls the operator can carry out by hand."""
         return name in OPERATOR_CALLS[self.instrument_type]
 
-    def call(self, name: str, **args: Any) -> None:
-        """Ask the operator to carry out the call; returns when they confirm."""
+    def check_call(self, name: str, **args: Any) -> None:
+        """Raise the error of a call the operator cannot be asked (an unknown call, a value above
+        the limits of the instrument). Nobody is asked."""
+        self._checked(name, args)
+
+    def _checked(self, name: str, args: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[str]]:
+        """The arguments of the call, checked, and the unit of its value."""
         if not self.supports(name):
             raise CallNotSupportedError(
                 f"call '{name}' is not available on the manual instrument {self.name!r}", call=name
@@ -153,6 +158,11 @@ class ManualInstrumentHandle:
                     f"{self.name!r} (call '{name}')",
                     call=name,
                 )
+        return checked, unit
+
+    def call(self, name: str, **args: Any) -> None:
+        """Ask the operator to carry out the call; returns when they confirm."""
+        checked, unit = self._checked(name, args)
         visible = {k: v for k, v in checked.items() if k != "channel_number"}
         request = ManualRequest(self.name, name, visible, _describe(self.name, name, visible, unit))
         with bench.span("wait", f"operator: {self.name}"):

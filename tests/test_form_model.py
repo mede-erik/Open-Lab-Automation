@@ -79,7 +79,8 @@ def test_every_text_of_the_cable_form_is_in_all_five_languages(registry):
     for section in spec.sections:
         texts.append(section.title)
         for f in spec.fields() if False else section.fields:
-            texts += [f.label, f.help, f.placeholder] + [c.label for c in f.choices]
+            texts += [f.label, f.help] + [c.label for c in f.choices]
+            texts += [f.placeholder] if f.kind != "json" else []  # (an example, not a text)
     for text in texts:
         if isinstance(text, dict):
             assert set(text) == langs, text
@@ -308,3 +309,18 @@ def test_every_measurement_checks_the_code_it_is_given(registry, module, group):
     assert [(p.path, p.severity) for p in found] == [(f"{group}.asset_id", "error")]
     assert "CBL-0042" in found[0].message
     assert registry.create(module, bad).validate()  # and it stops the measurement from starting
+
+
+def test_the_example_of_a_json_field_is_one_of_that_field(registry):
+    """The grey text of an empty json field is valid JSON, and it is the example of its help."""
+    seen = 0
+    for name in (info.id for info in registry.list()):
+        spec = load_form_spec(registry.get(name))
+        for field in spec.fields() if spec else ():
+            if field.kind != "json":
+                continue
+            seen += 1
+            where = f"{name}: {field.path}"
+            assert isinstance(json.loads(field.placeholder), dict), where
+            assert field.placeholder.strip("{}") in field.help["en"], where
+    assert seen > 20

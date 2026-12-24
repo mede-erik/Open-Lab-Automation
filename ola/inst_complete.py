@@ -63,8 +63,9 @@ def _fill_channels(library: Any, entry: Dict[str, Any], kind: str, caps: Dict[st
         channel: Dict[str, Any] = {"enabled": False, "name": name}
         if kind in POWER_TYPES:
             try:
-                limits = library.get_channel_limits(
-                    kind, entry.get("series", ""), entry.get("model_id"))
+                limits = library.get_channel_limits(  # of this output: they can be different
+                    kind, entry.get("series", ""), entry.get("model_id"),
+                    ids[index] if index < len(ids) else None)
             except Exception:
                 limits = {}
             channel["max_current"] = limits.get("max_current") or 0.0

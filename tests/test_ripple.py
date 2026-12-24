@@ -14,6 +14,8 @@ from ola.registry import default_registry
 from ola.runner import Runner, RunState
 from ola.sim_scope import SimLoad, SimScope
 
+from .conftest import lose_the_answer
+
 BASE = {
     "device": {"label": "5 V rail", "nominal_v": 5.0},
     "scope": {
@@ -225,6 +227,116 @@ def test_a_clipped_signal_is_reported(registry):
     assert any(level == "warning" and "edge of the screen" in m for level, m in logs)
 
 
+def edge(registry, p, **kwargs):
+    """The warnings about the edge of the screen."""
+    runner, _ = run(registry, p, **kwargs)
+    assert runner.state is RunState.FINISHED, runner.error
+    return [m for lv, m in results(runner)[2] if lv == "warning" and "edge of the screen" in m]
+
+
+def scope_at(**settings):
+    scope = SimScope(ripple_pp_v=0.020)
+    scope.settings.update(settings)
+    return scope
+
+
+def test_a_clipped_signal_is_reported_with_the_scale_of_the_scope(registry):
+    """Without volts_per_div (and offset_v) in the file the scope keeps its own."""
+    p = params()
+    del p["scope"]["volts_per_div"]
+    (told,) = edge(registry, p, scope=scope_at(scale=0.001))
+    assert "the signal touches the edge" in told
+    assert edge(registry, p, scope=scope_at(scale=0.01)) == []
+    p["scope"]["coupling"] = "DC"
+    assert edge(registry, p, scope=scope_at(scale=0.01, offset=-5.0)) == []
+    assert len(edge(registry, p, scope=scope_at(scale=0.01, offset=-5.035))) == 1
+    p["scope"]["volts_per_div"] = 0.01  # the scale in the file, the offset on the scope only
+    assert edge(registry, p, scope=scope_at(offset=-5.0)) == []
+
+
+def test_the_scale_the_scope_really_uses_counts_and_not_the_one_asked(registry):
+    class Coarse(SimScope):
+        def call(self, name, **args):
+            if name == "set_channel_scale":
+                args = {**args, "value": 0.001}  # it takes only some scales
+            return super().call(name, **args)
+
+    assert len(edge(registry, BASE, scope=Coarse(ripple_pp_v=0.020))) == 1
+
+
+def test_a_scope_that_does_not_tell_its_scale(registry):
+    class Mute(SimScope):
+        QUERIES = {}
+
+    assert len(edge(registry, params(scope={"volts_per_div": 0.001}), scope=Mute())) == 1
+    assert edge(registry, BASE, scope=Mute()) == []  # the file says it
+    p = params()
+    del p["scope"]["volts_per_div"]
+    (told,) = edge(registry, p, scope=Mute())
+    assert "was not checked, give volts_per_div" in told
+
+
+class Timed(SimScope):
+    """Keeps how long the measurement waited between the start and the reading."""
+
+    waits = ()
+    slower = 1.0  # what the scope makes of the time base it is asked for
+    points = 1.0  # the part of the record that comes back
+
+    def call(self, name, **args):
+        if name == "run_acquisition":
+            self.started = time.monotonic()
+        if name == "set_timebase_scale":
+            args = {**args, "value": args["value"] * self.slower}
+        return super().call(name, **args)
+
+    def read_waveform_full(self, *args, **kwargs):
+        self.waits = (*self.waits, time.monotonic() - self.started)
+        wave = super().read_waveform_full(*args, **kwargs)
+        n = int(wave["points"] * self.points)
+        return {**wave, "points": n, "time": wave["time"][:n], "voltage": wave["voltage"][:n]}
+
+
+def test_the_wait_is_at_least_the_time_of_the_screen(registry):
+    slow = params(scope={"time_per_div": 0.01, "memory_depth": 2000}, captures=2)
+    _, scope = run(registry, slow, scope=Timed(fsw_hz=100))
+    assert len(scope.waits) == 2 and all(0.15 <= w < 0.5 for w in scope.waits)
+    rounded = Timed(fsw_hz=100)
+    rounded.slower = 2.0  # it has no 10 ms/div: the screen is of 200 ms
+    run(registry, slow, scope=rounded)
+    assert min(rounded.waits) >= 0.3
+    del slow["scope"]["time_per_div"]  # only the scope knows its time base
+    kept = Timed(fsw_hz=100)
+    kept.settings["timebase"] = 0.01
+    runner, _ = run(registry, slow, scope=kept)
+    assert min(kept.waits) >= 0.15
+    assert not any("the record is short" in m for _, m in results(runner)[2])
+    _, fast = run(registry, params(capture_wait_s=0.2), scope=Timed())
+    assert fast.waits[0] >= 0.2  # what the file asks for, if it is more
+
+
+def test_a_record_that_does_not_fill_the_screen_warns(registry):
+    scope = Timed()
+    scope.points = 0.5
+    runner, _ = run(registry, BASE, scope=scope)
+    assert runner.state is RunState.FINISHED, runner.error
+    assert [m for lv, m in results(runner)[2] if lv == "warning" and "the record is short" in m]
+
+
+def test_a_long_wait_is_told_and_can_be_stopped(registry):
+    p = params(scope={"time_per_div": 10})
+    runner = Runner(registry.create("ripple", p), {"oscilloscope": [Timed()]})
+    runner.start()
+    deadline = time.monotonic() + 10
+    logs = []
+    while not any("every capture takes 150 s" in m for m in logs):
+        assert time.monotonic() < deadline, logs
+        time.sleep(0.01)
+        logs += [e.data["message"] for e in runner.drain() if e.kind == "log"]
+    runner.stop()
+    assert runner.join(5) and runner.state is RunState.STOPPED
+
+
 def test_a_coarse_scale_warns_about_the_resolution(registry):
     runner, _ = run(
         registry, params(scope={"volts_per_div": 0.5}), ripple_pp_v=0.003, noise_rms_v=0
@@ -360,3 +472,12 @@ def test_a_memory_depth_the_model_does_not_have_is_an_error_that_says_so(registr
         plan_call(
             Library.load(path), "OSC_Siglent_SDS824X_HD", "set_acquisition_depth", {"depth": 20000}
         )
+
+
+def test_a_load_switched_on_goes_off_even_if_the_answer_was_lost(registry):
+    scope = SimScope()
+    load = SimLoad(scope)
+    lose_the_answer(load, "load_on")
+    runner, _ = run(registry, params(conditions={"currents_a": [1.0]}), scope, load)
+    assert runner.state is RunState.FAILED and ("load_on", {}) in load.calls
+    assert not load.on

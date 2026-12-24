@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import QApplication  # noqa: E402
 from frontend.ui import PulseLoadEditorDialog as editor_module  # noqa: E402
 from frontend.ui.PulseLoadEditorDialog import PulseLoadEditorDialog  # noqa: E402
 from ola.project import MeasurementFile  # noqa: E402
-from ola.pulse_load import default_params  # noqa: E402
+from ola.pulse_load import SLEW_RATE, default_params  # noqa: E402
 from ola.registry import default_registry  # noqa: E402
 
 LIMITS = {"max_current": 5.0, "max_power": 100.0}
@@ -43,9 +43,9 @@ def boxes(monkeypatch):
 
 def make(app, registry, tmp_path, limits=LIMITS, translator=None, **params):
     path = tmp_path / "x.pls"
-    MeasurementFile(
-        type="pulse_load", role_bindings={"load": ["EL1"]}, params={**default_params(), **params}
-    ).save(path)
+    given = {**default_params(), "rise_time_us": 10.0, "fall_time_us": 10.0, **params}
+    given = {k: v for k, v in given.items() if v is not None}
+    MeasurementFile(type="pulse_load", role_bindings={"load": ["EL1"]}, params=given).save(path)
     dialog = PulseLoadEditorDialog(
         str(path), registry, "pulse_load", translator, instruments=["EL1"],
         limits=(lambda name: limits if name == "EL1" else {}),
@@ -65,6 +65,34 @@ def test_the_preview_shows_the_pulse_and_follows_the_fields(app, registry, tmp_p
     assert max(dialog.preview.curves[0][2]) == pytest.approx(3.0)
     type_in(dialog, "width_us", "")  # a value that is not there: nothing is drawn
     assert dialog.preview.curves == []
+    dialog.dirty = False
+    dialog.close()
+
+
+def test_an_empty_edge_shows_the_fastest_one_of_the_load(app, registry, tmp_path, boxes):
+    limits = {**LIMITS, SLEW_RATE: 0.05}
+    dialog, path = make(app, registry, tmp_path, limits, rise_time_us=None, amplitude_a=2.0)
+    rise, fall = (dialog.rows[p].widget for p in ("rise_time_us", "fall_time_us"))
+    assert rise.text() == "" and rise.placeholderText() == "40"  # 2 A at 0.05 A/us
+    assert fall.text() == "10 us"
+    assert dialog.model.problems() == [] and dialog.preview.curves
+    type_in(dialog, "amplitude_a", "1")
+    assert rise.placeholderText() == "20"
+    assert dialog.save()
+    assert "rise_time_us" not in MeasurementFile.load(path).params  # it follows the load
+    dialog.dirty = False
+    dialog.close()
+
+
+def test_an_empty_edge_is_an_error_if_the_library_has_no_slew_rate(app, registry, tmp_path, boxes):
+    dialog, _ = make(app, registry, tmp_path, rise_time_us=None, fall_time_us=None)
+    found = dialog.model.problems()
+    assert [p.path for p in found] == ["rise_time_us", "fall_time_us"] and dialog.model.has_errors()
+    assert "slew rate" in dialog.rows["rise_time_us"].widget.toolTip()
+    assert not dialog.preview.curves  # nothing invented
+    type_in(dialog, "rise_time_us", "5")
+    type_in(dialog, "fall_time_us", "5")
+    assert dialog.model.problems() == [] and dialog.preview.curves
     dialog.dirty = False
     dialog.close()
 

@@ -777,3 +777,28 @@ def test_the_largest_value_is_still_remembered_for_the_compatible_instruments():
     wire.answer = "-4.2"
     h.call("measure_dc_voltage", channels="101", **VOLTS)
     assert h.observed == {"max_voltage": 4.2}
+
+
+def test_an_overload_comes_back_as_the_instrument_answered_it():
+    from ola.overload import is_overload
+
+    wire, [h] = real_handles(DATALOGGERS[0])
+    wire.answer = "+9.90000000E+37"
+    assert is_overload(h.call("measure_dc_voltage", channels="101", **VOLTS))
+    assert h.observed == {}  # the measurement leaves the value empty, and it is not a maximum
+
+
+def test_the_check_before_a_run_includes_the_call_that_configures_the_channel(monkeypatch):
+    from ola.call_errors import CallError
+
+    wire, [h] = real_handles(DATALOGGERS[0])
+    h.check_call("measure_dc_voltage", channels="101", **VOLTS)
+    checked = []
+    monkeypatch.setattr(h.wrapped, "check_call", lambda name, **args: checked.append(name))
+    h.check_call("measure_dc_voltage", channels="101", **VOLTS)
+    h.check_call("measure_dc_voltage", channels="101,102", **VOLTS)
+    assert checked == ["measure_dc_voltage", "configure_dc_voltage", "measure_dc_voltage"]
+    monkeypatch.undo()
+    with pytest.raises(CallError):
+        h.check_call("measure_dc_voltage", channels="101")  # no range
+    assert wire.sent == []

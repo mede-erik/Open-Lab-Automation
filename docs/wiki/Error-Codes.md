@@ -21,7 +21,7 @@ The first part of a code says which part of the software raised it. Click a pref
 | [`GPIB`](#gpib---gpib-adapter-errors-gpib-xxx) | GPIB Adapter Errors | 9 | GPIB-001 … GPIB-009 |
 | [`INST`](#inst---instrument-configuration-errors-inst-xxx) | Instrument Configuration Errors | 11 | INST-001 … INST-011 |
 | [`LIB`](#lib---instrument-library-errors-lib-xxx) | Instrument Library Errors | 8 | LIB-001 … LIB-008 |
-| [`MEAS`](#meas---measurement-errors-meas-xxx) | Measurement Errors | 10 | MEAS-001 … MEAS-010 |
+| [`MEAS`](#meas---measurement-errors-meas-xxx) | Measurement Errors | 11 | MEAS-001 … MEAS-011 |
 | [`NET`](#net---network-errors-net-xxx) | Network Errors | 3 | NET-001 … NET-003 |
 | [`PROJ`](#proj---project-errors-proj-xxx) | Project Errors | 10 | PROJ-001 … PROJ-010 |
 | [`SCPI`](#scpi---scpi-command-errors-scpi-xxx) | SCPI Command Errors | 7 | SCPI-001 … SCPI-007 |
@@ -1609,12 +1609,12 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 - Raised directly by code that uses the base error class
 
 **Solution**:
-1. Read the message: it names the call and, when known, the step
+1. Read the message: it names the instrument, the call and, when known, the step
 2. Check the log for the cause that is attached to the error
 
 **Log Example**:
 ```
-[13:49:00] ERROR-CALL-000-call 'read_waveform' failed
+[13:49:00] ERROR-CALL-000-OSC1 (OSC_Siglent_SDS824X_HD): call 'read_waveform' failed
 ```
 
 ---
@@ -1633,7 +1633,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:50:00] ERROR-CALL-001-call 'query_waveform_all' is not supported by OSC_Siglent_SDS824X_HD
+[13:50:00] ERROR-CALL-001-OSC1 (OSC_Siglent_SDS824X_HD): call 'query_waveform_all' is not supported by OSC_Siglent_SDS824X_HD
 ```
 
 ---
@@ -1650,7 +1650,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:51:00] ERROR-CALL-002-value 'EITHER' of argument 'slope' is not handled by model OSC_Siglent_SDS824X_HD
+[13:51:00] ERROR-CALL-002-OSC1 (OSC_Siglent_SDS824X_HD): value 'EITHER' of argument 'slope' is not handled by model OSC_Siglent_SDS824X_HD
 ```
 
 ---
@@ -1668,7 +1668,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:52:00] ERROR-CALL-003-argument 'channel_number' of 'set_channel_scale': 9 > maximum 4
+[13:52:00] ERROR-CALL-003-OSC1 (OSC_Siglent_SDS824X_HD): argument 'channel_number' of 'set_channel_scale': 9 > maximum 4
 ```
 
 ---
@@ -1680,12 +1680,12 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 - The instrument closed the connection
 
 **Solution**:
-1. Check the connection and the instrument state
+1. Check the connection and the state of the instrument that the message names (its name in the project, then its model)
 2. Retry; the input buffer is flushed before the next call
 
 **Log Example**:
 ```
-[13:53:00] ERROR-CALL-004-call 'acquire_single' failed at step 1: TransportTimeout
+[13:53:00] ERROR-CALL-004-LOAD1 (EL_Siglent_SDL1030X_E): call 'read_current' failed at step 0: TransportTimeout: [TRN-003] timeout waiting for the instrument
 ```
 
 ---
@@ -1702,7 +1702,7 @@ Errors of the call layer: a logical call (for example `set_channel_scale`) is tr
 
 **Log Example**:
 ```
-[13:54:00] ERROR-CALL-005-answer 'Trig'd' is not in the response map of OSC_Tek_MSO54
+[13:54:00] ERROR-CALL-005-OSC2 (OSC_Tek_MSO54): answer 'Trig'd' is not in the response map of OSC_Tek_MSO54
 ```
 
 ---
@@ -2216,6 +2216,26 @@ Errors of the *Measurements* tab: the measurement files, their runs and results.
 **Log Example**:
 ```
 [15:10:00] WARNING-MEAS-010-old.dat is not a measurement file
+```
+
+---
+
+#### MEAS-011: Efficiency of 100 % or More
+**Description**: At a point of an efficiency measurement the output power is not less than the input power, which is impossible. The measurement asks: measure the point again, skip it (it is saved as a point in error, a red cross in the plot) or stop  
+**Common Cause**:
+- A disturbance: the value changes if the point is measured again
+- An ammeter with an offset, or a current read on a range that is too low
+- The scale of the reading is not that of the shunt that is mounted
+- Two channels are exchanged, or a voltage is not measured at the terminals of the converter
+
+**Solution**:
+1. Read in the message which readings the value comes from, and on which instrument
+2. Check the connections, the scale and the range of those readings
+3. Measure the point again; if the value is always the same, stop and measure everything again after the correction
+
+**Log Example**:
+```
+[15:11:00] ERROR-MEAS-011-point 4 (iout = 0.5, vin = 12): efficiency 104.3 % >= 100 % (readings: DAQ1, iin@daq (channel 102) = 0.2397; ...)
 ```
 
 ---

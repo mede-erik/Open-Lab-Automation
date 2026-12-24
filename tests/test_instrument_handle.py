@@ -6,7 +6,13 @@
 
 import pytest
 
-from ola.call_errors import CallNotSupportedError, InvalidArgumentError
+from ola.call_errors import (
+    CallError,
+    CallNotSupportedError,
+    InvalidArgumentError,
+    ResponseNotRecognisedError,
+    StepFailedError,
+)
 from ola.instrument import Instrument
 from ola.instrument_handle import InstrumentHandle
 from ola.library import Library
@@ -116,3 +122,31 @@ def test_supports_and_errors():
         handle.call("set_ovp_level", value=1)
     with pytest.raises(InvalidArgumentError):
         handle.call("set_voltage", channel_number=1)
+
+
+# ----- which instrument it was ----------------------------------------------------------------
+@pytest.mark.parametrize(
+    "answers,use,error,words",
+    [
+        (None, lambda h: h.call("read_voltage", channel_number=1), StepFailedError, "at step 1"),
+        (None, lambda h: h.readback("set_voltage", channel_number=1), StepFailedError, "TRN-003"),
+        (None, lambda h: h.call("set_ovp_level", value=1), CallNotSupportedError, "set_ovp_level"),
+        ("maybe", lambda h: h.call("output_state_query"), ResponseNotRecognisedError, "maybe"),
+    ],
+)
+def test_the_error_of_a_call_says_which_instrument_it_was(answers, use, error, words):
+    handle, _ = make(lambda command: answers if command.endswith("?") else None)
+    with pytest.raises(error) as caught:
+        use(handle)
+    exc = caught.value
+    assert str(exc).startswith(f"[{error.code}] psu (PSU1): ") and words in str(exc)
+    assert exc.instrument == "psu" and f"[{exc.code}] {exc.message}" == str(exc)
+    assert exc.call  # the rest of what the error carries is as it was
+
+
+def test_the_name_is_written_once_and_the_model_only_if_it_is_known():
+    exc = CallError("no answer", call="read_voltage")
+    assert str(exc) == "[CALL-000] no answer" and exc.instrument is None
+    exc.name_instrument("LOAD1")
+    exc.name_instrument("another", "MODEL")
+    assert str(exc) == "[CALL-000] LOAD1: no answer" and exc.instrument == "LOAD1"

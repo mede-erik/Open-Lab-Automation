@@ -43,7 +43,7 @@ from .project import MeasurementFile, MeasurementRef, Project, check_plain_filen
 from .registry import ModuleInfo, ModuleRegistry
 from .runner import Runner
 from .efficiency_spec import SpecError, parse_params
-from .runs import RunWriter, read_run
+from .runs import RunWriter, read_run, row_count
 from .scope_capture import DEFAULT_POINTS
 from .scope_capture import estimate as scope_estimate
 from .was_calls import check_was
@@ -679,14 +679,14 @@ class ProjectSession:
 
     @staticmethod
     def describe_run(path: Path) -> Dict[str, Any]:
-        """Short summary of a run file: state, number of points, start time."""
+        """Short summary of a run file: state, rows measured (``row_count``), start time."""
         run = read_run(path)
         header = run["header"] or {}
         end = run["end"] or {}
         return {
             "file": path.name,
             "state": end.get("state", "interrupted"),
-            "points": len(run["points"]),
+            "points": row_count(run),
             "started": header.get("started_at"),
         }
 

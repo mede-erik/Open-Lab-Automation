@@ -15,7 +15,8 @@ plot) is tested without Qt::
     model.series("vin", "efficiency", group_by=["iout"])     # lines for a plot
 
 Rows of the main table (``points``) keep the order in which the runner produced them. Other tables
-(``samples``...) are in ``model.tables``.
+(``samples``...) are in ``model.tables``: a time log has one for each source and no main table.
+``model.table_names()`` lists the ones to show, and what follows takes the name of one of them.
 """
 
 from __future__ import annotations
@@ -23,8 +24,10 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from .efficiency_check import POINT_ERROR, in_error
 from .measurement import Event
 from .runner import FINAL_STATES, RunState
+from .runs import MAIN_TABLE, tables_with_rows
 
 FINAL_NAMES = tuple(s.value for s in FINAL_STATES)
 # Kinds of question the window knows how to present; anything else is shown as plain text.
@@ -35,7 +38,12 @@ QUESTION_CALIBRATION = (
 )
 QUESTION_ZERO = "zero"  # short the terminals of a channel (and connect them back): zero its offset
 QUESTION_LOAD = "load"  # connect this load of resistors by hand: the diagram is in the data
+QUESTION_EFFICIENCY = "efficiency"  # 100 % or more: measure the point again / skip it / stop
 QUESTION_GENERIC = "generic"
+
+TIME_COLUMN = "t_s"
+# columns that number the rows: never the first choice for the y axis
+COUNTERS = ("point", "attempt", "sample", "number")
 
 
 def question_kind(question: Mapping[str, Any]) -> str:
@@ -51,6 +59,8 @@ def question_kind(question: Mapping[str, Any]) -> str:
         return QUESTION_LOAD
     if data.get("kind") == "zero":
         return QUESTION_ZERO
+    if data.get("kind") == "efficiency":
+        return QUESTION_EFFICIENCY
     return QUESTION_GENERIC
 
 
@@ -72,6 +82,7 @@ class RunModel:
         self.points: List[Dict[str, Any]] = []  # values of the main table, in order
         self.tables: Dict[str, List[Dict[str, Any]]] = {}  # the other tables
         self.columns: List[str] = []  # columns of ``points``, in order of first appearance
+        self._other_columns: Dict[str, List[str]] = {}  # and those of the other tables
         self.traces: Dict[str, Dict[str, Any]] = {}  # the latest trace of every name
         self.trace_order: List[str] = []  # names in order of first appearance
         self.done: float = 0
@@ -94,6 +105,11 @@ class RunModel:
         """True once the run has ended (finished, stopped or failed)."""
         return self.state in FINAL_NAMES
 
+    @property
+    def points_in_error(self) -> int:
+        """How many points have a result that cannot be (an efficiency of 100 % or more)."""
+        return sum(in_error(row) for row in self.points)
+
     def apply(self, event: Event) -> None:
         """Take one event into account."""
         if self.first_t is None:
@@ -108,13 +124,16 @@ class RunModel:
         elif event.kind == "point":
             row = dict(data["values"])
             row["elapsed_s"] = data.get("elapsed_s")
-            if data.get("table", "points") == "points":
+            table = data.get("table", MAIN_TABLE)
+            if table == MAIN_TABLE:
                 self.points.append(row)
-                for key in data["values"]:
-                    if key not in self.columns:
-                        self.columns.append(key)
+                columns = self.columns
             else:
-                self.tables.setdefault(data["table"], []).append(row)
+                self.tables.setdefault(table, []).append(row)
+                columns = self._other_columns.setdefault(table, [])
+            for key in data["values"]:
+                if key not in columns:
+                    columns.append(key)
         elif event.kind == "trace":
             self._add_trace(data)
         elif event.kind == "progress":
@@ -193,32 +212,56 @@ class RunModel:
         return f"{secs} s"
 
     # ----- the table and the plot -------------------------------------------------------------
-    def numeric_columns(self) -> List[str]:
+    def table_names(self) -> List[str]:
+        """The tables that have rows, the main one first, then in order of appearance; without
+        the ones that have their own tab."""
+        return tables_with_rows(self.points, self.tables)
+
+    def rows(self, table: str = MAIN_TABLE) -> List[Dict[str, Any]]:
+        """The rows of a table, in order (empty if there is no such table)."""
+        return self.points if table == MAIN_TABLE else self.tables.get(table, [])
+
+    def columns_of(self, table: str = MAIN_TABLE) -> List[str]:
+        """The columns of a table: in order of first appearance, but the time of a log, which is
+        the last of its row, comes first."""
+        if table == MAIN_TABLE:
+            return self.columns
+        return sorted(self._other_columns.get(table, []), key=lambda c: c != TIME_COLUMN)
+
+    def numeric_columns(self, table: str = MAIN_TABLE) -> List[str]:
         """Columns whose values are all numbers (the ones a plot can use)."""
+        rows = self.rows(table)
         return [
             c
-            for c in self.columns
-            if any(is_number(r.get(c)) for r in self.points)
-            and all(is_number(r.get(c)) or r.get(c) is None for r in self.points)
+            for c in self.columns_of(table)
+            if any(is_number(r.get(c)) for r in rows)
+            and all(is_number(r.get(c)) or r.get(c) is None for r in rows)
         ]
 
-    def varying_columns(self) -> List[str]:
+    def varying_columns(self, table: str = MAIN_TABLE) -> List[str]:
         """Numeric columns that take more than one value (the swept parameters and the results)."""
         out = []
-        for c in self.numeric_columns():
-            values = {r.get(c) for r in self.points if is_number(r.get(c))}
+        for c in self.numeric_columns(table):
+            values = {r.get(c) for r in self.rows(table) if is_number(r.get(c))}
             if len(values) > 1:
                 out.append(c)
         return out
 
-    def suggest_axes(self) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    def suggest_axes(
+        self, table: str = MAIN_TABLE
+    ) -> Tuple[Optional[str], Optional[str], Optional[str]]:
         """A sensible plot to start with: ``(x, y, group_by)``. ``x`` is the first changing column
         (the fastest sweep), ``y`` is ``efficiency`` if there is one (else the last column), and
-        the lines are grouped by the second changing column that is a setpoint."""
-        varying = self.varying_columns()
+        the lines are grouped by the second changing column that is a setpoint. In the other
+        tables, a single line: the first value against the time or the first changing column."""
+        varying = self.varying_columns(table)
         if not varying:
-            numeric = self.numeric_columns()
+            numeric = self.numeric_columns(table)
             return (numeric[0] if numeric else None, numeric[-1] if numeric else None, None)
+        if table != MAIN_TABLE:
+            x = varying[0]
+            values = [c for c in self.numeric_columns(table) if c != x and c not in COUNTERS]
+            return x, next((c for c in values if c in varying), (values or varying)[-1]), None
         x = varying[0]
         y = "efficiency" if "efficiency" in self.columns else varying[-1]
         # setpoints have no "@" in the name and come before the readings in the table
@@ -226,14 +269,18 @@ class RunModel:
         return x, y, group
 
     def series(
-        self, x: str, y: str, group_by: Optional[Sequence[str]] = None
+        self,
+        x: str,
+        y: str,
+        group_by: Optional[Sequence[str]] = None,
+        table: str = MAIN_TABLE,
     ) -> List[Tuple[str, List[float], List[float]]]:
         """Lines for a plot: ``[(label, xs, ys), ...]``, each line sorted by ``x``. With
         ``group_by`` there is one line for every combination of those columns; rows without a
-        number in ``x`` or ``y`` are left out."""
+        number in ``x`` or ``y`` are left out, and so are the points in error (see ``crosses``)."""
         groups: Dict[Tuple[Any, ...], List[Tuple[float, float]]] = {}
-        for row in self.points:
-            if not (is_number(row.get(x)) and is_number(row.get(y))):
+        for row in self.rows(table):
+            if in_error(row) or not (is_number(row.get(x)) and is_number(row.get(y))):
                 continue
             key = tuple(row.get(g) for g in (group_by or ()))
             groups.setdefault(key, []).append((float(row[x]), float(row[y])))
@@ -243,6 +290,25 @@ class RunModel:
             label = ", ".join(f"{g}={_short(v)}" for g, v in zip(group_by or (), key)) or y
             out.append((label, [p[0] for p in pairs], [p[1] for p in pairs]))
         out.sort(key=lambda s: s[0])
+        return out
+
+    def crosses(
+        self,
+        x: str,
+        y: str,
+        group_by: Optional[Sequence[str]] = None,
+        table: str = MAIN_TABLE,
+    ) -> List[Tuple[float, float, List[str]]]:
+        """The points in error of a plot, which are not in its lines: ``[(x, y, text), ...]``. The
+        text (some lines) has the number of the point, its error and its coordinates."""
+        out = []
+        for number, row in enumerate(self.rows(table), 1):
+            if not in_error(row) or not (is_number(row.get(x)) and is_number(row.get(y))):
+                continue
+            names = [n for n in dict.fromkeys((x, y, *(group_by or ()))) if n in row]
+            where = ", ".join(f"{n} = {_short(row[n])}" for n in names)
+            text = [f"#{number}: {row[POINT_ERROR]}", where]
+            out.append((float(row[x]), float(row[y]), text))
         return out
 
 
@@ -292,6 +358,18 @@ def smith_compatible(traces: Sequence[Mapping[str, Any]]) -> bool:
     """True if the Smith chart can show these traces: there is at least one and all are complex
     (reflection coefficients). A real trace (a loss in dB, a delay) has no place on it."""
     return bool(traces) and all(t.get("kind", "real") == "complex" for t in traces)
+
+
+def same_x(one: Mapping[str, Any], other: Mapping[str, Any]) -> bool:
+    """True if two traces can be drawn on the same x axis: they have the same unit (or the same
+    label, without a unit). A trace that does not say what its x is goes with any other."""
+
+    def quantity(trace: Mapping[str, Any]) -> str:
+        meta = trace.get("meta") or {}
+        return str(meta.get("x_unit") or meta.get("xlabel") or "")
+
+    a, b = quantity(one), quantity(other)
+    return not a or not b or a == b
 
 
 def axis_key(trace: Mapping[str, Any], view: str) -> str:

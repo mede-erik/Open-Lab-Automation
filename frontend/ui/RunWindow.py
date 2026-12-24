@@ -8,7 +8,9 @@ A thin layer over ``ola.run_view.RunModel`` (which decides what is shown and is 
 screen) and a ``Runner``. A timer takes the runner's events every 100 ms; the window shows:
 
 * the state, a progress bar, time elapsed and left, and the buttons Start / Pause / Stop;
-* *Results*: the table of points, growing while the measurement runs;
+* *Results*: the table of points, growing while the measurement runs. A run with more tables (the
+  sources of a time log, the readings averaged into each point, the reflections of a TDR) has a box
+  to choose which one is shown, plotted and exported;
 * *Plot*: any column against any other, one line per value of a third (for example efficiency
   against ``vin``, one line for each ``iout``);
 * *Log*: messages, warnings and errors.
@@ -29,8 +31,8 @@ import sys
 import time
 from typing import Any, Dict, Optional
 
-from PyQt6.QtCore import QByteArray, QSize, Qt, QTimer
-from PyQt6.QtGui import QFontDatabase, QImage, QPainter, QPixmap
+from PyQt6.QtCore import QByteArray, QEvent, QSize, Qt, QTimer
+from PyQt6.QtGui import QColor, QFontDatabase, QImage, QPainter, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
     QApplication,
@@ -61,9 +63,11 @@ from frontend.ui.module_translator import CatalogTranslator
 from frontend.ui.plot_widget import LinePlot
 from frontend.ui.trace_plot import SmithChart, TracePlot
 from ola import bench as ola_bench
+from ola.efficiency_check import in_error
 from ola.measurement import MeasurementError
 from ola.run_view import (
     QUESTION_CALIBRATION,
+    QUESTION_EFFICIENCY,
     QUESTION_LOAD,
     QUESTION_OUTPUTS_ON,
     QUESTION_VERIFY,
@@ -73,12 +77,13 @@ from ola.run_view import (
     axis_key,
     format_si,
     question_kind,
+    same_x,
     smith_compatible,
     trace_views,
     trace_xy,
 )
 from ola.runner import Runner
-from ola.runs import export_points_csv, export_touchstone, export_trace_csv
+from ola.runs import MAIN_TABLE, csv_name, export_points_csv, export_touchstone, export_trace_csv
 from frontend.core.errorhandler import show_problem
 
 POLL_MS = 100
@@ -141,6 +146,14 @@ def column_title(name: str, t) -> str:
     title = " ".join(parts)
     title = title[:1].upper() + title[1:]
     return f"{title} ({unit})" if unit else title
+
+
+def table_title(name: str, t) -> str:
+    """The name of a table for the user: its own text (``run_table_<name>``) or, for the source of
+    a time log, the name that the user gave it."""
+    key = f"run_table_{name}"
+    text = t(key)
+    return name if text == key else text
 
 
 def failure_text(error) -> str:
@@ -271,6 +284,8 @@ class QuestionDialog(QDialog):
     @staticmethod
     def _details(kind: str, data: Dict[str, Any], t) -> str:
         if kind == QUESTION_VERIFY:
+            if data.get("read_value") is None:  # in overload: the question says all there is
+                return ""
             return t(
                 "run_q_verify_details",
                 variable=data.get("variable", "?"),
@@ -302,6 +317,16 @@ class QuestionDialog(QDialog):
                 load=data.get("load", "?"),
                 description=str(data.get("formula") or data.get("description", "")),
             )
+        if kind == QUESTION_EFFICIENCY:
+            lines = [
+                f"{html.escape(name)} = <b>{html.escape(value)}</b>"
+                for name, value in (data.get("readings") or {}).items()
+            ]
+            found = data.get("found") or []
+            if len(found) > 1:  # it was measured again: do the values change?
+                values = html.escape("; ".join(found))
+                lines = [t("run_q_efficiency_found", n=len(found), values=values), "", *lines]
+            return "<br>".join(lines)
         if kind == QUESTION_OUTPUTS_ON:
             names = ", ".join(
                 f"{o.get('variable')} ({o.get('instrument')})" for o in data.get("outputs", [])
@@ -374,12 +399,17 @@ class RunWindow(QWidget):
         self.model = RunModel()
         self._dialog: Optional[QuestionDialog] = None
         self._logs_shown = 0
+        self._logs_told = 0  # how many went to the log of the application too
         self._rows_shown = 0
         self._table_columns: list = []
+        self._table = MAIN_TABLE  # the table on show in Results and in Plot
+        self._table_chosen = False  # the user picked it: do not change it by ourselves
+        self._table_boxes: list = []  # its box, one for each of the two tabs
         self._plot_dirty = False
         self._axes_chosen = False
         self._traces_dirty = False
         self._pending_view = None  # a view the measurement asks to open with ("smith")
+        self._x_axis: Optional[dict] = None  # the trace that gave the x axis of the curves
         self._tab_chosen = False  # the user picked a tab: do not switch tabs by ourselves
         self._bench_view = None  # the Benchmark tab, added when the report arrives
         self._waves_seen = 0
@@ -435,10 +465,17 @@ class RunWindow(QWidget):
         self.table = QTableWidget(0, 0)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
-        self.tabs.addTab(self.table, self._t("run_tab_results"))
+        results = QWidget()
+        column = QVBoxLayout(results)
+        column.setContentsMargins(0, 0, 0, 0)
+        choice = self._table_choice()
+        column.addWidget(choice)
+        column.addWidget(self.table, 1)
+        self.tabs.addTab(results, self._t("run_tab_results"))
         self.tabs.addTab(self._build_plot_tab(), self._t("run_tab_plot"))
         self.tabs.addTab(self._build_traces_tab(), self._t("run_tab_traces"))
         self.tabs.tabBarClicked.connect(lambda _i: setattr(self, "_tab_chosen", True))
+        self.tabs.currentChanged.connect(self._tab_changed)
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumBlockCount(5000)
@@ -446,6 +483,19 @@ class RunWindow(QWidget):
         root.addWidget(self.tabs, 1)
         self.file_label = QLabel(self._t("run_file", path=self.run_file) if self.run_file else "")
         root.addWidget(self.file_label)
+
+    def _table_choice(self) -> QWidget:
+        """The box that chooses the table; hidden while there is only one."""
+        bar = QWidget()
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(0, 0, 0, 0)
+        box = QComboBox()
+        box.activated.connect(lambda _i, b=box: self.choose_table(b.currentData()))
+        row.addWidget(QLabel(self._t("run_table")))
+        row.addWidget(box, 1)
+        bar.setVisible(False)
+        self._table_boxes.append((bar, box))
+        return bar
 
     def file_kept(self) -> bool:
         """True if the run file is there: a run that failed is deleted when it ends (``ola.runs``,
@@ -455,6 +505,7 @@ class RunWindow(QWidget):
     def _build_plot_tab(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
+        layout.addWidget(self._table_choice())
         row = QHBoxLayout()
         self.x_box, self.y_box, self.group_box = QComboBox(), QComboBox(), QComboBox()
         for label, box in (
@@ -532,14 +583,16 @@ class RunWindow(QWidget):
         self._tick()
 
     def export_csv(self) -> None:
-        """Write the table of points to a CSV file chosen by the user."""
+        """Write the table on show (the points, or the one chosen) to a CSV file."""
         if not self.file_kept():
             return
-        path, _ = QFileDialog.getSaveFileName(self, self._t("run_export"), "", "CSV (*.csv)")
+        table = self._table
+        name = "" if table == MAIN_TABLE else csv_name(self.run_file, table)
+        path, _ = QFileDialog.getSaveFileName(self, self._t("run_export"), name, "CSV (*.csv)")
         if not path:
             return
         try:
-            n = export_points_csv(self.run_file, path)
+            n = export_points_csv(self.run_file, path, table)
         except Exception as exc:
             show_problem(
                 self,
@@ -562,6 +615,7 @@ class RunWindow(QWidget):
         if self.file_kept() and self.model.tables.get("waves"):
             self._update_waves()
         if events:
+            self._update_tables()
             self._update_table()
             self._update_log()
             self._plot_dirty = True
@@ -619,7 +673,7 @@ class RunWindow(QWidget):
         self.pause_btn.setEnabled(state in ("running", "paused"))
         self.pause_btn.setText(self._t("run_resume" if state == "paused" else "run_pause"))
         self.stop_btn.setEnabled(running and state != "stopping")
-        self.export_btn.setEnabled(self.file_kept() and m.finished and bool(m.points))
+        self.export_btn.setEnabled(self.file_kept() and m.finished and bool(m.rows(self._table)))
         if m.finished and self.run_file and not self.file_kept():
             self.file_label.setText(self._t("run_file_not_kept"))
         fraction = m.fraction
@@ -641,18 +695,57 @@ class RunWindow(QWidget):
                 f"<span style='color:{text_color('error', self)}'>"
                 f"{self._t('run_failed_banner', message=failure_text(m.error))}</span>"
             )
-        elif state == "stopped":
-            self.banner.setText(self._t("run_stopped_banner", n=len(m.points)))
-        elif state == "finished":
-            self.banner.setText(self._t("run_finished_banner", n=len(m.points)))
+        elif state in ("stopped", "finished"):
+            tables = m.table_names()
+            if tables and not m.points:  # a time log: the rows are in the tables of its sources
+                rows = "; ".join(f"{table_title(n, self._t)}: {len(m.rows(n))}" for n in tables)
+                text = self._t(f"run_{state}_rows", rows=html.escape(rows))
+            else:
+                text = self._t(f"run_{state}_banner", n=len(m.points))
+            if m.points_in_error:
+                errors = self._t("run_points_in_error", n=m.points_in_error)
+                text += f" <span style='color:{text_color('error', self)}'>{errors}</span>"
+            self.banner.setText(text)
+
+    def _update_tables(self) -> None:
+        """The tables the run has now: the boxes, and which one is on show. That is the main one,
+        or the first of the others while (or if) the main one has no rows."""
+        names = self.model.table_names()
+        for bar, box in self._table_boxes:
+            if [box.itemData(i) for i in range(box.count())] != names:
+                box.clear()
+                for name in names:
+                    box.addItem(table_title(name, self._t), name)
+                bar.setVisible(len(names) > 1)
+        if not self._table_chosen and names:
+            self._show_table(names[0])
+        for _bar, box in self._table_boxes:
+            box.setCurrentIndex(box.findData(self._table))
+
+    def choose_table(self, name: str) -> None:
+        """The user picked a table: it is shown, plotted and exported."""
+        self._table_chosen = True
+        self._show_table(name)
+        self._update_tables()
+        self._update_table()
+        if self.tabs.currentIndex() == 1:
+            self._update_plot()
+        self._refresh()
+
+    def _show_table(self, name: str) -> None:
+        if name != self._table:
+            self._table = name
+            self._table_columns, self._rows_shown = [], 0
+            self._axes_chosen, self._plot_dirty = False, True  # its columns are others
 
     def _update_table(self) -> None:
         m = self.model
-        if m.columns != self._table_columns:  # a new column appeared: draw the header again
-            self._table_columns = list(m.columns)
-            self.table.setColumnCount(len(m.columns) + 1)
+        rows, columns = m.rows(self._table), m.columns_of(self._table)
+        if columns != self._table_columns:  # a new column appeared: draw the header again
+            self._table_columns = list(columns)
+            self.table.setColumnCount(len(columns) + 1)
             self.table.setHorizontalHeaderLabels(
-                ["#", *(column_title(c, self._t) for c in m.columns)]
+                ["#", *(column_title(c, self._t) for c in columns)]
             )
             self.table.horizontalHeader().setSectionResizeMode(
                 QHeaderView.ResizeMode.ResizeToContents
@@ -661,17 +754,17 @@ class RunWindow(QWidget):
             self.table.setRowCount(0)
         bar = self.table.verticalScrollBar()
         at_end = bar.value() >= bar.maximum() - 2
-        for row_index in range(self._rows_shown, len(m.points)):
-            self.table.insertRow(row_index)
-            cells = [
-                str(row_index + 1),
-                *(number(m.points[row_index].get(c), c) for c in m.columns),
-            ]
+        self.table.setRowCount(len(rows))
+        for row_index in range(self._rows_shown, len(rows)):
+            row = rows[row_index]
+            cells = [str(row_index + 1), *(number(row.get(c), c) for c in columns)]
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                if in_error(row):  # an efficiency that cannot be
+                    item.setForeground(QColor(text_color("error", self)))
                 self.table.setItem(row_index, column, item)
-        self._rows_shown = len(m.points)
+        self._rows_shown = len(rows)
         if at_end:
             self.table.scrollToBottom()
         QTimer.singleShot(0, self._widen_for_table)  # after the table has laid out its columns
@@ -696,14 +789,30 @@ class RunWindow(QWidget):
             self.resize(size)
             QTimer.singleShot(0, self._widen_for_table)  # the tabs have their new width then
 
+    def changeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.StyleChange and hasattr(self, "_timer"):
+            self._recolour()
+
+    def _recolour(self) -> None:
+        """The theme changed: the coloured texts already written are written again."""
+        self.log_view.clear()
+        self._logs_shown = 0
+        self._update_log()
+        if self.model.points_in_error:
+            self._rows_shown = 0
+            self._update_table()
+        self._refresh()
+
     def _update_log(self) -> None:
         colors = {"error": "error", "warning": "warning"}
-        start = self._logs_shown
-        live = not getattr(self.runner, "replay", False)  # a replayed run is not news
-        for stamp, level, message in self.model.logs[start:]:
-            if live:  # the main window shows it too, in its log panel
+        if not getattr(self.runner, "replay", False):  # a replayed run is not news
+            for _stamp, level, message in self.model.logs[self._logs_told :]:
+                # the main window shows it too, in its log panel
                 level_no = RUN_LEVELS.get(level, logging.INFO)
                 RUN_LOGGER.log(level_no, "%s: %s", self.windowTitle(), message)
+            self._logs_told = len(self.model.logs)
+        for stamp, level, message in self.model.logs[self._logs_shown :]:
             clock = time.strftime("%H:%M:%S", time.localtime(stamp))
             color = text_color(colors.get(level, "muted"), self)
             safe = message.replace("&", "&amp;").replace("<", "&lt;")
@@ -726,9 +835,15 @@ class RunWindow(QWidget):
         box.setCurrentIndex(position if position >= 0 else 0)
         box.blockSignals(False)
 
+    def _tab_changed(self, index: int) -> None:
+        """The plot is drawn when its tab is opened: the timer does not run after the end of the
+        measurement, nor on a saved run."""
+        if index == 1 and self._plot_dirty:
+            self._update_plot()
+
     def _update_plot(self) -> None:
         self._plot_dirty = False
-        names = self.model.numeric_columns()
+        names = self.model.numeric_columns(self._table)
         for box, none in (
             (self.x_box, None),
             (self.y_box, None),
@@ -737,7 +852,7 @@ class RunWindow(QWidget):
             if [d for d in map(box.itemData, range(box.count())) if d != NO_GROUP] != names:
                 self._fill_box(box, names, none)
         if not self._axes_chosen and names:
-            x, y, group = self.model.suggest_axes()
+            x, y, group = self.model.suggest_axes(self._table)
             for box, value in (
                 (self.x_box, x),
                 (self.y_box, y),
@@ -761,11 +876,18 @@ class RunWindow(QWidget):
         if x is None or y is None:
             self.plot.set_series([])
             return
-        self.plot.set_series(self.model.series(x, y, [group] if group else None), x, y)
+        lines, table = [group] if group else None, self._table
+        self.plot.set_series(
+            self.model.series(x, y, lines, table),
+            x,
+            y,
+            crosses=self.model.crosses(x, y, lines, table),
+        )
 
     # ================================================================ curves
     def _update_traces(self) -> None:
-        """A trace arrived: refresh the list (new ones are shown), then draw."""
+        """A trace arrived: refresh the list, then draw. A new one is shown, unless it asks to be
+        hidden or its x axis is not the one of the curves already shown (volts and amperes)."""
         self._traces_dirty = False
         m = self.model
         self.trace_list.blockSignals(True)
@@ -774,20 +896,39 @@ class RunWindow(QWidget):
             if name not in have:
                 item = QListWidgetItem(name)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                hidden = m.traces[name].get("meta", {}).get("hidden")
+                hidden = m.traces[name].get("meta", {}).get("hidden") or not all(
+                    same_x(m.traces[name], other) for other in self._shown_traces()
+                )
                 item.setCheckState(Qt.CheckState.Unchecked if hidden else Qt.CheckState.Checked)
                 self.trace_list.addItem(item)
                 if not have and m.traces[name].get("meta", {}).get("default_view"):
                     self._pending_view = m.traces[name]["meta"]["default_view"]
-                if not have and m.traces[name].get("meta", {}).get("log_x"):
-                    self.log_x_box.setChecked(True)
+                if not hidden:
+                    self._use_axis_of(m.traces[name])
         self.trace_list.blockSignals(False)
         if not self._tab_chosen and len(m.points) <= 1:  # curves are the result: show them
             self.tabs.setCurrentIndex(2)
         self._draw_traces()
 
-    def _trace_choice_changed(self, _item) -> None:
+    def _trace_choice_changed(self, item: QListWidgetItem) -> None:
+        """A curve was ticked or unticked. One with another x axis takes the place of the others."""
+        chosen = self.model.traces.get(item.text())
+        if chosen and item.checkState() == Qt.CheckState.Checked:
+            self.trace_list.blockSignals(True)
+            for i in range(self.trace_list.count()):
+                other = self.trace_list.item(i)
+                if not same_x(chosen, self.model.traces.get(other.text(), {})):
+                    other.setCheckState(Qt.CheckState.Unchecked)
+            self.trace_list.blockSignals(False)
+            self._use_axis_of(chosen)
         self._draw_traces()
+
+    def _use_axis_of(self, trace: dict) -> None:
+        """When the x axis becomes that of ``trace``, it is logarithmic if the trace asks for it.
+        As long as the axis stays the same, the choice of the user stays."""
+        if self._x_axis is None or not same_x(self._x_axis, trace):
+            self._x_axis = trace
+            self.log_x_box.setChecked(bool(trace.get("meta", {}).get("log_x")))
 
     def _shown_traces(self) -> list:
         names = [
@@ -923,17 +1064,16 @@ class RunWindow(QWidget):
     # ================================================================ questions
     def _handle_questions(self) -> None:
         """Show the oldest open question in a pop-up; close the pop-up if it is no longer open."""
-        open_ids = {q["id"] for q in self.runner.pending_questions}
+        questions = self.runner.pending_questions
         if self._dialog is not None:
-            if self._dialog.question["id"] not in open_ids:
+            if self._dialog.question["id"] not in {q["id"] for q in questions}:
                 self._dialog.close_now()
                 self._dialog = None
             else:
                 return
-        if not open_ids:
+        if not questions:
             return
-        question = self.runner.pending_questions[0]
-        dialog = QuestionDialog(question, self.tr_, self)
+        dialog = QuestionDialog(questions[0], self.tr_, self)
         dialog.finished.connect(lambda _r, d=dialog: self._answered(d))
         self._dialog = dialog
         dialog.open()

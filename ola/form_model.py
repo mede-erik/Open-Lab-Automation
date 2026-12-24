@@ -250,6 +250,10 @@ class FormModel:
         return value in f.visible_if["in"]
 
     # ----- problems ---------------------------------------------------------------------------
+    def refresh(self) -> None:
+        """Check again at the next ``problems()``: something outside the parameters changed."""
+        self._problems = None
+
     def problems(self) -> List[Problem]:
         """The problems of the parameters now (cached until the next change)."""
         if self._problems is None:

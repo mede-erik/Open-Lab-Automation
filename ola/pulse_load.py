@@ -17,8 +17,8 @@ Parameters of a ``.pls`` file::
      "base_level_a": 0.0,       # the low level, A
      "width_us": 100.0,         # time at the high level, microseconds
      "frequency_hz": 1000.0,    # repetition frequency
-     "rise_time_us": 10.0,      # edges, for the drawing only
-     "fall_time_us": 10.0,
+     "rise_time_us": 10.0,      # the edges, for the drawing only; without them the fastest ones
+     "fall_time_us": 10.0,      # of the load, if the library gives its slew rate
      "voltage_v": 12.0,         # voltage across the load: the circuit decides it (the power check)
      "duration_s": 10.0,        # optional: the run ends after this time, else it runs until Stop
      "read_interval_s": 0.5}    # time between two readings of the load
@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from .compat import characteristics, handle_characteristics
 from .efficiency_spec import Problem
 from .pulse_power import PulsePower, check_pulse_power
 
@@ -42,6 +43,9 @@ REQUIRED_CALLS = (
     "disable_dynamic_mode",
 )
 MIN_INTERVAL_S = 0.05
+EDGES = ("rise_time_us", "fall_time_us")
+# the fastest change of the current that the load can make, in A/us, among the limits of a load
+SLEW_RATE = "max_slew_rate_a_per_us"
 
 
 def default_params() -> Dict[str, Any]:
@@ -51,8 +55,6 @@ def default_params() -> Dict[str, Any]:
         "base_level_a": 0.0,
         "width_us": 100.0,
         "frequency_hz": 1000.0,
-        "rise_time_us": 10.0,
-        "fall_time_us": 10.0,
         "voltage_v": 0.0,
         "duration_s": 10.0,
         "read_interval_s": 0.5,
@@ -68,11 +70,58 @@ def duty_percent(width_us: float, frequency_hz: float) -> float:
     return width_us * frequency_hz / 10000.0
 
 
+def load_limits(library: Any, model_id: str) -> Dict[str, float]:
+    """What the library gives for a model of load: its characteristics (``max_current``,
+    ``max_power``...) and, if it is there, ``SLEW_RATE``."""
+    limits = characteristics(library, model_id)
+    ref = library.find_model(model_id) if library is not None else None
+    slew = ((ref.model.get("capabilities") if ref else None) or {}).get(
+        "current_slew_rate_a_per_ms"
+    )
+    if _number(slew) and slew > 0:
+        limits[SLEW_RATE] = slew / 1000.0
+    return limits
+
+
+def limits_of(handle: Any) -> Dict[str, float]:
+    """``load_limits`` of the load behind a handle."""
+    library, model_id = getattr(handle, "library", None), getattr(handle, "model_id", None)
+    if library is None or not model_id:
+        return handle_characteristics(handle)
+    return load_limits(library, model_id)
+
+
+def edge_times(
+    params: Mapping[str, Any], slew_rate: Optional[float]
+) -> Tuple[Optional[float], Optional[float]]:
+    """The rise and the fall time in microseconds: those of the file; for one that is not there,
+    the time the load takes from one level to the other at its ``slew_rate`` (A/us), or None if
+    that is not known."""
+    fastest = None
+    if slew_rate:
+        fastest = abs(params["amplitude_a"] - params["base_level_a"]) / slew_rate
+    rise, fall = (fastest if params.get(key) is None else params[key] for key in EDGES)
+    return rise, fall
+
+
+def missing_edges(params: Mapping[str, Any], slew_rate: Optional[float]) -> List[Problem]:
+    """A problem for each edge that must be written in the file: it is not there, and the library
+    does not say how fast the load is."""
+    if slew_rate:
+        return []
+    return [
+        Problem(key, "the library does not give the slew rate of this load: enter the time")
+        for key in EDGES
+        if params.get(key) is None
+    ]
+
+
 def check_params(
     params: Mapping[str, Any], max_current: Optional[float] = None
 ) -> List[Problem]:
     """What is wrong with the parameters, each with the path of its field. ``max_current`` is the
-    limit of the load, when known. Does no I/O."""
+    limit of the load, when known. An edge that is not in the file is not a problem here: it
+    depends on the load (``missing_edges``). Does no I/O."""
     p, out = params, []
     for key, unit in (("amplitude_a", "A"), ("base_level_a", "A")):
         if not _number(p.get(key)) or p[key] < 0:
@@ -82,6 +131,8 @@ def check_params(
                 Problem(key, f"{p[key]} A is above the maximum of the load ({max_current} A)")
             )
     for key, low in (("width_us", 1.0), ("rise_time_us", 0.1), ("fall_time_us", 0.1)):
+        if key in EDGES and p.get(key) is None:
+            continue
         if not _number(p.get(key)) or p[key] < low:
             out.append(Problem(key, f"must be a number of microseconds, {low:g} or more"))
     if not _number(p.get("frequency_hz")) or p["frequency_hz"] <= 0:

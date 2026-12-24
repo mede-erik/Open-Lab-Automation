@@ -21,6 +21,10 @@ for every point of the sweep:
 end:      switch the outputs off (except the always-on ones)
 ```
 
+Before the start every call of the file is checked, with every value of the sweep, for the model of its instrument: a call the
+model does not have or a value it does not take refuses the run, with the field of the file (`variables.vout.reads.daq`), before
+anything is asked or switched on.
+
 What happens to the outputs is **your choice, parameter by parameter** (see "Outputs" below).
 
 ## The file
@@ -144,6 +148,16 @@ sweeps: `["vin", "iout"]` switches the supply on first and the load second. Outp
 order. If you do not give it, the order of the parameter list is used. Outputs that are always on are **not**
 part of this list: they are handled first, before anything in the list.
 
+### Several outputs of the same supply
+
+Two parameters can be two outputs of the same supply: each has its `channel_number` in the `args` of its `set`, and the
+`on`, `off` and `state` calls act on **that output** (it is selected first, with the `select_channel` call of the model).
+The calls of the `output` block need no `args` for it.
+
+Some supplies have **one switch for all their outputs** (HP E3631A, OWON ODP): there the first `on` switches on every
+output and the first `off` switches off every output, so the power order, a cooldown of one output only and *always on*
+do not work between two outputs of the same instrument. Use another supply for the output that must behave differently.
+
 ### Always on
 
 `always_on` is the "never switch this off" tick: an auxiliary supply that keeps a microcontroller alive, or an
@@ -205,6 +219,50 @@ The point is the **average of each reading**; the formulas are computed on the a
 every 10 s" is `samples: 5, interval_s: 10`; "one reading after 8 s" is `settle_s: 8, samples: 1`. Every
 single reading is also stored, so you can see the converter warming up.
 
+A meter whose input is **beyond its range** (or a thermocouple that is open) answers `9.9E+37`: it is an
+**overload**, not a value. The reading is left empty, the average of a point with a sample in overload is empty
+too, and so is every formula that uses it; the log names the instrument, the reading and the channel, once
+when the overload begins and once when it ends. The sweep goes on.
+
+### An efficiency of 100 % or more
+
+A converter always loses something, so an efficiency of 100 % or more is an **error of that point**, not a result: a
+reading is wrong. It can be a disturbance, an ammeter with an offset, the `scale` of another shunt, two channels exchanged
+or a range that is too low. The measurement stops at that point and **asks**, with the value and the readings it comes from:
+
+| Button | What happens |
+|---|---|
+| **Measure again** | every parameter is set again, the measurement waits `settle_s` and takes the readings again. If the efficiency is still 100 % or more it asks again, with the values found so far: values that change are a disturbance, always the same one is a connection, a scale or a range |
+| **Skip the point** | the point is **saved with all its values** and marked as an error; the measurement goes on with the next one |
+| **Abort** | the point is saved in the same way, the outputs are switched off and the measurement ends (state *stopped*) |
+
+A point in error:
+
+* has the reason in the column `point_error` (`efficiency 104.3 % >= 100 %`), also in the CSV, and its row is red in the
+  *Results* tab;
+* is a **red cross** in the *Plot* tab and in the comparison window, apart from the curve, which goes on without it. The
+  mouse on the cross shows the point, its efficiency and its coordinates; a click keeps them on show. A cross that is far
+  beyond the curve is drawn at the edge of the plot, with an arrow: the text has the true value;
+* has an error `[MEAS-011]` in the log, with the readings and their instruments, for every time it was measured;
+* does not pass the check against a golden sample, and is not used if the golden sample itself has one.
+
+While the question waits the outputs stay **on**, as they were at that point, for as long as nobody answers. A script with
+no user (`unattended`) skips the point.
+
+**The other points are not proved good**: they come from the same instruments. An ammeter that reads 50 mA too little
+gives 107 % at a light load, which is an error, and 95 % instead of 90 % at a heavier one, which nobody can tell from
+the numbers. Find the cause, then measure again.
+
+* The efficiency is recognised by its **name** in `derived`: one of its words must be `efficiency`,
+  `efficienza`, `rendimento`, `rendement`, `eficiencia`, `rendimiento`, `effizienz` or `wirkungsgrad`
+  (`efficiency_out2` is checked too). The short names `eff` and `eta` must be the **first** word (`eff`, `eff_out2`) or be
+  in a name that ends with `pct` (`boost_eff_pct`): `i_eff` and `v_eff` are effective (RMS) values, and are not checked.
+  A formula with any other name is not checked.
+* The limit is 100 if the formula multiplies by 100 or the name ends with `pct`, and 1 for a plain ratio
+  (`pout / pin`).
+* There is **no tolerance**: 100 % is an error too. With a converter that is very efficient, or at a very light load,
+  the uncertainty of the meters alone can give it: that point is not measured well enough.
+
 ## Checking that the instrument did what was asked
 
 With `verify` the program compares the setpoint (`vin`) with the reading you name (`vin@daq`) on every
@@ -215,6 +273,8 @@ sample. The tolerance is `tol_abs + tol_rel * |setpoint|`. If the reading is off
 | `ask` (default) | the measurement **stops and asks**: *"vin read by daq (10.8) differs from the set value (9) by 20.0%"* with the buttons **Retry**, **Abort**, **Skip** |
 | `warn` | a warning in the log, the measurement goes on |
 | `stop` | the measurement fails without asking |
+
+A reading in overload cannot be compared, so it is treated like one that is off (it asks, warns or stops).
 
 * **Retry** sets every parameter again, waits, and measures the point again.
 * **Abort** ends the measurement (state *stopped*); the shutdown calls are made.
@@ -311,7 +371,7 @@ stops the run **before it starts**, with a message.
 Two tables, written while the measurement runs ([engine.md](engine.md#files)):
 
 * `points`: one row per point: the setpoints, the averaged readings (`vin@daq`...), `n_samples`, the derived
-  quantities (`pin`, `pout`, `efficiency`) and, if any, `verify_skipped`;
+  quantities (`pin`, `pout`, `efficiency`) and, if any, `verify_skipped` and `point_error`;
 * `samples`: one row per reading: `point`, `attempt` (1, or 2... after a retry), `sample`, the setpoints
   and the readings.
 
@@ -334,3 +394,6 @@ day, with its versions, is saved in the header of the run, and the variant stays
 
 Connecting the project window to the main window and to the real instruments. The measurement
 has been tested against simulated instruments only, not on real hardware.
+
+A limit to the time a question can wait: with nobody to answer, the converter stays on. Whether a measurement should stop by
+itself after some time is still to be decided.

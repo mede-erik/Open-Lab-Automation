@@ -36,6 +36,8 @@ from . import bench
 
 log = logging.getLogger(__name__)
 
+DATALOGGERS = "dataloggers_series"  # the category of the library whose channels are configured
+
 Opener = Callable[
     [str, Any, str, int], Any
 ]  # (address, library, model_id, timeout_ms) -> transport
@@ -200,14 +202,17 @@ class ProjectConnector:
         if fresh:  # who the apparatus is, read once per connection and kept for the saved runs
             with bench.span("connect", f"{name}: identity"):
                 instrument.identity = read_identity(handle, address)
+        # Only the channels of a datalogger have a function to configure. The channels of the other
+        # instruments are the outputs of a supply, the inputs of a scope...: not to be read so.
+        if self.library.find_model(model_id).category != DATALOGGERS:
+            return handle
         return self._with_channel_settings(name, entry, handle)
 
     @staticmethod
     def _with_channel_settings(name: str, entry: Dict[str, Any], handle: Any) -> Any:
-        """The handle of a datalogger whose channels ask for a range, an integration time, a zero or
-        an input impedance (``ola.channel_setup``) is wrapped so the measurement gets them, and any
-        datalogger so that its channels are configured once and not at every reading; any other
-        handle is returned as it is."""
+        """``handle`` is the one of a datalogger: it is wrapped (``ola.channel_setup``) so that each
+        channel is configured once and not at every reading, and so that the measurement gets the
+        range, the integration time, the zero and the input impedance its channels ask for."""
         from .channel_setup import ChannelSetupError, wrap_datalogger
         from .datalogger_setup import DataloggerSetupError
 
