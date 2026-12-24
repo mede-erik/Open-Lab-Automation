@@ -554,6 +554,8 @@ def test_the_commands_of_the_latency_guide_fit_the_library(library):
         assert types & set(kinds[kind]), f"{model} has no {kind}"
         seen.add(kind)
         extra = script.parse_args_option(options.get("arg", []))
+        if "nplc" in options:
+            extra = {"range": "AUTO", "resolution": "DEF", **extra}
         chosen = options.get("calls")
         names = chosen[0].split(",") if chosen else list(script.DEFAULT_CALLS)
         ok, refused = script.safe_calls(library, model, names, extra)
@@ -571,3 +573,27 @@ def test_hardware_benchmark_lists_models_and_queries(library):
     calls = {x.split()[0]: x.split()[1:] for x in script.list_calls(library, "DL_Agilent_34970A")}
     assert calls["query_configuration"] == ["channels"] and calls["identification_query"] == []
     assert not {"self_test", "reset", "read_scan", "set_remote"} & set(calls)
+
+
+def test_hardware_benchmark_reads_with_the_integration_time_of_the_user(library):
+    script = _load_hardware_script()
+    sent = []
+
+    def answer(command):
+        sent.append(command)
+        return "+1.0E+00" if "?" in command else None
+
+    plain = InstrumentHandle(
+        "dl", library, "DL_Agilent_34970A", Instrument("dl", SimTransport(answer))
+    )
+    args = {"channels": 101, "range": 10, "resolution": "DEF"}
+    handle = script.with_nplc(plain, ["measure_dc_voltage"], args, "10")
+    assert [handle.call("measure_dc_voltage", **args) for _ in range(3)] == [1.0] * 3
+    assert sum("NPLC 10" in c for c in sent) == 1 and sent.count("READ?") == 3
+    assert not any(c.startswith("MEAS") for c in sent)  # it would put the default back
+    for calls, given in (
+        (["identification_query"], args),
+        (["measure_dc_voltage"], {**args, "channels": "101,102"}),
+    ):
+        with pytest.raises(ValueError, match="--nplc needs"):
+            script.with_nplc(plain, calls, given, "10")

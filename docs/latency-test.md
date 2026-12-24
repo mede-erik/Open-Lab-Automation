@@ -166,6 +166,22 @@ A real measurement of the 34970A, if its scan list and its memory are not needed
 python benchmarks/bench_hardware.py --model DL_Agilent_34970A --address ASRL/dev/ttyUSB0::INSTR --calls measure_dc_voltage --arg channels=101 --arg range=10 --arg resolution=DEF --repeat 20 --timeout-ms 15000 --raw "" --json dl34970a_measure.json
 ```
 
+### Choosing the integration time
+
+`measure_...` puts the integration time of the channel back to the default of the instrument (1 power
+line cycle on the 34970A). `--nplc` sets the one you want: the channel is configured once and then read
+from the scan list, which is what the program does with a channel that has an integration time in the
+project ([`datalogger-channels.md`](datalogger-channels.md)). The row to read is `dut.read_scan`:
+
+```bash
+python benchmarks/bench_hardware.py --model DL_Agilent_34970A --address ASRL/dev/ttyUSB0::INSTR --calls measure_dc_voltage --arg channels=101 --arg range=10 --nplc 10 --repeat 20 --timeout-ms 15000 --raw "" --json dl34970a_nplc10.json
+```
+
+The 34970A takes 0.02, 0.2, 1, 2, 10, 20, 100 and 200 cycles. One cycle is 20 ms at 50 Hz and the
+automatic zero of the instrument can double the time: with 100 or 200 cycles use fewer repetitions
+(`--repeat 5`) and a longer timeout (`--timeout-ms 30000`). Like `measure_...`, it replaces the scan
+list and clears the stored readings, and the channel keeps the configuration afterwards.
+
 `self_test`, `reset`, calibration and clear calls, and those that empty the memory of the readings
 (`read_scan`, `remove_readings`), are always refused.
 

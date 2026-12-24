@@ -120,6 +120,28 @@ def list_calls(library, model_id):
     return lines
 
 
+def with_nplc(handle, calls, extra, nplc):
+    """The handle of a datalogger that reads the channel with the integration time ``nplc``, as in
+    a project (``ola.channel_setup``): configured once, then read from the scan list. ValueError
+    if the calls, the channel or the model do not allow it."""
+    from ola.channel_setup import FUNCTIONS, wrap_if_configured
+
+    kinds = {f.measure: kind for kind, f in FUNCTIONS.items()}
+    measures = [name for name in calls if name in kinds]
+    if len(measures) != 1:
+        raise ValueError("--nplc needs one measure_... call in --calls")
+    channel = {
+        "enabled": True,
+        "channel_id": str(extra.get("channels", "")),
+        "meas_type": kinds[measures[0]],
+        "range": extra.get("range", "AUTO"),
+        "nplc": nplc,
+    }
+    if not channel["channel_id"].isdigit():
+        raise ValueError("--nplc needs one channel, e.g. --arg channels=101")
+    return wrap_if_configured(handle, {"channels": [channel]})
+
+
 def switch_mode(handle, address, call):
     """``set_remote`` / ``set_local`` of a serial instrument that has it (others need nothing)."""
     if address.upper().startswith("ASRL") and handle.supports(call):
@@ -185,6 +207,11 @@ def main():
         help="serial setting that differs from the library: baud, data_bits, parity, stop_bits, "
         "flow_control (none, xon_xoff, rts_cts, dtr_dsr)",
     )
+    ap.add_argument(
+        "--nplc",
+        help="datalogger: integration time in power line cycles (e.g. 0.2, 1, 10, 100). The "
+        "channel is configured once and then read, as the program does with a channel of a project",
+    )
     ap.add_argument("--raw", default="*IDN?", help='query sent straight to the link ("" = skip)')
     ap.add_argument("--timeout-ms", type=int, default=5000)
     ap.add_argument("--library", default=LIBRARY)
@@ -205,6 +232,8 @@ def main():
         return
     names = [n.strip() for n in a.calls.split(",")] if a.calls else list(DEFAULT_CALLS)
     extra = parse_args_option(a.arg)
+    if a.nplc:  # the channel is read as configured: these two are not used by the reading
+        extra = {"range": "AUTO", "resolution": "DEF", **extra}
     calls, refused = safe_calls(library, a.model, names, extra)
     for name, why in refused:
         print(f"skipped {name}: {why}")
@@ -222,6 +251,11 @@ def main():
     opened = bench.rows_of(bench.current().report(), "connect")[0]["total_ms"]
     handle = tester.make_handle(library, a.model, link, "dut")  # with its driver, if it has one
     try:
+        if a.nplc:
+            try:
+                handle = with_nplc(handle, calls, extra, a.nplc)
+            except ValueError as exc:
+                sys.exit(str(exc))
         switch_mode(handle, a.address, "set_remote")
         working = []
         for name in calls:  # warm-up: first use wakes the link; a call that fails is left out
