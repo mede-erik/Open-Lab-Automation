@@ -192,6 +192,7 @@ Measured on a 34970A over RS-232 (10 V range, one channel, 20 readings, 50 Hz ma
 | Reading | Mean time |
 |---|---|
 | `measure_dc_voltage` with `MEASure?` (configures every time, 1 cycle; how it was before) | 160 ms |
+| `measure_dc_voltage` now (configured at the first reading, 1 cycle) | 83 ms |
 | `--nplc 0.2` | 45 ms |
 | `--nplc 1` | 83 ms |
 | `--nplc 10` | 438 ms |
