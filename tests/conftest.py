@@ -72,8 +72,11 @@ def look_of_the_application():
     widgets = sys.modules.get("PyQt6.QtWidgets")
     app = widgets.QApplication.instance() if widgets else None
     if app is not None and app.property("ola_dark_theme") is not None:
+        from frontend.ui.theme_utils import changing_the_look
+
         app.setProperty("ola_dark_theme", None)
-        app.setStyleSheet("")
+        with changing_the_look():
+            app.setStyleSheet("")
 
 
 @pytest.fixture(autouse=True)
