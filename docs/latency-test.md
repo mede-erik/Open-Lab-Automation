@@ -148,7 +148,16 @@ HP E3631A power supply on COM3 of Windows, set to 4800 baud instead of 9600:
 python benchmarks/bench_hardware.py --model PSU_HP_E3631A --address ASRL3::INSTR --serial baud=4800 --arg channel_number=1 --json e3631a.json
 ```
 
-On a serial port the line itself takes most of the time: about `10 / baud` seconds per character, both
+LiteVNA 67, S11 and S21 over 201 points. It is a virtual serial port over USB (often `/dev/ttyACM0`)
+with a binary protocol: the baud rate does not count and no text is sent to it. `--sweep` sets the
+sweep; then, as in a measurement, each reading is a new sweep (`run_sweep`, then `read_sparameters`).
+The source is on during the test: connect nothing that its power could damage.
+
+```bash
+python benchmarks/bench_hardware.py --model VNA_Zenko_LiteVNA67 --address ASRL/dev/ttyACM0::INSTR --calls identification_query,read_sparameters --arg sparameters=S11,S21 --sweep 1e6,6e9,201 --repeat 10 --json litevna_201.json
+```
+
+On a real serial port the line itself takes most of the time: about `10 / baud` seconds per character, both
 ways. At 57600 baud that is 0.17 ms, so 40 characters of question and answer take 7 ms; at 9600 baud
 they take 42 ms. No software can go below that.
 

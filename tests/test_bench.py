@@ -597,3 +597,29 @@ def test_hardware_benchmark_reads_with_the_integration_time_of_the_user(library)
     ):
         with pytest.raises(ValueError, match="--nplc needs"):
             script.with_nplc(plain, calls, given, "10")
+
+
+def test_hardware_benchmark_reads_a_new_sweep_every_time(library):
+    from ola.drivers import driver_for
+    from tests.litevna_sim import SimLiteVna
+
+    script, sim = _load_hardware_script(), SimLiteVna()
+    model = "VNA_Zenko_LiteVNA67"
+    handle = InstrumentHandle(
+        "vna", library, model, Instrument("vna", sim, driver_for(library, model, sim))
+    )
+    script.set_vna_sweep(handle, "1e6,6e9,201")
+    clear = bytes([0x20, 0x30, 0x00])
+    # the first reading (the warm-up) also chooses the channels, which clears the FIFO once more
+    script.one_call(handle, "read_sparameters", {"sparameters": "S11,S21"})
+    sim.log.clear()
+    b = bench.enable(fresh=True)
+    script.measure(
+        handle, ["read_sparameters"], {"read_sparameters": {"sparameters": "S11,S21"}}, 4
+    )
+    assert sim.log.count(clear) == 4
+    assert _calls(b.report()) == {"vna.read_sparameters": 4, "vna.run_sweep": 4}
+    with pytest.raises(ValueError, match="START,STOP,POINTS"):
+        script.set_vna_sweep(handle, "1e6,6e9")
+    with pytest.raises(ValueError, match="network analyzer"):
+        script.set_vna_sweep(_psu(library, "A"), "1e6,6e9,201")

@@ -142,6 +142,27 @@ def with_nplc(handle, calls, extra, nplc):
     return wrap_if_configured(handle, {"channels": [channel]})
 
 
+def set_vna_sweep(handle, text):
+    """Set the linear sweep ``START,STOP,POINTS`` (Hz) of a network analyzer. ValueError if the
+    text is wrong or the instrument has no sweep."""
+    try:
+        start, stop, points = (float(part) for part in text.split(","))
+    except ValueError:
+        raise ValueError(f"--sweep is START,STOP,POINTS in Hz, not {text!r}") from None
+    if not handle.supports("set_frequency_sweep"):
+        raise ValueError("--sweep is for a network analyzer")
+    handle.call(
+        "set_frequency_sweep", start_frequency=start, stop_frequency=stop, points=int(points)
+    )
+
+
+def one_call(handle, name, args):
+    """One measured call. The S-parameters are read as the program does: from a new sweep."""
+    if name == "read_sparameters" and handle.supports("run_sweep"):
+        handle.call("run_sweep")
+    handle.call(name, **args)
+
+
 def switch_mode(handle, address, call):
     """``set_remote`` / ``set_local`` of a serial instrument that has it (others need nothing)."""
     if address.upper().startswith("ASRL") and handle.supports(call):
@@ -156,7 +177,7 @@ def measure(handle, calls, args, repeat):
     for name in calls:
         for done in range(repeat):
             try:
-                handle.call(name, **args[name])
+                one_call(handle, name, args[name])
             except Exception as exc:
                 print(f"{name} stopped after {done} of {repeat}: {exc}")
                 break
@@ -212,6 +233,11 @@ def main():
         help="datalogger: integration time in power line cycles (e.g. 0.2, 1, 10, 100). The "
         "channel is configured once and then read, as the program does with a channel of a project",
     )
+    ap.add_argument(
+        "--sweep",
+        metavar="START,STOP,POINTS",
+        help="network analyzer: the linear sweep to set before reading, in Hz (e.g. 1e6,3e9,201)",
+    )
     ap.add_argument("--raw", default="*IDN?", help='query sent straight to the link ("" = skip)')
     ap.add_argument("--timeout-ms", type=int, default=5000)
     ap.add_argument("--library", default=LIBRARY)
@@ -257,11 +283,16 @@ def main():
             except ValueError as exc:
                 sys.exit(str(exc))
         switch_mode(handle, a.address, "set_remote")
+        if a.sweep:
+            try:
+                set_vna_sweep(handle, a.sweep)
+            except ValueError as exc:
+                sys.exit(str(exc))
         working = []
         for name in calls:  # warm-up: first use wakes the link; a call that fails is left out
             try:
                 for _ in range(WARMUP):
-                    handle.call(name, **args[name])
+                    one_call(handle, name, args[name])
                 working.append(name)
             except Exception as exc:
                 print(f"skipped {name}: {exc}")
@@ -269,7 +300,8 @@ def main():
             sys.exit("no call could be run (is the address right? does it need --arg?)")
         bench.enable(fresh=True)  # forget the warm-up
         measure(handle, working, args, a.repeat)
-        if a.raw:
+        # text sent to an instrument with a binary protocol could be taken for a command
+        if a.raw and library.find_model(a.model).model.get("access") != "driver":
             try:
                 for _ in range(WARMUP):
                     link.query(a.raw)
