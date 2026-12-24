@@ -91,9 +91,10 @@ def test_the_about_box_shows_name_version_and_repository(window, monkeypatch):
     window.appinfo = {"app_name": "OLA", "version": "9.9", "author": "Me", "repository": "http://r"}
     window.show_software_info()
     assert "OLA" in shown[0] and "9.9" in shown[0] and "http://r" in shown[0]
+    assert window.translator.t("about_repository") in shown[0]
     window.appinfo = {"app_name": "OLA", "version": "1", "author": "x"}
     window.show_software_info()
-    assert "Repository" not in shown[1]
+    assert window.translator.t("about_repository") not in shown[1]
 
 
 def test_the_settings_window_is_made_once_and_shown_again(window, monkeypatch):

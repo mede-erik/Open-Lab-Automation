@@ -3,10 +3,12 @@
 # Licensed under the GNU General Public License v3.0; see the LICENSE file.
 
 """Every text the GUI asks the translator for must exist in a catalog, and the strings of the
-Italian catalogs must not be left in English by mistake."""
+Italian catalogs must not be left in English by mistake, nor a text of one language in the catalog
+of another."""
 
 import ast
 import glob
+import itertools
 import json
 import os
 import re
@@ -78,3 +80,54 @@ def test_italian_catalogs_do_not_keep_english_texts():
             ):
                 stale.append(f"{name}:{key}={text!r}")
     assert not stale, stale
+
+
+LANGUAGES = ("en", "it", "fr", "es", "de")
+# Texts that are the same in two languages: names, terms, and the words Italian and Spanish share.
+SAME_IN_TWO_LANGUAGES = {
+    "pyvisa-py (Linux, linux-gpib)", "Interface Clear (IFC)", "VISA disponible",
+    "Arguments (JSON)", "fxload presente ({path})", "Zero padding", "Completa (con fase)",
+}  # fmt: skip
+SAME_WORD_IT_ES = set(
+    "arbitraria banda bus campo centro componente continua cortocircuito curva dispositivo fase"
+    " filtro formato info media modo nota parametro pausa problema punto rampa registro relativa"
+    " residuo serie sinusoide software sonda tema temperatura tipo variante alto family".split()
+)
+
+
+def _module_texts(value, where):
+    """``(where, {lang: text})`` for every text of a ``form.json`` or ``wiring.json``."""
+    if isinstance(value, dict) and "en" in value:
+        if all(isinstance(text, str) for text in value.values()):
+            yield where, value
+        return
+    items = value.items() if isinstance(value, dict) else enumerate(value)
+    for key, item in items:
+        if isinstance(item, (dict, list)):
+            yield from _module_texts(item, f"{where}.{key}")
+
+
+def _all_texts():
+    for name, langs in _catalogs().items():
+        for key in langs["en"]:
+            yield f"{name}:{key}", {lang: langs[lang][key] for lang in LANGUAGES}
+    for path in sorted(glob.glob(os.path.join(ROOT, "ola", "modules", "*", "*.json"))):
+        if os.path.basename(path) in ("form.json", "wiring.json"):
+            with open(path, encoding="utf-8") as f:
+                yield from _module_texts(json.load(f), os.path.relpath(path, ROOT))
+
+
+def test_no_text_is_in_the_catalog_of_another_language():
+    """The Spanish catalog had 112 Italian texts, which no test saw."""
+    wrong = []
+    for where, texts in _all_texts():
+        for one, other in itertools.combinations(LANGUAGES, 2):
+            text = texts.get(one)
+            if not text or texts.get(other) != text or text in SAME_IN_TWO_LANGUAGES:
+                continue
+            words = re.findall(r"[^\W\d]{4,}", re.sub(r"\{.*?\}", "", text))
+            if len(words) > 1 or (one, other) == ("it", "es") and texts["en"] != text and not (
+                {w.lower() for w in words} <= SAME_WORD_IT_ES
+            ):
+                wrong.append(f"{where} {one}={other}: {text!r}")
+    assert not wrong, wrong

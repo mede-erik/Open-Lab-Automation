@@ -34,6 +34,7 @@ license=('GPL-3.0-only')
 depends=(
     'python'
     'python-pyqt6'
+    'qt6-translations'
     'python-pyserial'
     'python-numpy'
     'python-matplotlib'

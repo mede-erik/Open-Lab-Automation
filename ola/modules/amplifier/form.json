@@ -330,7 +330,7 @@
             "it": "Facoltativa: dove si prendono la planarità, il peggior return loss e l'isolamento (di default tutto lo sweep).",
             "fr": "Facultatif : où sont pris la planéité, le pire affaiblissement de retour et l'isolation (tout le balayage par défaut).",
             "es": "Opcional: dónde se toman la planitud, la peor pérdida de retorno y el aislamiento (por defecto todo el barrido).",
-            "de": "Optional: wo Welligkeit, schlechteste Rückflussdämpfung und Isolation genommen werden (standardmäßig der ganze Sweep)."
+            "de": "Optional: wo Ebenheit, schlechteste Rückflussdämpfung und Isolation genommen werden (standardmäßig der ganze Sweep)."
           }
         },
         {

@@ -651,9 +651,9 @@
           "help": {
             "en": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}} = the gain within 1 dB of the golden one, the phase margin within 5 degrees. See docs/golden.md.",
             "it": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}} = il guadagno entro 1 dB da quello del campione, il margine di fase entro 5 gradi. Vedi docs/golden.md.",
-            "fr": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}} : voir docs/golden.md.",
-            "es": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}}: vea docs/golden.md.",
-            "de": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}}: siehe docs/golden.md."
+            "fr": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}} = le gain à 1 dB près de celui de l'échantillon, la marge de phase à 5 degrés près. Voir docs/golden.md.",
+            "es": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}} = la ganancia a menos de 1 dB de la de la muestra, el margen de fase a menos de 5 grados. Vea docs/golden.md.",
+            "de": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}} = die Verstärkung innerhalb 1 dB vom Referenzmuster, die Phasenreserve innerhalb 5 Grad. Siehe docs/golden.md."
           },
           "placeholder": "{\"curves\": [{\"trace\": \"gain_db\", \"tolerance\": 1.0}], \"summary\": {\"phase_margin_deg\": 5}}"
         },

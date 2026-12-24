@@ -89,6 +89,22 @@ def check_translations() -> str:
     return ", ".join(sorted(translator.available_langs))
 
 
+def check_qt_texts() -> str:
+    """The files with the texts of Qt (Yes, No, Cancel) in the languages of the program."""
+    from PyQt6.QtWidgets import QApplication
+
+    from frontend.core.qt_texts import use_qt_language
+
+    app = QApplication.instance() or QApplication([])
+    languages = ("it", "de", "es", "fr")
+    missing = [lang for lang in languages if not use_qt_language(lang)]
+    use_qt_language("en")
+    app.processEvents()
+    if missing:
+        raise RuntimeError(f"no texts of Qt for: {', '.join(missing)}")
+    return ", ".join(languages)
+
+
 def check_library() -> str:
     from frontend.ui.connector_setup import default_library_path, load_library
 
@@ -157,6 +173,7 @@ def main(argv: list[str]) -> int:
     check("built-in measurement modules", check_modules)
     check("transport", lambda: check_transport(expect_native))
     check("QR code (segno)", check_qr_code)
+    check("texts of Qt", check_qt_texts)
     check("main window", check_main_window)
     if _failures:
         print(f"\n{len(_failures)} check(s) FAILED: {', '.join(_failures)}")

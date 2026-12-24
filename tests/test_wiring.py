@@ -65,7 +65,8 @@ def test_every_diagram_builds_in_every_language_with_the_starting_parameters(reg
 
 
 def test_every_text_has_every_language(registry):
-    """A text written as a dictionary needs all five languages (the editor shows them all)."""
+    """A text needs all five languages (the editor shows them all); without languages it can only
+    have a field and symbols (``CH{scope.channel|1}``), not the word of one language."""
 
     def check(value, where):
         if isinstance(value, dict) and set(value) & set(LANGS):
@@ -76,6 +77,8 @@ def test_every_text_has_every_language(registry):
             assert len(placeholders) == 1, f"{where}: the {{fields}} differ between languages"
         elif isinstance(value, dict):
             for key, item in value.items():
+                if key in ("title", "label", "text") and isinstance(item, str):
+                    assert not re.search(r"[A-Za-z]{3,}", re.sub(r"\{[\w.]+", "", item)), where
                 check(item, f"{where}.{key}")
         elif isinstance(value, list):
             for n, item in enumerate(value):

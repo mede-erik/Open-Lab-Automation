@@ -145,3 +145,43 @@ def test_the_settings_keep_the_failed_runs_only_when_asked(qtbot):
     finally:
         settings.remove("keep_failed_runs")
         settings.remove("show_experimental_instruments")
+
+
+QT_BUTTONS = {
+    "en": ("&Yes", "Cancel"), "it": ("&Sì", "Annulla"), "fr": ("&Oui", "Annuler"),
+    "es": ("&Sí", "Cancelar"), "de": ("&Ja", "Abbrechen"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("lang", QT_BUTTONS)
+def test_the_buttons_of_qt_are_in_the_language_of_the_program(qtbot, lang):
+    """*Yes*, *No* and *Cancel* of a question come from Qt, not from the catalogs."""
+    main = window(qtbot, lang)
+
+    def buttons():
+        Buttons = QtWidgets.QMessageBox.StandardButton
+        box = QtWidgets.QMessageBox(main)
+        box.setStandardButtons(Buttons.Yes | Buttons.Cancel)
+        return tuple(box.button(b).text() for b in (Buttons.Yes, Buttons.Cancel))
+
+    def same(shown, expected):  # the letter of the shortcut may be another one
+        return [t.replace("&", "") for t in shown] == [t.replace("&", "") for t in expected]
+
+    try:
+        assert same(buttons(), QT_BUTTONS[lang])
+        main.translator.set_language("en")
+        main.update_translations()
+        assert same(buttons(), QT_BUTTONS["en"])
+    finally:
+        stop_timers(main)
+
+
+def test_the_window_about_the_program_is_in_the_language_of_the_program(qtbot, monkeypatch):
+    shown = []
+    monkeypatch.setattr(QtWidgets.QMessageBox, "exec", lambda self: shown.append(self.text()) or 0)
+    main = window(qtbot, "it")
+    try:
+        main.show_software_info()
+        assert "Versione: " in shown[0] and "Autore: " in shown[0] and "Codice sorgente" in shown[0]
+    finally:
+        stop_timers(main)

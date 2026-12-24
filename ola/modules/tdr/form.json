@@ -396,9 +396,9 @@
           "help": {
             "en": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} = the reflections within 0.05 of the golden ones at every distance. See docs/golden.md.",
             "it": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} = le riflessioni entro 0,05 da quelle del campione a ogni distanza. Vedi docs/golden.md.",
-            "fr": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} : voir docs/golden.md.",
-            "es": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]}: vea docs/golden.md.",
-            "de": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]}: siehe docs/golden.md."
+            "fr": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} = les réflexions à 0,05 près de celles de l'échantillon à chaque distance. Voir docs/golden.md.",
+            "es": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} = las reflexiones a menos de 0,05 de las de la muestra en cada distancia. Vea docs/golden.md.",
+            "de": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} = die Reflexionen innerhalb 0,05 vom Referenzmuster in jeder Entfernung. Siehe docs/golden.md."
           },
           "placeholder": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]}"
         },

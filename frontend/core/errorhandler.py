@@ -467,7 +467,8 @@ class ErrorHandler(QObject):
                 f"{context}: {str(exception)}"
             )
         
-        self.handle_error(visa_error, f"Instrument communication error during {context}", show_dialog=show_dialog)
+        self.handle_error(
+            visa_error, settings_translator().t("err_instrument_failed"), show_dialog=show_dialog)
     
     def handle_ui_error(self, exception, context="UI operation"):
         """
@@ -488,7 +489,7 @@ class ErrorHandler(QObject):
                 f"{context}: {str(exception)}"
             )
         
-        self.handle_error(ui_error, f"User interface error during {context}")
+        self.handle_error(ui_error, settings_translator().t("err_ui_failed"))
 
 
 # Global error handler instance
