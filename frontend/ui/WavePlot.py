@@ -18,10 +18,10 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
 
-from frontend.ui.plot_widget import LINE_COLORS, draw_empty_chart
+from frontend.ui.plot_widget import LINE_COLORS, draw_empty_chart, draw_line
 from ola.run_view import format_si, nice_ticks
 from ola.wave_view import decimate
 
@@ -230,12 +230,9 @@ class WavePlot(QWidget):
             xs, ys = decimate(t, v, x0, x1, columns)
             if len(xs) == 0:
                 continue
-            path = QPainterPath(QPointF(px(xs[0]), py(ys[0])))
-            for x, y in zip(xs[1:], ys[1:]):
-                if math.isfinite(y):
-                    path.lineTo(QPointF(px(x), py(y)))
+            points = [QPointF(px(x), py(y)) for x, y in zip(xs, ys) if math.isfinite(y)]
             painter.setPen(QPen(QColor(LINE_COLORS[i % len(LINE_COLORS)]), 1.3))
-            painter.drawPath(path)
+            draw_line(painter, points)
         for number, (cx, _cy) in enumerate(self.cursors):
             color = QColor(text)
             color.setAlpha(170)

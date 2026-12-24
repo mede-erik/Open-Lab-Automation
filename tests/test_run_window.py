@@ -1086,3 +1086,96 @@ def test_a_curve_that_is_not_ticked_has_a_box_that_can_be_seen(app, windows, the
     left = [image.pixelColor(x, y).name() for x in side for y in side]
     behind = Counter(left).most_common(1)[0][0]
     assert max(contrast_ratio(c, behind) for c in left) >= 3  # WCAG AA for a control
+
+
+@pytest.mark.parametrize("theme,system", [("dark", "#f7f7f7"), ("light", "#101010")])
+def test_every_row_of_the_results_is_readable(app, windows, theme, system):
+    """With the colours of the system the opposite of those of the theme."""
+    from collections import Counter
+
+    from PyQt6.QtGui import QPalette
+
+    from frontend.ui.LogPanel import contrast_ratio
+    from frontend.ui.main_window import MainWindow
+
+    before = app.palette()
+    palette = QPalette(before)
+    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(system))
+    app.setPalette(palette)
+    try:
+        MainWindow.load_theme_file(SimpleNamespace(), f"{theme}_theme.qss")
+        runner = FedRunner()
+        w = window(windows, runner)
+        w.show()
+        runner.events = [sample("points", k, vin=12, vout=5) for k in range(4)]
+        w._tick()
+        app.processEvents()
+        ratios = []
+        for row in range(4):
+            rect = w.table.visualItemRect(w.table.item(row, 1)).adjusted(4, 4, -4, -4)  # no border
+            image = w.table.viewport().grab(rect).toImage()
+            found = Counter(image.pixelColor(x, y).name() for x in range(image.width())
+                            for y in range(image.height()))  # fmt: skip
+            behind = found.most_common(1)[0][0]
+            ratios.append(max(contrast_ratio(c, behind) for c in found))
+        assert min(ratios) >= 4.5, ratios
+    finally:
+        app.setPalette(before)
+
+
+# ---- a plot with many points --------------------------------------------------------------------
+def test_a_noisy_line_is_drawn_quickly():
+    """As one polyline a noisy line took seconds, and the window (with its Stop) waited."""
+    import random
+
+    from PyQt6.QtGui import QPainter, QPen, QPixmap, QPolygonF
+
+    from frontend.ui.plot_widget import draw_line
+
+    dice = random.Random(1)
+    points = [QPointF(0.4 * i, 400 * dice.random()) for i in range(2000)]
+
+    def seconds(draw):
+        picture = QPixmap(900, 450)
+        painter = QPainter(picture)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor("red"), 2))
+        begun = time.perf_counter()
+        draw(painter)
+        painter.end()
+        return time.perf_counter() - begun
+
+    slow = seconds(lambda painter: painter.drawPolyline(QPolygonF(points)))
+    quick = min(seconds(lambda painter: draw_line(painter, points)) for _ in range(3))
+    assert quick < slow / 5, (quick, slow)
+
+
+def test_the_mouse_draws_the_plot_again_only_for_a_cross(app):
+    from frontend.ui.plot_widget import LinePlot
+
+    class Counted(LinePlot):
+        drawn = 0
+
+        def paintEvent(self, event):  # noqa: N802
+            self.drawn += 1
+            super().paintEvent(event)
+
+    plot = Counted()
+    plot.resize(600, 400)
+    plot.set_series([("a", [0, 1, 2], [0, 1, 0])], crosses=[(1, 2, ["120 %"])])
+    plot.show()
+    app.processEvents()
+
+    def drawn_by(x, y):
+        before = plot.drawn
+        move(plot, QPointF(x, y))
+        app.processEvents()
+        return plot.drawn - before
+
+    place = plot.crosses.places[0]
+    far = QPointF(place.x() + 60, place.y() + 60)
+    assert drawn_by(far.x(), far.y()) == 0 and drawn_by(far.x() + 5, far.y()) == 0
+    assert drawn_by(place.x(), place.y()) == 1 and plot.crosses.hover == 0
+    assert drawn_by(place.x() + 1, place.y()) == 0
+    assert drawn_by(far.x(), far.y()) == 1 and plot.crosses.hover is None
+    plot.close()

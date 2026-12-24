@@ -19,8 +19,8 @@ the highest value of each column of pixels: the picture is the same, and the win
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
-from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen, QPolygonF
+from PyQt6.QtCore import QLineF, QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
 
 from ola.run_view import nice_ticks
@@ -56,6 +56,13 @@ def drawn_points(
     if len(xs) <= max(MARKED_POINTS, 4 * width) or xs[-1] <= xs[0]:
         return xs, ys
     return decimate(np.asarray(xs, float), np.asarray(ys, float), xs[0], xs[-1], int(width))
+
+
+def draw_line(painter: QPainter, points: Sequence[QPointF]) -> None:
+    """A line through ``points`` with the pen of ``painter``, one segment at a time: Qt takes
+    seconds for a noisy line drawn as one antialiased polyline (it looks for where it crosses
+    itself), and the window does not answer meanwhile."""
+    painter.drawLines([QLineF(a, b) for a, b in zip(points, points[1:])])
 
 
 def draw_empty_chart(painter: QPainter, area, text: QColor, grid: QColor, message: str) -> None:
@@ -192,8 +199,10 @@ class LinePlot(QWidget):
         self.update()
 
     def mouseMoveEvent(self, event) -> None:  # noqa: N802 (Qt name)
-        self.crosses.hover = self.crosses.find(event.position())
-        self.update()
+        under = self.crosses.find(event.position())
+        if under != self.crosses.hover:
+            self.crosses.hover = under
+            self.update()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt name)
         self.crosses.click(event.position())
@@ -293,9 +302,9 @@ class LinePlot(QWidget):
         for n, (_label, sx, sy) in enumerate(self.series):
             color = QColor(LINE_COLORS[n % len(LINE_COLORS)])
             shown = zip(*drawn_points(sx, sy, plot.width()))
-            points = QPolygonF([QPointF(px(x), py(y)) for x, y in shown])
+            points = [QPointF(px(x), py(y)) for x, y in shown]
             painter.setPen(QPen(color, 2))
-            painter.drawPolyline(points)
+            draw_line(painter, points)
             painter.setBrush(color)
             for p in points if len(sx) <= MARKED_POINTS else ():
                 painter.drawEllipse(p, 3.5, 3.5)

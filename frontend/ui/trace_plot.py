@@ -18,7 +18,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import QWidget
 
-from frontend.ui.plot_widget import LINE_COLORS, Cross, CrossLayer, draw_empty_chart
+from frontend.ui.plot_widget import LINE_COLORS, Cross, CrossLayer, draw_empty_chart, draw_line
 from ola import rf
 from ola.run_view import format_si, log_ticks, nice_ticks
 
@@ -269,9 +269,9 @@ class TracePlot(QWidget):
             color = QColor(LINE_COLORS[n % len(LINE_COLORS)])
             key = self.curve_axes[n] if n < len(self.curve_axes) else ""
             py = pys[keys.index(key)] if key in keys else pys[0]
-            points = QPolygonF([QPointF(px(x), py(y)) for x, y in zip(xs, ys) if math.isfinite(y)])
+            points = [QPointF(px(x), py(y)) for x, y in zip(xs, ys) if math.isfinite(y)]
             painter.setPen(QPen(color, 2))
-            painter.drawPolyline(points)
+            draw_line(painter, points)
             if len(points) <= 60:  # markers only when there are few points
                 painter.setBrush(color)
                 for p in points:
@@ -433,9 +433,9 @@ class SmithChart(QWidget):
 
         for n, (_label, xs, ys) in enumerate(self.curves):
             color = QColor(LINE_COLORS[n % len(LINE_COLORS)])
-            points = QPolygonF([pt(x, y) for x, y in zip(xs, ys)])
+            points = [pt(x, y) for x, y in zip(xs, ys)]
             painter.setPen(QPen(color, 2))
-            painter.drawPolyline(points)
+            draw_line(painter, points)
             painter.setBrush(color)
             if len(points):  # a dot at the first point (lowest frequency), a square at the last
                 painter.drawEllipse(points[0], 4, 4)
