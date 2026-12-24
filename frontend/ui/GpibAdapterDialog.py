@@ -64,7 +64,7 @@ from frontend.ui.module_translator import CatalogTranslator
 from ola import gpib_adapter as ga
 from ola import gpib_linux as gl
 from ola.errors import TransportError
-from ola.gpib_adapter import FAMILY_VISA, GpibAdapterConfig, GpibError
+from ola.gpib_adapter import FAMILY_VISA, FAMILY_VXI11, GpibAdapterConfig, GpibError
 
 log = logging.getLogger(__name__)
 
@@ -439,8 +439,10 @@ class GpibAdapterDialog(QDialog):
     def _update_family_fields(self):
         family = ga.PROFILES[self.model_combo.currentData()].family
         visa = family == FAMILY_VISA
-        for widget in (self.board_spin, self.board_label, self.backend_combo, self.backend_label):
+        for widget in (self.board_spin, self.board_label):
             widget.setVisible(visa)
+        for widget in (self.backend_combo, self.backend_label):  # the VXI-11 gateway uses VISA too
+            widget.setVisible(visa or family == FAMILY_VXI11)
         for widget in (self.port_combo, self.port_label):
             widget.setVisible(not visa)
         self.local_button.setEnabled(visa)

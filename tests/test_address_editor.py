@@ -317,3 +317,42 @@ def test_the_usb_logic_analyzer_address(app, tmp_path):
     assert dialog.get_address() == "USB"  # empty: the first device found
     dialog.fields["serial"].setText("B5ABCD")
     assert dialog.get_address() == "USB::1A86::5537::B5ABCD"
+
+
+# ---------------------------------------------------------------- VXI-11 gateway (Kofen PoE)
+GATEWAY_ADDRESS = "TCPIP0::192.168.7.105::gpib,7::INSTR"
+
+
+def gateway_editor(adapters):
+    gpib_settings.save_adapters(
+        [
+            GpibAdapterConfig(name="Main", board=0),
+            GpibAdapterConfig(name="Kofen", profile="kofen_poe_vxi11", port="192.168.7.105"),
+        ],
+        adapters,
+    )
+    return gpib_editor()
+
+
+def test_a_gateway_address_is_a_gpib_address(app, adapters):
+    dialog = gateway_editor(adapters)
+    assert dialog.is_gpib_address(GATEWAY_ADDRESS)
+    assert dialog.is_gpib_address("tcpip::kofen.lan::hpib,3::INSTR")
+    assert not dialog.is_gpib_address("TCPIP0::192.168.7.105::inst0::INSTR")  # a plain LXI one
+
+
+def test_the_adapter_of_a_gateway_address_is_found_by_its_host(app, adapters):
+    dialog = gateway_editor(adapters)
+    dialog.select_gpib_adapter(GATEWAY_ADDRESS)
+    assert dialog.adapter_combo.currentIndex() == 1
+    assert dialog.fields["gpib_addr"].text() == "7"
+    assert "gpib,n" in dialog.adapter_combo.itemText(1)
+
+
+def test_an_existing_gateway_address_opens_as_gpib_and_is_kept(app, adapters):
+    gateway_editor(adapters)
+    dialog = editor(GATEWAY_ADDRESS, kind="x")
+    dialog.on_conn_type_changed(dialog.type_of_address(GATEWAY_ADDRESS) or "GPIB")
+    dialog.adapter_combo.setCurrentIndex(1)
+    dialog.fields["gpib_addr"].setText("12")
+    assert dialog.get_address() == "TCPIP0::192.168.7.105::gpib,12::INSTR"

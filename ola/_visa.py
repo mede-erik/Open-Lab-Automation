@@ -18,12 +18,57 @@ a refused connection is reported (as TRN-001) by the first read/write, not by ``
 from __future__ import annotations
 
 import contextlib
+import logging
 import math
+import re
 import threading
 import time
-from typing import Optional
+from typing import Dict, Optional
 
 from .errors import TransportClosed, TransportError, TransportTimeout
+
+log = logging.getLogger(__name__)
+
+# A GPIB bus behind a VXI-11 gateway (``TCPIP0::<host>::gpib,<N>::INSTR``, for example the Kofen PoE
+# adapter): one bus, so every instrument behind the same gateway shares one lock, and the gateway
+# serves only a few connections at once.
+_GATEWAY = re.compile(r"^(?:visa://)?TCPIP\d*::(?P<host>[^:]+)::(?:gpib|hpib)\d*,\d+::INSTR$", re.I)
+GATEWAY_CONNECTIONS_WARN = 4
+"""Open connections to one gateway above which a warning is logged (the Kofen adapter: 4 without
+restriction, 5 without its web server, 6 with the web server disabled, never more)."""
+_gateways: Dict[str, list] = {}  # host -> [shared lock, open connections]
+_gateways_lock = threading.Lock()
+
+
+def gateway_host(resource_name: str) -> Optional[str]:
+    """The host of a ``TCPIP0::<host>::gpib,<N>::INSTR`` resource, or None for any other one."""
+    m = _GATEWAY.match(resource_name.strip())
+    return m.group("host").lower() if m else None
+
+
+def _join_gateway(host: str):
+    """Register one more connection to ``host``: (shared lock, connections now open)."""
+    with _gateways_lock:
+        entry = _gateways.setdefault(host, [threading.RLock(), 0])
+        entry[1] += 1
+        return entry[0], entry[1]
+
+
+def _leave_gateway(host: str) -> None:
+    with _gateways_lock:
+        entry = _gateways.get(host)
+        if entry is not None:
+            entry[1] -= 1
+            if entry[1] <= 0:
+                _gateways.pop(host, None)
+
+
+def gateway_connections(host: str) -> int:
+    """How many connections to the gateway ``host`` are open now."""
+    with _gateways_lock:
+        entry = _gateways.get(host.lower())
+        return entry[1] if entry else 0
+
 
 MAX_RESPONSE = 256 * 1024 * 1024
 
@@ -64,7 +109,19 @@ class VisaConnection:
         # the resource itself is never left modified, see _applied().
         self._wterm = _term_bytes(getattr(resource, "write_termination", None)) or b"\n"
         self._rterm = _term_bytes(getattr(resource, "read_termination", None)) or b"\n"
-        self._lock = threading.RLock()
+        self._gateway = gateway_host(peer)
+        if self._gateway is None:
+            self._lock = threading.RLock()
+        else:
+            self._lock, count = _join_gateway(self._gateway)
+            if count > GATEWAY_CONNECTIONS_WARN:
+                log.warning(
+                    "%d connections are open to the GPIB gateway %s: some gateways serve only "
+                    "%d at once (extra ones time out)",
+                    count,
+                    self._gateway,
+                    GATEWAY_CONNECTIONS_WARN,
+                )
 
     # ----- construction -----------------------------------------------------------------
     @staticmethod
@@ -134,6 +191,8 @@ class VisaConnection:
                 res.close()
             except Exception:
                 pass
+            if self._gateway is not None:
+                _leave_gateway(self._gateway)
 
     def __enter__(self):
         return self

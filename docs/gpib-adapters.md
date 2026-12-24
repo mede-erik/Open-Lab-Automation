@@ -12,6 +12,7 @@ Prologix on a serial port), each with its own name.
 | Measurement Computing USB-488, any other board the VISA library shows as `GPIBn` | VISA board | `GPIB<board>::<address>::INSTR` |
 | Prologix GPIB-USB, AR488 (Arduino) | Prologix-compatible, serial port | `PROLOGIX::<port>::<address>::INSTR` |
 | Prologix GPIB-ETHERNET | Prologix-compatible, TCP port 1234 | `PROLOGIX::<ip>::<address>::INSTR` |
+| Kofen PoE Ethernet GPIB Adapter, VXI-11.2 firmware | VXI-11 gateway, VISA over TCP/IP | `TCPIP0::<ip>::gpib,<address>::INSTR` |
 
 The engine is `ola/gpib_adapter.py` (no Qt, tested without hardware); `ola/prologix.py` is the transport
 for the Prologix-compatible adapters; the window is `frontend/ui/GpibAdapterDialog.py`. Adding a model is
@@ -75,6 +76,29 @@ with `board_type = "ni_usb_b"`.
 
 **Prologix / AR488**: no driver beyond the USB-serial one; on Linux add your user to the `dialout`
 group. The GPIB-ETHERNET needs its IP address (Prologix NetFinder).
+
+**Kofen PoE Ethernet GPIB Adapter, VXI-11.2 firmware** ([Kofen/PoE_Ethernet_GPIB_Adapter](https://github.com/Kofen/PoE_Ethernet_GPIB_Adapter),
+the default build): choose the model *Kofen PoE Ethernet GPIB (VXI-11.2 mode)* and give its IP address or
+host name in the *Port* field (no port number, no VISA string). Nothing to install except a VISA library
+that speaks VXI-11 (**pyvisa-py** is enough: `pip install pyvisa-py`; NI-VISA and Keysight VISA work too).
+The instrument at GPIB address *N* (1-30) is `TCPIP0::<ip>::gpib,<N>::INSTR`; the adapter itself (address
+0) is `TCPIP0::<ip>::INSTR`. Compared with the Prologix build of the same hardware:
+
+* Several instruments can be **open at the same time** (the Prologix build serves one client). The
+  adapter allows about **4** connections without restriction, 5 if its web server is not used, 6 if it
+  is built without the web server, never more (extra connections time out). The program logs a warning
+  from the fifth connection to the same adapter. All instruments behind one adapter share **one lock**
+  in the program, so two of them never talk on the bus at the same moment.
+* **Reads stop at EOI only**: the adapter ignores the terminator character, so an instrument that does not
+  assert EOI makes a read wait for the timeout.
+* No secondary addresses (the program refuses them), no asynchronous operations, locking or interrupts.
+  Status byte only from the adapter itself (use `*STB?`). *Interface Clear* in the tool clears the
+  adapter (all instruments go to local and the bus is idle); *All to local* is not available.
+* *Scan the bus* first opens the adapter itself (an error if it does not answer), then tries
+  each address of the range: an address with no instrument refuses the link and is skipped.
+* **Do not use the adapter's web page** while a measurement runs, and do not run two programs at once
+  on the same bus.
+* The *Driver check* opens the adapter and shows its `*IDN?` answer.
 
 ## Using the tool
 

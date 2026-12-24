@@ -10,7 +10,8 @@ from frontend.core import gpib_settings
 from frontend.core.LoadInstruments import LoadInstruments
 from frontend.core.Translator import Translator
 from frontend.ui.module_translator import CatalogTranslator
-from ola.gpib_adapter import FAMILY_PROLOGIX, FAMILY_VISA, GpibError
+from ola._visa import gateway_host
+from ola.gpib_adapter import FAMILY_PROLOGIX, FAMILY_VISA, FAMILY_VXI11, GpibError
 from frontend.ui.theme_utils import set_class
 from frontend.core.errorhandler import show_problem
 
@@ -136,7 +137,7 @@ class AddressEditorDialog(QDialog):
     @staticmethod
     def is_gpib_address(address):
         a = (address or '').strip().upper()
-        return a.startswith('GPIB') or a.startswith('PROLOGIX::')
+        return a.startswith('GPIB') or a.startswith('PROLOGIX::') or gateway_host(a) is not None
 
     def type_of_address(self, address):
         """The connection type of the list that builds ``address`` (None if none does: the first
@@ -253,7 +254,8 @@ class AddressEditorDialog(QDialog):
         t = self.gpib_tr.t
         self.adapter_combo = QComboBox()
         for cfg in self.gpib_adapters:
-            self.adapter_combo.addItem(f"{cfg.name}  ({cfg.address(1).replace('::1::', '::n::')})")
+            shown = cfg.address(1).replace('::1::', '::n::').replace('gpib,1::', 'gpib,n::')
+            self.adapter_combo.addItem(f"{cfg.name}  ({shown})")
         self.fields_layout.insertRow(0, t("gpb_pick_adapter"), self.adapter_combo)
         row = QHBoxLayout()
         self.pick_button = QPushButton(t("gpb_pick"))
@@ -293,6 +295,12 @@ class AddressEditorDialog(QDialog):
 
             def match(c):
                 return c.family == FAMILY_PROLOGIX and c.port.strip().lower() == port.lower()
+        elif gateway_host(address) is not None:
+            host = gateway_host(address)
+            pad = int(re.search(r',(\d+)::INSTR', address, re.I).group(1))
+
+            def match(c):
+                return c.family == FAMILY_VXI11 and c.port.strip().lower() == host
         else:
             m = re.match(r'GPIB(\d*)::(\d+)', address.strip(), re.I)
             if not m:
@@ -325,7 +333,7 @@ class AddressEditorDialog(QDialog):
                     self.fields['com_port'].setText(port)
             
             # Per indirizzi TCPIP
-            elif 'TCPIP' in self.address:
+            elif 'TCPIP' in self.address and gateway_host(self.address) is None:
                 import re
                 match = re.search(r'TCPIP0::([^:]+)::', self.address)
                 if match and 'ip' in self.fields:

@@ -66,6 +66,27 @@ Do this only after the set-up has been completed; see the *Linux set-up* section
    If the instrument answers in `ibterm` but not in the program, the problem is in the program: report it.
 5. Then repeat the Windows steps 3–7 with the library **pyvisa-py (@py)**.
 
+## Kofen PoE Ethernet adapter, VXI-11.2 mode
+
+Not tried on real hardware (issue #169). It needs an adapter with the **VXI-11.2** firmware (the default
+build; the Prologix build is another model) and a VISA library with VXI-11 (`pip install pyvisa-py` is
+enough). Note the firmware release, the VISA library, the instrument models and the network.
+
+1. *Tools > GPIB adapters* > **Add**, model *Kofen PoE Ethernet GPIB (VXI-11.2 mode)*, the IP address
+   or name in *Port*, library *Default* or `@py`. **Driver check**: the adapter's `*IDN?` answer and the
+   limits line must appear.
+2. **Bus > Scan the bus** with two or more instruments: all must appear; the scan must not stop at the
+   first empty address. Unplug the network cable and scan: a clear error `[GPIB-001]`.
+3. **Console**: `*IDN?` on A, B, A. **Interface Clear**: the instruments go to local.
+4. **Several at once**: a project (or a script with `ola.gpib_adapter.open_device`) that opens 2, 4, 5
+   and 6 instruments behind the adapter at the same time. Note from how many the connections time out
+   and whether the program logged its warning (from the fifth).
+5. **Two threads**: query two instruments from two threads in a loop for a minute: no garbled answers
+   (the shared lock).
+6. An instrument that does not assert EOI (note which): a query must end with a timeout, not hang.
+7. **In a project**: pick the instruments with **Pick from the GPIB bus...** and run a measurement
+   with two of them; the address in the project is `TCPIP0::<ip>::gpib,<N>::INSTR`.
+
 ## When a test fails: what to send
 
 Open an issue (or send it to the maintainer) with:
