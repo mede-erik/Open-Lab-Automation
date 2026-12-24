@@ -15,7 +15,7 @@ Errors are the CALL-xxx exceptions of ``ola.call_errors``.
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, Optional
+from typing import Any, ContextManager, Dict, Optional
 
 from . import bench
 from .call_planner import plan_call
@@ -64,6 +64,15 @@ class InstrumentHandle:
     def set_calibration(self, info: Optional[dict]) -> None:
         """Remember which calibration was applied (None: none)."""
         self._instrument.calibration = dict(info) if info else None
+
+    def exclusive(self) -> ContextManager[None]:
+        """Hold the instrument for several calls in a row (``ola.instrument.Instrument``)."""
+        return self._instrument.exclusive()
+
+    @property
+    def run_count(self) -> int:
+        """The calls run so far on the instrument, those of its other handles included."""
+        return self._instrument.run_count
 
     def release_cancel(self) -> None:
         """Stop listening to the stop event of the run: the teardown must still reach the

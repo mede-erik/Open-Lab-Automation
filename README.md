@@ -429,6 +429,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [ ] settings of channels, timebase and trigger
   - [ ] waveform: `read_waveform`, `query_waveform_preamble` and `query_waveform_data` (settings text and samples in one message)
 - [ ] Datalogger from an `.inst` file
+  - [ ] channels without settings configured once and then only read: duration and values, on the 34970A/34972A and on the DAQ970A/973A
   - [ ] scan list and channel functions
   - [ ] per-channel range, integration time and input impedance
   - [ ] temperature channels: probe (thermocouple, RTD, thermistor), sensor type and integration time

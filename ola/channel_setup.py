@@ -28,6 +28,14 @@ the channel was configured for, not with ``MEASure``. That matters: ``CONFigure`
 defaults, so a reading made that way would lose everything that was set. The wrapper also takes
 the zero procedure (``prepare_run``, called by the runner before the measurement starts).
 
+A channel **without settings** is also configured only once (``wrap_datalogger``): the first
+``measure_*`` sends the ``configure_*`` with the same arguments, and the readings that follow only
+read the scan list. ``MEASure`` would configure the channel again at every reading, which takes
+about as long as the reading itself. The values are taken with the same settings, since the two
+commands have the same defaults. Whatever could have changed the instrument in the meantime (a call
+that is not a query, another handle of the same instrument, a failed reading) makes the next reading
+configure the channel again.
+
 A model that has not the calls a setting needs is **refused with a sentence** when the measurement
 starts, never silently read without the setting.
 """
@@ -37,9 +45,11 @@ from __future__ import annotations
 import logging
 import math
 import re
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
+from .compat import observe
 from .datalogger_setup import DataloggerSetupError, channel_number
 
 log = logging.getLogger(__name__)
@@ -106,6 +116,15 @@ PROBE_ALIASES = {"FTHERMISTOR": "THERmistor"}  # the DAQ970A/973A name of the th
 RTD_CALLS = {"RTD": "set_rtd_resistance", "FRTD": "set_frtd_resistance"}
 RTD_OHMS = (100.0, 1000.0)
 ALIASES = {"DC_V": "VOLT:DC", "DC_A": "CURR:DC"}
+# The readings that can be configured once and then read from the scan list, even without settings
+# in the file. Not the totalizer (a new MEASure restarts its count) nor the digital inputs.
+ONCE_CALLS = {
+    f"measure_{name}": f"configure_{name}"
+    for name in (
+        "dc_voltage", "ac_voltage", "dc_current", "ac_current", "resistance", "fresistance",
+        "frequency", "period", "temperature",
+    )
+}  # fmt: skip
 MEASURE_CALLS = {f.measure: f for f in FUNCTIONS.values()}
 KEYS = ("range", "nplc", "zero", "impedance")  # the settings a channel of the file can carry
 
@@ -445,6 +464,9 @@ class ConfiguredHandle:
         self._configured = False
         self._scan: Optional[str] = None  # the scan list the instrument has now
         self._zeroed: Dict[int, Optional[float]] = {}
+        # channels without settings: what each one is configured for now (call and arguments)
+        self._ready: Dict[str, Tuple[str, Dict[str, Any]]] = {}
+        self._seen: Optional[int] = None  # the calls of the instrument when it was last used here
 
     def __getattr__(self, attribute: str) -> Any:
         return getattr(self._handle, attribute)
@@ -464,15 +486,58 @@ class ConfiguredHandle:
 
     # ----- the calls --------------------------------------------------------------------------
     def call(self, name: str, **args: Any) -> Any:
-        """A logical call. The ``measure_*`` of a configured channel is a reading of that channel as
+        """A logical call. The ``measure_*`` of one channel is a reading of that channel as
         configured; anything else is the call of the plain handle."""
+        exclusive = getattr(self._handle, "exclusive", None)  # a simulated one may not have it
+        with exclusive() if exclusive else nullcontext():
+            if getattr(self._handle, "run_count", None) != self._seen:
+                self._forget()  # somebody else used the instrument since the last call
+            try:
+                return self._call(name, args)
+            except Exception:
+                self._forget()
+                raise
+            finally:
+                self._seen = getattr(self._handle, "run_count", None)
+
+    def _call(self, name: str, args: Dict[str, Any]) -> Any:
         s = self._configured_channel(name, args)
         if s is not None:
-            return self._read(s)
+            self._configure()
+            if s.zero and s.number not in self._zeroed:
+                log.warning("channel %s asks for the zero but the run did not do it", s.label)
+                self._zeroed[s.number] = None
+            return self._read(str(s.number), name, args)
+        channel = self._plain_channel(name, args)
+        if channel is not None:
+            wanted = (name, {k: v for k, v in args.items() if k != "channels"})
+            if self._ready.get(channel) != wanted:
+                self._scan = None  # CONFigure may change the scan list
+                self._handle.call(ONCE_CALLS[name], **args)
+                self._ready[channel] = wanted
+            return self._read(channel, name, args)
         result = self._handle.call(name, **args)
         if name == "select_channels":
             self._scan = str(args.get("channels", "")).replace(" ", "")
+        elif not (name.startswith(("query_", "read_")) or name.endswith("_query")):
+            self._forget()
         return result
+
+    def _forget(self) -> None:
+        """What is known of the scan list and of the channels without settings may not be true any
+        more: the next reading sends it again."""
+        self._scan = None
+        self._ready.clear()
+
+    def _plain_channel(self, name: str, args: Mapping[str, Any]) -> Optional[str]:
+        """The channel of a reading that can be configured once, None for any other call. A channel
+        with settings read with another function is left to ``measure_*``."""
+        text = str(args.get("channels", "")).strip()
+        if name not in ONCE_CALLS or not re.fullmatch(r"\d{3,4}", text):
+            return None
+        if int(text) in self.settings or not self.supports(ONCE_CALLS[name]):
+            return None
+        return text
 
     def _configured_channel(self, name: str, args: Mapping[str, Any]) -> Optional[ChannelSettings]:
         function = MEASURE_CALLS.get(name)
@@ -482,18 +547,17 @@ class ConfiguredHandle:
         s = self.settings.get(int(text))
         return s if s is not None and s.function is function else None
 
-    def _read(self, s: ChannelSettings) -> float:
-        self._configure()
-        if s.zero and s.number not in self._zeroed:
-            log.warning("channel %s asks for the zero but the run did not do it", s.label)
-            self._zeroed[s.number] = None
-        wanted = str(s.number)
+    def _read(self, wanted: str, name: str, args: Dict[str, Any]) -> float:
+        """The reading of one configured channel, asked with the call ``name``."""
         if self._scan != wanted:
             self._handle.call("select_channels", channels=wanted)
             self._scan = wanted
         values = self._handle.call("read_scan")
-        value = values[0] if isinstance(values, (list, tuple)) else values
-        return float(value)
+        value = float(values[0] if isinstance(values, (list, tuple)) else values)
+        observed = getattr(self._handle, "observed", None)
+        if observed is not None:  # the plain handle only saw a read_scan, not which quantity it is
+            observe(observed, name, args, value)
+        return value
 
     # ----- before the measurement -------------------------------------------------------------
     def _configure(self) -> None:
@@ -577,6 +641,21 @@ class ConfiguredHandle:
         return f"ConfiguredHandle({self._handle!r}, channels {sorted(self.settings)})"
 
 
+def reads_scan_list(handle: Any) -> bool:
+    """True if the model reads its channels through a scan list: a datalogger."""
+    return bool(handle.supports("select_channels") and handle.supports("read_scan"))
+
+
+def wrap_datalogger(handle: Any, entry: Mapping[str, Any]) -> Any:
+    """The handle a measurement uses for the instrument ``entry``: a ``ConfiguredHandle`` for any
+    datalogger, so that each channel is configured once, whether or not it has settings; any other
+    instrument is returned as it is. The errors are those of ``wrap_if_configured``."""
+    wrapped = wrap_if_configured(handle, entry)
+    if wrapped is handle and reads_scan_list(handle):
+        return ConfiguredHandle(handle, ())
+    return wrapped
+
+
 def wrap_if_configured(handle: Any, entry: Mapping[str, Any]) -> Any:
     """``handle`` itself, or a ``ConfiguredHandle`` when a channel of the datalogger ``entry`` asks
     for something beyond the defaults and the model reads channels through a scan list. A file with
@@ -585,7 +664,7 @@ def wrap_if_configured(handle: Any, entry: Mapping[str, Any]) -> Any:
     settings = settings_of_entry(entry)
     if not any(s.configured for s in settings):
         return handle
-    if not (handle.supports("select_channels") and handle.supports("read_scan")):
+    if not reads_scan_list(handle):
         raise ChannelSetupError(
             "this instrument reads no scan list, so the settings of its channels (range, "
             "integration time, zero, input impedance) cannot be applied"
@@ -651,5 +730,6 @@ __all__ = [
     "ModelOptions", "channel_problems", "check_settings", "config_calls", "extra_calls",
     "function_of", "options_of",
     "parse_impedance", "parse_nplc", "parse_range", "settings_of", "settings_of_entry",
-    "wrap_if_configured", "zero_wait_s", "DataloggerSetupError",
+    "reads_scan_list", "wrap_datalogger", "wrap_if_configured",
+    "zero_wait_s", "DataloggerSetupError",
 ]  # fmt: skip

@@ -205,15 +205,14 @@ class ProjectConnector:
     @staticmethod
     def _with_channel_settings(name: str, entry: Dict[str, Any], handle: Any) -> Any:
         """The handle of a datalogger whose channels ask for a range, an integration time, a zero or
-        an input impedance (``ola.channel_setup``) is wrapped so the measurement gets them; any
-        other handle is returned as it is."""
-        from .channel_setup import ChannelSetupError, wrap_if_configured
+        an input impedance (``ola.channel_setup``) is wrapped so the measurement gets them, and any
+        datalogger so that its channels are configured once and not at every reading; any other
+        handle is returned as it is."""
+        from .channel_setup import ChannelSetupError, wrap_datalogger
         from .datalogger_setup import DataloggerSetupError
 
-        if not (entry.get("channels") or entry.get("slots")):
-            return handle
         try:
-            return wrap_if_configured(handle, entry)
+            return wrap_datalogger(handle, entry)
         except (ChannelSetupError, DataloggerSetupError) as exc:
             raise ConnectionProblem(f"'{name}': {exc}") from exc
 

@@ -5,7 +5,9 @@
 """The settings of the channels of a datalogger: range, integration time, the zero with the inputs
 shorted, the input impedance. On a simulated datalogger that behaves like the 34970A."""
 
+import json
 import os
+import re
 import threading
 import time
 
@@ -24,6 +26,7 @@ from ola.channel_setup import (
     parse_range,
     settings_of,
     settings_of_entry,
+    wrap_datalogger,
     wrap_if_configured,
     zero_wait_s,
 )
@@ -37,6 +40,7 @@ from tests.measurement_helpers import Scripted
 import ola.channel_setup as channel_setup  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LIBRARY = os.path.join(ROOT, "Instruments_LIB", "instruments_lib.json")
 REAL_WAIT = (channel_setup.ZERO_SETTLE_PLC_SECONDS, channel_setup.ZERO_SETTLE_MARGIN_S)
 
 
@@ -222,9 +226,9 @@ def test_a_configured_channel_is_read_from_the_scan_list_not_with_measure():
     names = [n for n, _ in sim.log]
     assert "measure_dc_voltage" not in names and names[-2:] == ["select_channels", "read_scan"]
     assert sim.state(101)["nplc"] == 20.0  # what was configured is still there
-    # a channel that asks for nothing is read as before, with MEASure
+    # a channel that asks for nothing is configured with the arguments of the reading
     assert h.call("measure_dc_voltage", channels="102", range="AUTO", resolution="DEF") == 1.0
-    assert sim.log[-1][0] == "measure_dc_voltage"
+    assert [n for n, _ in sim.log[-3:]] == ["configure_dc_voltage", "select_channels", "read_scan"]
     # several channels, or a call that is not a reading: through
     h.call("measure_dc_voltage", channels="101,102", range="AUTO", resolution="DEF")
     assert sim.log[-1] == ("measure_dc_voltage", {"channels": "101,102", "range": "AUTO",
@@ -286,8 +290,11 @@ def test_the_connection_says_which_instrument_has_a_setting_it_cannot_use():
     entry = {"channels": [channel(101, zero=True)]}
     with pytest.raises(ConnectionProblem, match="'dlog1': channel 101 .*cannot zero"):
         ProjectConnector._with_channel_settings("dlog1", entry, sim)
-    assert ProjectConnector._with_channel_settings("dlog1", {}, sim) is sim  # no channels at all
-    assert ProjectConnector._with_channel_settings("d", {"channels": [channel(105)]}, sim) is sim
+    for entry in ({}, {"channels": [channel(105)]}):  # no settings: configured once all the same
+        handle = ProjectConnector._with_channel_settings("dlog1", entry, sim)
+        assert isinstance(handle, ConfiguredHandle) and handle.settings == {}
+    other = SimDatalogger(without=("read_scan",))  # not a datalogger with a scan list
+    assert ProjectConnector._with_channel_settings("dmm", {}, other) is other
 
 
 # ---- the zero procedure ------------------------------------------------------------------------
@@ -626,3 +633,147 @@ def test_the_library_offers_pt100_and_pt1000_to_the_models_that_can_set_them():
         assert options.rtd_ohms["RTD"] == [100.0, 1000.0]
         assert options.rtd_ohms["FRTD"] == [100.0, 1000.0]
     assert options_of(None).rtd_ohms == {}
+
+
+# ---- channels without settings: configured once ------------------------------------------------
+VOLTS = {"range": "AUTO", "resolution": "DEF"}
+DATALOGGERS = (
+    "DL_Agilent_34970A", "DL_Keysight_34972A", "DL_Keysight_DAQ970A", "DL_Keysight_DAQ973A",
+)  # fmt: skip
+
+
+class Wire:
+    """A transport that keeps the commands and answers each query with ``answer``."""
+
+    def __init__(self, answer="+1.25000000E+00"):
+        self.sent, self.answer, self.fail = [], answer, False
+
+    def send(self, text):
+        self.sent.append(text)
+
+    def read_line(self, timeout_ms=None):
+        if self.fail:
+            raise TimeoutError("no answer")
+        return self.answer
+
+    def flush_input(self):
+        pass
+
+    def take(self):
+        sent, self.sent = self.sent, []
+        return sent
+
+
+def real_handles(model, count=1):
+    """The transport and ``count`` handles of the same open instrument, as the project gives them"""
+    from ola.instrument import Instrument
+    from ola.instrument_handle import InstrumentHandle
+    library, wire = Library.load(LIBRARY), Wire()
+    instrument = Instrument("daq", wire)
+    return wire, [
+        wrap_datalogger(InstrumentHandle("daq", library, model, instrument), {})
+        for _ in range(count)
+    ]
+
+
+def test_every_datalogger_of_the_library_is_covered():
+    library = Library.load(LIBRARY)
+    with open(LIBRARY, encoding="utf-8") as f:
+        names = set(re.findall(r'"([A-Za-z]+_[A-Za-z0-9_-]+)"', json.dumps(json.load(f))))
+    models = [n for n in names if library.find_model(n) is not None]
+    found = [n for n in models if "read_scan" in (library.commands(n) or {})]
+    assert sorted(found) == sorted(DATALOGGERS)  # a new one must be added to these tests
+
+
+@pytest.mark.parametrize("model", DATALOGGERS)
+@pytest.mark.parametrize("call", sorted(channel_setup.ONCE_CALLS))
+def test_a_channel_is_configured_once_with_what_measure_would_have_sent(model, call):
+    from ola.call_planner import plan_call
+
+    wire, [h] = real_handles(model)
+    args = dict(VOLTS, channels="103")
+    if call == "measure_temperature":
+        args = {"probe_type": "TCouple", "type": "K", "resolution": "DEF", "channels": "103"}
+    assert [h.call(call, **args) for _ in range(3)] == [1.25] * 3
+    sent = wire.take()
+    assert sent[1:] == ["ROUT:SCAN (@103)", "READ?", "READ?", "READ?"]
+    measure = plan_call(h.library, model, call, args).steps[0]["text"]
+    assert sent[0] == measure.replace("MEAS:", "CONF:").replace("?", "")
+
+
+def test_other_arguments_configure_again_and_other_channels_do_not():
+    wire, [h] = real_handles(DATALOGGERS[0])
+    h.call("measure_dc_voltage", channels="101", **VOLTS)
+    h.call("measure_dc_voltage", channels="102", **VOLTS)
+    wire.take()
+    h.call("measure_dc_voltage", channels="101", **VOLTS)  # only the scan list changes
+    assert wire.take() == ["ROUT:SCAN (@101)", "READ?"]
+    h.call("measure_dc_voltage", channels="101", range=10, resolution="DEF")
+    assert wire.take()[0].startswith("CONF:VOLT:DC 10")
+    h.call("measure_resistance", channels="101", **VOLTS)
+    assert wire.take()[0] == "CONF:RES AUTO,DEF,(@101)"
+
+
+def test_what_may_have_changed_the_instrument_configures_the_channel_again():
+    wire, [h] = real_handles(DATALOGGERS[0])
+    read = lambda: h.call("measure_dc_voltage", channels="101", **VOLTS)  # noqa: E731
+    read()
+    h.call("identification_query")
+    wire.take()
+    read()
+    assert wire.take() == ["READ?"]  # a query changes nothing
+    h.call("set_voltage_nplc", plcs=10, channels="101")
+    wire.take()
+    read()
+    assert wire.take()[0] == "CONF:VOLT:DC AUTO,DEF,(@101)"  # the default, as MEASure would do
+    h.call("measure_dc_voltage", channels="101,102", **VOLTS)  # a list goes through
+    assert wire.take() == ["MEAS:VOLT:DC? AUTO,DEF,(@101,102)"]
+    read()
+    assert len(wire.take()) == 3
+    wire.fail = True
+    with pytest.raises(Exception, match="no answer"):
+        read()
+    wire.fail = False
+    wire.take()
+    read()
+    assert len(wire.take()) == 3  # after a failure nothing is taken for granted
+
+
+def test_two_handles_of_the_same_datalogger_never_read_the_channel_of_the_other():
+    wire, handles = real_handles(DATALOGGERS[0], count=2)
+    scan = [""]
+    send, wrong = wire.send, []
+
+    def follow(text):
+        send(text)
+        if text.startswith("ROUT:SCAN"):
+            scan[0] = text[12:15]
+        time.sleep(0.0005)  # lets the other thread in, as a real transfer does
+        wire.answer = scan[0]  # each channel reads its own number
+
+    wire.send = follow
+    for number in (101, 102, 101, 102):  # in turn, in one thread
+        assert handles[number - 101].call("measure_dc_voltage", channels=str(number), **VOLTS) == (
+            number
+        )
+    wire.take()
+
+    def work(h, number):
+        for _ in range(50):
+            value = h.call("measure_dc_voltage", channels=str(number), **VOLTS)
+            if value != number:
+                wrong.append((number, value))
+
+    threads = [
+        threading.Thread(target=work, args=(h, n)) for h, n in zip(handles, (101, 102))
+    ]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert wrong == [] and wire.sent.count("READ?") == 100
+
+
+def test_the_largest_value_is_still_remembered_for_the_compatible_instruments():
+    wire, [h] = real_handles(DATALOGGERS[0])
+    wire.answer = "-4.2"
+    h.call("measure_dc_voltage", channels="101", **VOLTS)
+    assert h.observed == {"max_voltage": 4.2}

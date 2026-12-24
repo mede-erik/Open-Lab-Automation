@@ -165,7 +165,8 @@ they take 42 ms. No software can go below that.
 
 * `read_waveform` of an oscilloscope sets the channel, the resolution and the points of the *transfer*;
   scales, timebase and trigger stay as they are.
-* `measure_...` of a multimeter or datalogger configures the function and the range it measures. On a
+* `measure_...` of a multimeter or datalogger configures the function and the range it measures (a
+  datalogger only at the first reading, as in a measurement: the rows are then `read_scan`). On a
   datalogger it also **replaces the scan list and clears the stored readings**.
 * `error_query` takes the oldest error out of the queue of the instrument.
 
@@ -190,7 +191,7 @@ Measured on a 34970A over RS-232 (10 V range, one channel, 20 readings, 50 Hz ma
 
 | Reading | Mean time |
 |---|---|
-| `measure_dc_voltage` (configures every time, 1 cycle) | 160 ms |
+| `measure_dc_voltage` with `MEASure?` (configures every time, 1 cycle; how it was before) | 160 ms |
 | `--nplc 0.2` | 45 ms |
 | `--nplc 1` | 83 ms |
 | `--nplc 10` | 438 ms |

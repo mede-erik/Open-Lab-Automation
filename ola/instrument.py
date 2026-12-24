@@ -25,7 +25,8 @@ from __future__ import annotations
 
 import threading
 import time
-from typing import Any, List, Optional, Protocol, Sequence
+from contextlib import contextmanager
+from typing import Any, Iterator, List, Optional, Protocol, Sequence
 
 from . import bench
 from .call_errors import CallError, CallNotSupportedError, StepFailedError
@@ -61,8 +62,18 @@ class Instrument:
         self.calibration: Optional[dict] = None  # what the application applied (see snapshot)
         self._lock = threading.RLock()
         self._stale = False  # a previous call failed: discard pending input first
+        self.run_count = 0  # calls run so far, by any handle of this instrument
 
     # ----- public ---------------------------------------------------------------------
+    @contextmanager
+    def exclusive(self) -> Iterator[None]:
+        """Hold the instrument for several calls: no other thread's call runs in between."""
+        t_wait = bench.stamp()
+        with self._lock:
+            if t_wait:
+                bench.span_record("lock_wait", self.name, bench.now() - t_wait)
+            yield
+
     def run(self, plan, cancel: Optional[threading.Event] = None) -> List[Any]:
         """Execute a plan (object or dict with ``call``, ``access`` and ``steps``/``driver``)."""
         call = _attr(plan, "call", "?")
@@ -89,6 +100,7 @@ class Instrument:
                 waited = bench.now() - t_wait
                 bench.add_to_call("lock", waited)
                 bench.span_record("lock_wait", self.name, waited)
+            self.run_count += 1
             self._recover(call)
             for index, step in enumerate(steps):
                 try:
@@ -165,6 +177,7 @@ class Instrument:
                 waited = bench.now() - t_wait
                 bench.add_to_call("lock", waited)
                 bench.span_record("lock_wait", self.name, waited)
+            self.run_count += 1
             if cancel is not None and cancel.is_set():
                 raise Aborted(f"call '{call}' aborted")
             timer = bench.StepTimer.start(self.name, "driver", function)

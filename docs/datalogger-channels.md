@@ -24,6 +24,22 @@ channel from the scan list (`select_channels` + `read_scan`) instead of `measure
 back to their defaults, so a measurement module that calls `measure_dc_voltage` would lose the
 settings. Modules do not need to know.
 
+A channel **without settings** is read in the same way, on every datalogger with a scan list
+(34970A, 34972A, DAQ970A, DAQ973A): the first `measure_*` of a channel sends the `configure_*` with
+the same arguments, the next ones only read. `MEASure?` configures the channel at every reading: on a
+34970A over RS-232 a DC voltage took 160 ms with it and 83 ms from a channel already configured, with
+the same integration time of 1 cycle. The integration time stays the instrument's default.
+
+* It applies to DC and AC voltage and current, resistance (2 and 4 wires), frequency, period and
+  temperature. The totalizer, the digital inputs and a reading of several channels in one call keep
+  `measure_*`.
+* The channel is configured again when the arguments change, after any call that is not a query, after
+  a failed reading, and when another measurement has used the same datalogger in the meantime. The scan
+  list and the reading are sent with the instrument held, so two measurements in parallel cannot take
+  each other's channel.
+* Two channels read in turn need the scan list each time (one more command). To read many channels, one
+  scan (the *time log* measurement) is faster.
+
 ## Zero with shorted inputs
 
 Before the measurement starts (`Runner`, before `setup`), for every channel with `zero` set, one by

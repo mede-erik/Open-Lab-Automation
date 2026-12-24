@@ -267,6 +267,7 @@ def main():
         sys.exit("no call to measure")
 
     from ola import tester
+    from ola.channel_setup import wrap_datalogger
 
     args = {name: call_args(library, a.model, name, extra) for name in calls}
     bench.enable(fresh=True)
@@ -282,6 +283,8 @@ def main():
                 handle = with_nplc(handle, calls, extra, a.nplc)
             except ValueError as exc:
                 sys.exit(str(exc))
+        else:  # a datalogger is read as in a measurement: each channel configured once
+            handle = wrap_datalogger(handle, {})
         switch_mode(handle, a.address, "set_remote")
         if a.sweep:
             try:
