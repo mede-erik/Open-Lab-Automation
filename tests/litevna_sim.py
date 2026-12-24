@@ -24,6 +24,7 @@ class SimLiteVna:
         self.s21 = lambda f: 0j
         self.next_index = 0
         self.start_after_clear = 0  # index of the first record after a FIFO clear
+        self.free_running = False  # True: the sweep goes on whatever is cleared (a real LiteVNA67)
         self.random = random.Random(seed)
         self.log = []
 
@@ -77,7 +78,7 @@ class SimLiteVna:
         elif op in (0x20, 0x21, 0x22, 0x23):
             for i, value in enumerate(cmd[2:]):
                 self.regs[addr + i] = value
-            if op == 0x20 and addr == 0x30:  # clear the FIFO
+            if op == 0x20 and addr == 0x30 and not self.free_running:  # clear the FIFO
                 self.next_index = self.start_after_clear
         elif op == 0x18:
             self.buffer += b"".join(self._record() for _ in range(cmd[2]))

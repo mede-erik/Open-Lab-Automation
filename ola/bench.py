@@ -22,8 +22,9 @@ What is measured (all times from ``time.perf_counter_ns``):
   (sending) and ``rx`` (waiting for the answer): ``rx`` is the response latency of the instrument
   plus the link.
 * **phases**, **emit** (publishing a point or trace, listeners included), **listener** (each
-  listener, e.g. the run writer), **wait** (waits that are part of the measurement: ``sleep``
-  and questions to the user) and **connect** (opening a connection and reading the identity).
+  listener, e.g. the run writer), **wait** (waits that are part of the measurement: ``sleep``,
+  a pause, questions to the user, the operator of a manual instrument), **file** (waveform files)
+  and **connect** (opening a connection and reading the identity).
 * **summary** of the thread that runs the measurement: wall time split in waiting by design,
   instrument calls, emit and the rest (the measurement's own code).
 """
@@ -36,7 +37,8 @@ import re
 import statistics
 import threading
 import time
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from contextlib import contextmanager
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 REPORT_VERSION = 1
 MAX_SAMPLES = 1_000_000  # total spans kept; further ones are counted in ``dropped``
@@ -66,7 +68,8 @@ class _Stat:
 
 
 class Bench:
-    """The collector. One is active at a time (see ``enable``); it is thread-safe."""
+    """The collector of one run (see ``bound``) or of the whole program (see ``enable``); it is
+    thread-safe."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -76,23 +79,25 @@ class Bench:
         self.count = 0
         self.dropped = 0
 
-    def record(self, category: str, name: str, duration_ns: int) -> None:
-        """Add one measured duration."""
+    def record(self, category: str, name: str, duration_ns: int) -> bool:
+        """Add one measured duration; False if it was dropped (too many samples)."""
         thread = threading.current_thread().name
         with self._lock:
             if self.count >= MAX_SAMPLES:
                 self.dropped += 1
-                return
+                return False
             self.count += 1
             stat = self._stats.get((category, name))
             if stat is None:
                 stat = self._stats[(category, name)] = _Stat()
             stat.samples.append(duration_ns)
             stat.by_thread[thread] = stat.by_thread.get(thread, 0) + duration_ns
+        return True
 
     def record_call(self, name: str, total_ns: int, parts: Dict[str, int]) -> None:
         """Add one logical call with its parts (see the module docstring)."""
-        self.record("call", name, total_ns)
+        if not self.record("call", name, total_ns):
+            return  # the means of the parts are over the calls that were kept
         with self._lock:
             sums = self._parts.setdefault(name, {})
             for part, value in parts.items():
@@ -116,9 +121,11 @@ class Bench:
             rows.append(row)
         summary = _time_summary(stats, run_thread)
         wall_ms = summary.get("wall_s", 0.0) * 1000
-        if wall_ms:  # how much of the measurement's time each row takes (threads may overlap)
-            for row in rows:
-                row["share_pct"] = round(100 * row["total_ms"] / wall_ms, 2)
+        if wall_ms:  # how much of the measurement's time each row takes
+            for row in rows:  # (what ran on another thread, e.g. the connections, takes none)
+                ns = stats[(row["category"], row["name"])][1].get(run_thread)
+                if ns is not None and row["category"] != "connect":
+                    row["share_pct"] = round(100 * ns / 1e6 / wall_ms, 2)
         return {
             "version": REPORT_VERSION,
             "backend": _backend(),
@@ -177,8 +184,13 @@ def _time_summary(stats: Dict, run_thread: Optional[str]) -> Dict[str, float]:
     }
 
 
-# ----- global switch ----------------------------------------------------------------------
+# ----- the active collector -----------------------------------------------------------------
+# A run has its own collector, bound to its thread: two runs at the same time, or a call of the
+# Remote control tab during a run, never end up in each other's report. ``enable`` turns on one
+# for every thread that has none of its own (scripts).
 _active: Optional[Bench] = None
+_bound = 0  # how many ``bound`` blocks are open: 0 and no ``_active`` = off, the cheap check
+_bound_lock = threading.Lock()
 _tls = threading.local()
 
 
@@ -195,20 +207,45 @@ def enable(fresh: bool = False) -> Bench:
     return _active
 
 
-def disable() -> None:
-    """Stop collecting (the collector returned by ``enable`` keeps what it has)."""
+def disable(only: Optional[Bench] = None) -> None:
+    """Stop what ``enable`` started (the collector keeps what it has). With ``only``: just if that
+    is the active one."""
     global _active
-    _active = None
+    if only is None or _active is only:
+        _active = None
+
+
+@contextmanager
+def bound(collector: Optional[Bench]) -> Iterator[Optional[Bench]]:
+    """``with bound(collector):`` the calling thread records into ``collector`` (None: nothing
+    changes). Code that starts its own threads binds them too, with the ``current()`` of the
+    thread that starts them."""
+    global _bound
+    if collector is None:
+        yield None
+        return
+    outer = getattr(_tls, "bench", None)
+    with _bound_lock:
+        _bound += 1
+    _tls.bench = collector
+    try:
+        yield collector
+    finally:
+        _tls.bench = outer
+        with _bound_lock:
+            _bound -= 1
 
 
 def current() -> Optional[Bench]:
-    """The active collector, or None when the benchmark is off."""
-    return _active
+    """The collector of this thread, or None when the benchmark is off for it."""
+    if not _bound:
+        return _active
+    return getattr(_tls, "bench", None) or _active
 
 
 def stamp() -> int:
     """``now()`` when the benchmark is on, 0 when it is off (to bracket a place cheaply)."""
-    return time.perf_counter_ns() if _active is not None else 0
+    return time.perf_counter_ns() if current() is not None else 0
 
 
 class _NullSpan:
@@ -244,14 +281,14 @@ class _Span:
 
 def span_record(category: str, name: str, duration_ns: int) -> None:
     """Record a duration measured by the caller (nothing when the benchmark is off)."""
-    bench = _active
+    bench = current()
     if bench is not None:
         bench.record(category, name, duration_ns)
 
 
 def span(category: str, name: str):
     """``with span("phase", "setup"):`` records the time spent inside (nothing when off)."""
-    bench = _active
+    bench = current()
     return _NULL if bench is None else _Span(bench, category, name)
 
 
@@ -301,7 +338,7 @@ class _Frame:
 
 def call_frame(instrument: str, call: str):
     """``with call_frame("psu", "set_voltage") as frame:`` times one logical call and its parts."""
-    bench = _active
+    bench = current()
     return _NULL if bench is None else _Frame(bench, f"{instrument}.{call}")
 
 
@@ -327,11 +364,14 @@ class StepTimer:
     @staticmethod
     def start(instrument: str, op: str, text: Optional[str]) -> "Optional[StepTimer]":
         """A timer for a step of ``instrument``, or None if the benchmark is off."""
-        bench = _active
+        bench = current()
         if bench is None:
             return None
         label = f"{op} {normalize(text)}" if text else op
-        return StepTimer(bench, f"{instrument}: {label}", op == "delay")
+        timer = StepTimer(bench, f"{instrument}: {label}", op == "delay")
+        if op == "read":  # nothing is sent: all of it is the wait for the answer
+            timer.t_sent = timer.t0
+        return timer
 
     def sent(self) -> None:
         """The command has been sent; what follows is the wait for the answer."""
@@ -347,7 +387,8 @@ class StepTimer:
             return
         self.bench.record("step", self.name, total)
         if self.t_sent:
-            self.bench.record("tx", self.name, self.t_sent - self.t0)
+            if self.t_sent != self.t0:
+                self.bench.record("tx", self.name, self.t_sent - self.t0)
             self.bench.record("rx", self.name, end - self.t_sent)
         add_to_call("io", total)
 
@@ -365,13 +406,39 @@ def hotspots(report: Dict[str, Any], top: int = 5) -> Dict[str, List[Dict[str, A
     ``{"calls": [...], "commands": [...]}``; each item has ``name``, ``n``, ``mean_ms``,
     ``total_ms`` and, when the report knows the time of the measurement thread, ``share_pct``:
     the part of that time the item takes. Calls contain their commands, so the two lists are not
-    to be added up; a share can pass 100 % if several threads work at once. Deliberate delays and
-    waits are not here: they are not slowness of the software or of the instruments."""
+    to be added up. Deliberate delays and
+    waits are not here: they are not slowness of the software or of the instruments. In the report
+    of a run, what was done outside its thread (the questions asked while connecting) is left out.
+    """
     keys = ("name", "n", "mean_ms", "total_ms", "share_pct")
-    pick = lambda category: [  # noqa: E731
-        {k: r[k] for k in keys if k in r} for r in rows_of(report, category)[:top]
-    ]
+    in_a_run = any("share_pct" in r for r in report.get("rows", []))
+
+    def pick(category: str) -> List[Dict[str, Any]]:
+        rows = [r for r in rows_of(report, category) if "share_pct" in r or not in_a_run]
+        rows.sort(key=lambda r: r.get("share_pct", 0.0), reverse=True)
+        return [{k: r[k] for k in keys if k in r} for r in rows[:top]]
+
     return {"calls": pick("call"), "commands": pick("step")}
+
+
+def summary_line(report: Dict[str, Any]) -> str:
+    """The report in one line, for the log: where the time went and the slowest call."""
+    summary = report.get("summary") or {}
+    wall = summary.get("wall_s") or 0.0
+    if not wall:
+        return f"benchmark: {report.get('elapsed_s')} s"
+    shares = ", ".join(
+        f"{label} {100 * summary.get(key, 0.0) / wall:.1f} %"
+        for key, label in (
+            ("wait_s", "waiting by design"),
+            ("calls_s", "instrument calls"),
+            ("emit_s", "publishing"),
+            ("other_s", "the rest"),
+        )
+    )
+    slow = hotspots(report, top=1)["calls"]
+    worst = f"; slowest call {slow[0]['name']} ({slow[0]['share_pct']:.1f} %)" if slow else ""
+    return f"benchmark: {wall:.3f} s: {shares}{worst}"
 
 
 def format_report(report: Dict[str, Any], top: int = 15) -> str:
@@ -387,7 +454,7 @@ def format_report(report: Dict[str, Any], top: int = 15) -> str:
         out.append("")
         out.append(f"Measurement thread: {wall:.3f} s")
         for key, label in (
-            ("wait_s", "waiting by design (sleep, questions)"),
+            ("wait_s", "waiting by design (sleep, operator)"),
             ("calls_s", "instrument calls"),
             ("emit_s", "publishing results (writer, listeners)"),
             ("other_s", "measurement code and the rest"),
@@ -418,6 +485,7 @@ def format_report(report: Dict[str, Any], top: int = 15) -> str:
         ("emit", "Publishing results (ms)"),
         ("listener", "Listeners (ms)"),
         ("wait", "Waits by design (ms)"),
+        ("file", "Writing files next to the results (ms)"),
         ("connect", "Connections (ms)"),
     )
     for category, title in sections:

@@ -411,8 +411,21 @@ class ProjectSession:
         one in the file, which is not changed; None keeps the one of the file."""
         if bench is None:
             bench = ola_bench.env_enabled()
-        if bench:
-            ola_bench.enable(fresh=True)  # so opening the connections is measured too
+        collector = ola_bench.Bench() if bench else None
+        with ola_bench.bound(collector):  # so opening the connections is measured too
+            return self._build_runner(
+                ref, unattended, accepted_differences, collector or False, variant, keep_failed
+            )
+
+    def _build_runner(
+        self,
+        ref: MeasurementRef,
+        unattended: Optional[str],
+        accepted_differences: Optional[List[Finding]],
+        bench: Any,
+        variant: Optional[Mapping[str, Any]],
+        keep_failed: bool,
+    ) -> Tuple[Runner, Path]:
         row = next((r for r in self.rows() if r.ref.id == ref.id), None)
         if row is None or row.info is None or row.problem:
             raise MeasurementError(row.problem if row else f"no measurement {ref.id!r}")

@@ -79,3 +79,61 @@ def test_serial_settings_from_the_interface_block():
     lib = Library({"cat": [{"series_id": "S", **_series(), "models": [model, {"id": "N"}]}]})
     assert lib.serial_settings("M") == {"baud": 9600, "flow_control": "dtr_dsr"}
     assert lib.serial_settings("N") == {} and lib.serial_settings("nope") == {}
+
+
+def _spoil(value):
+    """Change everything that can be changed in a plan, in place."""
+    if isinstance(value, dict):
+        for item in list(value.values()):
+            _spoil(item)
+        value["spoiled"] = True
+    elif isinstance(value, list):
+        for item in value:
+            _spoil(item)
+        value.append("spoiled")
+
+
+def test_the_shared_definitions_stay_as_in_the_file():
+    """Every call without arguments of every model: planning it, and changing the plan, leaves
+    the resolved commands and the loaded library as they were."""
+    import copy
+
+    from ola.call_errors import CallError
+    from ola.call_planner import plan_call
+
+    library = Library.load("Instruments_LIB/instruments_lib.json")
+    before = copy.deepcopy(library.categories)
+    models = [
+        m["id"] for ss in library.categories.values() for s in ss for m in s.get("models", [])
+    ]
+    args = {"channel_number": 1, "value": 1.0, "state": True}
+    planned = 0
+    for model_id in models:
+        ref = library.find_model(model_id)
+        calls = (library.schema(ref.category) or {}).get("calls", {})
+        fresh = library.commands(model_id)
+        for call in fresh:
+            wanted = {k: v for k, v in args.items() if k in calls.get(call, {}).get("args", {})}
+            try:
+                plan = plan_call(library, model_id, call, wanted)
+            except CallError:
+                continue
+            planned += 1
+            for part in (plan.steps, plan.response, plan.parse, plan.logical_args, plan.result):
+                _spoil(part)
+        assert {c: library.definition(ref, c) for c in fresh} == fresh, model_id
+    assert planned > len(models) and library.categories == before
+
+
+def test_a_definition_follows_the_model_it_is_asked_for():
+    library = Library({"cat": [{"series_id": "S", **_series(), "models": [{"id": "M"}]}]})
+    ref = library.find_model("M")
+    call = next(iter(library.commands("M")))
+    assert library.definition(ref, call) is library.definition(ref, call)  # resolved once
+    assert library.definition(ref, "no_such_call") is None
+    library.categories = {
+        "cat": [
+            {"series_id": "S", **_series(), "models": [{"id": "M", "scpi_commands": {call: None}}]}
+        ]
+    }
+    assert library.definition(library.find_model("M"), call) is None  # not the old model's

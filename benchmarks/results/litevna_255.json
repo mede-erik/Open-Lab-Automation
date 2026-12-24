@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "backend": "python",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+ "elapsed_s": 14.4081,
+ "dropped": 0,
+ "summary": {},
+ "rows": [
+  {
+   "category": "call",
+   "name": "dut.identification_query",
+   "n": 10,
+   "total_ms": 6.2116,
+   "mean_ms": 0.6212,
+   "median_ms": 0.6085,
+   "p95_ms": 0.8742,
+   "min_ms": 0.4588,
+   "max_ms": 0.8742,
+   "parts_ms": {
+    "plan": 0.0413,
+    "lock": 0.0007,
+    "io": 0.5562,
+    "delay": 0.0,
+    "interp": 0.0044,
+    "overhead": 0.0185
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.read_sparameters",
+   "n": 10,
+   "total_ms": 14387.1686,
+   "mean_ms": 1438.7169,
+   "median_ms": 1438.7807,
+   "p95_ms": 1439.1938,
+   "min_ms": 1437.7613,
+   "max_ms": 1439.1938,
+   "parts_ms": {
+    "plan": 0.0507,
+    "lock": 0.0007,
+    "io": 1438.6277,
+    "delay": 0.0,
+    "interp": 0.0037,
+    "overhead": 0.0341
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.run_sweep",
+   "n": 10,
+   "total_ms": 13.5613,
+   "mean_ms": 1.3561,
+   "median_ms": 1.3519,
+   "p95_ms": 1.6343,
+   "min_ms": 1.1841,
+   "max_ms": 1.6343,
+   "parts_ms": {
+    "plan": 0.0243,
+    "lock": 0.0011,
+    "io": 1.2973,
+    "delay": 0.0,
+    "interp": 0.0024,
+    "overhead": 0.0311
+   }
+  },
+  {
+   "category": "lock_wait",
+   "name": "dut",
+   "n": 30,
+   "total_ms": 0.0254,
+   "mean_ms": 0.0008,
+   "median_ms": 0.0008,
+   "p95_ms": 0.0017,
+   "min_ms": 0.0003,
+   "max_ms": 0.0023
+  },
+  {
+   "category": "step",
+   "name": "dut: driver identification_query",
+   "n": 10,
+   "total_ms": 5.5623,
+   "mean_ms": 0.5562,
+   "median_ms": 0.547,
+   "p95_ms": 0.7966,
+   "min_ms": 0.4174,
+   "max_ms": 0.7966
+  },
+  {
+   "category": "step",
+   "name": "dut: driver read_sparameters",
+   "n": 10,
+   "total_ms": 14386.2765,
+   "mean_ms": 1438.6277,
+   "median_ms": 1438.6995,
+   "p95_ms": 1439.113,
+   "min_ms": 1437.6553,
+   "max_ms": 1439.113
+  },
+  {
+   "category": "step",
+   "name": "dut: driver run_sweep",
+   "n": 10,
+   "total_ms": 12.9727,
+   "mean_ms": 1.2973,
+   "median_ms": 1.2875,
+   "p95_ms": 1.5545,
+   "min_ms": 1.1604,
+   "max_ms": 1.5545
+  }
+ ]
+}

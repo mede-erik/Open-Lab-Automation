@@ -1,0 +1,74 @@
+{
+ "version": 1,
+ "backend": "python",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+ "elapsed_s": 3.1936,
+ "dropped": 0,
+ "summary": {},
+ "rows": [
+  {
+   "category": "call",
+   "name": "dut.measure_dc_voltage",
+   "n": 20,
+   "total_ms": 3192.8174,
+   "mean_ms": 159.6409,
+   "median_ms": 159.7693,
+   "p95_ms": 161.9159,
+   "min_ms": 157.8972,
+   "max_ms": 161.9159,
+   "parts_ms": {
+    "plan": 0.0849,
+    "lock": 0.0011,
+    "io": 159.5035,
+    "delay": 0.0,
+    "interp": 0.0031,
+    "overhead": 0.0482
+   }
+  },
+  {
+   "category": "lock_wait",
+   "name": "dut",
+   "n": 20,
+   "total_ms": 0.0222,
+   "mean_ms": 0.0011,
+   "median_ms": 0.0011,
+   "p95_ms": 0.0016,
+   "min_ms": 0.0006,
+   "max_ms": 0.0016
+  },
+  {
+   "category": "rx",
+   "name": "dut: query MEAS:VOLT:DC? #,DEF,(@#)",
+   "n": 20,
+   "total_ms": 3189.1041,
+   "mean_ms": 159.4552,
+   "median_ms": 159.5719,
+   "p95_ms": 161.6833,
+   "min_ms": 157.7217,
+   "max_ms": 161.6833
+  },
+  {
+   "category": "step",
+   "name": "dut: query MEAS:VOLT:DC? #,DEF,(@#)",
+   "n": 20,
+   "total_ms": 3190.0707,
+   "mean_ms": 159.5035,
+   "median_ms": 159.6228,
+   "p95_ms": 161.7467,
+   "min_ms": 157.7633,
+   "max_ms": 161.7467
+  },
+  {
+   "category": "tx",
+   "name": "dut: query MEAS:VOLT:DC? #,DEF,(@#)",
+   "n": 20,
+   "total_ms": 0.9666,
+   "mean_ms": 0.0483,
+   "median_ms": 0.0474,
+   "p95_ms": 0.0716,
+   "min_ms": 0.0289,
+   "max_ms": 0.0716
+  }
+ ]
+}

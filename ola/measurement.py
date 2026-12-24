@@ -206,6 +206,13 @@ class MeasurementContext:
         run is paused. No-op during teardown."""
         if self._tearing_down:
             return
+        if self._resume.is_set() or self._stop.is_set():
+            self._wait_resume()
+            return
+        with bench.span("wait", "pause"):
+            self._wait_resume()
+
+    def _wait_resume(self) -> None:
         while True:
             if self._stop.is_set():
                 raise Stopped()
@@ -217,12 +224,13 @@ class MeasurementContext:
         if not (isinstance(seconds, (int, float)) and math.isfinite(seconds)):
             raise MeasurementError(f"sleep needs a finite number of seconds, got {seconds!r}")
         if self._tearing_down:
-            time.sleep(max(0.0, seconds))
+            with bench.span("wait", "sleep"):
+                time.sleep(max(0.0, seconds))
             return
         end = time.monotonic() + max(0.0, seconds)
         with bench.span("wait", "sleep"):
             while True:
-                self.checkpoint()
+                self._wait_resume()  # a pause here is part of this wait
                 remaining = end - time.monotonic()
                 if remaining <= 0:
                     return

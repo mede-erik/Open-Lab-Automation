@@ -169,7 +169,7 @@ The library currently describes:
 | Function generators | Rigol DG1022 / DG1022A, Agilent 33120A, Digilent Analog Discovery 2 (driver) |
 | Multimeters | HP 3478A, Agilent 34401A (experimental, never tried on a real instrument) |
 | Logic analyzers | WeAct Logic Analyzer V2 (driver, USB), Digilent Analog Discovery 2 digital inputs (driver) (experimental) |
-| Network analyzers | Zenko LiteVNA (driver), Siglent SNA, Rohde & Schwarz ZNB/ZNL/ZNLE, ZVA/ZVB/ZVT/ZVL (all experimental, never tried on a real instrument) |
+| Network analyzers | Zenko LiteVNA (driver), Siglent SNA, Rohde & Schwarz ZNB/ZNL/ZNLE, ZVA/ZVB/ZVT/ZVL (all experimental; only the LiteVNA 67 was connected, for raw sweeps of a cable: repeatable, but not compared with a reference) |
 
 Tried on a real instrument so far: **Agilent 34970A** over RS-232 and **Siglent SDS824X HD** over LAN (readings, settings, 8/16-bit waveforms and whole-memory transfers, `.was` files). All the other models are written from the manuals; many are marked experimental in the library. The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on other instruments are welcome: `Instruments_LIB/TESTING.md` explains how to test and what to report.
 
@@ -288,7 +288,7 @@ transport  ola/transport.py                          TCP raw socket, serial (Rus
 | `ola/bench.py` | **Benchmark mode** (`OLA_BENCH=1`): times every instrument call (planning, lock wait, steps, instrument response, delays, interpretation), the phases and the publishing of results, and gives a report at the end of a run. Guide: [`docs/benchmark.md`](docs/benchmark.md). |
 | `ola/errors.py`, `ola/call_errors.py` | Exceptions with a stable `code`: `TRN-xxx` (transport) and `CALL-xxx` (calls); see `ERROR_CODES.md`. |
 
-**Guides** (in `docs/`): [how a run works, events, files and guarantees](docs/engine.md) · [writing a measurement module](docs/measurement-modules.md) · [instrument calls, steps, transports and RS-232 notes](docs/instrument-calls.md) · [benchmark mode: where the time goes](docs/benchmark.md).
+**Guides** (in `docs/`): [how a run works, events, files and guarantees](docs/engine.md) · [writing a measurement module](docs/measurement-modules.md) · [instrument calls, steps, transports and RS-232 notes](docs/instrument-calls.md) · [benchmark mode: where the time goes](docs/benchmark.md) · [latency test of an instrument (LAN, USB, GPIB, serial)](docs/latency-test.md).
 
 **Why a new transport.** The former C backend (removed) needed about 44 ms per SCPI query on loopback (Nagle + delayed ACK: no `TCP_NODELAY`, command and terminator sent separately). The new transport needs about 35 µs (Rust) or 55 µs (pure-Python fallback); see `benchmarks/bench_transport.py`. On real instruments a query costs 1-50 ms, so the instrument dominates; the engine's job is to add nothing on top.
 
@@ -550,7 +550,14 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 
 - [ ] Hex/Dec/Bin converter
 - [ ] Instrument library manager (add an instrument to the library)
-- [ ] Hardware benchmark (`benchmarks/bench_hardware.py`) on the lab power supply
+- [ ] Hardware benchmark (`benchmarks/bench_hardware.py`)
+  - [x] on an oscilloscope over LAN (VXI-11): six queries and an 8-bit waveform of 10 000 points (Siglent SDS824X HD)
+  - [x] on a datalogger over RS-232: six queries, a DC voltage measurement and readings with an integration time of 0.2, 1 and 10 cycles (Agilent 34970A)
+  - [ ] on the lab power supply
+  - [x] on an instrument with a driver: five queries of the oscilloscope (Analog Discovery 2)
+  - [x] on a network analyzer: identification and raw sweeps of 101, 255 and 401 points, only their duration (LiteVNA 67)
+  - [x] LiteVNA sweep read with only the records it needs, starting at any point: duration (LiteVNA 67)
+  - [x] the same sweep: S21 of a cable, not calibrated, is the same in five sweeps in a row (LiteVNA 67)
 - [ ] Interactive instrument shell (`scripts/instrument_shell.py`) and dry run (`scripts/dry_run_call.py`)
 
 ### Interface, languages and installation
