@@ -102,7 +102,7 @@ run, and the verdict is the one row of the table `golden_result` (`golden_verdic
 |---|---|
 | ripple (one row per load current) | `{"match": ["load_current_a"], "columns": {"pp_v": 0.005, "rms_v": {"rel": 0.2}}}` |
 | efficiency (one row per point of the sweep) | `{"match": ["vin", "iout"], "columns": {"efficiency": 0.5}}`: the derived columns (the efficiency formula) are there too |
-| regulation (one row per point) | `{"match": ["test", "vin", "i"], "columns": {"vout": 0.01}}` |
+| regulation (one row per point) | `{"match": ["test", "vin_set_v", "load_a"], "columns": {"vout_v": 0.01}}` |
 | S-parameters (one row per sweep) | `{"match": ["sweep"], "columns": {"S21_max_db": 0.2}}`; the `curves` are those of the last sweep |
 
 (In the code: one line at the start of the measurement, `ctx = recording(ctx, "filter", params)`, keeps the curves and checks the

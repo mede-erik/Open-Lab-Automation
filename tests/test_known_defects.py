@@ -205,6 +205,46 @@ def test_the_summary_of_a_valid_resistive_efficiency():
     assert summary["valid"] and summary["points"] == editor.step_count() > 1
 
 
+# ---- the golden sample --------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def finished_run(run_file):
+    """``finished_run(module)``: the file of the first scenario of a measurement that finishes
+    (with a load, and with a loop, where the examples of the tolerances are about them)."""
+    chosen = {"ripple": "ripple: at three load currents",
+              "bode": "bode: loop gain with its margins"}  # fmt: skip
+
+    def find(module):
+        for name in campaign.SCENARIOS:
+            if name.split(":")[0] != module or name != chosen.get(module, name):
+                continue
+            try:
+                path = run_file(name)
+            except RuntimeError:  # a scenario that never starts has no file
+                continue
+            if (campaign.read_run(path)["end"] or {}).get("state") == "finished":
+                return path
+        raise RuntimeError(f"no scenario of {module} finishes")
+
+    return find
+
+
+@needs_library
+@pytest.mark.parametrize(
+    "module", sorted(m for m, field in form_fields() if field["path"] == "golden.tolerances")
+)
+def test_the_example_of_the_tolerances_can_be_used(finished_run, module):
+    """A run checked against itself with the example of the form passes: the columns, the figures
+    and the curves that it names are those of the measurement."""
+    from ola.compare import load_run
+    from ola.golden import check_against_golden
+
+    example = next(field["placeholder"] for m, field in form_fields()
+                   if m == module and field["path"] == "golden.tolerances")  # fmt: skip
+    run = load_run(finished_run(module))
+    result = check_against_golden(run, run, json.loads(example))
+    assert result.checks and result.reasons == []
+
+
 # ---- the run window -----------------------------------------------------------------------------
 EFFICIENCY = "efficiency: TDK_GEN80_19 + Siglent_SDL1030X_E"
 TIME_LOG = "time_log: scan of Agilent_34970A, supply and load"
