@@ -1,0 +1,345 @@
+{
+ "version": 1,
+ "backend": "python",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+ "elapsed_s": 4.8566,
+ "dropped": 0,
+ "summary": {},
+ "rows": [
+  {
+   "category": "call",
+   "name": "dut.error_query",
+   "n": 50,
+   "total_ms": 600.1768,
+   "mean_ms": 12.0035,
+   "median_ms": 11.9873,
+   "p95_ms": 12.4489,
+   "min_ms": 11.4436,
+   "max_ms": 12.9584,
+   "parts_ms": {
+    "plan": 0.0282,
+    "lock": 0.0005,
+    "io": 11.9485,
+    "delay": 0.0,
+    "interp": 0.0017,
+    "overhead": 0.0246
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.identification_query",
+   "n": 50,
+   "total_ms": 800.5,
+   "mean_ms": 16.01,
+   "median_ms": 15.993,
+   "p95_ms": 16.4117,
+   "min_ms": 15.4259,
+   "max_ms": 17.0556,
+   "parts_ms": {
+    "plan": 0.0309,
+    "lock": 0.0006,
+    "io": 15.9487,
+    "delay": 0.0,
+    "interp": 0.002,
+    "overhead": 0.0278
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_configuration",
+   "n": 50,
+   "total_ms": 1281.0224,
+   "mean_ms": 25.6204,
+   "median_ms": 25.5079,
+   "p95_ms": 26.5626,
+   "min_ms": 25.3023,
+   "max_ms": 26.5775,
+   "parts_ms": {
+    "plan": 0.0543,
+    "lock": 0.0009,
+    "io": 25.5251,
+    "delay": 0.0,
+    "interp": 0.0026,
+    "overhead": 0.0375
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_data_points",
+   "n": 50,
+   "total_ms": 426.3432,
+   "mean_ms": 8.5269,
+   "median_ms": 8.4757,
+   "p95_ms": 8.6413,
+   "min_ms": 8.3093,
+   "max_ms": 9.615,
+   "parts_ms": {
+    "plan": 0.0274,
+    "lock": 0.0006,
+    "io": 8.472,
+    "delay": 0.0,
+    "interp": 0.0016,
+    "overhead": 0.0253
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_scan_size",
+   "n": 50,
+   "total_ms": 476.8902,
+   "mean_ms": 9.5378,
+   "median_ms": 9.5168,
+   "p95_ms": 9.978,
+   "min_ms": 8.9875,
+   "max_ms": 10.486,
+   "parts_ms": {
+    "plan": 0.0312,
+    "lock": 0.0006,
+    "io": 9.4756,
+    "delay": 0.0,
+    "interp": 0.0019,
+    "overhead": 0.0284
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_scpi_version",
+   "n": 50,
+   "total_ms": 414.7383,
+   "mean_ms": 8.2948,
+   "median_ms": 8.3796,
+   "p95_ms": 8.6714,
+   "min_ms": 7.8645,
+   "max_ms": 8.6793,
+   "parts_ms": {
+    "plan": 0.0268,
+    "lock": 0.0005,
+    "io": 8.2414,
+    "delay": 0.0,
+    "interp": 0.0017,
+    "overhead": 0.0244
+   }
+  },
+  {
+   "category": "lock_wait",
+   "name": "dut",
+   "n": 300,
+   "total_ms": 0.1875,
+   "mean_ms": 0.0006,
+   "median_ms": 0.0005,
+   "p95_ms": 0.0012,
+   "min_ms": 0.0003,
+   "max_ms": 0.0018
+  },
+  {
+   "category": "raw",
+   "name": "link: *IDN?",
+   "n": 50,
+   "total_ms": 803.6333,
+   "mean_ms": 16.0727,
+   "median_ms": 16.0013,
+   "p95_ms": 16.9059,
+   "min_ms": 15.7681,
+   "max_ms": 17.0887
+  },
+  {
+   "category": "rx",
+   "name": "dut: query *IDN?",
+   "n": 50,
+   "total_ms": 796.0516,
+   "mean_ms": 15.921,
+   "median_ms": 15.9187,
+   "p95_ms": 16.3072,
+   "min_ms": 15.3193,
+   "max_ms": 16.9615
+  },
+  {
+   "category": "rx",
+   "name": "dut: query CONF? (@#)",
+   "n": 50,
+   "total_ms": 1274.425,
+   "mean_ms": 25.4885,
+   "median_ms": 25.3971,
+   "p95_ms": 26.4261,
+   "min_ms": 25.1263,
+   "max_ms": 26.4532
+  },
+  {
+   "category": "rx",
+   "name": "dut: query DATA:POIN?",
+   "n": 50,
+   "total_ms": 422.3013,
+   "mean_ms": 8.446,
+   "median_ms": 8.4052,
+   "p95_ms": 8.5813,
+   "min_ms": 8.2026,
+   "max_ms": 9.5653
+  },
+  {
+   "category": "rx",
+   "name": "dut: query ROUT:SCAN:SIZE?",
+   "n": 50,
+   "total_ms": 472.2583,
+   "mean_ms": 9.4452,
+   "median_ms": 9.3966,
+   "p95_ms": 9.8948,
+   "min_ms": 8.9421,
+   "max_ms": 10.4026
+  },
+  {
+   "category": "rx",
+   "name": "dut: query SYST:ERR?",
+   "n": 50,
+   "total_ms": 596.1128,
+   "mean_ms": 11.9223,
+   "median_ms": 11.9137,
+   "p95_ms": 12.3924,
+   "min_ms": 11.3573,
+   "max_ms": 12.8558
+  },
+  {
+   "category": "rx",
+   "name": "dut: query SYST:VERS?",
+   "n": 50,
+   "total_ms": 410.7479,
+   "mean_ms": 8.215,
+   "median_ms": 8.2948,
+   "p95_ms": 8.5963,
+   "min_ms": 7.7466,
+   "max_ms": 8.6356
+  },
+  {
+   "category": "step",
+   "name": "dut: query *IDN?",
+   "n": 50,
+   "total_ms": 797.436,
+   "mean_ms": 15.9487,
+   "median_ms": 15.9401,
+   "p95_ms": 16.3516,
+   "min_ms": 15.3518,
+   "max_ms": 16.9922
+  },
+  {
+   "category": "step",
+   "name": "dut: query CONF? (@#)",
+   "n": 50,
+   "total_ms": 1276.2544,
+   "mean_ms": 25.5251,
+   "median_ms": 25.4234,
+   "p95_ms": 26.4659,
+   "min_ms": 25.1803,
+   "max_ms": 26.4881
+  },
+  {
+   "category": "step",
+   "name": "dut: query DATA:POIN?",
+   "n": 50,
+   "total_ms": 423.599,
+   "mean_ms": 8.472,
+   "median_ms": 8.4273,
+   "p95_ms": 8.5972,
+   "min_ms": 8.2389,
+   "max_ms": 9.5782
+  },
+  {
+   "category": "step",
+   "name": "dut: query ROUT:SCAN:SIZE?",
+   "n": 50,
+   "total_ms": 473.7822,
+   "mean_ms": 9.4756,
+   "median_ms": 9.4388,
+   "p95_ms": 9.9235,
+   "min_ms": 8.9556,
+   "max_ms": 10.4248
+  },
+  {
+   "category": "step",
+   "name": "dut: query SYST:ERR?",
+   "n": 50,
+   "total_ms": 597.4246,
+   "mean_ms": 11.9485,
+   "median_ms": 11.9365,
+   "p95_ms": 12.4111,
+   "min_ms": 11.387,
+   "max_ms": 12.8875
+  },
+  {
+   "category": "step",
+   "name": "dut: query SYST:VERS?",
+   "n": 50,
+   "total_ms": 412.0717,
+   "mean_ms": 8.2414,
+   "median_ms": 8.3195,
+   "p95_ms": 8.6198,
+   "min_ms": 7.7832,
+   "max_ms": 8.6466
+  },
+  {
+   "category": "tx",
+   "name": "dut: query *IDN?",
+   "n": 50,
+   "total_ms": 1.3843,
+   "mean_ms": 0.0277,
+   "median_ms": 0.0258,
+   "p95_ms": 0.0444,
+   "min_ms": 0.0166,
+   "max_ms": 0.0509
+  },
+  {
+   "category": "tx",
+   "name": "dut: query CONF? (@#)",
+   "n": 50,
+   "total_ms": 1.8293,
+   "mean_ms": 0.0366,
+   "median_ms": 0.0355,
+   "p95_ms": 0.0599,
+   "min_ms": 0.0124,
+   "max_ms": 0.0623
+  },
+  {
+   "category": "tx",
+   "name": "dut: query DATA:POIN?",
+   "n": 50,
+   "total_ms": 1.2977,
+   "mean_ms": 0.026,
+   "median_ms": 0.0247,
+   "p95_ms": 0.0489,
+   "min_ms": 0.0112,
+   "max_ms": 0.0542
+  },
+  {
+   "category": "tx",
+   "name": "dut: query ROUT:SCAN:SIZE?",
+   "n": 50,
+   "total_ms": 1.5239,
+   "mean_ms": 0.0305,
+   "median_ms": 0.0279,
+   "p95_ms": 0.0567,
+   "min_ms": 0.0115,
+   "max_ms": 0.0655
+  },
+  {
+   "category": "tx",
+   "name": "dut: query SYST:ERR?",
+   "n": 50,
+   "total_ms": 1.3118,
+   "mean_ms": 0.0262,
+   "median_ms": 0.0247,
+   "p95_ms": 0.0428,
+   "min_ms": 0.0149,
+   "max_ms": 0.0511
+  },
+  {
+   "category": "tx",
+   "name": "dut: query SYST:VERS?",
+   "n": 50,
+   "total_ms": 1.3238,
+   "mean_ms": 0.0265,
+   "median_ms": 0.0247,
+   "p95_ms": 0.0445,
+   "min_ms": 0.011,
+   "max_ms": 0.0571
+  }
+ ]
+}
