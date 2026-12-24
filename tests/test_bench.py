@@ -487,3 +487,30 @@ def test_hardware_benchmark_takes_a_call_whose_argument_is_given(library):
     ok, refused = script.safe_calls(library, model, asked, everything)
     assert ok == ["measure_dc_voltage"]  # what empties the memory is refused with any argument
     assert {name for name, _ in refused} == set(asked[1:])
+
+
+def test_hardware_benchmark_switches_the_mode_only_on_a_serial_port(library):
+    script = _load_hardware_script()
+    sent = []
+    handle = InstrumentHandle(
+        "dl", library, "DL_Agilent_34970A", Instrument("dl", SimTransport(sent.append))
+    )
+    script.switch_mode(handle, "GPIB0::9::INSTR", "set_remote")
+    assert sent == []
+    script.switch_mode(handle, "ASRL/dev/ttyUSB0::INSTR", "set_remote")
+    script.switch_mode(handle, "ASRL3::INSTR", "set_local")
+    assert sent == ["SYST:REM", "SYST:LOC"]
+
+
+def test_hardware_benchmark_goes_on_after_a_call_that_fails(capsys):
+    done = []
+
+    class Handle:
+        def call(self, name, **args):
+            if name == "bad" and "bad" in done:
+                raise OSError("no answer")
+            done.append(name)
+
+    _load_hardware_script().measure(Handle(), ["bad", "good"], {"bad": {}, "good": {}}, 3)
+    assert done == ["bad", "good", "good", "good"]
+    assert "bad stopped after 1 of 3: no answer" in capsys.readouterr().out

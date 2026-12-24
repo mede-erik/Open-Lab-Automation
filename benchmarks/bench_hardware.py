@@ -16,7 +16,9 @@ those with required arguments only if they are given with ``--arg``. The default
 ``read_measurement`` and ``output_state_query``, those of them the model has; ``--calls`` chooses
 others. A call that is not a query is refused, and so are ``self_test``, ``reset`` and what empties
 the memory of the readings. A ``measure_...`` call of a datalogger or multimeter configures the
-channel it reads.
+channel it reads (on a datalogger it also replaces the scan list and clears the stored readings).
+A serial instrument (``ASRL...``) is put in remote mode first, as the program does, and back in
+local mode at the end; ``--serial baud=9600`` changes a line setting of the library.
 
 For every call you get the time of a call as the measurement sees it, how much of it is the
 instrument (``io``) and how much is the software (``plan`` + ``interp`` + ``overhead``). The same
@@ -95,6 +97,26 @@ def parse_args_option(items):
     return out
 
 
+def switch_mode(handle, address, call):
+    """``set_remote`` / ``set_local`` of a serial instrument that has it (others need nothing)."""
+    if address.upper().startswith("ASRL") and handle.supports(call):
+        try:
+            handle.call(call)
+        except Exception as exc:
+            print(f"{call} not accepted: {exc}")
+
+
+def measure(handle, calls, args, repeat):
+    """``repeat`` times each call; one that fails is left there and the others go on."""
+    for name in calls:
+        for done in range(repeat):
+            try:
+                handle.call(name, **args[name])
+            except Exception as exc:
+                print(f"{name} stopped after {done} of {repeat}: {exc}")
+                break
+
+
 def summary_lines(report):
     """One line per call: mean total, instrument part and software part."""
     lines = [
@@ -127,6 +149,14 @@ def main():
         help="argument passed to every call whose schema has it, e.g. channel_number=1 "
         "(some models need it although the schema says it is optional)",
     )
+    ap.add_argument(
+        "--serial",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="serial setting that differs from the library: baud, data_bits, parity, stop_bits, "
+        "flow_control (none, xon_xoff, rts_cts, dtr_dsr)",
+    )
     ap.add_argument("--raw", default="*IDN?", help='query sent straight to the link ("" = skip)')
     ap.add_argument("--timeout-ms", type=int, default=5000)
     ap.add_argument("--library", default=LIBRARY)
@@ -150,10 +180,13 @@ def main():
     args = {name: call_args(library, a.model, name, extra) for name in calls}
     bench.enable(fresh=True)
     with bench.span("connect", "open"):
-        link = tester.open_visa(a.address, library, a.model, timeout_ms=a.timeout_ms)
+        link = tester.open_visa(
+            a.address, library, a.model, a.timeout_ms, parse_args_option(a.serial)
+        )
     opened = bench.rows_of(bench.current().report(), "connect")[0]["total_ms"]
     handle = tester.make_handle(library, a.model, link, "dut")  # with its driver, if it has one
     try:
+        switch_mode(handle, a.address, "set_remote")
         working = []
         for name in calls:  # warm-up: first use wakes the link; a call that fails is left out
             try:
@@ -165,9 +198,7 @@ def main():
         if not working:
             sys.exit("no call could be run (is the address right? does it need --arg?)")
         bench.enable(fresh=True)  # forget the warm-up
-        for name in working:
-            for _ in range(a.repeat):
-                handle.call(name, **args[name])
+        measure(handle, working, args, a.repeat)
         if a.raw:
             try:
                 for _ in range(WARMUP):
@@ -180,6 +211,7 @@ def main():
         report = bench.current().report()
     finally:
         bench.disable()
+        switch_mode(handle, a.address, "set_local")
         try:
             link.close()
         except Exception:

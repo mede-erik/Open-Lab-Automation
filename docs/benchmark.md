@@ -40,12 +40,17 @@ python benchmarks/bench_hardware.py --model PSU_OWON_ODP3033 \
 
 It is safe: only **queries** are run (nothing is set or switched), those that need an argument only
 if it is given with `--arg` (e.g. `--calls measure_dc_voltage --arg channels=101 --arg range=AUTO --arg resolution=DEF` on a datalogger:
-note that a `measure_...` call configures the channel it reads), and
+note that a `measure_...` call configures the channel it reads and, on a datalogger, replaces the scan
+list and clears the stored readings), and
 `self_test`, `reset`, calibration and clear calls, and those that empty the memory of the readings, are refused. By default it runs
 `identification_query`, `error_query`, `read_voltage`, `read_current`,
 `read_measurement` and `output_state_query`, those the model has; `--calls a,b` chooses others. `--arg NAME=VALUE` is passed to the calls whose
 schema has that argument (some models need `channel_number` although the schema says it is
 optional). A call that fails in the warm-up is skipped with the reason.
+
+A serial instrument (`--address ASRL/dev/ttyUSB0::INSTR`, or `ASRL3::INSTR` for COM3) is put in remote
+mode first and back in local mode at the end. The line settings are those of the library;
+`--serial baud=9600` changes one.
 
 The output has, per call, the mean total, the part spent on the instrument and the part spent in
 the software (plan, interpretation, lock, overhead) with its percentage, plus the same question
