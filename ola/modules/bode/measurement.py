@@ -367,8 +367,8 @@ class Bode(Measurement):
         self._configure(gen, scope)
         gen.call("set_frequency", channel_number=int(src.get("channel", 1)), value=float(freqs[0]))
         if not self._no_switch:
+            self._on = True  # before the call: if the answer is lost it may be on, and must go off
             gen.call("set_output_state", channel_number=int(src.get("channel", 1)), state=True)
-            self._on = True
         rows: List[Dict[str, Any]] = []
         wrapped: List[float] = []
         for number, f in enumerate(freqs, 1):

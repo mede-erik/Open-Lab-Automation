@@ -383,8 +383,8 @@ class RippleNoise(Measurement):
             ctx.checkpoint()
             load.call("set_current_level", value=float(current))
             if not self._load_on:
+                self._load_on = True  # before the call: if the answer is lost it may be on
                 load.call("load_on")
-                self._load_on = True
             ctx.sleep(float((p.get("conditions") or {}).get("settle_s", 0)))
             self._measure(ctx, scope, float(current), number, total)
         finish(ctx)

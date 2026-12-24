@@ -18,6 +18,8 @@ from ola.registry import default_registry
 from ola.runner import Runner, RunState
 from ola.sim_bode import SimBodeLab, delay, integrator_with_pole, second_order
 
+from .conftest import lose_the_answer
+
 BASE = {
     "sweep": {"start_hz": 100, "stop_hz": 1e6, "points": 21, "scale": "log"},
     "source": {"channel": 1, "amplitude_vpp": 0.1},
@@ -573,4 +575,12 @@ def test_the_default_coupling_is_dc_and_a_scope_with_no_ac_coupling_gives_a_clea
     assert runner.state is RunState.FAILED
     message = str(runner.error)
     assert "does not have AC coupling" in message and "scope.coupling to DC" in message
+    assert not lab.generator_on
+
+
+def test_a_generator_switched_on_goes_off_even_if_the_answer_was_lost(registry):
+    lab = SimBodeLab()
+    lose_the_answer(lab.generator, "set_output_state", state=True)
+    runner, _ = run(registry, params(), lab)
+    assert runner.state is RunState.FAILED
     assert not lab.generator_on

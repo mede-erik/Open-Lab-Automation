@@ -15,6 +15,8 @@ from ola.registry import default_registry
 from ola.runner import Runner, RunState
 from ola.sim_bench import SimBench
 
+from .conftest import lose_the_answer
+
 BASE = {
     "device": {"label": "5 V buck", "nominal_v": 5.0},
     "output_reading": {
@@ -450,3 +452,12 @@ def test_the_calls_exist_for_the_supplies_loads_and_data_loggers_of_the_library(
         assert plan_call(lib, "DL_Keysight_34972A", "measure_dc_voltage", args).steps
     with pytest.raises(Exception, match="needs argument 'range'"):  # the call says what is missing
         plan_call(lib, "DL_Keysight_34972A", "measure_dc_voltage", {"channels": "103"})
+
+
+@pytest.mark.parametrize("name,who", [("output_on", "supply"), ("load_on", "load")])
+def test_what_was_switched_on_goes_off_even_if_the_answer_was_lost(registry, name, who):
+    bench = SimBench()
+    lose_the_answer(getattr(bench, who), name)
+    runner, _ = run(registry, params(), bench)
+    assert runner.state is RunState.FAILED and (who, name, {}) in bench.log
+    assert not bench.supply_on and not bench.load_on

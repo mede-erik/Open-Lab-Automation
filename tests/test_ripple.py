@@ -14,6 +14,8 @@ from ola.registry import default_registry
 from ola.runner import Runner, RunState
 from ola.sim_scope import SimLoad, SimScope
 
+from .conftest import lose_the_answer
+
 BASE = {
     "device": {"label": "5 V rail", "nominal_v": 5.0},
     "scope": {
@@ -470,3 +472,12 @@ def test_a_memory_depth_the_model_does_not_have_is_an_error_that_says_so(registr
         plan_call(
             Library.load(path), "OSC_Siglent_SDS824X_HD", "set_acquisition_depth", {"depth": 20000}
         )
+
+
+def test_a_load_switched_on_goes_off_even_if_the_answer_was_lost(registry):
+    scope = SimScope()
+    load = SimLoad(scope)
+    lose_the_answer(load, "load_on")
+    runner, _ = run(registry, params(conditions={"currents_a": [1.0]}), scope, load)
+    assert runner.state is RunState.FAILED and ("load_on", {}) in load.calls
+    assert not load.on

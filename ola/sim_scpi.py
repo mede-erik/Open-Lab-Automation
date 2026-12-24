@@ -133,7 +133,9 @@ class ScpiDevice:
 
     def fail(self, command: str, after: int = 0, how: str = "timeout") -> None:
         """From the command that matches the regular expression ``command`` (after ``after`` of
-        them) the instrument stops answering (``timeout``) or the link breaks (``closed``)."""
+        them) the instrument stops answering (``timeout``) or the link breaks (``closed``). With
+        ``lost`` that command alone is carried out and then the link breaks: the program cannot
+        know that it was done."""
         self._fail = (re.compile(command, re.IGNORECASE), after, how)
         self._dead = ""
 
@@ -159,7 +161,15 @@ class ScpiDevice:
         command = command.strip()
         self.log.append(command)
         if self._failing(command):
-            return None
+            if self._dead != "lost":
+                return None
+            self.repair()
+            self._dead = ""
+            self._carry_out(command)
+            raise TransportClosed("[TRN-004] the connection was lost")
+        return self._carry_out(command)
+
+    def _carry_out(self, command: str) -> Reply:
         header, _, rest = command.partition(" ")
         query = header.endswith("?")
         for pattern, is_query, handler in self._commands:

@@ -787,13 +787,24 @@ def regulation_limit(lab):
     lab.all_off()
 
 
-@scenario("regulation", "the output is switched on but the answer is lost")
-def regulation_lost(lab):
+@scenario("regulation", "the link of the load breaks when it is switched on")
+def regulation_load_gone(lab):
     converter_lab(lab)
     lab.rack.devices["LOAD1"].fail("^MEAS|^INP", after=0, how="closed")
     result = lab.run("regulation", regulation_params(), ROLES)
     lab.told(result, state=("failed",))
     lab.expect(not lab.rack.devices["PSU1"].outputs[1].on, "PSU1 was left on")
+
+
+@scenario("regulation", "PSU1 is switched on but the answer is lost", name="PSU1")
+@scenario("regulation", "LOAD1 is switched on but the answer is lost", name="LOAD1")
+def regulation_lost(lab, name):
+    converter_lab(lab)
+    device = lab.rack.devices[name]
+    device.fail(r"^:?(OUT|INP)\S* (ON|1)$", how="lost")
+    result = lab.run("regulation", regulation_params(), ROLES)
+    lab.told(result, name, state=("failed",))
+    lab.all_off()
 
 
 @scenario("regulation", "the datalogger is overloaded (9.9E37)")

@@ -424,11 +424,12 @@ class Regulation(Measurement):
             load.call("set_mode", mode="CC")
             load.call("set_current_level", value=0.0)
         supply.call("set_voltage", value=float(points[0]["vin"]), **channel)
-        call_on_channel(supply, "output_on", p.get("supply_channel"))
+        # marked before the call: if the answer is lost the output may be on, and must go off
         self._supply_on = True
+        call_on_channel(supply, "output_on", p.get("supply_channel"))
         if load is not None:
-            load.call("load_on")
             self._load_on = True
+            load.call("load_on")
         timing = p.get("timing") or {}
         rows: List[Dict[str, Any]] = []
         last: Dict[str, Optional[float]] = {"vin": None, "i": None}
