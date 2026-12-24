@@ -84,21 +84,11 @@ from ola.run_view import (
 from ola.runner import Runner
 from ola.runs import MAIN_TABLE, csv_name, export_points_csv, export_touchstone, export_trace_csv
 from frontend.core.errorhandler import show_problem
-from frontend.ui.run_titles import axis_title, column_title, table_title, trace_title
+from frontend.ui.run_titles import axis_title, column_title, table_title, trace_title, value_text
 
 POLL_MS = 100
 TIMEOUT_CLOSE_S = 15  # how long closing the window waits for the run to stop
 NO_GROUP = ""
-
-
-def number(value: Any, column: str = "") -> str:
-    """A value for a table cell: numbers with 6 significant digits (a frequency, in a column whose
-    name ends in ``_hz``, with its unit: ``868 MHz``), anything else as text."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return "" if value is None else str(value)
-    if column.endswith("_hz"):
-        return format_si(float(value), "Hz")
-    return f"{value:.6g}"
 
 
 def own_text(data: Dict[str, Any], t: Callable[..., str]) -> str:
@@ -238,11 +228,11 @@ class QuestionDialog(QDialog):
                 "run_q_verify_details",
                 variable=data.get("variable", "?"),
                 reading=data.get("reading", "?"),
-                set_value=number(data.get("set_value")),
-                read_value=number(data.get("read_value")),
-                error=number(data.get("error_abs")),
-                tol_abs=number(data.get("tol_abs")),
-                tol_rel=number((data.get("tol_rel") or 0) * 100),
+                set_value=value_text("", data.get("set_value"), t),
+                read_value=value_text("", data.get("read_value"), t),
+                error=value_text("", data.get("error_abs"), t),
+                tol_abs=value_text("", data.get("tol_abs"), t),
+                tol_rel=value_text("", (data.get("tol_rel") or 0) * 100, t),
             )
         if kind == QUESTION_CALIBRATION:
             return t(
@@ -689,6 +679,9 @@ class RunWindow(QWidget):
     def _column(self, name: str) -> str:
         return column_title(name, self._t)
 
+    def _shown(self, name: str, value: Any) -> str:
+        return value_text(name, value, self._t)
+
     def _update_table(self) -> None:
         m = self.model
         rows, columns = m.rows(self._table), m.columns_of(self._table)
@@ -708,7 +701,7 @@ class RunWindow(QWidget):
         self.table.setRowCount(len(rows))
         for row_index in range(self._rows_shown, len(rows)):
             row = rows[row_index]
-            cells = [str(row_index + 1), *(number(row.get(c), c) for c in columns)]
+            cells = [str(row_index + 1), *(self._shown(c, row.get(c)) for c in columns)]
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -830,10 +823,10 @@ class RunWindow(QWidget):
             return
         lines, table = [group] if group else None, self._table
         self.plot.set_series(
-            self.model.series(x, y, lines, table, self._column),
+            self.model.series(x, y, lines, table, self._column, self._shown),
             self._column(x),
             self._column(y),
-            crosses=self.model.crosses(x, y, lines, table, self._column),
+            crosses=self.model.crosses(x, y, lines, table, self._column, self._shown),
         )
 
     # ================================================================ curves

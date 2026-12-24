@@ -259,12 +259,12 @@ def points_series(
     x: str,
     y: str,
     group_by: Optional[Sequence[str]] = None,
-    title: Callable[[str], str] = str,
+    **texts: Callable[..., str],
 ) -> List[Tuple[str, List[float], List[float]]]:
     """Lines from the main table of a run (an efficiency run: ``y`` against ``x``, one line per
-    value of the ``group_by`` columns); same as the *Plot* tab of the run window. ``title`` gives
-    the text of a column for the labels (the default: its name)."""
-    return _points_model(run).series(x, y, group_by, title=title)
+    value of the ``group_by`` columns); same as the *Plot* tab of the run window. ``texts``:
+    the ``title`` and ``shown`` of ``RunModel.series``."""
+    return _points_model(run).series(x, y, group_by, **texts)
 
 
 def points_crosses(
@@ -272,11 +272,11 @@ def points_crosses(
     x: str,
     y: str,
     group_by: Optional[Sequence[str]] = None,
-    title: Callable[[str], str] = str,
+    **texts: Callable[..., str],
 ) -> List[Tuple[float, float, List[str]]]:
     """The points in error of a run (an efficiency of 100 % or more), which are not in the lines:
     ``(x, y, text)``, same as the *Plot* tab of the run window."""
-    return _points_model(run).crosses(x, y, group_by, title=title)
+    return _points_model(run).crosses(x, y, group_by, **texts)
 
 
 def _points_model(run: RunData) -> RunModel:

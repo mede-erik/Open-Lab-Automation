@@ -9,7 +9,13 @@ import os
 
 import pytest
 
-from frontend.ui.run_titles import axis_title, column_title, table_title, trace_title
+from frontend.ui.run_titles import (
+    axis_title,
+    column_title,
+    table_title,
+    trace_title,
+    value_text,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -70,3 +76,24 @@ def test_a_curve_keeps_what_tells_it_from_the_others():
 ])  # fmt: skip
 def test_the_label_of_an_axis_is_translated(label, title):
     assert axis_title(label, catalog("it")) == title
+
+
+@pytest.mark.parametrize("name, value, text", [
+    ("peak_at_hz", 868e6, "868 MHz"),
+    ("f_high_hz", 2.4e9, "2.4 GHz"),
+    ("vin", 868e6, "8.68e+08"),  # only the columns that are frequencies
+    ("loss_db", 0.5, "0.5"),
+    ("vin", None, ""),
+    ("vin", float("nan"), "nan"),
+    ("test", "line", "Linea"),
+    ("type", "bandpass", "Passa-banda"),
+    ("last_kind", "higher impedance", "Impedenza più alta"),
+    ("calibrated", True, "Sì"),
+    ("verdict", "PASS", "PASS"),
+    ("usable_bands", "844 MHz to 892 MHz; 1 GHz to 1.1 GHz", "844 MHz a 892 MHz; 1 GHz a 1.1 GHz"),
+    ("resonances", "503.3 MHz (series)", "503.3 MHz (serie)"),
+    ("point_error", "efficiency 125 % >= 100 %", "efficienza 125 % >= 100 %"),
+    ("cable", "line", "line"),  # a name that the user gave
+])  # fmt: skip
+def test_the_values_of_a_table(name, value, text):
+    assert value_text(name, value, catalog("it")) == text

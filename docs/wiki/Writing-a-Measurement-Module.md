@@ -126,7 +126,8 @@ example `{"efficiency": pout / pin}`) and they are added to the point. It cannot
 (`phase_margin_deg`), the same in every language: the files, the CSV and the tolerances of a golden sample
 use it. The windows show a title in its place, "Phase margin (°)", and the name in the tip. The titles are in
 `frontend/lang/modules/run/<lang>.json`: `run_name_<name without the unit>`, or word by word
-(`run_word_<word>`); the unit is added. A name that is not there is shown as it is.
+(`run_word_<word>`); the unit is added. A word that the measurement writes in a cell has its text too
+(`run_value_<column>_<word>`, "lowpass" is "Passa-basso"). What is not there is shown as it is.
 
 ## Curves, limits and RF helpers
 

@@ -67,7 +67,7 @@ class Ctx:
     def checkpoint(self):
         pass
 
-    def progress(self, *args):
+    def progress(self, *args, **texts):
         pass
 
 

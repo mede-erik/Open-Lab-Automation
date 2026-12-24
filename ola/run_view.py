@@ -276,11 +276,13 @@ class RunModel:
         group_by: Optional[Sequence[str]] = None,
         table: str = MAIN_TABLE,
         title: Callable[[str], str] = str,
+        shown: Callable[[str, Any], str] = lambda _name, value: _short(value),
     ) -> List[Tuple[str, List[float], List[float]]]:
         """Lines for a plot: ``[(label, xs, ys), ...]``, each line sorted by ``x``. With
         ``group_by`` there is one line for every combination of those columns; rows without a
         number in ``x`` or ``y`` are left out, and so are the points in error (see ``crosses``).
-        ``title`` gives the text of a column for the labels (the default: its name)."""
+        For the labels ``title`` gives the text of a column (the default: its name) and ``shown``
+        the text of a value of it."""
         groups: Dict[Tuple[Any, ...], List[Tuple[float, float]]] = {}
         for row in self.rows(table):
             if in_error(row) or not (is_number(row.get(x)) and is_number(row.get(y))):
@@ -290,7 +292,7 @@ class RunModel:
         out = []
         for key, pairs in groups.items():
             pairs.sort(key=lambda p: p[0])
-            lines = ", ".join(f"{title(g)}={_short(v)}" for g, v in zip(group_by or (), key))
+            lines = ", ".join(f"{title(g)}={shown(g, v)}" for g, v in zip(group_by or (), key))
             label = lines or title(y)
             out.append((label, [p[0] for p in pairs], [p[1] for p in pairs]))
         out.sort(key=lambda s: s[0])
@@ -303,17 +305,18 @@ class RunModel:
         group_by: Optional[Sequence[str]] = None,
         table: str = MAIN_TABLE,
         title: Callable[[str], str] = str,
+        shown: Callable[[str, Any], str] = lambda _name, value: _short(value),
     ) -> List[Tuple[float, float, List[str]]]:
         """The points in error of a plot, which are not in its lines: ``[(x, y, text), ...]``. The
         text (some lines) has the number of the point, its error and its coordinates (``title``
-        as in ``series``)."""
+        and ``shown`` as in ``series``)."""
         out = []
         for number, row in enumerate(self.rows(table), 1):
             if not in_error(row) or not (is_number(row.get(x)) and is_number(row.get(y))):
                 continue
             names = [n for n in dict.fromkeys((x, y, *(group_by or ()))) if n in row]
-            where = ", ".join(f"{title(n)} = {_short(row[n])}" for n in names)
-            text = [f"#{number}: {row[POINT_ERROR]}", where]
+            where = ", ".join(f"{title(n)} = {shown(n, row[n])}" for n in names)
+            text = [f"#{number}: {shown(POINT_ERROR, row[POINT_ERROR])}", where]
             out.append((float(row[x]), float(row[y]), text))
         return out
 

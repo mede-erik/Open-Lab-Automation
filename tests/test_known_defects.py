@@ -249,6 +249,8 @@ def test_the_example_of_the_tolerances_can_be_used(finished_run, module):
 # Symbols, the same in every language, and the names that the scenarios give (vin, iout, temp...)
 SYMBOLS = set("vin iin iout vout pin pout rload temp v i k mu prime q r x z l c fs fp rm lm cm vswr"
               " dbv rms h a".split())  # fmt: skip
+GIVEN = {"device", "cable", "filter", "attenuator"}  # the name that the user gives to the object
+GIVEN |= {"verdict", "coupling", "peaks"}  # PASS, AC, numbers: the same in every language
 MEASUREMENTS = sorted({name.split(":")[0] for name in campaign.SCENARIOS})
 
 
@@ -283,6 +285,13 @@ def test_every_name_of_a_run_has_a_title_in_the_catalog(finished_run, module):
                 continue  # it has its own text
             missing += [f"{name}: {w}" for w in words
                         if w.lower() not in SYMBOLS and not any(map(str.isdigit, w))]
+    for rows in run["tables"].values():  # and the words in the cells
+        for name, value in ((n, v) for point in rows for n, v in point["values"].items()):
+            if not isinstance(value, (str, bool)) or name in GIVEN | set(run_titles.WORDS_IN):
+                continue
+            asked.clear()
+            run_titles.value_text(name, value, text)
+            missing += [f"{name} = {value}"] if not all(asked.values()) else []
     assert not missing
 
 

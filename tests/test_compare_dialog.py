@@ -355,10 +355,8 @@ def test_the_main_window_menu_opens_the_tool():
 
 
 def test_figures_show_frequencies_with_units_and_hide_changes_that_are_nothing(dialog):
-    from frontend.ui.CompareDialog import changed, figure, signed
+    from frontend.ui.CompareDialog import changed, signed
 
-    assert figure(868e6, "peak_at_hz") == "868 MHz" and figure(868e6, "vin") == "8.68e+08"
-    assert figure(None) == "" and figure("PASS") == "PASS" and figure(True) == "True"
     assert (
         signed(50e6, "f_low_hz") == "+50 MHz" and signed(-2.0) == "-2" and signed(0.31) == "+0.31"
     )

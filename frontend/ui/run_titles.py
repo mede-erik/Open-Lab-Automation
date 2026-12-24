@@ -9,7 +9,9 @@ files, the CSV and the tolerances of a golden sample use them. The windows show 
 margin (°)", and the short name in the tip."""
 
 import re
-from typing import Callable, List, Tuple
+from typing import Any, Callable, List, Tuple
+
+from ola.run_view import format_si, is_number
 
 UNITS = {
     "hz": "Hz", "db": "dB", "dbm": "dBm", "dbv": "dBV", "ns": "ns", "m": "m", "v": "V", "a": "A",
@@ -18,6 +20,12 @@ UNITS = {
     "nh": "nH", "pf": "pF", "ppm": "ppm",
 }  # fmt: skip
 ACRONYMS = {"vswr": "VSWR", "vout": "Vout", "pout": "Pout"}  # same in every language
+# Columns whose text is made by the program with these words in it (``868 MHz (series)``)
+WORDS_IN = {
+    "usable_bands": ("to",),
+    "resonances": ("series", "parallel"),
+    "point_error": ("efficiency",),
+}
 FREQUENCY = re.compile(r"(\d+(?:\.\d+)?)([kmg]?hz)", re.IGNORECASE)
 
 Translate = Callable[[str], str]  # gives the key back when it has no text (the catalog ``run``)
@@ -68,6 +76,26 @@ def column_title(name: str, t: Translate) -> str:
     for place in places:
         title += f" {place.group(1)} {UNITS[place.group(2).lower()]}"
     return f"{title} ({unit})" if unit else title
+
+
+def value_text(name: str, value: Any, t: Translate) -> str:
+    """A value of the column ``name``: a number with 6 significant digits (a frequency, in a
+    column whose name ends in ``_hz``, with its unit: ``868 MHz``). A word that a measurement
+    chooses from a list has its own text (``run_value_<name>_<word>``); any other is as it is."""
+    if is_number(value):
+        return format_si(float(value), "Hz") if name.endswith("_hz") else f"{value:.6g}"
+    if value is None:
+        return ""
+
+    def word(found: str) -> str:
+        key = f"run_value_{name}_" + found.lower().replace(" ", "_")
+        text = t(key)
+        return found if text == key else text
+
+    if name in WORDS_IN:
+        words = "|".join(WORDS_IN[name])
+        return re.sub(rf"\b({words})\b", lambda found: word(found.group()), str(value))
+    return word(str(value))
 
 
 def table_title(name: str, t: Translate) -> str:

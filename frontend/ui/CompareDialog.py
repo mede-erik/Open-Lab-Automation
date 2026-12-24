@@ -61,22 +61,12 @@ from ola import compare, golden
 from ola.compare import CompareError, RunData
 from ola.run_view import VIEW_SMITH, format_si, trace_views, trace_xy
 from frontend.core.errorhandler import show_problem
-from frontend.ui.run_titles import axis_title, column_title, trace_title
+from frontend.ui.run_titles import axis_title, column_title, trace_title, value_text
 
 NO_GROUP = ""
 REFERENCE_MARK = "★ "
 SIDES = ("both", "upper", "lower")  # which side of the golden curve the tolerance limits
 WIDE = 1e9  # the tolerance of the side that is not limited
-
-
-def figure(value: Any, key: str = "") -> str:
-    """A value for a cell of the summary table: numbers with 6 significant digits, a frequency (a
-    figure whose name ends in ``_hz``) with its unit (``868 MHz``)."""
-    if value is None:
-        return ""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return str(value)
-    return format_si(float(value), "Hz") if key.endswith("_hz") else f"{value:.6g}"
 
 
 def signed(value: float, key: str = "") -> str:
@@ -490,7 +480,7 @@ class CompareDialog(QDialog):
             self.summary.setItem(row_no, 0, self._figure_item(row["key"]))
             for col, (value, delta) in enumerate(zip(row["values"], row["deltas"]), 1):
                 shown = delta is not None and changed(delta, value or 0.0)
-                text = figure(value, row["key"]) + (
+                text = value_text(row["key"], value, self.views_tr.t) + (
                     f"  ({signed(delta, row['key'])})" if shown else ""
                 )
                 item = QTableWidgetItem(text)
@@ -539,12 +529,16 @@ class CompareDialog(QDialog):
             self.group_box.currentData(),
         )
         curves, crosses, lines = [], [], [group] if group else None
+        texts = {
+            "title": self._title,
+            "shown": lambda name, value: value_text(name, value, self.views_tr.t),
+        }
         if x and y:
             for run in self.checked_runs():
-                for cx, cy, text in compare.points_crosses(run, x, y, lines, self._title):
+                for cx, cy, text in compare.points_crosses(run, x, y, lines, **texts):
                     crosses.append((cx, cy, [run.label, *text]))
                 if len(run.points) > 1:
-                    for label, xs, ys in compare.points_series(run, x, y, lines, self._title):
+                    for label, xs, ys in compare.points_series(run, x, y, lines, **texts):
                         curves.append((f"{run.label}: {label}" if group else run.label, xs, ys))
         self.table_plot.set_curves(
             curves, self._title(x or ""), self._title(y or ""), crosses=crosses)

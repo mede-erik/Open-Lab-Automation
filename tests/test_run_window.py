@@ -532,15 +532,6 @@ def test_a_filter_run_shows_s21_in_db_with_its_mask(app, windows):
     assert w.model.points[0]["verdict"] == "PASS" and "cutoff_hz" in w.model.points[0]
 
 
-def test_frequencies_in_the_table_are_written_with_their_unit():
-    from frontend.ui.RunWindow import number
-
-    assert number(868e6, "peak_at_hz") == "868 MHz" and number(2.4e9, "f_high_hz") == "2.4 GHz"
-    assert number(868e6, "vin") == "8.68e+08"  # only the columns that are frequencies
-    assert number(True) == "True" and number(None) == "" and number("PASS") == "PASS"
-    assert number(0.5, "loss_db") == "0.5"
-
-
 def test_an_antenna_run_opens_on_the_smith_chart(app, windows):
     """The antenna measurement asks for the Smith chart: the window opens on it."""
     from ola.registry import default_registry
