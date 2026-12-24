@@ -236,7 +236,7 @@ What was measured so far (medians, 50 repetitions, Python transport; the files a
 | Siglent SDS824X HD, LAN (VXI-11) | 1.2 ms (`*IDN?` 0.4 ms) | waveform of 10 000 points: 25.5 ms |
 | Analog Discovery 2, USB | 0.10 ms (trigger status) | 0.013 ms for what does not touch the device |
 | Agilent 34970A, RS-232 at 57600 baud | 8.4 to 25.5 ms (`*IDN?` 16 ms) | DC voltage measurement, 10 V range: 160 ms. Software: 0.06 to 0.14 ms |
-| LiteVNA 67, USB | 0.5 ms (identification) | a sweep of 101, 255, 401 points: 0.73, 1.44, 2.15 s, before the driver asked only for the records it needs (about 2.8 ms each) |
+| LiteVNA 67, USB | 0.5 ms (identification) | a sweep of 101, 255, 401 points: 0.29, 0.72, 1.13 s, about 2.8 ms per point (0.73, 1.44, 2.15 s before the driver asked only for the records it needs) |
 
 ## When it does not work
 

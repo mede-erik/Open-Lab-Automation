@@ -535,7 +535,8 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [ ] on the lab power supply
   - [x] on an instrument with a driver: five queries of the oscilloscope (Analog Discovery 2)
   - [x] on a network analyzer: identification and raw sweeps of 101, 255 and 401 points, only their duration (LiteVNA 67)
-  - [ ] LiteVNA sweep read with only the records it needs, starting at any point: duration and values
+  - [x] LiteVNA sweep read with only the records it needs, starting at any point: duration (LiteVNA 67)
+  - [ ] the same sweep: values (a continuous trace, the same from one sweep to the next)
 - [ ] Interactive instrument shell (`scripts/instrument_shell.py`) and dry run (`scripts/dry_run_call.py`)
 
 ### Interface, languages and installation
