@@ -148,7 +148,7 @@ HP E3631A power supply on COM3 of Windows, set to 4800 baud instead of 9600:
 python benchmarks/bench_hardware.py --model PSU_HP_E3631A --address ASRL3::INSTR --serial baud=4800 --arg channel_number=1 --json e3631a.json
 ```
 
-LiteVNA 67, S11 and S21 over 201 points. It is a virtual serial port over USB (often `/dev/ttyACM0`)
+LiteVNA 67, S11 and S21 over 201 points (**tried**, with 101, 255 and 401 points). It is a virtual serial port over USB (often `/dev/ttyACM0`)
 with a binary protocol: the baud rate does not count and no text is sent to it. `--sweep` sets the
 sweep; then, as in a measurement, each reading is a new sweep (`run_sweep`, then `read_sparameters`).
 The source is on during the test: connect nothing that its power could damage.
@@ -236,6 +236,7 @@ What was measured so far (medians, 50 repetitions, Python transport; the files a
 | Siglent SDS824X HD, LAN (VXI-11) | 1.2 ms (`*IDN?` 0.4 ms) | waveform of 10 000 points: 25.5 ms |
 | Analog Discovery 2, USB | 0.10 ms (trigger status) | 0.013 ms for what does not touch the device |
 | Agilent 34970A, RS-232 at 57600 baud | 8.4 to 25.5 ms (`*IDN?` 16 ms) | DC voltage measurement, 10 V range: 160 ms. Software: 0.06 to 0.14 ms |
+| LiteVNA 67, USB | 0.5 ms (identification) | a sweep of 101, 255, 401 points: 0.73, 1.44, 2.15 s, before the driver asked only for the records it needs (about 2.8 ms each) |
 
 ## When it does not work
 

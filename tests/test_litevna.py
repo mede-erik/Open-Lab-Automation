@@ -238,3 +238,87 @@ def test_the_read_says_which_asked_parameters_the_calibration_does_not_correct()
     d.call("set_correction_state", {"state": False})
     raw = d.call("read_sparameters", {"sparameters": ["S11", "S21"]})
     assert raw["calibrated"] is False and raw["uncorrected"] == []
+
+
+# ---- only the records that are needed ----------------------------------------------------------
+def _asked(sim):
+    """The records asked with each read of the FIFO, and forget them."""
+    counts = [c[2] for c in sim.log if c[0] == 0x18]
+    sim.log.clear()
+    return counts
+
+
+@pytest.mark.parametrize("points", [1, 2, 101, 255, 401])
+def test_a_sweep_takes_only_its_records_wherever_it_begins(points):
+    sim = SimLiteVna(errors=(0, 0, 1))
+    sim.free_running = True
+    sim.connect(lambda f: complex(f / 1e10, 0))  # every point has its own value
+    driver = LiteVnaDriver(sim)
+    sweep = {"start_frequency": 1e9, "stop_frequency": 5e9, "points": points}
+    driver.call("set_frequency_sweep", sweep)
+    sim.next_index = points // 3
+    for turn in range(4):
+        driver.call("run_sweep", {})
+        got = driver.call("read_sparameters", {"sparameters": ["S11"]})
+        assert list(got["parameters"]["S11"]["real"]) == pytest.approx(
+            [f / 1e10 for f in got["frequency"]], abs=1e-5
+        )
+        asked = _asked(sim)
+        if turn:  # the first reading waits for point 0
+            assert sum(asked) == points + 1 and max(asked) <= 255
+        sim.next_index += 7  # the device went on while nobody was reading
+
+
+def test_records_lost_in_the_middle_restart_the_sweep():
+    sim = SimLiteVna(errors=(0, 0, 1))
+    sim.free_running = True
+    sim.connect(lambda f: complex(f / 1e10, 0))
+    driver = LiteVnaDriver(sim)
+    driver.call(
+        "set_frequency_sweep", {"start_frequency": 1e9, "stop_frequency": 5e9, "points": 300}
+    )
+    driver.call("read_sparameters", {"sparameters": ["S11"]})
+    plain, reads = sim._execute, []
+
+    def lossy(cmd):
+        if cmd[0] == 0x18:
+            reads.append(cmd[2])
+            if len(reads) == 2:
+                sim.next_index += 40
+        plain(cmd)
+
+    sim._execute = lossy
+    driver.call("run_sweep", {})
+    got = driver.call("read_sparameters", {"sparameters": ["S11"]})
+    assert len(reads) > 2
+    assert list(got["parameters"]["S11"]["real"]) == pytest.approx(
+        [f / 1e10 for f in got["frequency"]], abs=1e-5
+    )
+
+
+def test_after_a_change_the_records_of_the_former_sweep_are_not_used():
+    sim = SimLiteVna(errors=(0, 0, 1))
+    sim.free_running = True
+    sim.connect(lambda f: complex(f / 1e10, 0))
+    driver = LiteVnaDriver(sim)
+    for points, begin in ((201, 0), (51, 150), (101, 30)):
+        driver.call(
+            "set_frequency_sweep",
+            {"start_frequency": 1e9, "stop_frequency": 5e9, "points": points},
+        )
+        sim.next_index = begin
+        plain, stale = sim._record, [2]
+
+        def record():  # two records measured before the change come first
+            raw = plain()
+            if stale[0]:
+                stale[0] -= 1
+                return bytes(24) + (120 + stale[0]).to_bytes(2, "little") + bytes(6)
+            return raw
+
+        sim._record = record
+        got = driver.call("read_sparameters", {"sparameters": ["S11"]})
+        sim._record = plain
+        assert list(got["parameters"]["S11"]["real"]) == pytest.approx(
+            [f / 1e10 for f in got["frequency"]], abs=1e-5
+        )

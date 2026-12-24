@@ -59,6 +59,8 @@ class LiteVnaDriver:
         self._selected: Tuple[str, ...] = ("S11", "S21")
         self._channels_written = False
         self._swept = False
+        self._settled = False  # a whole sweep was read with the present sweep and channels
+        self._just_cleared = False
         self._kit = cal.CalKit()  # ideal standards until set_calibration_kit
         self._kind: Optional[str] = None  # calibration kind chosen with calibration_begin
         self._ports: Tuple[int, Optional[int]] = (1, None)
@@ -88,13 +90,11 @@ class LiteVnaDriver:
         self.t.write(bytes([{1: READ, 2: READ2}[size], address]))
         return self.t.read_exact(size)
 
-    def _records(self):
-        """Parsed FIFO records, read 255 at a time, for as long as the caller asks."""
-        while True:
-            self.t.write(bytes([READFIFO, VALUES_FIFO, MAX_RECORDS_PER_READ]))
-            data = self.t.read_exact(MAX_RECORDS_PER_READ * RECORD_SIZE, timeout_ms=20000)
-            for i in range(MAX_RECORDS_PER_READ):
-                yield _record(data[i * RECORD_SIZE : (i + 1) * RECORD_SIZE])
+    def _records(self, count: int) -> List[Tuple[complex, complex, complex, int]]:
+        """The next ``count`` records of the FIFO (at most 255: the count is one byte)."""
+        self.t.write(bytes([READFIFO, VALUES_FIFO, count]))
+        data = self.t.read_exact(count * RECORD_SIZE, timeout_ms=20000)
+        return [_record(data[i * RECORD_SIZE : (i + 1) * RECORD_SIZE]) for i in range(count)]
 
     # ----- logical calls ----------------------------------------------------------------
     def fn_identification_query(self) -> str:
@@ -126,7 +126,7 @@ class LiteVnaDriver:
         self._write_register(SWEEP_POINTS, struct.pack("<H", points))
         self._write_register(VALUES_PER_FREQUENCY, struct.pack("<H", 1))
         self._sweep = (start, step, points)
-        self._swept = False
+        self._swept = self._settled = False
 
     def fn_set_sweep_type(self, sweep_type) -> None:
         """The LiteVNA sweeps linearly (start, step, points): a logarithmic sweep is not handled."""
@@ -150,13 +150,13 @@ class LiteVnaDriver:
             self._write_register(CHANNEL_SELECT, bytes([CHANNELS[wanted]]))
             self._selected = wanted
             self._channels_written = True
-            self._swept = False  # the FIFO holds records of the other channels
+            self._swept = self._settled = False  # the FIFO holds records of the other channels
 
     def fn_run_sweep(self) -> None:
         """Empty the FIFO: the records that follow belong to a new sweep."""
         self._write_register(VALUES_FIFO, b"\x00")
         self.t.flush_input()
-        self._swept = True
+        self._swept = self._just_cleared = True
 
     def _need_sweep(self) -> Tuple[int, int, int]:
         if self._sweep is None:
@@ -164,26 +164,41 @@ class LiteVnaDriver:
         return self._sweep
 
     def _read_raw(self) -> Tuple[List[float], Dict[str, List[complex]]]:
-        """One sweep as frequencies and complex S-parameters (wave / reference), not corrected."""
+        """One sweep as frequencies and complex S-parameters (wave / reference), not corrected.
+
+        The device sweeps all the time and a record takes about 3 ms (LiteVNA67), so only the
+        records that are needed are asked for, and a sweep may begin at any point: ``points``
+        records in a row, the first point following the last, are a whole sweep. Only after a
+        change of sweep or channels the reading waits for point 0, so that no record of the
+        former settings is taken for one of the new."""
         start, step, points = self._need_sweep()
         if not self._swept:
             self.fn_run_sweep()
-        records = self._records()
+        # the point that was being measured when the FIFO was cleared is left out
+        skip = 1 if self._just_cleared and self._settled else 0
+        self._just_cleared = False
         limit = 4 * points + 2 * MAX_RECORDS_PER_READ
-        taken, sweep_rows = 0, []
-        for fwd, r0, r1, index in records:
-            taken += 1
+        taken = 0
+        rows: List[Tuple[int, Tuple[complex, complex, complex]]] = []  # (point, waves), in a row
+        missing = points + skip
+        while len(rows) < points:
+            count = min(missing, MAX_RECORDS_PER_READ)
+            taken += count
             if taken > limit:
                 raise ResponseNotRecognisedError("the FIFO never delivered a complete sweep")
-            if sweep_rows:
-                if index == len(sweep_rows):
-                    sweep_rows.append((fwd, r0, r1))
-                else:  # lost sync: start again at the next index 0
-                    sweep_rows = []
-            if not sweep_rows and index == 0:
-                sweep_rows.append((fwd, r0, r1))
-            if len(sweep_rows) == points:
-                break
+            for fwd, r0, r1, index in self._records(count):
+                if skip:
+                    skip -= 1
+                    continue
+                if rows and index != (rows[-1][0] + 1) % points:
+                    rows = []  # lost records: start again
+                if rows or (index < points if self._settled else index == 0):
+                    rows.append((index, (fwd, r0, r1)))
+                    missing = points - len(rows)
+                else:  # how many until point 0 and a whole sweep from there
+                    missing = points + max(points - index - 1, 0)
+        self._settled = True
+        sweep_rows = [row for _, row in sorted(rows, key=lambda item: item[0])]
         frequencies = [float(start + i * step) for i in range(points)]
         result: Dict[str, List[complex]] = {}
         for name, position in (("S11", 1), ("S21", 2)):
