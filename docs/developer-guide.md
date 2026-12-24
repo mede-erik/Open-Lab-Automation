@@ -21,12 +21,12 @@
 5. The **instrument layer** runs the steps (`write`, `query`, `read`, `delay`) under one lock per instrument, or hands the call to a driver.
 6. Results are written to `runs/` while the run is going (JSON Lines).
 
-Full description: [The engine: how a measurement runs](Engine#the-engine-how-a-measurement-runs). Calls and steps: [Instrument calls, steps and transports](Engine#instrument-calls-steps-and-transports).
+Full description: [The engine: how a measurement runs](engine.md). Calls and steps: [Instrument calls, steps and transports](instrument-calls.md).
 
 ## Rules for contributors
 
 - **No SCPI strings** in the GUI or in modules: use the library's logical calls. A call missing from the library means "not supported" (`CALL-001`), never a guessed command.
-- **Error codes**: every error has a code (see [Error codes](Error-Codes)). In the GUI, show errors through `errorhandler.handle_error(exc, user_message)`. No bare `except:`.
+- **Error codes**: every error has a code (see [Error codes](../ERROR_CODES.md)). In the GUI, show errors through `errorhandler.handle_error(exc, user_message)`. No bare `except:`.
 - **Translations**: every user-visible string has a key in all five locale files (`it`, `en`, `fr`, `es`, `de`); `scripts/check_translations.py` checks it.
 - **No `time.sleep()` in the GUI thread**: use `QTimer.singleShot()`.
 - **Business logic goes to `ola/`** (or `frontend/core/`), not to the dialogs.
@@ -44,7 +44,7 @@ Full description: [The engine: how a measurement runs](Engine#the-engine-how-a-m
 - `ola/prologix.py` drives Prologix-compatible GPIB adapters.
 - `ola/drivers/` holds drivers for instruments without text commands (LiteVNA, Analog Discovery).
 
-Benchmark: `python benchmarks/bench_transport.py`. On loopback a query costs about 35 µs (Rust) or 55 µs (pure Python). The *benchmark mode* ([Benchmark mode](Testing-and-CI#benchmark-mode)) tells where the time goes during a real run.
+Benchmark: `python benchmarks/bench_transport.py`. On loopback a query costs about 35 µs (Rust) or 55 µs (pure Python). The *benchmark mode* ([Benchmark mode](benchmark.md)) tells where the time goes during a real run.
 
 ## Packaging
 
@@ -58,4 +58,4 @@ Packages are built by `.github/workflows/package.yml`: the `nightly` pre-release
 - `ola/golden.py`, `ola/trend.py`, `ola/compare.py`, `ola/assets.py`, `ola/labels.py` the tools of the *Tools* menu, without Qt.
 - `scripts/` command-line tools, `examples/` example projects, `tests/` the test suite, `packaging/` the package recipes.
 
-Next: [Engine](Engine) (how a run works and how a call becomes bytes), [Writing a measurement module](Writing-a-Measurement-Module), [VNA guide](VNA-Guide), [Testing and CI](Testing-and-CI), [Design proposals](Design-Proposals).
+Next: [Engine](engine.md) (how a run works and how a call becomes bytes), [Writing a measurement module](measurement-modules.md), [What the measurements ask of a VNA](vna-calls.md), [Testing and CI](CI.md), the design proposals ([instrument identity](proposals/instrument-identity.md), [shared archive](proposals/shared-archive.md)).

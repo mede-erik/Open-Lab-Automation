@@ -3,7 +3,7 @@
 **Open Lab Automation (OLA)** is an open-source suite for automated electrical measurements, made for
 hobbyists, makers and lab enthusiasts. A PyQt6 window configures the instruments and the projects; the
 instruments are driven with **logical calls** (`set_voltage`, `read_scan`, ...) that the
-[instrument library](wiki/Instrument-Library.md) translates into the commands of each model, so the software
+[instrument library](instrument-library.md) translates into the commands of each model, so the software
 does not depend on one brand.
 
 > [!NOTE]
@@ -15,15 +15,15 @@ does not depend on one brand.
 
 | If you want to... | Read |
 |---|---|
-| install it | [Installation](wiki/Installation.md) |
-| make your first project | [Quick start](wiki/Quick-Start.md) |
-| know which measurement to use | [Measurements](wiki/Measurements.md) |
+| install it | [Installation](installation.md) |
+| make your first project | [Quick start](quick-start.md) |
+| know which measurement to use | [Measurements](measurements.md) |
 | measure a converter or a supply | [Efficiency](efficiency.md), [regulation](regulation.md), [ripple](ripple.md) |
 | measure with a network analyzer | [What the measurements ask of a VNA](vna-calls.md), [S-parameters](sparameters.md) |
-| use the tools (labels, DUTs, golden samples...) | [Tools](wiki/Tools.md) |
+| use the tools (labels, DUTs, golden samples...) | [Tools](tools.md) |
 | set up a GPIB adapter or a datalogger | [GPIB adapters](gpib-adapters.md), [datalogger channels](datalogger-channels.md) |
 | understand an error code | [Error codes](error-codes.md) |
-| fix a connection problem | [Troubleshooting](wiki/Troubleshooting.md) |
+| fix a connection problem | [Troubleshooting](troubleshooting.md) |
 | add a measurement of your own | [Writing a measurement module](measurement-modules.md) |
 | use the engine from a script | [Engine](engine.md), [API reference](api/index.rst) |
 
@@ -39,20 +39,20 @@ The licence is the GNU General Public License v3.
 :caption: Getting started
 :hidden:
 
-wiki/Installation
-wiki/Quick-Start
-wiki/Projects-and-Instruments
-wiki/Supported-Instruments
+installation
+quick-start
+projects-and-instruments
+supported-instruments
 GPIB adapters <gpib-adapters>
 Datalogger channels <datalogger-channels>
-wiki/Troubleshooting
+troubleshooting
 ```
 
 ```{toctree}
 :caption: Measurements
 :hidden:
 
-Overview <wiki/Measurements>
+Overview <measurements>
 Connection diagrams <wiring>
 Waveform files <waveform-files>
 ```
@@ -93,7 +93,7 @@ Time domain (.tdr) <tdr>
 :caption: Tools
 :hidden:
 
-Overview <wiki/Tools>
+Overview <tools>
 Cables and devices <assets>
 Devices under test (DUT) <duts>
 Comparing results <compare>
@@ -107,7 +107,7 @@ benchmark
 :hidden:
 
 Error codes <error-codes>
-wiki/Glossary
+glossary
 api/index
 ```
 
@@ -115,19 +115,19 @@ api/index
 :caption: Developers
 :hidden:
 
-wiki/Developer-Guide
+developer-guide
 The engine <engine>
 instrument-calls
 measurement-modules
 Wiring diagram images <wiring-images>
-wiki/Instrument-Library
+instrument-library
 Continuous integration <CI>
 simulated-bench
 Testing the GPIB adapters <gpib-testing>
 Latency test <latency-test>
 Trying the waveforms <waveform-test>
 documentation
-wiki/Contributing
+contributing
 ```
 
 ```{toctree}
@@ -136,7 +136,7 @@ wiki/Contributing
 
 test-status
 project-status
-wiki/Roadmap
+roadmap
 Design plan <plan>
 Proposal: instrument identity <proposals/instrument-identity>
 Proposal: shared archive <proposals/shared-archive>

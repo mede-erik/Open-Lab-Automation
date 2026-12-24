@@ -7,8 +7,8 @@ Contributions are welcome: issues, feature requests, pull requests.
 - **Test an instrument** of the library on real hardware and report it (see the library's `TESTING.md`). Most models are still experimental.
 - **Add a model** to the instrument library (the library repository has its own contribution notes).
 - **Improve a translation** in `frontend/lang/*.json`, checked by `scripts/check_translations.py`.
-- **Write a measurement module** ([guide](Writing-a-Measurement-Module)).
-- **Improve the documentation**: the `docs/` folder of the repository is the reference; [how to build it](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/documentation.md).
+- **Write a measurement module** ([guide](measurement-modules.md)).
+- **Improve the documentation**: the `docs/` folder of the repository is the reference; [how to build it](documentation.md).
 
 ## Before you open a pull request
 

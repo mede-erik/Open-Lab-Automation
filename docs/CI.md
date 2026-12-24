@@ -68,7 +68,7 @@ tests the `.deb`/`.rpm` in Docker containers; the Windows job needs Inno Setup 6
 | Translation keys used by the code exist in every locale | `tests/test_core_i18n_logging.py` |
 | Command-line tools (`check_translations`, `dry_run_call`, `instrument_shell --sim`) run as subprocesses | `tests/test_scripts_cli.py` |
 | Documentation stays true to the code: docstrings on public `ola/` items, every `ola/` module in the README engine table, TRN/CALL codes in `ERROR_CODES.md`, relative links of README and `docs/` resolve, the example of `docs/measurement-modules.md` runs | `tests/test_docs.py` |
-| Documentation site: every guide is in a menu, every module of `ola/` in the API reference, the links of the guides and of the wiki pages go to a page of the site or to a file that exists | `tests/test_docs_site.py` |
+| Documentation site: every guide is in a menu, every module of `ola/` in the API reference, the links of the guides go to a page of the site or to a file that exists | `tests/test_docs_site.py` |
 | Packaging files: versions agree (`pyproject.toml`, `appinfo.json`, `PKGBUILD`), the build recipes name files that exist, the version of a release comes from the tag | `tests/test_packaging.py` |
 | Simulated instruments that answer the commands on the wire; every scenario of the simulated campaign (with the list of its known problems) and every part of the tour of the windows, see [Simulated bench](simulated-bench.md) | `tests/test_simulated_instruments.py` |
 | The defects found with the simulated bench that are not in the campaign (run window, theme, limits of the outputs, forms): a guard for each one | `tests/test_known_defects.py` |

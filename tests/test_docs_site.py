@@ -24,7 +24,6 @@ _spec.loader.exec_module(ola_docs)
 GUIDES = {p.relative_to(DOCS).with_suffix("").as_posix() for p in DOCS.glob("*.md")} | {
     p.relative_to(DOCS).with_suffix("").as_posix() for p in (DOCS / "proposals").glob("*.md")
 }
-WIKI = {f"wiki/{p}" for p in ola_docs.wiki_pages_on_site()}
 
 
 def read(path: Path) -> str:
@@ -45,7 +44,7 @@ def menu_entries():
 def test_every_page_is_in_one_menu():
     entries = menu_entries()
     assert len(entries) == len(set(entries)), "a page is in two menus of docs/index.md"
-    assert set(entries) == (GUIDES - {"index"}) | WIKI | {"api/index"}
+    assert set(entries) == (GUIDES - {"index"}) | {"api/index"}
 
 
 def test_every_module_is_in_the_api_reference():
@@ -58,22 +57,14 @@ def test_every_module_is_in_the_api_reference():
     assert set(listed) == modules
 
 
-def test_the_wiki_pages_are_copies_or_pages_of_the_site():
-    assert {"Installation", "Quick-Start", "Glossary"} <= ola_docs.wiki_pages_on_site()
-    assert "Power-Measurements" not in ola_docs.wiki_pages_on_site()
-    for page in ola_docs.wiki_pages():
-        for source, _ in ola_docs.wiki_sections(page).values():
-            assert (ROOT / source).is_file(), f"{page}.md copies {source}, which does not exist"
-
-
 @pytest.mark.parametrize(
     "source, page",
-    [(f"docs/{p}.md", f"{p}.md") for p in sorted(GUIDES | WIKI)]
+    [(f"docs/{p}.md", f"{p}.md") for p in sorted(GUIDES)]
     + [(source, page) for source, page in ola_docs.INCLUDED.items()],
     ids=lambda value: value,
 )
 def test_every_link_goes_to_a_page_or_to_a_file(source, page):
-    """After the rewriting no link is left that only works on GitHub or in the wiki."""
+    """After the rewriting no link is left that only works on GitHub."""
     text = ola_docs.rewrite_links(read(ROOT / source), source, page)
     wrong = []
 
@@ -87,7 +78,7 @@ def test_every_link_goes_to_a_page_or_to_a_file(source, page):
                 found = (ROOT / (generated.group(1).replace(".", "/") + ".py")).is_file()
             else:
                 name = posixpath.splitext(path)[0]
-                found = name in GUIDES | WIKI | {"api/index"}
+                found = name in GUIDES | {"api/index"}
             if not found:
                 wrong.append(target)
         return line
@@ -102,6 +93,7 @@ def test_links_are_rewritten_for_the_site():
 
     github = ola_docs.GITHUB + "/blob/main"
     assert link("cable.md#the-file") == "cable.md#the-file"
+    assert link("api/index.rst", "docs/index.md", "index.md") == "api/index.rst"
     assert link("../ERROR_CODES.md") == "error-codes.md"
     assert link("../ola/limits.py") == "api/generated/ola.limits.rst"
     assert link("../ola/drivers/litevna.py") == "api/generated/ola.drivers.litevna.rst"
@@ -111,20 +103,10 @@ def test_links_are_rewritten_for_the_site():
     assert (
         link("../Instruments_LIB/TESTING.md") == f"{ola_docs.LIBRARY_GITHUB}/blob/main/TESTING.md"
     )
-    assert link(f"{github}/docs/bode.md") == "bode.md"
     assert link("https://example.com/x.md") == "https://example.com/x.md"
     assert link("no-such-file.md") == "no-such-file.md"  # left to Sphinx, which warns
     # an included file: the link starts from the folder of the file, not of the page
     assert link("docs/project-status.md", "PLAN.md", "plan.md") == "project-status.md"
-    # the wiki: a copy goes to the guide it copies, a page of its own to itself
-    wiki = {"source": "docs/wiki/Tools.md", "page": "wiki/Tools.md"}
-    assert link("Power-Measurements#time-log-tlg", **wiki) == "../time-log.md"
-    assert link("Engine#connecting-the-instruments", **wiki) == (
-        "../engine.md#connecting-the-instruments"
-    )
-    assert link("Quick-Start", **wiki) == "Quick-Start.md"
-    assert link("Error-Codes", **wiki) == "../error-codes.md"
-    assert link("Home", **wiki) == "../index.md"
 
 
 def test_the_edit_button_opens_the_file_the_page_is_written_in():

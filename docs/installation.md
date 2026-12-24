@@ -24,7 +24,7 @@ Files of a release:
 
 Arch Linux has no binary file: `cd packaging/arch && makepkg -si` builds the release from the sources.
 
-Notes: the Windows installer is English only and not signed. The packages have not yet been tested on a clean machine (see [Software test status](Software-Test-Status)). Details: [`packaging/README.md`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/packaging/README.md).
+Notes: the Windows installer is English only and not signed. The packages have not yet been tested on a clean machine (see [Software test status](../README.md#software-test-status)). Details: [`packaging/README.md`](../packaging/README.md).
 
 ## Option 2: from the source
 
@@ -60,9 +60,9 @@ USB-TMC, GPIB and VXI-11 instruments go through VISA: NI-VISA, or the pure-Pytho
 
 ## Platform notes
 
-- **Linux, GPIB**: the Keysight 82357B and other adapters need their driver. *Tools > GPIB adapters* checks the driver and can run the Linux set-up through `pkexec`. See [GPIB adapters](Instrument-Setup#gpib-adapters-tools--gpib-adapters).
-- **Linux, USB-TMC**: if the instrument is not listed, see [Troubleshooting](Troubleshooting).
+- **Linux, GPIB**: the Keysight 82357B and other adapters need their driver. *Tools > GPIB adapters* checks the driver and can run the Linux set-up through `pkexec`. See [GPIB adapters](gpib-adapters.md).
+- **Linux, USB-TMC**: if the instrument is not listed, see [Troubleshooting](troubleshooting.md).
 - **Serial (RS-232)**: the port can be given as a number, as `COM3` or as `/dev/ttyUSB0`. Baud rate and framing come from the library and can be changed per instrument.
 - **Windows**: the instrument shell needs `pyreadline3` for command history (listed in `requirements.txt`).
 
-Next: [Quick start](Quick-Start).
+Next: [Quick start](quick-start.md).

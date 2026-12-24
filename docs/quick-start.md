@@ -38,4 +38,4 @@ Inside the shell, `calls` lists the logical calls, `call NAME a=v` runs one, `pl
 python scripts/dry_run_call.py --model OSC_Siglent_SDS824X_HD --call set_channel_scale --arg channel_number=1 --arg value=0.5
 ```
 
-The library's `TESTING.md` explains how to test a real instrument and what to report. Next: [Projects and instruments](Projects-and-Instruments).
+The library's `TESTING.md` explains how to test a real instrument and what to report. Next: [Projects and instruments](projects-and-instruments.md).

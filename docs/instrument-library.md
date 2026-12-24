@@ -4,7 +4,7 @@ The instrument library is a separate repository, [`mede-erik/Instruments_LIB`](h
 
 ## What it contains
 
-- `instruments_lib.json`: the models, grouped in series and categories. At the time of writing (November 2026) it has 130 models in 34 series and 11 categories: power supplies, electronic loads, oscilloscopes, dataloggers and their modules, switch units, multimeters, function generators, network analyzers, RF signal generators, spectrum analyzers. The README of the library has the current numbers.
+- `instruments_lib.json`: the models, grouped in series and categories: power supplies, electronic loads, oscilloscopes, dataloggers and their modules, switch units, multimeters, function generators, network analyzers, RF signal generators, spectrum analyzers, logic analyzers.
 - `schema/`: the logical calls of each category (the contract between OLA and the library), and the format of a library entry.
 - `COMMAND_NAMES.md` and `docs/COMMANDS.md`: the canonical call names and the command of each model.
 - `TESTING.md`: how to test a model on a real instrument, what to report, and the rule for the `experimental` flag.
@@ -27,4 +27,4 @@ The nightly package takes the newest commit of the library's `main`. Alpha, beta
 
 ## Status of the models
 
-See [Supported instruments](Supported-Instruments) and the library README, which says which models are tested and how.
+See [Supported instruments](supported-instruments.md) and the library README, which says which models are tested and how.

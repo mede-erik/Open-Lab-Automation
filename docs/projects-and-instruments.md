@@ -51,7 +51,7 @@ A manual instrument has no remote control. When a value must be set, a pop-up as
 
 ## Devices under test and the registry
 
-A **DUT** (the thing being tested: an antenna, a filter, a converter) is kept apart from the **components** in the signal path (cables, attenuators, adapters). Both have a code and a card; see [Tools](Tools) and the guides [Devices under test (DUT): the archive](Cables-Devices-and-DUTs#devices-under-test-dut-the-archive) and [Cables and devices: codes, cards and labels](Cables-Devices-and-DUTs#cables-and-devices-codes-cards-and-labels). A DUT is optional: a measurement can be made without naming one.
+A **DUT** (the thing being tested: an antenna, a filter, a converter) is kept apart from the **components** in the signal path (cables, attenuators, adapters). Both have a code and a card; see [Tools](tools.md) and the guides [Devices under test (DUT): the archive](duts.md) and [Cables and devices: codes, cards and labels](assets.md). A DUT is optional: a measurement can be made without naming one.
 
 ## Connection
 
@@ -63,4 +63,4 @@ Connections stay open between runs. The address can be:
 - Serial (RS-232): `ASRL<port>::INSTR`, with the settings of the library
 - Analog Discovery: `DWF` (the first device) or `DWF::<serial number>`
 
-GPIB adapters and the settings of each datalogger channel are in [Instrument setup](Instrument-Setup). Errors at connection time carry a `TRN-` or `VISA-` code; see [Error codes](Error-Codes). Repository guide: [The engine: how a measurement runs](Engine#connecting-the-instruments).
+The adapters are in [GPIB adapters](gpib-adapters.md), the settings of each datalogger channel in [Datalogger channels](datalogger-channels.md). Errors at connection time carry a `TRN-` or `VISA-` code; see [Error codes](../ERROR_CODES.md). Guide: [The engine: how a measurement runs](engine.md#connecting-the-instruments).

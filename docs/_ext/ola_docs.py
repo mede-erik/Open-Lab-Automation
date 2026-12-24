@@ -5,14 +5,12 @@
 """Sphinx extension of the documentation site: links and docstrings of this repository.
 
 The guides in ``docs/`` are written for whoever reads them on GitHub: a link to a file of the
-repository is a relative path (``../ola/limits.py``), a link of a wiki page is the name of the page
-(``Power-Measurements#time-log-tlg``). The site takes the same files as they are, and this
-extension points those links to the right place when a page is read:
+repository is a relative path (``../ola/limits.py``). The site takes the same files as they are, and
+this extension points those links to the right place when a page is read:
 
 * a guide, or a file that a page of the site includes (``ERROR_CODES.md``): that page;
 * a module of ``ola/``: its page of the API reference;
-* any other file of the repository: the file on GitHub;
-* a page of the wiki: the page itself when only the wiki has it, otherwise the guide it copies.
+* any other file of the repository: the file on GitHub.
 
 The docstrings of ``ola/`` are plain text, with the examples indented: ``literal_blocks`` makes
 them code blocks for reStructuredText.
@@ -25,13 +23,11 @@ from __future__ import annotations
 
 import posixpath
 import re
-from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Set, Tuple
+from typing import Callable, List, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-WIKI = DOCS / "wiki"
 
 GITHUB = "https://github.com/mede-erik/Open-Lab-Automation"
 LIBRARY_GITHUB = "https://github.com/mede-erik/Instruments_LIB"
@@ -40,27 +36,13 @@ LIBRARY_GITHUB = "https://github.com/mede-erik/Instruments_LIB"
 INCLUDED = {"ERROR_CODES.md": "error-codes.md", "PLAN.md": "plan.md"}
 # Section of a file -> page of the site that includes only that section
 INCLUDED_SECTIONS = {("README.md", "software-test-status"): "test-status.md"}
-# Wiki pages that are neither a copy of a guide nor a page of the site
-WIKI_REPLACED = {"Home": "index.md", "Software-Test-Status": "test-status.md"}
-# A link to the whole of these wiki pages goes to the overview, not to the first guide they join
-WIKI_OVERVIEW = {
-    "Power-Measurements": "wiki/Measurements.md#power",
-    "RF-Measurements": "wiki/Measurements.md#rf-with-a-vector-network-analyzer",
-}
 
 _FENCE = re.compile(r"^\s*(```+|~~~+)")
 _CODE_SPAN = re.compile(r"(`+[^`]*`+)")
 _TARGET = re.compile(r"\]\(([^)\s]+)\)")
-_HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
-_WIKI_SOURCE = re.compile(r"^\*Source in the repository: \[`([^`]+)`\]")
 
 
 # ----- Markdown ----------------------------------------------------------------------------------
-def slug(heading: str) -> str:
-    """The anchor GitHub (and MyST) gives to a heading."""
-    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
-
-
 def _outside_fences(text: str, change: Callable[[str], str]) -> str:
     """Apply ``change`` to every line of ``text`` that is not in a fenced code block."""
     out, fence = [], None
@@ -75,47 +57,6 @@ def _outside_fences(text: str, change: Callable[[str], str]) -> str:
             line = change(line)
         out.append(line)
     return "\n".join(out)
-
-
-# ----- the wiki ----------------------------------------------------------------------------------
-@lru_cache(maxsize=None)
-def wiki_sections(page: str) -> Dict[str, Tuple[str, str]]:
-    """Anchor of a wiki page that copies guides -> (file of the repository, anchor in the file).
-
-    The key ``""`` is the page itself: the first guide it copies. A page that exists only in the
-    wiki has no line *Source in the repository*, and gives an empty dictionary.
-    """
-    sections: Dict[str, Tuple[str, str]] = {}
-    source, title = None, None
-
-    def visit(line: str) -> str:
-        nonlocal source, title
-        heading, copied = _HEADING.match(line), _WIKI_SOURCE.match(line)
-        if heading and len(heading.group(1)) == 2:
-            source, title = None, slug(heading.group(2))
-        elif heading and source:
-            anchor = slug(heading.group(2))
-            sections.setdefault(anchor, (source, anchor))
-        elif copied and title is not None:
-            source = copied.group(1)
-            sections[title] = (source, "")
-            sections.setdefault("", (source, ""))
-        return line
-
-    path = WIKI / f"{page}.md"
-    if path.is_file():
-        _outside_fences(path.read_text(encoding="utf-8"), visit)
-    return sections
-
-
-def wiki_pages() -> List[str]:
-    """Names of the pages of the wiki."""
-    return sorted(p.stem for p in WIKI.glob("*.md") if not p.name.startswith("_"))
-
-
-def wiki_pages_on_site() -> Set[str]:
-    """The pages that only the wiki has: the site shows them, and leaves the copies out."""
-    return {p for p in wiki_pages() if p not in WIKI_REPLACED and not wiki_sections(p)}
 
 
 # ----- links -------------------------------------------------------------------------------------
@@ -133,25 +74,9 @@ def site_page(repo_path: str, anchor: str = "") -> Optional[str]:
     if parts[0] == "ola" and repo_path.endswith(".py") and parts[1] != "modules":
         if not parts[-1].startswith("_"):
             return "api/generated/" + ".".join(parts)[: -len(".py")] + ".rst"
-    if parts[0] == "docs" and repo_path.endswith(".md") and (ROOT / repo_path).is_file():
-        if parts[1] == "wiki":
-            return _wiki_target(parts[-1][: -len(".md")], anchor)
+    if parts[0] == "docs" and repo_path.endswith((".md", ".rst")) and (ROOT / repo_path).is_file():
         return _with_anchor("/".join(parts[1:]), anchor)
     return None
-
-
-def _wiki_target(page: str, anchor: str) -> Optional[str]:
-    """Where a link to a page of the wiki goes on the site, or ``None`` if there is no such page."""
-    if page in WIKI_REPLACED:
-        return WIKI_REPLACED[page]
-    if not anchor and page in WIKI_OVERVIEW:
-        return WIKI_OVERVIEW[page]
-    sections = wiki_sections(page)
-    if anchor in sections:
-        return site_page(*sections[anchor])
-    if sections or not (WIKI / f"{page}.md").is_file():
-        return None
-    return _with_anchor(f"wiki/{page}.md", anchor)
 
 
 def written_in(page: str) -> Optional[str]:
@@ -193,16 +118,9 @@ def resolve(target: str, source: str, page: str) -> str:
     page that shows it, from ``docs/`` (they differ when the page includes the file). A target
     that is not known is returned as it is: Sphinx then warns about it.
     """
-    if target.startswith(f"{GITHUB}/blob/main/"):
-        path, _, anchor = target[len(f"{GITHUB}/blob/main/") :].partition("#")
-        found = site_page(path, anchor)
-        return _relative(found, page) if found else target
     if target.startswith("#") or re.match(r"^[a-z][a-z+.-]*:", target):
         return target
     path, _, anchor = target.partition("#")
-    if source.startswith("docs/wiki/") and "/" not in path and "." not in path:
-        found = _wiki_target(path, anchor)
-        return _relative(found, page) if found else target
     repo_path = posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
     found = site_page(repo_path, anchor)
     if found:
@@ -212,8 +130,6 @@ def resolve(target: str, source: str, page: str) -> str:
 
 def _relative(found: str, page: str) -> str:
     """A page of the site (from ``docs/``) as a link relative to ``page``."""
-    if re.match(r"^[a-z]+:", found):
-        return found
     path, _, anchor = found.partition("#")
     if path == page and anchor:
         return f"#{anchor}"

@@ -359,7 +359,7 @@ Error codes of the engine are `TRN-xxx` (transport) and `CALL-xxx` (calls); see 
 
 ### Documentation
 - `README.md` — This documentation file
-- `docs/` — The guides, and the Sphinx site made from them and from the docstrings of `ola/`: `docs/documentation.md` says how to build it
+- [`docs/`](docs/index.md) — The guides (installation, quick start, one for each measurement, tools, development). The documentation site is made from them and from the docstrings of `ola/` with Sphinx: [how to build it](docs/documentation.md)
 - `LICENSE` — License information (GPL v3)
 - `ERROR_CODES.md` — Complete reference of standardized error codes
 - `PLAN.md` — Design decisions

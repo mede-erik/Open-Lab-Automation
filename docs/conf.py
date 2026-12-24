@@ -33,12 +33,7 @@ extensions = [
     "ola_docs",
 ]
 templates_path = ["_templates"]
-exclude_patterns = [
-    "_build",
-    "wiki/_*",
-    # The wiki copies the guides, joined in longer pages: the site has the guides themselves
-    *(f"wiki/{p}.md" for p in ola_docs.wiki_pages() if p not in ola_docs.wiki_pages_on_site()),
-]
+exclude_patterns = ["_build"]
 
 # ----- Markdown (the guides are written for GitHub) -----
 myst_enable_extensions = ["alert", "tasklist"]

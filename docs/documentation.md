@@ -25,13 +25,8 @@ cannot be read. The API reference imports `ola/`: neither PyQt6 nor the instrume
 | `docs/*.md`, `docs/proposals/*.md` | the guides |
 | `docs/error-codes.md`, `docs/plan.md`, `docs/test-status.md` | pages that include `ERROR_CODES.md`, `PLAN.md` and a section of `README.md` |
 | `docs/api/index.rst` | the modules of `ola/`, by subject; `docs/api/generated/` is written by the build |
-| `docs/wiki/*.md` | the pages of the GitHub wiki |
 | `docs/conf.py`, `docs/_ext/ola_docs.py`, `docs/_templates/` | the configuration, the extension for links and docstrings, the page of a module |
 | `docs/requirements.txt` | the packages of the build |
-
-The wiki joins the guides in longer pages, and has some pages of its own (installation, quick start, glossary...).
-The site shows only the second kind: a wiki page with a line *Source in the repository* is a copy of a guide and is
-left out, and the links to it go to the guide.
 
 ## Writing
 

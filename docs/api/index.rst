@@ -4,7 +4,7 @@ API reference
 The public classes and functions of the engine (``ola/``), from their docstrings. The engine has no Qt
 dependency: ``import ola`` works in a script without PyQt6. How the pieces fit together is in
 :doc:`../engine` and :doc:`../instrument-calls`; the built-in measurements (``ola/modules/``) are loaded from
-their files and have a guide each, see :doc:`../wiki/Measurements`.
+their files and have a guide each, see :doc:`../measurements`.
 
 Running a measurement
 ---------------------
