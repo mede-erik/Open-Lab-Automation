@@ -20,11 +20,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | **Lint the new code** | `flake8 ola tests scripts` | Must be clean. |
 | **Lint for real errors** | `flake8 --select=E9,F63,F7,F82 .` | Syntax errors and undefined names, whole repository. |
 | **Check the copyright headers** | `python scripts/add_copyright_headers.py --check` | Without `--check` it adds the header to the files that lack it. |
+| **Build the documentation site** | `python -m sphinx -W --keep-going -j auto docs docs/_build/html` | Needs `pip install -r docs/requirements.txt`. Every warning is an error, as in the CI. See `docs/documentation.md`. |
 | **Native transport (optional)** | `cd native && maturin build --release` | Rust transport; without it `ola` falls back to an equivalent pure-Python one. |
 | **Try an instrument without the GUI** | `python scripts/instrument_shell.py --sim` | `scripts/dry_run_call.py` shows the commands of a call without hardware. |
 | **Try every measurement without hardware** | `python scripts/simulated_campaign.py` | Simulated instruments on the wire; `scripts/simulated_screenshots.py OUT` saves the windows of the GUI. See `docs/simulated-bench.md`. |
 
-> **Tip** – The CI runs, in this order: translations → lint → tests, and the simulated bench (see `docs/CI.md`). Run the same before pushing.
+> **Tip** – The CI runs, in this order: translations → lint → tests, the documentation site and the simulated bench (see `docs/CI.md`). Run the same before pushing.
 
 ---
 
@@ -87,6 +88,7 @@ The engine (`ola/`) writes its errors, the log of a run and the results in Engli
 * **Copyright header** on every new source file (`.py`, `.c`, `.h`, `.rs`, `.sh`, `.bat`, `.qss`): run `python scripts/add_copyright_headers.py FILE...`. `tests/test_copyright_headers.py` fails otherwise.
 * **Known defects**: a defect with an open issue is in a list that the tests check (`KNOWN` in `scripts/simulated_campaign.py` and `scripts/simulated_screenshots.py`, `@open_defect` in `tests/test_known_defects.py`). Whoever solves it moves it to `SOLVED` / `@solved` in the same change, or the tests fail; see `docs/simulated-bench.md`.
 * **Tests** for new code; the docs are kept in sync by tests (`tests/test_docs.py`): public items of `ola/` need a docstring, every `ola/` file and module must be in the README engine table, relative links must work.
+* **Documentation site**: a new guide goes in a menu of `docs/index.md`, a new module of `ola/` in `docs/api/index.rst` (`tests/test_docs_site.py` checks both).
 * **Pull requests** go to `main`. Do not stack a pull request on the branch of another one: when the first is merged the second ends up in the old branch and not in `main`.
 * **Test status list**: the "Software test status" section of `README.md` lists the features not yet tested on real hardware. A new feature goes there unchecked, in its category, with sub-items for its parts. Check a box only after a run on the real instrument, with the model written next to it; a simulated run does not count.
 

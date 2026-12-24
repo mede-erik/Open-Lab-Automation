@@ -36,8 +36,10 @@ def siglent_waveform(
     """Siglent SDS waveform (``:WAVeform:PREamble?`` descriptor + ``:WAVeform:DATA?`` samples).
 
     Uses the formulas of the programming guide (BYTE format, signed 8-bit codes):
+
         voltage = code * (vertical_gain / code_per_div) - vertical_offset
         time    = delay - timebase * grid / 2 + index * sample_interval
+
     ``timebase`` is the horizontal scale in s/div (queried with ``:TIMebase:SCALe?``);
     ``first_index`` the index of the first transferred point (``:WAVeform:STARt?``).
     Returns a dict with ``time`` and ``voltage`` (arrays of floats) and the descriptor values.

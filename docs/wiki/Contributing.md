@@ -8,7 +8,7 @@ Contributions are welcome: issues, feature requests, pull requests.
 - **Add a model** to the instrument library (the library repository has its own contribution notes).
 - **Improve a translation** in `frontend/lang/*.json`, checked by `scripts/check_translations.py`.
 - **Write a measurement module** ([guide](Writing-a-Measurement-Module)).
-- **Improve the documentation**: the repository `docs/` folder is the reference, these wiki pages are the entry point.
+- **Improve the documentation**: the `docs/` folder of the repository is the reference; [how to build it](https://github.com/mede-erik/Open-Lab-Automation/blob/main/docs/documentation.md).
 
 ## Before you open a pull request
 
@@ -17,6 +17,7 @@ QT_QPA_PLATFORM=offscreen pytest
 python scripts/check_translations.py
 flake8 ola tests scripts
 python scripts/add_copyright_headers.py --check
+python -m sphinx -W --keep-going -j auto docs docs/_build/html   # pip install -r docs/requirements.txt
 ```
 
 - Keep the change to what the issue or feature needs.

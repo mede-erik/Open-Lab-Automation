@@ -169,7 +169,8 @@ own (`frontend/ui/FormEditorDialog.py`, opened by *Edit* in the project window).
      {"path": "sweep.start_hz", "kind": "number", "unit": "Hz", "label": {"en": "Start frequency", "it": "Frequenza iniziale"}},
      {"path": "sweep.scale", "kind": "choice", "label": "Spacing",
       "choices": [{"value": "linear", "label": "Linear"}, {"value": "log", "label": "Logarithmic"}]},
-     {"path": "termination", "kind": "choice", "visible_if": {"path": "mode", "equals": "reflection"}, "choices": [...]}]}]}
+     {"path": "termination", "kind": "choice", "visible_if": {"path": "mode", "equals": "reflection"},
+      "choices": [{"value": "open", "label": "Open"}, {"value": "short", "label": "Short"}]}]}]}
 ```
 
 * `path`: where the value is in `params` (`sweep.start_hz`); for a field of kind `instrument` it is the name of a

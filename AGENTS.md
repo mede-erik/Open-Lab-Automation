@@ -17,6 +17,7 @@
 | Translations | `python scripts/check_translations.py` | Run before committing new translation keys. |
 | Lint (new code) | `flake8 ola tests scripts` | Must be clean. |
 | Lint (real errors) | `flake8 --select=E9,F63,F7,F82 .` | Whole repository. |
+| Documentation site | `python -m sphinx -W --keep-going -j auto docs docs/_build/html` | `pip install -r docs/requirements.txt` first; see `docs/documentation.md`. |
 | Copyright header | `python scripts/add_copyright_headers.py [FILE...]` | `--check` only lists the files without it. |
 | Try an instrument | `python scripts/instrument_shell.py [--sim]` | `scripts/dry_run_call.py` shows the commands of a call without hardware. |
 
