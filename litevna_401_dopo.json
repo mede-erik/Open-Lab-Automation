@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "backend": "python",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+ "elapsed_s": 11.3182,
+ "dropped": 0,
+ "summary": {},
+ "rows": [
+  {
+   "category": "call",
+   "name": "dut.read_sparameters",
+   "n": 10,
+   "total_ms": 11304.5704,
+   "mean_ms": 1130.457,
+   "median_ms": 1130.5267,
+   "p95_ms": 1130.9266,
+   "min_ms": 1130.0125,
+   "max_ms": 1130.9266,
+   "parts_ms": {
+    "plan": 0.0334,
+    "lock": 0.0006,
+    "io": 1130.389,
+    "delay": 0.0,
+    "interp": 0.0031,
+    "overhead": 0.031
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.run_sweep",
+   "n": 10,
+   "total_ms": 12.7682,
+   "mean_ms": 1.2768,
+   "median_ms": 1.264,
+   "p95_ms": 1.3523,
+   "min_ms": 1.2421,
+   "max_ms": 1.3523,
+   "parts_ms": {
+    "plan": 0.0206,
+    "lock": 0.001,
+    "io": 1.229,
+    "delay": 0.0,
+    "interp": 0.0016,
+    "overhead": 0.0246
+   }
+  },
+  {
+   "category": "lock_wait",
+   "name": "dut",
+   "n": 20,
+   "total_ms": 0.0158,
+   "mean_ms": 0.0008,
+   "median_ms": 0.0008,
+   "p95_ms": 0.0015,
+   "min_ms": 0.0003,
+   "max_ms": 0.0015
+  },
+  {
+   "category": "step",
+   "name": "dut: driver read_sparameters",
+   "n": 10,
+   "total_ms": 11303.8901,
+   "mean_ms": 1130.389,
+   "median_ms": 1130.4404,
+   "p95_ms": 1130.876,
+   "min_ms": 1129.9534,
+   "max_ms": 1130.876
+  },
+  {
+   "category": "step",
+   "name": "dut: driver run_sweep",
+   "n": 10,
+   "total_ms": 12.2896,
+   "mean_ms": 1.229,
+   "median_ms": 1.2187,
+   "p95_ms": 1.2983,
+   "min_ms": 1.1971,
+   "max_ms": 1.2983
+  }
+ ]
+}
