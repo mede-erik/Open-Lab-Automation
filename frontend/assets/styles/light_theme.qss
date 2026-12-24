@@ -166,6 +166,7 @@ QListWidget::item:hover {
 /* Table widget styling */
 QTableWidget {
     background-color: #ffffff;
+    alternate-background-color: #f4f6f8;
     color: #2c3e50;
     border: 1px solid #bdc3c7;
     gridline-color: #ecf0f1;

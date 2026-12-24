@@ -15,8 +15,9 @@ The settings, the archives and the projects are in temporary folders: nothing of
 or written.
 
 The exit code is 1 when a window does not open, a measurement does not finish, a message box that
-is not in ``EXPECTED`` comes up, an instrument does not understand a command, or a defect listed in
-``KNOWN`` is gone. The cut texts depend on the fonts of the computer: they are only told.
+is not in ``EXPECTED`` comes up, an instrument does not understand a command, a text has the colour
+of what is behind it, or a defect listed in ``KNOWN`` is gone. The cut texts depend on the fonts of
+the computer: they are only told.
 
 Examples:
     python3 scripts/simulated_screenshots.py /tmp/shots
@@ -41,6 +42,7 @@ for folder in (ROOT, ROOT / "scripts", ROOT / "frontend"):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 
+READABLE = 3.0  # the least contrast of a text (the thin letters of a picture have less than drawn)
 PARTS = ("main", "remote", "editors", "wiring", "runs", "results", "tools", "files")
 LANGUAGES = ("en", "it", "fr", "es", "de")
 SCREEN = (1920, 1080)
@@ -57,9 +59,10 @@ EXPECTED = {
 }
 
 
-def news(steps, failures, boxes, not_understood):
+def news(steps, failures, boxes, not_understood, unreadable=()):
     """What is not known: the sentences to print (none: exit code 0). ``steps`` are those done,
-    ``failures`` is ``{step: text}``, ``boxes`` a list of ``(step, kind, text)``."""
+    ``failures`` is ``{step: text}``, ``boxes`` a list of ``(step, kind, text)``, ``unreadable`` the
+    texts with no contrast (one line for each picture)."""
     found = []
     for step, text in failures.items():
         if step not in KNOWN or KNOWN[step][1] not in text:
@@ -71,6 +74,11 @@ def news(steps, failures, boxes, not_understood):
         expected, part = EXPECTED.get(step, ("", ""))
         if kind != expected or part not in text:
             found.append(f"{step}: an unexpected message ({kind}): {' '.join(text.split())}")
+    faint = {}
+    for line in unreadable:
+        faint.setdefault(line.split(":")[0], []).append(line)
+    found += [f"a text that cannot be read: {lines[0]}" + (f" (and {len(lines) - 1} more)"
+              if len(lines) > 1 else "") for lines in faint.values()]  # fmt: skip
     return found + [f"{name} did not understand: {', '.join(texts[:3])}"
                     for name, texts in not_understood.items()]  # fmt: skip
 
@@ -232,6 +240,7 @@ class Studio:
         self.folder, self.pictures = folder, pictures
         self.core, self.widgets = QtCore, QtWidgets
         self.count, self.next, self.cut, self.boxes, self.failures = 0, "", [], [], {}
+        self.unreadable = []
         self.steps = []
         self.before_close = None  # called with the dialog before it is closed
         folder.mkdir(parents=True, exist_ok=True)
@@ -271,9 +280,59 @@ class Studio:
         """Save the picture of a window and look for the texts that are cut."""
         self.pump(0.05)
         self.count += 1
+        picture = widget.grab()
         if self.pictures:
-            widget.grab().save(str(self.folder / f"{self.count:03d}_{name}.png"))
+            picture.save(str(self.folder / f"{self.count:03d}_{name}.png"))
         self.cut += [f"{name}: {line}" for line in self.cut_texts(widget)]
+        self.unreadable += [f"{name}: {line}" for line in self.faint_texts(widget, picture)]
+
+    def texts(self, window):
+        """``(what, widget, rectangle)`` of the texts of ``window`` that can be seen: labels,
+        buttons that are not disabled, fields, cells of the tables and lines of the lists."""
+        w = self.widgets
+        for item in window.findChildren(w.QWidget):
+            seen = item.visibleRegion().boundingRect()
+            if not item.isVisible() or not item.isEnabled() or seen.isEmpty():
+                continue
+            if isinstance(item, (w.QLabel, w.QPushButton, w.QCheckBox, w.QLineEdit)):
+                # (one at the edge of a scroll area may show no letter)
+                if item.text().strip() and seen == item.rect():
+                    yield f"{type(item).__name__} '{item.text()[:60]}'", item, seen
+            elif isinstance(item, (w.QTableWidget, w.QListWidget)):
+                table = isinstance(item, w.QTableWidget)
+                cells = [item.item(r, c) for r in range(item.rowCount())
+                         for c in range(item.columnCount())
+                         ] if table else map(item.item, range(item.count()))  # fmt: skip
+                area = item.viewport()
+                for cell in filter(None, cells):
+                    place = item.visualItemRect(cell).adjusted(4, 4, -4, -4)  # not the border
+                    if cell.text().strip() and area.rect().contains(place) and place.isValid():
+                        yield f"{type(item).__name__} '{cell.text()[:60]}'", area, place
+
+    def faint_texts(self, window, picture):
+        """The texts of ``window`` that can hardly be told from what is behind them: in the picture
+        no point of the text has a contrast of ``READABLE`` with the most common colour."""
+        import numpy as np
+
+        image = picture.toImage().convertToFormat(picture.toImage().Format.Format_RGB32)
+        ratio = image.devicePixelRatio()
+        raw = np.frombuffer(image.constBits().asstring(image.sizeInBytes()), np.uint8)
+        points = raw.reshape(image.height(), image.bytesPerLine() // 4, 4)[:, :, 2::-1]
+        for what, widget, place in self.texts(window):
+            corner = widget.mapTo(window, place.topLeft())
+            left, top = max(int(corner.x() * ratio), 0), max(int(corner.y() * ratio), 0)
+            part = points[top : top + int(place.height() * ratio),
+                          left : left + int(place.width() * ratio)]  # fmt: skip
+            if not part.size:
+                continue
+            colours, counts = np.unique(part.reshape(-1, 3), axis=0, return_counts=True)
+            linear = colours / 255.0
+            linear = np.where(linear <= 0.04045, linear / 12.92, ((linear + 0.055) / 1.055) ** 2.4)
+            light = linear @ (0.2126, 0.7152, 0.0722) + 0.05
+            behind = light[counts.argmax()]
+            contrast = max(light.max() / behind, behind / light.min())
+            if contrast < READABLE:
+                yield f"{what}: contrast {contrast:.2f}"
 
     def cut_texts(self, window):
         """The texts of ``window`` that need more room than they have."""
@@ -556,7 +615,8 @@ def main(argv=None) -> int:
         print(f"message in {step} ({kind}): {' '.join(text.split())[:150]}")
     for step, text in studio.failures.items():
         print(f"--- {step}{f' ({KNOWN[step][0]})' if step in KNOWN else ''}\n{text}")
-    found = news(studio.steps, studio.failures, studio.boxes, tour.lab.rack.errors())
+    found = news(studio.steps, studio.failures, studio.boxes, tour.lab.rack.errors(),
+                 studio.unreadable)  # fmt: skip
     print(f"{len(studio.steps)} steps, {len(found)} to look at")
     for line in found:
         print(f"LOOK {line}")

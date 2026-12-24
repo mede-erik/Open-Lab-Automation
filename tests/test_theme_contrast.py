@@ -116,3 +116,12 @@ def test_ui_code_does_not_hard_code_text_colours():
                 if match and match.group(1) != "white" and "background" not in line:
                     found.append(f"{os.path.basename(path)}:{number}: {line.strip()}")
     assert found == [], "\n".join(found)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_every_other_row_of_a_table_is_readable(theme):
+    """A table with alternating rows: the colour of the second one is of the theme too, or it is
+    the one of the system (light rows with light text, in the dark theme)."""
+    body = rules(theme)["QTableWidget"]
+    other = colour(body, "alternate-background-color")
+    assert other is not None and contrast(colour(body, "color"), other) >= TEXT_MIN

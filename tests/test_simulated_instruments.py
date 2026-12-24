@@ -210,6 +210,9 @@ def test_the_tour_tells_what_is_not_known(monkeypatch):
                 ("run_bode", "warning", vna[2])):  # fmt: skip
         assert len(tour.news([box[0]], {}, [box], {})) == 1
     assert "FOO" in tour.news([], {}, [], {"PSU1": ["FOO 1"]})[0]
+    faint = [f"run_tab0: QTableWidget '{text}': contrast 1.06" for text in (1, 2)]
+    (told,) = tour.news([], {}, [], {}, faint)  # one line for each picture
+    assert "run_tab0" in told and "1 more" in told
 
 
 TOUR = {  # the parts of the tour that run together, with the windows they show at least

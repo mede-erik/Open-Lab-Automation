@@ -52,8 +52,8 @@ It opens the real main window on a simulated project, with no screen, and saves 
 wiring, runs with their questions and tabs, tools. The settings and the archives are those of a temporary user, not yours.
 
 It is also a check. The exit code is 1, with a line `LOOK` for each reason, when a window does not open, a measurement does not
-finish, a message box that is not in `EXPECTED` comes up, an instrument does not understand a command, or a step listed in `KNOWN`
-works again. The texts that do not fit in their widget are listed in `cut_texts.txt` and do not count: they depend on the fonts of
+finish, a message box that is not in `EXPECTED` comes up, an instrument does not understand a command, a text (a label, a button,
+a field, a cell of a table) can hardly be told from what is behind it, or a step listed in `KNOWN` works again. The texts that do not fit in their widget are listed in `cut_texts.txt` and do not count: they depend on the fonts of
 the computer (the headers of the tables are not in the list).
 
 ## In pytest and in the CI
