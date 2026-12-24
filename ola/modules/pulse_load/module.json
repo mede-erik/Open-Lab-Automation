@@ -6,6 +6,16 @@
   "extension": ".pls",
   "entry": "measurement.py:PulseLoad",
   "description": "A current pulse on an electronic load, made by the dynamic mode of the load: the high and the low level, the width and the repetition frequency. The peak and the average power are checked against the limit of the load before anything is switched on. While it runs, the voltage and the current of the load are read at an interval and recorded. The load is switched off at the end, also after an error or a stop.",
+  "translations": {
+    "it": {"name": "Impulso sul carico elettronico",
+           "description": "Un impulso di corrente su un carico elettronico, fatto con la modalità dinamica del carico: il livello alto e quello basso, la durata e la frequenza di ripetizione. La potenza di picco e quella media sono confrontate con il limite del carico prima di accendere qualcosa. Durante la prova la tensione e la corrente del carico sono lette a intervalli e registrate. Alla fine il carico viene spento, anche dopo un errore o un arresto."},
+    "fr": {"name": "Impulsion sur la charge électronique",
+           "description": "Une impulsion de courant sur une charge électronique, produite par le mode dynamique de la charge : les niveaux haut et bas, la durée et la fréquence de répétition. Les puissances de crête et moyenne sont comparées à la limite de la charge avant de mettre quoi que ce soit sous tension. Pendant l'essai, la tension et le courant de la charge sont lus à intervalles et enregistrés. La charge est éteinte à la fin, même après une erreur ou un arrêt."},
+    "es": {"name": "Pulso en la carga electrónica",
+           "description": "Un pulso de corriente en una carga electrónica, hecho con el modo dinámico de la carga: los niveles alto y bajo, la duración y la frecuencia de repetición. La potencia de pico y la media se comparan con el límite de la carga antes de encender nada. Durante la prueba, la tensión y la corriente de la carga se leen a intervalos y se registran. Al final la carga se apaga, también después de un error o de una parada."},
+    "de": {"name": "Puls an der elektronischen Last",
+           "description": "Ein Strompuls an einer elektronischen Last, erzeugt mit dem dynamischen Modus der Last: der hohe und der niedrige Pegel, die Dauer und die Wiederholfrequenz. Spitzen- und mittlere Leistung werden mit dem Grenzwert der Last verglichen, bevor etwas eingeschaltet wird. Während des Tests werden Spannung und Strom der Last in Abständen gelesen und aufgezeichnet. Die Last wird am Ende ausgeschaltet, auch nach einem Fehler oder einem Stopp."}
+  },
   "roles": [
     {"name": "load", "category": "electronic_load", "required": true,
      "description": "The electronic load that makes the pulse (its dynamic mode)"}

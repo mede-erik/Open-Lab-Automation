@@ -126,7 +126,7 @@ class FormEditorDialog(QDialog):
         info = registry.get(type_id)
         spec = load_form_spec(info)
         if spec is None:
-            raise ValueError(self._t("form_no_form", module=info.name))
+            raise ValueError(self._t("form_no_form", module=info.name_in(self.lang)))
         module_check = check_from_measurement(lambda params: registry.create(type_id, params))
         check = lambda params: module_check(params) + self._extra_problems(params)  # noqa: E731
         roles = [r.name for r in info.roles if r.required]
@@ -152,9 +152,9 @@ class FormEditorDialog(QDialog):
         upgrade_params_of(registry, type_id, self.model.params)  # keys renamed since the file
         if not self.model.params:
             self.model.params = default_params_of(registry, type_id)
-        self.setWindowTitle(f"{info.name} - {os.path.basename(file_path)}")
+        self.setWindowTitle(f"{info.name_in(self.lang)} - {os.path.basename(file_path)}")
         self.resize(900, 760)
-        self._build_ui(info.name)
+        self._build_ui(info.name_in(self.lang))
         self._refresh_all()
 
     def _extra_problems(self, params: Mapping[str, Any]) -> List[Any]:

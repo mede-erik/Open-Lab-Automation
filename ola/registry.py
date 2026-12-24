@@ -13,7 +13,8 @@ Layout of a module (a folder)::
     {"id": "time_log", "name": "Time log", "version": "1.0.0", "api_version": 1,
      "extension": ".tlg", "entry": "measurement.py:TimeLog",
      "roles": [{"name": "instruments", "category": "any", "multiple": true}],
-     "params_schema": {...}, "description": "..."}
+     "params_schema": {...}, "description": "...",
+     "translations": {"it": {"name": "...", "description": "..."}}}
 
 Security: ``discover()`` only reads JSON, it never executes module code, so listing modules
 is safe. Code is imported by ``load_class()`` / ``create()``; a module that is not built in
@@ -27,7 +28,7 @@ import importlib.util
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -88,6 +89,15 @@ class ModuleInfo:
     path: Path
     builtin: bool
     api_version: int = API_VERSION
+    translations: Dict[str, Dict[str, str]] = field(default_factory=dict)
+
+    def name_in(self, lang: str) -> str:
+        """The name for the user, in ``lang`` if the manifest has it (else in English)."""
+        return self.translations.get(lang, {}).get("name") or self.name
+
+    def description_in(self, lang: str) -> str:
+        """The description for the user, in ``lang`` if the manifest has it (else in English)."""
+        return self.translations.get(lang, {}).get("description") or self.description
 
 
 def _parse_manifest(path: Path, builtin: bool) -> ModuleInfo:
@@ -142,6 +152,16 @@ def _parse_manifest(path: Path, builtin: bool) -> ModuleInfo:
     schema = raw.get("params_schema", {})
     if not isinstance(schema, dict):
         raise ValueError("'params_schema' must be an object")
+    translations = raw.get("translations", {})
+    if not isinstance(translations, dict) or not all(
+        isinstance(texts, dict)
+        and set(texts) <= {"name", "description"}
+        and all(isinstance(text, str) for text in texts.values())
+        for texts in translations.values()
+    ):
+        raise ValueError(
+            "'translations' must be {language: {'name': text, 'description': text}}"
+        )
     return ModuleInfo(
         id=mid,
         name=name,
@@ -154,6 +174,7 @@ def _parse_manifest(path: Path, builtin: bool) -> ModuleInfo:
         description=str(raw.get("description", "")),
         path=path,
         builtin=builtin,
+        translations=translations,
     )
 
 

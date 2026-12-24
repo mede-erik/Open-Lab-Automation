@@ -6,6 +6,16 @@
   "extension": ".att",
   "entry": "measurement.py:AttenuatorSweep",
   "description": "How much an attenuator attenuates as a function of frequency, with a vector network analyzer (VNA): the attenuation (S21) over the sweep, its mean, spread and slope, the deviation from the nominal value, the match at both ports, the attenuation at chosen frequencies, and a pass / fail check against the nominal value with a tolerance or against a mask. For fixed and step attenuators (one setting per measurement). The VNA is calibrated beforehand by the user.",
+  "translations": {
+    "it": {"name": "Attenuatore",
+           "description": "Quanto attenua un attenuatore in funzione della frequenza, con un analizzatore di reti vettoriale (VNA): l'attenuazione (S21) lungo lo sweep, la media, la variazione e la pendenza, lo scostamento dal valore nominale, l'adattamento alle due porte, l'attenuazione alle frequenze scelte e un esito passa / non passa rispetto al valore nominale con una tolleranza o rispetto a una maschera. Per attenuatori fissi e a scatti (una posizione per misura). La calibrazione del VNA la fa prima l'utente."},
+    "fr": {"name": "Atténuateur",
+           "description": "Combien un atténuateur atténue en fonction de la fréquence, avec un analyseur de réseau vectoriel (VNA) : l'atténuation (S21) sur le balayage, sa moyenne, sa dispersion et sa pente, l'écart par rapport à la valeur nominale, l'adaptation aux deux ports, l'atténuation aux fréquences choisies et un verdict conforme / non conforme par rapport à la valeur nominale avec une tolérance ou à un gabarit. Pour atténuateurs fixes et à pas (une position par mesure). Le VNA est étalonné auparavant par l'utilisateur."},
+    "es": {"name": "Atenuador",
+           "description": "Cuánto atenúa un atenuador en función de la frecuencia, con un analizador vectorial de redes (VNA): la atenuación (S21) en el barrido, su media, su dispersión y su pendiente, la desviación respecto al valor nominal, la adaptación en los dos puertos, la atenuación en las frecuencias elegidas y un resultado pasa / no pasa respecto al valor nominal con una tolerancia o respecto a una máscara. Para atenuadores fijos y por pasos (una posición por medida). El usuario calibra antes el VNA."},
+    "de": {"name": "Dämpfungsglied",
+           "description": "Wie stark ein Dämpfungsglied über der Frequenz dämpft, mit einem vektoriellen Netzwerkanalysator (VNA): die Dämpfung (S21) über dem Sweep, ihr Mittelwert, ihre Streuung und ihre Steigung, die Abweichung vom Nennwert, die Anpassung an beiden Toren, die Dämpfung bei gewählten Frequenzen und eine Prüfung (bestanden / nicht bestanden) gegen den Nennwert mit Toleranz oder gegen eine Maske. Für feste und schaltbare Dämpfungsglieder (eine Stellung pro Messung). Der VNA wird vorher vom Benutzer kalibriert."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer, calibrated for the connection of the attenuator between port 1 and port 2"}

@@ -1245,7 +1245,8 @@ class AddFileDialog(QDialog):
         
         self.type_combo = QComboBox()
         for info in measurement_types:  # one entry per measurement type, e.g. "Cable (.cbl)"
-            self.type_combo.addItem(f"{info.name} ({info.extension})", info.id)
+            name = info.name_in(self.translator.current_lang)
+            self.type_combo.addItem(f"{name} ({info.extension})", info.id)
         self.type_combo.addItem(self.translator.t('oscilloscope_settings'), '.was')
         
         self.name_edit = QLineEdit()

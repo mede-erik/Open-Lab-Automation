@@ -74,6 +74,8 @@ def test_builtin_dir_is_inside_the_package():
         ({"roles": [{"name": "a", "category": "x", "typo": 1}]}, "unknown field"),
         ({"params_schema": []}, "params_schema"),
         ({"version": 1}, "'version' must be str"),
+        ({"translations": ["it"]}, "'translations' must be"),
+        ({"translations": {"it": {"title": "x"}}}, "'translations' must be"),
     ],
 )
 def test_invalid_manifests_are_reported_not_fatal(tmp_path, override, message):
@@ -84,6 +86,24 @@ def test_invalid_manifests_are_reported_not_fatal(tmp_path, override, message):
     assert [m.id for m in reg.list()] == ["good"]
     assert len(reg.problems) == 1 and message in reg.problems[0][1]
     assert reg.problems[0][0].name == "bad"
+
+
+def test_the_name_and_the_description_are_in_the_language_of_the_user(tmp_path):
+    make_module(tmp_path, "good", code=GOOD, name="Cable", description="Loss",
+                translations={"it": {"name": "Cavo"}})  # fmt: skip
+    reg = ModuleRegistry([(tmp_path, False)])
+    (info,) = reg.discover()
+    names = [info.name_in(lang) for lang in ("it", "fr", "en")]
+    assert names == ["Cavo", "Cable", "Cable"]
+    assert info.description_in("it") == "Loss"  # what is not translated is in English
+
+
+def test_every_built_in_module_has_its_name_and_description_in_five_languages():
+    for info in ModuleRegistry().discover():
+        assert set(info.translations) == {"it", "fr", "es", "de"}, info.id
+        described = {info.description_in(lang) for lang in ("en", "it", "fr", "es", "de")}
+        assert len(described) == 5, info.id
+        assert all(set(t) == {"name", "description"} for t in info.translations.values()), info.id
 
 
 def test_unreadable_manifest(tmp_path):

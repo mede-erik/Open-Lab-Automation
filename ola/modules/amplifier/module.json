@@ -6,6 +6,16 @@
   "extension": ".amp",
   "entry": "measurement.py:AmplifierResponse",
   "description": "An RF amplifier with a vector network analyzer (VNA): gain against frequency, gain flatness and 3 dB bandwidth, input and output return loss, reverse isolation, the stability factors K and mu (can it oscillate?), and optionally the 1 dB compression point from a power sweep. Includes checks to keep the amplifier and the VNA from being overdriven. The VNA is calibrated beforehand by the user.",
+  "translations": {
+    "it": {"name": "Amplificatore RF",
+           "description": "Un amplificatore RF con un analizzatore di reti vettoriale (VNA): guadagno in funzione della frequenza, planarità del guadagno e banda a 3 dB, perdita di ritorno in ingresso e in uscita, isolamento inverso, i fattori di stabilità K e mu (può oscillare?) e, a scelta, il punto di compressione a 1 dB da uno sweep di potenza. Comprende i controlli per non sovrapilotare l'amplificatore e il VNA. La calibrazione del VNA la fa prima l'utente."},
+    "fr": {"name": "Amplificateur RF",
+           "description": "Un amplificateur RF avec un analyseur de réseau vectoriel (VNA) : gain en fonction de la fréquence, planéité du gain et bande passante à 3 dB, affaiblissement de retour en entrée et en sortie, isolation inverse, facteurs de stabilité K et mu (peut-il osciller ?) et, au choix, le point de compression à 1 dB par un balayage de puissance. Comprend les contrôles qui évitent de saturer l'amplificateur et le VNA. Le VNA est étalonné auparavant par l'utilisateur."},
+    "es": {"name": "Amplificador de RF",
+           "description": "Un amplificador de RF con un analizador vectorial de redes (VNA): ganancia en función de la frecuencia, planitud de la ganancia y ancho de banda a 3 dB, pérdida de retorno de entrada y de salida, aislamiento inverso, los factores de estabilidad K y mu (¿puede oscilar?) y, si se quiere, el punto de compresión de 1 dB con un barrido de potencia. Incluye los controles para no sobreexcitar el amplificador ni el VNA. El usuario calibra antes el VNA."},
+    "de": {"name": "HF-Verstärker",
+           "description": "Ein HF-Verstärker mit einem vektoriellen Netzwerkanalysator (VNA): Verstärkung über der Frequenz, Ebenheit der Verstärkung und 3-dB-Bandbreite, Rückflussdämpfung am Eingang und am Ausgang, Rückwärtsisolation, die Stabilitätsfaktoren K und mu (kann er schwingen?) und auf Wunsch der 1-dB-Kompressionspunkt aus einem Leistungssweep. Mit Prüfungen, damit Verstärker und VNA nicht übersteuert werden. Der VNA wird vorher vom Benutzer kalibriert."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer (two ports), calibrated with the attenuators that will be in the test"}

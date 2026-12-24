@@ -6,6 +6,16 @@
   "extension": ".cbl",
   "entry": "measurement.py:CableCharacterization",
   "description": "Loss of an RF cable against frequency with a vector network analyzer (VNA): insertion loss in dB (and per metre), loss at chosen frequencies, group delay and velocity factor, return loss, and a pass / fail check against a limit. The VNA is calibrated beforehand by the user.",
+  "translations": {
+    "it": {"name": "Caratterizzazione di un cavo",
+           "description": "La perdita di un cavo RF in funzione della frequenza con un analizzatore di reti vettoriale (VNA): perdita di inserzione in dB (e al metro), perdita alle frequenze scelte, ritardo di gruppo e fattore di velocità, perdita di ritorno e un esito passa / non passa rispetto a un limite. La calibrazione del VNA la fa prima l'utente."},
+    "fr": {"name": "Caractérisation d'un câble",
+           "description": "La perte d'un câble RF en fonction de la fréquence avec un analyseur de réseau vectoriel (VNA) : perte d'insertion en dB (et par mètre), perte aux fréquences choisies, temps de propagation de groupe et facteur de vélocité, affaiblissement de retour et un verdict conforme / non conforme par rapport à une limite. Le VNA est étalonné auparavant par l'utilisateur."},
+    "es": {"name": "Caracterización de un cable",
+           "description": "La pérdida de un cable de RF en función de la frecuencia con un analizador vectorial de redes (VNA): pérdida de inserción en dB (y por metro), pérdida en las frecuencias elegidas, retardo de grupo y factor de velocidad, pérdida de retorno y un resultado pasa / no pasa respecto a un límite. El usuario calibra antes el VNA."},
+    "de": {"name": "Kabelcharakterisierung",
+           "description": "Die Dämpfung eines HF-Kabels über der Frequenz mit einem vektoriellen Netzwerkanalysator (VNA): Einfügedämpfung in dB (und pro Meter), Dämpfung bei gewählten Frequenzen, Gruppenlaufzeit und Verkürzungsfaktor, Rückflussdämpfung und eine Prüfung (bestanden / nicht bestanden) gegen einen Grenzwert. Der VNA wird vorher vom Benutzer kalibriert."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer, calibrated at the ends of the test leads"}

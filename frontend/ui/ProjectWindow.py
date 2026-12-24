@@ -104,10 +104,13 @@ class NewMeasurementDialog(QDialog):
         self.setWindowTitle(tr.t("prj_new_title"))
         layout = QVBoxLayout(self)
         self.type_box = QComboBox()
+        self.lang = tr.lang
         for info in types:
-            self.type_box.addItem(f"{info.name}  ({info.extension})", info.id)
+            self.type_box.addItem(f"{info.name_in(self.lang)}  ({info.extension})", info.id)
             self.type_box.setItemData(
-                self.type_box.count() - 1, info.description, Qt.ItemDataRole.ToolTipRole
+                self.type_box.count() - 1,
+                info.description_in(self.lang),
+                Qt.ItemDataRole.ToolTipRole,
             )
         self.name_edit = QLineEdit()
         self.type_box.currentIndexChanged.connect(self._suggest)
@@ -134,9 +137,9 @@ class NewMeasurementDialog(QDialog):
     def _suggest(self) -> None:
         info = self.types.get(self.type_box.currentData())
         if info is not None:
-            self.description.setText(info.description)
+            self.description.setText(info.description_in(self.lang))
             if not self.name_edit.isModified():
-                self.name_edit.setText(info.name)
+                self.name_edit.setText(info.name_in(self.lang))
 
     def chosen(self):
         """``(type_id, name)``."""
@@ -511,7 +514,8 @@ class ProjectWindow(QMainWindow):
                 row = self.table.rowCount()
                 self.table.insertRow(row)
                 status = r.problem or self._t("prj_ok_status")
-                cells = [r.ref.name, r.info.name if r.info else r.ref.type, r.ref.file, status]
+                kind = r.info.name_in(self.tr_.lang) if r.info else r.ref.type
+                cells = [r.ref.name, kind, r.ref.file, status]
                 for column, text in enumerate(cells):
                     item = QTableWidgetItem(text)
                     if column == 3:

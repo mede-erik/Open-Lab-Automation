@@ -6,6 +6,16 @@
   "extension": ".ant",
   "entry": "measurement.py:AntennaImpedance",
   "description": "Impedance of an antenna (or any one-port) with a vector network analyzer (VNA): resistance and reactance against frequency, the Smith chart, the resonances (where the reactance is zero), the best match and the band where the VSWR stays under a limit, the impedance at chosen frequencies and the series component that would cancel its reactance. The VNA is calibrated at the port beforehand by the user.",
+  "translations": {
+    "it": {"name": "Impedenza d'antenna",
+           "description": "L'impedenza di un'antenna (o di qualsiasi dispositivo a una porta) con un analizzatore di reti vettoriale (VNA): resistenza e reattanza in funzione della frequenza, la carta di Smith, le risonanze (dove la reattanza è zero), il migliore adattamento e la banda in cui il VSWR resta sotto un limite, l'impedenza alle frequenze scelte e il componente in serie che annullerebbe la reattanza. La calibrazione del VNA alla porta la fa prima l'utente."},
+    "fr": {"name": "Impédance d'antenne",
+           "description": "L'impédance d'une antenne (ou de tout dispositif à un port) avec un analyseur de réseau vectoriel (VNA) : résistance et réactance en fonction de la fréquence, l'abaque de Smith, les résonances (là où la réactance est nulle), la meilleure adaptation et la bande où le VSWR reste sous une limite, l'impédance aux fréquences choisies et le composant en série qui annulerait la réactance. Le VNA est étalonné auparavant au port par l'utilisateur."},
+    "es": {"name": "Impedancia de antena",
+           "description": "La impedancia de una antena (o de cualquier dispositivo de un puerto) con un analizador vectorial de redes (VNA): resistencia y reactancia en función de la frecuencia, la carta de Smith, las resonancias (donde la reactancia es cero), la mejor adaptación y la banda en la que el VSWR queda por debajo de un límite, la impedancia en las frecuencias elegidas y el componente en serie que anularía la reactancia. El usuario calibra antes el VNA en el puerto."},
+    "de": {"name": "Antennenimpedanz",
+           "description": "Die Impedanz einer Antenne (oder eines beliebigen Eintors) mit einem vektoriellen Netzwerkanalysator (VNA): Resistanz und Reaktanz über der Frequenz, das Smith-Diagramm, die Resonanzen (wo die Reaktanz null ist), die beste Anpassung und das Band, in dem das VSWR unter einem Grenzwert bleibt, die Impedanz bei gewählten Frequenzen und das Serienbauteil, das die Reaktanz aufheben würde. Der VNA wird vorher vom Benutzer am Tor kalibriert."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer, calibrated at the port the antenna connects to"}

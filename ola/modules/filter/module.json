@@ -6,6 +6,16 @@
   "extension": ".flt",
   "entry": "measurement.py:FilterResponse",
   "description": "Frequency response of a filter with a vector network analyzer (VNA): insertion loss, the cut-off or band edges at -3 dB below the peak, bandwidth, centre frequency and Q, passband ripple, the depth of a notch, the gain at chosen frequencies, group delay, and a pass / fail check against a mask. For low-pass, high-pass, band-pass and band-stop filters. The VNA is calibrated beforehand by the user.",
+  "translations": {
+    "it": {"name": "Filtro",
+           "description": "La risposta in frequenza di un filtro con un analizzatore di reti vettoriale (VNA): perdita di inserzione, il taglio o i bordi della banda a -3 dB dal picco, larghezza di banda, frequenza centrale e Q, ondulazione in banda passante, la profondità di un notch, il guadagno alle frequenze scelte, il ritardo di gruppo e un esito passa / non passa rispetto a una maschera. Per filtri passa-basso, passa-alto, passa-banda ed elimina-banda. La calibrazione del VNA la fa prima l'utente."},
+    "fr": {"name": "Filtre",
+           "description": "La réponse en fréquence d'un filtre avec un analyseur de réseau vectoriel (VNA) : perte d'insertion, la coupure ou les bords de bande à -3 dB sous la crête, bande passante, fréquence centrale et Q, ondulation dans la bande passante, la profondeur d'un réjecteur, le gain aux fréquences choisies, le temps de propagation de groupe et un verdict conforme / non conforme par rapport à un gabarit. Pour filtres passe-bas, passe-haut, passe-bande et coupe-bande. Le VNA est étalonné auparavant par l'utilisateur."},
+    "es": {"name": "Filtro",
+           "description": "La respuesta en frecuencia de un filtro con un analizador vectorial de redes (VNA): pérdida de inserción, el corte o los bordes de la banda a -3 dB del pico, ancho de banda, frecuencia central y Q, rizado en la banda de paso, la profundidad de una muesca (notch), la ganancia en las frecuencias elegidas, el retardo de grupo y un resultado pasa / no pasa respecto a una máscara. Para filtros paso bajo, paso alto, paso banda y elimina banda. El usuario calibra antes el VNA."},
+    "de": {"name": "Filter",
+           "description": "Der Frequenzgang eines Filters mit einem vektoriellen Netzwerkanalysator (VNA): Einfügedämpfung, die Grenzfrequenz oder die Bandgrenzen bei -3 dB unter der Spitze, Bandbreite, Mittenfrequenz und Q, Welligkeit im Durchlassbereich, die Tiefe einer Kerbe (Notch), die Verstärkung bei gewählten Frequenzen, die Gruppenlaufzeit und eine Prüfung (bestanden / nicht bestanden) gegen eine Maske. Für Tiefpass, Hochpass, Bandpass und Bandsperre. Der VNA wird vorher vom Benutzer kalibriert."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer, calibrated for the connection of the filter between port 1 and port 2"}

@@ -6,6 +6,16 @@
   "extension": ".rtl",
   "entry": "measurement.py:ReturnLoss",
   "description": "How well a device is matched to the line, with a vector network analyzer (VNA): return loss (S11) and VSWR against frequency, the best and worst match, the bands where the VSWR stays under a limit, the impedance at the best match, and a pass / fail check. For an antenna, an adapter, an attenuator, an amplifier input... The VNA is calibrated at the port beforehand by the user.",
+  "translations": {
+    "it": {"name": "Perdita di ritorno / VSWR",
+           "description": "Quanto un dispositivo è adattato alla linea, con un analizzatore di reti vettoriale (VNA): perdita di ritorno (S11) e VSWR in funzione della frequenza, l'adattamento migliore e il peggiore, le bande in cui il VSWR resta sotto un limite, l'impedenza al migliore adattamento e un esito passa / non passa. Per un'antenna, un adattatore, un attenuatore, l'ingresso di un amplificatore... La calibrazione del VNA alla porta la fa prima l'utente."},
+    "fr": {"name": "Affaiblissement de retour / VSWR",
+           "description": "À quel point un dispositif est adapté à la ligne, avec un analyseur de réseau vectoriel (VNA) : affaiblissement de retour (S11) et VSWR en fonction de la fréquence, la meilleure et la pire adaptation, les bandes où le VSWR reste sous une limite, l'impédance à la meilleure adaptation et un verdict conforme / non conforme. Pour une antenne, un adaptateur, un atténuateur, l'entrée d'un amplificateur... Le VNA est étalonné auparavant au port par l'utilisateur."},
+    "es": {"name": "Pérdida de retorno / VSWR",
+           "description": "Lo bien que un dispositivo está adaptado a la línea, con un analizador vectorial de redes (VNA): pérdida de retorno (S11) y VSWR en función de la frecuencia, la mejor y la peor adaptación, las bandas en las que el VSWR queda por debajo de un límite, la impedancia en la mejor adaptación y un resultado pasa / no pasa. Para una antena, un adaptador, un atenuador, la entrada de un amplificador... El usuario calibra antes el VNA en el puerto."},
+    "de": {"name": "Rückflussdämpfung / VSWR",
+           "description": "Wie gut ein Gerät an die Leitung angepasst ist, mit einem vektoriellen Netzwerkanalysator (VNA): Rückflussdämpfung (S11) und VSWR über der Frequenz, die beste und die schlechteste Anpassung, die Bänder, in denen das VSWR unter einem Grenzwert bleibt, die Impedanz bei der besten Anpassung und eine Prüfung (bestanden / nicht bestanden). Für eine Antenne, einen Adapter, ein Dämpfungsglied, den Eingang eines Verstärkers... Der VNA wird vorher vom Benutzer am Tor kalibriert."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer, calibrated at the port the device connects to"}

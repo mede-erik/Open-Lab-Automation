@@ -6,6 +6,16 @@
   "extension": ".eff",
   "entry": "measurement.py:Efficiency",
   "description": "Efficiency of a converter or of anything that needs one: sets the input and output conditions, sweeps any parameter, reads the input and output quantities and computes efficiency (or any other quantity) from formulas.",
+  "translations": {
+    "it": {"name": "Efficienza",
+           "description": "L'efficienza di un convertitore o di qualsiasi cosa ne abbia una: imposta le condizioni di ingresso e di uscita, fa variare qualsiasi parametro, legge le grandezze di ingresso e di uscita e calcola l'efficienza (o qualsiasi altra grandezza) dalle formule."},
+    "fr": {"name": "Rendement",
+           "description": "Le rendement d'un convertisseur ou de tout ce qui en a un : règle les conditions d'entrée et de sortie, fait varier n'importe quel paramètre, lit les grandeurs d'entrée et de sortie et calcule le rendement (ou toute autre grandeur) à partir de formules."},
+    "es": {"name": "Eficiencia",
+           "description": "La eficiencia de un convertidor o de cualquier cosa que la tenga: ajusta las condiciones de entrada y de salida, hace variar cualquier parámetro, lee las magnitudes de entrada y de salida y calcula la eficiencia (o cualquier otra magnitud) con fórmulas."},
+    "de": {"name": "Wirkungsgrad",
+           "description": "Der Wirkungsgrad eines Wandlers oder von allem, was einen hat: stellt die Bedingungen am Eingang und am Ausgang ein, variiert einen beliebigen Parameter, liest die Größen am Eingang und am Ausgang und berechnet den Wirkungsgrad (oder jede andere Größe) aus Formeln."}
+  },
   "roles": [
     {"name": "instruments", "category": "any", "multiple": true,
      "description": "Every instrument used: sources, loads, meters, data loggers"},
