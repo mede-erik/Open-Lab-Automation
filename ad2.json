@@ -1,0 +1,172 @@
+{
+ "version": 1,
+ "backend": "python",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.9-arch1-1-x86_64-with-glibc2.44",
+ "elapsed_s": 0.0888,
+ "dropped": 0,
+ "summary": {},
+ "rows": [
+  {
+   "category": "call",
+   "name": "dut.identification_query",
+   "n": 50,
+   "total_ms": 7.9168,
+   "mean_ms": 0.1583,
+   "median_ms": 0.1448,
+   "p95_ms": 0.2654,
+   "min_ms": 0.1336,
+   "max_ms": 0.2905,
+   "parts_ms": {
+    "plan": 0.1379,
+    "lock": 0.0006,
+    "io": 0.0045,
+    "delay": 0.0,
+    "interp": 0.0009,
+    "overhead": 0.0144
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_channel_offset",
+   "n": 50,
+   "total_ms": 7.7356,
+   "mean_ms": 0.1547,
+   "median_ms": 0.1471,
+   "p95_ms": 0.227,
+   "min_ms": 0.1327,
+   "max_ms": 0.2306,
+   "parts_ms": {
+    "plan": 0.1325,
+    "lock": 0.0005,
+    "io": 0.0087,
+    "delay": 0.0,
+    "interp": 0.0009,
+    "overhead": 0.0121
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_channel_scale",
+   "n": 50,
+   "total_ms": 8.0187,
+   "mean_ms": 0.1604,
+   "median_ms": 0.1488,
+   "p95_ms": 0.2379,
+   "min_ms": 0.134,
+   "max_ms": 0.2581,
+   "parts_ms": {
+    "plan": 0.1333,
+    "lock": 0.0005,
+    "io": 0.0111,
+    "delay": 0.0,
+    "interp": 0.0009,
+    "overhead": 0.0145
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_sample_rate",
+   "n": 50,
+   "total_ms": 7.7959,
+   "mean_ms": 0.1559,
+   "median_ms": 0.1478,
+   "p95_ms": 0.2264,
+   "min_ms": 0.133,
+   "max_ms": 0.3,
+   "parts_ms": {
+    "plan": 0.1316,
+    "lock": 0.0006,
+    "io": 0.0104,
+    "delay": 0.0,
+    "interp": 0.0008,
+    "overhead": 0.0125
+   }
+  },
+  {
+   "category": "call",
+   "name": "dut.query_trigger_status",
+   "n": 50,
+   "total_ms": 53.9042,
+   "mean_ms": 1.0781,
+   "median_ms": 0.3791,
+   "p95_ms": 5.2041,
+   "min_ms": 0.2972,
+   "max_ms": 12.8049,
+   "parts_ms": {
+    "plan": 0.1606,
+    "lock": 0.001,
+    "io": 0.8876,
+    "delay": 0.0,
+    "interp": 0.0021,
+    "overhead": 0.0268
+   }
+  },
+  {
+   "category": "lock_wait",
+   "name": "dut",
+   "n": 250,
+   "total_ms": 0.1642,
+   "mean_ms": 0.0007,
+   "median_ms": 0.0006,
+   "p95_ms": 0.0013,
+   "min_ms": 0.0003,
+   "max_ms": 0.0052
+  },
+  {
+   "category": "step",
+   "name": "dut: driver identification_query",
+   "n": 50,
+   "total_ms": 0.2233,
+   "mean_ms": 0.0045,
+   "median_ms": 0.0041,
+   "p95_ms": 0.0063,
+   "min_ms": 0.0031,
+   "max_ms": 0.0182
+  },
+  {
+   "category": "step",
+   "name": "dut: driver query_channel_offset",
+   "n": 50,
+   "total_ms": 0.4366,
+   "mean_ms": 0.0087,
+   "median_ms": 0.0083,
+   "p95_ms": 0.012,
+   "min_ms": 0.0064,
+   "max_ms": 0.0144
+  },
+  {
+   "category": "step",
+   "name": "dut: driver query_channel_scale",
+   "n": 50,
+   "total_ms": 0.5543,
+   "mean_ms": 0.0111,
+   "median_ms": 0.0084,
+   "p95_ms": 0.0188,
+   "min_ms": 0.0059,
+   "max_ms": 0.0785
+  },
+  {
+   "category": "step",
+   "name": "dut: driver query_sample_rate",
+   "n": 50,
+   "total_ms": 0.5199,
+   "mean_ms": 0.0104,
+   "median_ms": 0.0098,
+   "p95_ms": 0.0149,
+   "min_ms": 0.0072,
+   "max_ms": 0.0244
+  },
+  {
+   "category": "step",
+   "name": "dut: driver query_trigger_status",
+   "n": 50,
+   "total_ms": 44.3793,
+   "mean_ms": 0.8876,
+   "median_ms": 0.1911,
+   "p95_ms": 4.8826,
+   "min_ms": 0.1465,
+   "max_ms": 12.5016
+  }
+ ]
+}
