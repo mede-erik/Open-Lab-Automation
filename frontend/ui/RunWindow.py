@@ -26,7 +26,6 @@ Strings: ``frontend/lang/modules/run/<lang>.json``. Try it: ``python -m frontend
 import html
 import logging
 import os
-import re
 import sys
 import time
 from typing import Any, Dict, Optional
@@ -85,6 +84,7 @@ from ola.run_view import (
 from ola.runner import Runner
 from ola.runs import MAIN_TABLE, csv_name, export_points_csv, export_touchstone, export_trace_csv
 from frontend.core.errorhandler import show_problem
+from frontend.ui.run_titles import axis_title, column_title, table_title, trace_title
 
 POLL_MS = 100
 TIMEOUT_CLOSE_S = 15  # how long closing the window waits for the run to stop
@@ -99,61 +99,6 @@ def number(value: Any, column: str = "") -> str:
     if column.endswith("_hz"):
         return format_si(float(value), "Hz")
     return f"{value:.6g}"
-
-
-
-UNITS = {
-    "hz": "Hz", "db": "dB", "dbm": "dBm", "ns": "ns", "m": "m", "v": "V", "a": "A", "w": "W",
-    "ohm": "\u03a9", "pct": "%", "deg": "\u00b0", "mv": "mV", "ms": "ms", "s": "s", "rad": "rad",
-    "mohm": "m\u03a9", "khz": "kHz", "mhz": "MHz", "ghz": "GHz",
-}  # fmt: skip
-
-
-ACRONYMS = {"vswr": "VSWR", "vout": "Vout", "pout": "Pout"}  # same in every language
-
-
-def column_title(name: str, t) -> str:
-    """The title of a results column. ``t`` is the translation function of the run catalog.
-
-    A column with its own text (``run_col_<name>``) uses it; any other is built from its words
-    (``run_word_<word>``) and its unit: ``max_loss_at_hz`` is "Max loss at (Hz)". A word without
-    a translation is shown as it is, capitalised."""
-    key = f"run_col_{name}"
-    text = t(key)
-    if text != key:
-        return text
-    words = name.split("_")
-    unit = ""
-    if len(words) >= 3 and words[-2] == "per" and words[-1] in UNITS and words[-3] in UNITS:
-        unit = f"{UNITS[words[-3]]}/{UNITS[words[-1]]}"
-        words = words[:-3]
-    elif len(words) > 1 and words[-1] in UNITS:
-        unit = UNITS[words[-1]]
-        words = words[:-1]
-    parts = []
-    for word in words:
-        wkey = f"run_word_{word}"
-        translated = t(wkey)
-        if translated == wkey:
-            frequency = re.fullmatch(r"(\d+)([kmg]?hz)", word)
-            if frequency:  # a frequency in the name (loss_433mhz_db): "433 MHz"
-                translated = f"{frequency.group(1)} {UNITS.get(frequency.group(2), word)}"
-            elif word in ACRONYMS or any(c.isdigit() for c in word):
-                translated = ACRONYMS.get(word, word.upper())
-            else:
-                translated = word
-        parts.append(translated)
-    title = " ".join(parts)
-    title = title[:1].upper() + title[1:]
-    return f"{title} ({unit})" if unit else title
-
-
-def table_title(name: str, t) -> str:
-    """The name of a table for the user: its own text (``run_table_<name>``) or, for the source of
-    a time log, the name that the user gave it."""
-    key = f"run_table_{name}"
-    text = t(key)
-    return name if text == key else text
 
 
 def failure_text(error) -> str:
@@ -738,15 +683,18 @@ class RunWindow(QWidget):
             self._table_columns, self._rows_shown = [], 0
             self._axes_chosen, self._plot_dirty = False, True  # its columns are others
 
+    def _column(self, name: str) -> str:
+        return column_title(name, self._t)
+
     def _update_table(self) -> None:
         m = self.model
         rows, columns = m.rows(self._table), m.columns_of(self._table)
         if columns != self._table_columns:  # a new column appeared: draw the header again
             self._table_columns = list(columns)
             self.table.setColumnCount(len(columns) + 1)
-            self.table.setHorizontalHeaderLabels(
-                ["#", *(column_title(c, self._t) for c in columns)]
-            )
+            self.table.setHorizontalHeaderLabels(["#", *map(self._column, columns)])
+            for place, name in enumerate(columns, 1):
+                self.table.horizontalHeaderItem(place).setToolTip(name)
             self.table.horizontalHeader().setSectionResizeMode(
                 QHeaderView.ResizeMode.ResizeToContents
             )
@@ -830,7 +778,8 @@ class RunWindow(QWidget):
         if none_label is not None:
             box.addItem(none_label, NO_GROUP)
         for name in names:
-            box.addItem(name, name)
+            box.addItem(self._column(name), name)
+            box.setItemData(box.count() - 1, name, Qt.ItemDataRole.ToolTipRole)
         position = box.findData(keep)
         box.setCurrentIndex(position if position >= 0 else 0)
         box.blockSignals(False)
@@ -878,10 +827,10 @@ class RunWindow(QWidget):
             return
         lines, table = [group] if group else None, self._table
         self.plot.set_series(
-            self.model.series(x, y, lines, table),
-            x,
-            y,
-            crosses=self.model.crosses(x, y, lines, table),
+            self.model.series(x, y, lines, table, self._column),
+            self._column(x),
+            self._column(y),
+            crosses=self.model.crosses(x, y, lines, table, self._column),
         )
 
     # ================================================================ curves
@@ -891,10 +840,12 @@ class RunWindow(QWidget):
         self._traces_dirty = False
         m = self.model
         self.trace_list.blockSignals(True)
-        have = [self.trace_list.item(i).text() for i in range(self.trace_list.count())]
+        have = [self._trace_of(self.trace_list.item(i)) for i in range(self.trace_list.count())]
         for name in m.trace_order:
             if name not in have:
-                item = QListWidgetItem(name)
+                item = QListWidgetItem(trace_title(name, self._t))
+                item.setData(Qt.ItemDataRole.UserRole, name)
+                item.setToolTip(name)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 hidden = m.traces[name].get("meta", {}).get("hidden") or not all(
                     same_x(m.traces[name], other) for other in self._shown_traces()
@@ -910,14 +861,19 @@ class RunWindow(QWidget):
             self.tabs.setCurrentIndex(2)
         self._draw_traces()
 
+    @staticmethod
+    def _trace_of(item: QListWidgetItem) -> str:
+        """The name in the run of a curve of the list, which shows its title."""
+        return item.data(Qt.ItemDataRole.UserRole)
+
     def _trace_choice_changed(self, item: QListWidgetItem) -> None:
         """A curve was ticked or unticked. One with another x axis takes the place of the others."""
-        chosen = self.model.traces.get(item.text())
+        chosen = self.model.traces.get(self._trace_of(item))
         if chosen and item.checkState() == Qt.CheckState.Checked:
             self.trace_list.blockSignals(True)
             for i in range(self.trace_list.count()):
                 other = self.trace_list.item(i)
-                if not same_x(chosen, self.model.traces.get(other.text(), {})):
+                if not same_x(chosen, self.model.traces.get(self._trace_of(other), {})):
                     other.setCheckState(Qt.CheckState.Unchecked)
             self.trace_list.blockSignals(False)
             self._use_axis_of(chosen)
@@ -932,7 +888,7 @@ class RunWindow(QWidget):
 
     def _shown_traces(self) -> list:
         names = [
-            self.trace_list.item(i).text()
+            self._trace_of(self.trace_list.item(i))
             for i in range(self.trace_list.count())
             if self.trace_list.item(i).checkState() == Qt.CheckState.Checked
         ]
@@ -965,7 +921,8 @@ class RunWindow(QWidget):
         if view == VIEW_SMITH:
             self.trace_stack.setCurrentWidget(self.smith)
             self.smith.set_curves(
-                [(t["name"], *trace_xy(t, view)) for t in shown if t["kind"] == "complex"]
+                [(trace_title(t["name"], self._t), *trace_xy(t, view))
+                 for t in shown if t["kind"] == "complex"]
             )
             return
         self.trace_stack.setCurrentWidget(self.trace_plot)
@@ -973,14 +930,14 @@ class RunWindow(QWidget):
         curve_axes, limit_axes, axis_labels = [], [], {}
         for t in shown:
             x, y = trace_xy(t, view if t["kind"] == "complex" else "value")
-            curves.append((t["name"], x, y))
+            curves.append((trace_title(t["name"], self._t), x, y))
             meta = meta or t.get("meta", {})
             key = axis_key(t, view)  # curves of the same kind share a y scale
             curve_axes.append(key)
             if t["kind"] == "complex":
                 axis_labels.setdefault(key, self._t(f"run_view_{view}"))
             else:
-                axis_labels.setdefault(key, t.get("meta", {}).get("ylabel") or t["name"])
+                axis_labels.setdefault(key, self._axis(t) or trace_title(t["name"], self._t))
             wanted = t.get("meta", {}).get("limits") or {}
             if wanted.get("view") == view:
                 for edge in ("min", "max"):
@@ -988,11 +945,11 @@ class RunWindow(QWidget):
                         xs, ys = zip(*wanted[edge])
                         limits.append((self._t("run_traces_limit"), list(xs), list(ys)))
                         limit_axes.append(key)
-        ylabel = meta.get("ylabel") if view == "value" else self._t(f"run_view_{view}")
+        ylabel = self._axis({"meta": meta}) if view == "value" else self._t(f"run_view_{view}")
         self.trace_plot.set_curves(
             curves,
-            meta.get("xlabel", ""),
-            ylabel or "",
+            self._axis({"meta": meta}, "xlabel"),
+            ylabel,
             limits,
             log_x=self.log_x_box.isChecked(),
             x_unit=meta.get("x_unit", ""),
@@ -1000,6 +957,10 @@ class RunWindow(QWidget):
             limit_axes=limit_axes,
             axis_labels=axis_labels,
         )
+
+    def _axis(self, trace: dict, which: str = "ylabel") -> str:
+        """The label that the measurement gives to an axis of ``trace``, translated ('' if none)."""
+        return axis_title(trace.get("meta", {}).get(which) or "", self._t)
 
     def _gate_smith(self, shown: list) -> None:
         """The Smith chart can be chosen only if every shown trace is complex: otherwise its entry
@@ -1026,10 +987,10 @@ class RunWindow(QWidget):
         if not self.file_kept() or item is None:
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, self._t("run_traces_export_csv"), f"{item.text()}.csv", "CSV (*.csv)"
+            self, self._t("run_traces_export_csv"), f"{self._trace_of(item)}.csv", "CSV (*.csv)"
         )
         if path:
-            self._export(lambda: export_trace_csv(self.run_file, path, item.text()), path)
+            self._export(lambda: export_trace_csv(self.run_file, path, self._trace_of(item)), path)
 
     def export_touchstone_file(self) -> None:
         """Write the S-parameters of the run as a Touchstone file."""

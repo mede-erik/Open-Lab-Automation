@@ -34,6 +34,7 @@ from PyQt6.QtWidgets import (
 )
 
 from frontend.ui.module_translator import CatalogTranslator
+from frontend.ui.run_titles import column_title
 from frontend.ui.trace_plot import TracePlot
 from ola import trend
 from ola.trend import DAY, Trend
@@ -54,6 +55,7 @@ class TrendDialog(QDialog):
         super().__init__(parent)
         self.tr_ = CatalogTranslator("assets", translator)
         self._t = self.tr_.t
+        self._run_t = CatalogTranslator("run", translator).t  # the names of the figures
         self.code, self.run_dirs, self.measurement = code, list(run_dirs), measurement
         self.result: Optional[Trend] = None
         self.setWindowTitle(self._t("ast_t_title", code=code, name=name))
@@ -114,10 +116,13 @@ class TrendDialog(QDialog):
         keys = trend.figures(self.code, self.run_dirs, self.measurement)
         self.figure_box.clear()
         for key in keys:
-            self.figure_box.addItem(key, key)
+            self.figure_box.addItem(self._figure_title(key), key)
         preferred = keep if keep in keys else trend.DEFAULT_FIGURE
         self.figure_box.setCurrentIndex(max(self.figure_box.findData(preferred), 0))
         self.update_trend()
+
+    def _figure_title(self, name: str) -> str:
+        return column_title(name, self._run_t)
 
     def options(self) -> dict:
         """The options of ``ola.trend.assess`` as they are set in the window."""
@@ -165,7 +170,8 @@ class TrendDialog(QDialog):
             limits.append((self._t("ast_t_limit_line"), [0.0, max(end, 1.0)],
                            [result.limit, result.limit]))  # fmt: skip
         self.plot.set_curves(
-            curves, self._t("ast_t_days", date=points[0].when[:10]), result.figure, limits
+            curves, self._t("ast_t_days", date=points[0].when[:10]),
+            self._figure_title(result.figure), limits,
         )
 
     def export_csv(self) -> None:

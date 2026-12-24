@@ -29,7 +29,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 from . import rf
 from .assets import asset_ids_in
@@ -255,19 +255,28 @@ def points_columns(runs: Sequence[RunData]) -> List[str]:
 
 
 def points_series(
-    run: RunData, x: str, y: str, group_by: Optional[Sequence[str]] = None
+    run: RunData,
+    x: str,
+    y: str,
+    group_by: Optional[Sequence[str]] = None,
+    title: Callable[[str], str] = str,
 ) -> List[Tuple[str, List[float], List[float]]]:
     """Lines from the main table of a run (an efficiency run: ``y`` against ``x``, one line per
-    value of the ``group_by`` columns); same as the *Plot* tab of the run window."""
-    return _points_model(run).series(x, y, group_by)
+    value of the ``group_by`` columns); same as the *Plot* tab of the run window. ``title`` gives
+    the text of a column for the labels (the default: its name)."""
+    return _points_model(run).series(x, y, group_by, title=title)
 
 
 def points_crosses(
-    run: RunData, x: str, y: str, group_by: Optional[Sequence[str]] = None
+    run: RunData,
+    x: str,
+    y: str,
+    group_by: Optional[Sequence[str]] = None,
+    title: Callable[[str], str] = str,
 ) -> List[Tuple[float, float, List[str]]]:
     """The points in error of a run (an efficiency of 100 % or more), which are not in the lines:
     ``(x, y, text)``, same as the *Plot* tab of the run window."""
-    return _points_model(run).crosses(x, y, group_by)
+    return _points_model(run).crosses(x, y, group_by, title=title)
 
 
 def _points_model(run: RunData) -> RunModel:
