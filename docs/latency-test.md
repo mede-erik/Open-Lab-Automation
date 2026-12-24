@@ -177,8 +177,19 @@ project ([`datalogger-channels.md`](datalogger-channels.md)). The row to read is
 python benchmarks/bench_hardware.py --model DL_Agilent_34970A --address ASRL/dev/ttyUSB0::INSTR --calls measure_dc_voltage --arg channels=101 --arg range=10 --nplc 10 --repeat 20 --timeout-ms 15000 --raw "" --json dl34970a_nplc10.json
 ```
 
-The 34970A takes 0.02, 0.2, 1, 2, 10, 20, 100 and 200 cycles. One cycle is 20 ms at 50 Hz and the
-automatic zero of the instrument can double the time: with 100 or 200 cycles use fewer repetitions
+Measured on a 34970A over RS-232 (10 V range, one channel, 20 readings, 50 Hz mains):
+
+| Reading | Mean time |
+|---|---|
+| `measure_dc_voltage` (configures every time, 1 cycle) | 160 ms |
+| `--nplc 0.2` | 45 ms |
+| `--nplc 1` | 83 ms |
+| `--nplc 10` | 438 ms |
+
+About 43 ms do not depend on the integration time; the rest is about twice the integration time from 1
+cycle up, which fits the automatic zero of the instrument (a second conversion at every reading).
+
+The 34970A takes 0.02, 0.2, 1, 2, 10, 20, 100 and 200 cycles. With 100 or 200 cycles use fewer repetitions
 (`--repeat 5`) and a longer timeout (`--timeout-ms 30000`). Like `measure_...`, it replaces the scan
 list and clears the stored readings, and the channel keeps the configuration afterwards.
 

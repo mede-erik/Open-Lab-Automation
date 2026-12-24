@@ -47,7 +47,7 @@ stay there. The README lists what has still to be tried on real hardware ("Softw
 
 ## Progress log
 
-- ✅ **Datalogger channel settings** (`ola/channel_setup.py`, `docs/datalogger-channels.md`): per-channel range, integration time (PLC), offset zero with guided shorted inputs, input impedance; applied at measurement start without changing the modules. Library entries: 34970A/34972A and DAQ970A/973A. Tested on a simulated 34970A only.
+- ✅ **Datalogger channel settings** (`ola/channel_setup.py`, `docs/datalogger-channels.md`): per-channel range, integration time (PLC), offset zero with guided shorted inputs, input impedance; applied at measurement start without changing the modules. Library entries: 34970A/34972A and DAQ970A/973A. Tested on a simulated 34970A; on a real one only the integration time of a DC voltage channel, from the latency script.
 - ✅ **Rust transport** (`native/`): TCP (`TCP_NODELAY`), serial, IEEE 488.2 blocks,
   timeouts with deadline, GIL released, `TRN-xxx` errors. 13 Rust tests; complete `///` documentation
   (`#![warn(missing_docs)]`, no warnings).

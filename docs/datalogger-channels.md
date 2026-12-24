@@ -43,7 +43,9 @@ only in measurements.
 
 * Only dataloggers whose library entry has the calls (Keysight 34970A / 34972A, DAQ970A / DAQ973A).
 * Multimeters (no scan list) and the old datalogger dialog are not covered.
-* Tested on a simulated 34970A (`ola/sim_datalogger.py`), not on hardware.
+* Tested on a simulated 34970A (`ola/sim_datalogger.py`). On a real one (RS-232) only the integration
+  time and the fixed range of a DC voltage channel, from the latency script
+  ([`latency-test.md`](latency-test.md)) and not from a project.
 
 ## Temperature
 
