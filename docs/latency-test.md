@@ -136,7 +136,7 @@ of the library; `--serial NAME=VALUE` changes one (`baud`, `data_bits`, `parity`
 `flow_control`). The instrument is put in remote mode first and back in local mode at the end, if the
 library has those calls.
 
-Agilent 34970A at the factory settings (57600 baud, 8N, XON/XOFF), channel 1 of slot 100:
+Agilent 34970A at the factory settings (57600 baud, 8N, XON/XOFF), channel 1 of slot 100 (**tried**):
 
 ```bash
 python benchmarks/bench_hardware.py --model DL_Agilent_34970A --address ASRL/dev/ttyUSB0::INSTR --calls identification_query,error_query,query_scpi_version,query_scan_size,query_data_points,query_configuration --arg channels=101 --json dl34970a.json
@@ -160,7 +160,7 @@ they take 42 ms. No software can go below that.
   datalogger it also **replaces the scan list and clears the stored readings**.
 * `error_query` takes the oldest error out of the queue of the instrument.
 
-A real measurement of the 34970A, if its scan list and its memory are not needed:
+A real measurement of the 34970A, if its scan list and its memory are not needed (**tried**):
 
 ```bash
 python benchmarks/bench_hardware.py --model DL_Agilent_34970A --address ASRL/dev/ttyUSB0::INSTR --calls measure_dc_voltage --arg channels=101 --arg range=10 --arg resolution=DEF --repeat 20 --timeout-ms 15000 --raw "" --json dl34970a_measure.json
@@ -199,6 +199,7 @@ What was measured so far (medians, 50 repetitions, Python transport; the files a
 |---|---|---|
 | Siglent SDS824X HD, LAN (VXI-11) | 1.2 ms (`*IDN?` 0.4 ms) | waveform of 10 000 points: 25.5 ms |
 | Analog Discovery 2, USB | 0.10 ms (trigger status) | 0.013 ms for what does not touch the device |
+| Agilent 34970A, RS-232 at 57600 baud | 8.4 to 25.5 ms (`*IDN?` 16 ms) | DC voltage measurement, 10 V range: 160 ms. Software: 0.06 to 0.14 ms |
 
 ## When it does not work
 
