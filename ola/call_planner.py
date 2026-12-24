@@ -15,6 +15,7 @@ Steps follow ``ola.steps.Step``: ``{"op": "write"|"query"|"delay", "text", "ms",
 
 from __future__ import annotations
 
+import copy
 import ast
 import operator
 import re
@@ -27,7 +28,7 @@ from .call_errors import (
     ResponseNotRecognisedError,
     ValueNotHandledError,
 )
-from .library import Library, resolve_model_commands
+from .library import Library
 from .parsers import get_parser
 from .steps import Step
 
@@ -394,7 +395,7 @@ def plan_call(
     ref = library.find_model(model_id)
     if ref is None:
         raise CallNotSupportedError(f"model {model_id!r} is not in the library", call=call)
-    definition = resolve_model_commands(ref.series, ref.model).get(call)
+    definition = library.definition(ref, call)  # shared: read only
     if definition is None:
         raise CallNotSupportedError(f"call '{call}' is not supported by {model_id}", call=call)
 
@@ -519,12 +520,14 @@ def plan_call(
     # ---- which step carries the answer, and how to interpret it
     query_idx = [i for i, s in enumerate(steps) if s["op"] in ("query", "read")]
     from_step = half.get("result_step", query_idx[-1] if query_idx else None)
-    response = {
-        k: half[k] for k in ("response_map", "bool", "split", "index", "as_list") if k in half
+    response = {  # the plan has its own copy: the definition is shared by every call
+        k: copy.deepcopy(half[k])
+        for k in ("response_map", "bool", "split", "index", "as_list")
+        if k in half
     }
     if "split" in response or response.get("as_list"):
         response["return_type"] = half.get("return_type", "string")
-    parse = half.get("parse")
+    parse = copy.deepcopy(half.get("parse"))
     logical_values = None
     result_spec = spec.get("result") if (spec and half_name == "query") else None
     if result_spec and types.get(result_spec.get("type"), {}).get("kind") == "enum":

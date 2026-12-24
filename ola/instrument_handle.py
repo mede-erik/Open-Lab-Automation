@@ -111,8 +111,8 @@ class InstrumentHandle:
 
     def supports(self, name: str) -> bool:
         """True if the model defines the call (the call may still reject some values)."""
-        commands = self._library.commands(self.model_id)
-        return bool(commands) and name in commands
+        ref = self._library.find_model(self.model_id)
+        return ref is not None and self._library.definition(ref, name) is not None
 
     def __repr__(self) -> str:
         return f"InstrumentHandle({self.name!r}, {self.model_id!r})"

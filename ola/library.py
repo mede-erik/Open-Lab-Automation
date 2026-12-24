@@ -18,7 +18,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 log = logging.getLogger(__name__)
 
@@ -103,6 +103,8 @@ class Library:
         self.categories = categories
         self.schemas = schemas or {}
         self.schema_version = schema_version
+        # model id -> (series, model, resolved commands): see ``definition``
+        self._resolved: Dict[str, Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]] = {}
 
     @classmethod
     def load(cls, library_path: str, schema_dir: Optional[str] = None) -> "Library":
@@ -158,9 +160,22 @@ class Library:
         return {}
 
     def commands(self, model_id: str) -> Optional[Dict[str, Any]]:
-        """The command set of a model (series commands with the model overrides), or None."""
+        """The command set of a model (series commands with the model overrides), or None. It is a
+        new copy at every call; for one command, at every call of an instrument, there is
+        ``definition``."""
         ref = self.find_model(model_id)
         return resolve_model_commands(ref.series, ref.model) if ref else None
+
+    def definition(self, ref: ModelRef, call: str) -> Optional[Dict[str, Any]]:
+        """How the model implements one call, or None if it does not have it. **Read only**: the
+        command set is resolved once per model and shared, because copying it at every call was
+        most of the software's part of the time of a short query. The library is not expected to
+        change after loading (a reloaded file is a new ``Library``)."""
+        known = self._resolved.get(ref.model_id)
+        if known is None or known[0] is not ref.series or known[1] is not ref.model:
+            known = (ref.series, ref.model, resolve_model_commands(ref.series, ref.model))
+            self._resolved[ref.model_id] = known
+        return known[2].get(call)
 
     def schema(self, category: str) -> Optional[Dict[str, Any]]:
         """The call schema of a library category (``None`` if the category has none)."""
