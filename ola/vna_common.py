@@ -553,7 +553,8 @@ def acquire(
             totals[name] = (
                 values if name not in totals else [a + b for a, b in zip(totals[name], values)]
             )
-        ctx.progress(sweep_no, averages, f"sweep {sweep_no} of {averages}")
+        ctx.progress(sweep_no, averages, f"sweep {sweep_no} of {averages}",
+                     "run_p_sweep", n=sweep_no, m=averages)  # fmt: skip
     return freq, {name: [v / averages for v in values] for name, values in totals.items()}
 
 

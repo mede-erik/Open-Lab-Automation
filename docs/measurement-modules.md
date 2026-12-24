@@ -79,6 +79,7 @@ works with any power supply the library knows.
 | `roles` | list of `{name, category, accepts, required=true, multiple=false, description}`; unknown fields are rejected |
 | `params_schema` | free-form description of the parameters for editors; **not enforced**, your `validate()` must check |
 | `description` | text shown to the user |
+| `translations` | optional: `name` and `description` in the other languages of the program, `{"it": {"name": "...", "description": "..."}, "fr": ...}`; what is missing is shown in English |
 
 If two modules share an id or an extension, the first one found wins (built-in, then user folder, then
 project folder) and the other is reported in `registry.problems`. An invalid manifest is reported and
@@ -106,7 +107,7 @@ file: `power_supply`, `electronic_load`, `multimeter`, `datalogger`, `oscillosco
 | `ctx.emit_point({...}, table="points")` | one row of scalar results; `table` names another table (for example `"samples"`) |
 | `ctx.ask(text, choices, default, data)` | stop and ask the user (retry / abort / skip...); returns the chosen option |
 | `ctx.emit_trace(name, x, y, kind="real"\|"complex", **meta)` | a waveform, spectrum, Bode curve... |
-| `ctx.progress(done, total, message)` | progress for the user |
+| `ctx.progress(done, total, message, text_key, **args)` | progress for the user; the optional `text_key` and its arguments are the message in the language of the program (`run_p_...` in `frontend/lang/modules/run/`) |
 | `ctx.log(message, level)` | a line in the run log |
 | `ctx.checkpoint()` | raise `Stopped` if the user stopped, wait while paused |
 | `ctx.sleep(seconds)` | like `time.sleep`, but a stop interrupts it |
@@ -114,6 +115,12 @@ file: `power_supply`, `electronic_load`, `multimeter`, `datalogger`, `oscillosco
 
 The framework also calls `derived(values)` for every point: return a dict of computed quantities (for
 example `{"efficiency": pout / pin}`) and they are added to the point. It cannot overwrite a measured value.
+
+**Names and titles.** A column, a table or a curve has a short name with its unit at the end
+(`phase_margin_deg`), the same in every language: the files, the CSV and the tolerances of a golden sample
+use it. The windows show a title in its place, "Phase margin (°)", and the name in the tip. The titles are in
+`frontend/lang/modules/run/<lang>.json`: `run_name_<name without the unit>`, or word by word
+(`run_word_<word>`); the unit is added. A name that is not there is shown as it is.
 
 ## Curves, limits and RF helpers
 
@@ -123,7 +130,7 @@ window shows the newest. The `meta` keys that the run window understands (all op
 
 | key | meaning |
 |---|---|
-| `xlabel`, `ylabel` | axis titles (`ylabel` is used for a real trace) |
+| `xlabel`, `ylabel` | axis titles in English (`ylabel` is used for a real trace) |
 | `x_unit` | unit of x, for the tick labels: `"Hz"` gives `1 MHz`, `2 GHz`. Traces with a different unit are not drawn together: the ones after the first start hidden |
 | `log_x` | `True`: the x axis starts logarithmic (frequency sweeps) |
 | `limits` | `{"view": "loss_db", "min": [[f, v], ...], "max": [[f, v], ...]}`: limit lines, dashed in red, drawn when the window shows that view |

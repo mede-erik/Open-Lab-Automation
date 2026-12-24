@@ -88,6 +88,7 @@ class RunModel:
         self.done: float = 0
         self.total: Optional[float] = None
         self.message: str = ""
+        self.message_data: Dict[str, Any] = {}  # its ``text_key`` and ``text_args``, if any
         self.logs: List[Tuple[float, str, str]] = []  # (time, level, message)
         self.error: Optional[Dict[str, Any]] = None
         self.pending: Dict[str, Dict[str, Any]] = {}  # open questions by id
@@ -138,7 +139,7 @@ class RunModel:
             self._add_trace(data)
         elif event.kind == "progress":
             self.done, self.total = data.get("done", 0), data.get("total")
-            self.message = data.get("message", "")
+            self.message, self.message_data = data.get("message", ""), data
         elif event.kind == "log":
             self.logs.append((event.t, data.get("level", "info"), data.get("message", "")))
         elif event.kind == "error":

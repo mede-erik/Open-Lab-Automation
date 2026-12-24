@@ -19,6 +19,7 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt  # noqa: E402
 from PyQt6.QtGui import QColor, QMouseEvent  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
+from frontend.core.Translator import Translator  # noqa: E402
 from frontend.ui import RunWindow as run_module  # noqa: E402
 from frontend.ui.efficiency_widgets import text_color  # noqa: E402
 from frontend.ui.plot_widget import LinePlot  # noqa: E402
@@ -1032,6 +1033,23 @@ def tick(w, name, on=True):
     item = next(w.trace_list.item(i) for i in range(w.trace_list.count())
                 if curve_of(w.trace_list.item(i)) == name)  # fmt: skip
     item.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+
+
+def test_the_progress_is_told_in_the_language_of_the_program(app, windows):
+    from ola.measurement import Event
+
+    runner = FedRunner()
+    w = window(windows, runner, translator=Translator(default_lang="it"))
+    told = {"done": 1, "total": 5, "message": "point 1 of 5", "text_key": "run_p_point",
+            "text_args": {"n": 1, "m": 5}}  # fmt: skip
+    for data, shown in [
+        (told, "Punto 1 di 5"),
+        ({**told, "text_key": "run_p_not_in_the_catalog"}, "point 1 of 5"),  # a newer engine
+        ({"done": 2, "total": 5, "message": "my own text"}, "my own text"),  # a user module
+    ]:
+        runner.events = [Event("progress", data, 0.0)]
+        w._tick()
+        assert w.message_label.text() == shown
 
 
 def test_curves_with_a_different_x_are_not_drawn_together(app, windows):

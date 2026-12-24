@@ -28,7 +28,7 @@ import logging
 import os
 import sys
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 from PyQt6.QtCore import QByteArray, QEvent, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QFontDatabase, QImage, QPainter, QPixmap
@@ -99,6 +99,14 @@ def number(value: Any, column: str = "") -> str:
     if column.endswith("_hz"):
         return format_si(float(value), "Hz")
     return f"{value:.6g}"
+
+
+def own_text(data: Dict[str, Any], t: Callable[..., str]) -> str:
+    """The text that the measurement gives as a translation key with its arguments; "" if there is
+    none, or if the key is not in the catalog: the English text of the engine is shown then."""
+    key = data.get("text_key")
+    text = t(key, **(data.get("text_args") or {})) if key else ""
+    return "" if text == key else text
 
 
 def failure_text(error) -> str:
@@ -181,12 +189,7 @@ class QuestionDialog(QDialog):
             return t("run_q_calibration_question")
         if data.get("kind") == "plan":
             return QuestionDialog._plan_text(data, t)
-        key = data.get("text_key")
-        if key:
-            text = t(key, **(data.get("text_args") or {}))
-            if text != key:  # a key that is not translated shows the English text instead
-                return text
-        return question.get("text", "")
+        return own_text(data, t) or question.get("text", "")
 
     @staticmethod
     def _plan_text(data: Dict[str, Any], t) -> str:
@@ -629,7 +632,7 @@ class RunWindow(QWidget):
             self.progress.setRange(0, 1000)
             self.progress.setValue(int(fraction * 1000))
             self.progress.setFormat(f"{fraction * 100:.0f} %  ({m.done:g} / {m.total:g})")
-        self.message_label.setText(m.message)
+        self.message_label.setText(own_text(m.message_data, self._t) or m.message)
         parts = [self._t("run_elapsed", time=m.format_duration(m.elapsed(time.time())))]
         remaining = m.remaining(time.time())
         if remaining is not None:

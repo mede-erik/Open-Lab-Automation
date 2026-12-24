@@ -449,7 +449,8 @@ class Regulation(Measurement):
             rows.append(row)
             ctx.emit_point(row)
             self._draw(ctx, rows)
-            ctx.progress(number, len(points), f"{point['test']} test, point {number}")
+            ctx.progress(number, len(points), f"{point['test']} test, point {number}",
+                         f"run_p_{point['test']}_test", n=number, m=len(points))  # fmt: skip
         self._summary(ctx, rows)
         finish(ctx)
 

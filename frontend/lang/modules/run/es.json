@@ -384,5 +384,16 @@
   "run_name_output_power": "Potencia de salida",
   "run_name_reflection_rho": "Reflexión |ρ|",
   "run_name_k_stable_above_1": "K (estable por encima de 1)",
-  "run_name_mu_stable_above_1": "μ (estable por encima de 1)"
+  "run_name_mu_stable_above_1": "μ (estable por encima de 1)",
+  "run_p_point": "Punto {n} de {m}",
+  "run_p_learning": "Estudio del convertidor: punto {n} de {m}",
+  "run_p_cooling": "Enfriamiento: {seconds} s",
+  "run_p_sweep": "Barrido {n} de {m}",
+  "run_p_power": "Potencia {power} dBm ({n} de {m})",
+  "run_p_frequency": "{at} ({n} de {m})",
+  "run_p_line_test": "Prueba de línea: punto {n} de {m}",
+  "run_p_load_test": "Prueba de carga: punto {n} de {m}",
+  "run_p_pulse": "Pulso en curso",
+  "run_p_pulse_ended": "Pulso terminado",
+  "run_p_capture": "Captura {n} de {m}"
 }

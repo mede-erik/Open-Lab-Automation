@@ -478,7 +478,8 @@ class RippleNoise(Measurement):
             if best is None or result["summary"]["pp_v"] > best[0]["summary"]["pp_v"]:
                 best = (result, wave)
             ctx.progress(
-                (number - 1) * captures + k, total * captures, f"capture {k} of {captures}"
+                (number - 1) * captures + k, total * captures, f"capture {k} of {captures}",
+                "run_p_capture", n=k, m=captures,
             )
         result, wave = best
         self._report(ctx, scope, result, wave, pps, current)

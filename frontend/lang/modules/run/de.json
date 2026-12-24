@@ -384,5 +384,16 @@
   "run_name_output_power": "Ausgangsleistung",
   "run_name_reflection_rho": "Reflexion |ρ|",
   "run_name_k_stable_above_1": "K (stabil über 1)",
-  "run_name_mu_stable_above_1": "μ (stabil über 1)"
+  "run_name_mu_stable_above_1": "μ (stabil über 1)",
+  "run_p_point": "Punkt {n} von {m}",
+  "run_p_learning": "Kennenlernen des Wandlers: Punkt {n} von {m}",
+  "run_p_cooling": "Abkühlen: {seconds} s",
+  "run_p_sweep": "Sweep {n} von {m}",
+  "run_p_power": "Leistung {power} dBm ({n} von {m})",
+  "run_p_frequency": "{at} ({n} von {m})",
+  "run_p_line_test": "Netzausregelung: Punkt {n} von {m}",
+  "run_p_load_test": "Lastausregelung: Punkt {n} von {m}",
+  "run_p_pulse": "Puls läuft",
+  "run_p_pulse_ended": "Puls beendet",
+  "run_p_capture": "Aufnahme {n} von {m}"
 }

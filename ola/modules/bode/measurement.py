@@ -378,7 +378,9 @@ class Bode(Measurement):
             point = self._measure(ctx, scope, f)
             wrapped.append(point["phase_deg"])
             rows.append(point)
-            ctx.progress(number, len(freqs), f"{format_si(f, 'Hz')} ({number} of {len(freqs)})")
+            at = format_si(f, "Hz")
+            ctx.progress(number, len(freqs), f"{at} ({number} of {len(freqs)})",
+                         "run_p_frequency", at=at, n=number, m=len(freqs))  # fmt: skip
             self._draw(ctx, rows, wrapped)
         self._report(ctx, rows, wrapped)
 

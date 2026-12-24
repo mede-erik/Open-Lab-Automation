@@ -286,6 +286,22 @@ def test_every_name_of_a_run_has_a_title_in_the_catalog(finished_run, module):
     assert not missing
 
 
+@needs_library
+@pytest.mark.parametrize("module", MEASUREMENTS)
+def test_the_progress_of_a_run_is_told_in_five_languages(finished_run, module):
+    """What a measurement says while it runs (point 1 of 5) comes with its translation."""
+    lines = Path(finished_run(module)).read_text(encoding="utf-8").splitlines()
+    said = [e for e in map(json.loads, lines) if e.get("kind") == "progress"]
+    for language in LANGUAGES:
+        path = Path(REPO) / "frontend" / "lang" / "modules" / "run" / f"{language}.json"
+        texts = json.loads(path.read_text(encoding="utf-8"))
+        for data in said:
+            if data["message"]:
+                text = texts[data["text_key"]].format(**data["text_args"])
+                figures = re.findall(r"\d+", data["message"])
+                assert set(figures) <= set(re.findall(r"\d+", text)), (data, text)
+
+
 # ---- the run window -----------------------------------------------------------------------------
 EFFICIENCY = "efficiency: TDK_GEN80_19 + Siglent_SDL1030X_E"
 TIME_LOG = "time_log: scan of Agilent_34970A, supply and load"

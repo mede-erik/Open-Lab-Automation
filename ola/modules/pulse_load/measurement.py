@@ -151,7 +151,7 @@ class PulseLoad(Measurement):
             ctx.checkpoint()
             elapsed = time.monotonic() - start
             if duration is not None and elapsed >= duration:
-                ctx.progress(duration, duration, "pulse ended")
+                ctx.progress(duration, duration, "pulse ended", "run_p_pulse_ended")
                 break
             if can_read:
                 voltage, current = (
@@ -163,7 +163,8 @@ class PulseLoad(Measurement):
                     {"t_s": elapsed, "voltage_v": voltage, "current_a": current,
                      "power_w": voltage * current if known else None}
                 )  # fmt: skip
-            ctx.progress(min(elapsed, duration) if duration else elapsed, duration, "pulse running")
+            done = min(elapsed, duration) if duration else elapsed
+            ctx.progress(done, duration, "pulse running", "run_p_pulse")
             ctx.sleep(interval if duration is None else min(interval, max(duration - elapsed, 0.0)))
 
     def teardown(self, ctx: MeasurementContext) -> None:

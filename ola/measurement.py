@@ -149,9 +149,21 @@ class MeasurementContext:
             raise MeasurementError(f"trace '{name}': kind must be 'real' or 'complex'")
         self._emit("trace", {"name": name, "trace_kind": kind, "x": x, "y": y, "meta": dict(meta)})
 
-    def progress(self, done: float, total: Optional[float] = None, message: str = "") -> None:
-        """Report how far the run is: ``done`` of ``total`` (for example points measured)."""
-        self._emit("progress", {"done": done, "total": total, "message": message})
+    def progress(
+        self,
+        done: float,
+        total: Optional[float] = None,
+        message: str = "",
+        text_key: str = "",
+        **text_args: Any,
+    ) -> None:
+        """Report how far the run is: ``done`` of ``total`` (for example points measured).
+        ``text_key`` and its arguments are ``message`` in the language of the program (the catalog
+        ``run``); without them the message is shown as it is."""
+        data = {"done": done, "total": total, "message": message}
+        if text_key:
+            data.update(text_key=text_key, text_args=text_args)
+        self._emit("progress", data)
 
     def log(self, message: str, level: str = "info") -> None:
         """Add a message to the run log (``level``: info, warning or error)."""
