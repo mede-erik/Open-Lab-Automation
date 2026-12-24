@@ -594,7 +594,7 @@
   "ilb_no": "Non",
   "ilb_not_supported": "non pris en charge",
   "mw_project_save_failed": "Le projet n'a pas pu être enregistré :",
-  "mw_delete_file_question": "Retirer « {file} » du projet ?\n\n- Oui : le retirer seulement de la liste du projet\n- Non : annuler\n- Ignorer : le retirer du projet ET supprimer le fichier du disque",
+  "mw_delete_file_question": "Retirer « {file} » du projet ?",
   "mw_file_removed_deleted": "« {file} » a été retiré du projet et supprimé du disque.",
   "mw_file_not_deleted": "Le fichier a été retiré du projet mais n'a pas pu être supprimé du disque :",
   "mw_file_removed": "« {file} » a été retiré du projet.",

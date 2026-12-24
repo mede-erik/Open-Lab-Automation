@@ -76,6 +76,26 @@ logger = logging.getLogger(__name__)
 REFRESH_MS = 1000  # the list of runs is refreshed while a run window is open
 
 
+def ask_remove(parent: QWidget, t: Callable[..., str], text: str, enter: str) -> Optional[str]:
+    """Ask whether to take a file out of the project: ``"keep"`` (the file stays on the disk),
+    ``"delete"`` or ``None``. The buttons say what they do: with *Yes / No / Discard*, which Qt
+    writes in English, it was not clear that the third deletes the file. ``enter`` is the answer of
+    the Enter key; ``t`` gives the texts of the catalog ``project``."""
+    box = QMessageBox(parent)
+    box.setWindowTitle(t("prj_remove"))
+    box.setText(text)
+    role = QMessageBox.ButtonRole
+    buttons = {
+        "keep": box.addButton(t("prj_remove_keep"), role.AcceptRole),
+        "delete": box.addButton(t("prj_remove_delete"), role.DestructiveRole),
+        "cancel": box.addButton(t("prj_cancel"), role.RejectRole),
+    }
+    box.setDefaultButton(buttons[enter])
+    box.exec()
+    pressed = box.clickedButton()
+    return next((name for name in ("keep", "delete") if buttons[name] is pressed), None)
+
+
 class NewMeasurementDialog(QDialog):
     """Asks for the type and the name of a new measurement."""
 
@@ -867,17 +887,10 @@ class ProjectWindow(QMainWindow):
         ref = self._selected()
         if ref is None:
             return
-        box = QMessageBox(self)
-        box.setWindowTitle(self._t("prj_remove"))
-        box.setText(self._t("prj_confirm_remove", name=ref.name, file=ref.file))
-        only = box.addButton(self._t("prj_remove_keep"), QMessageBox.ButtonRole.AcceptRole)
-        both = box.addButton(self._t("prj_remove_delete"), QMessageBox.ButtonRole.DestructiveRole)
-        box.addButton(self._t("prj_cancel"), QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(only)
-        box.exec()
-        clicked = box.clickedButton()
-        if clicked in (only, both):
-            self.session.remove(ref.id, delete_file=clicked is both)
+        text = self._t("prj_confirm_remove", name=ref.name, file=ref.file)
+        choice = ask_remove(self, self._t, text, enter="keep")
+        if choice:
+            self.session.remove(ref.id, delete_file=choice == "delete")
             self._refresh()
 
     # ================================================================ runs

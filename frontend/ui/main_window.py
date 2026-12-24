@@ -31,7 +31,7 @@ from PyQt6.QtCore import Qt, QSettings, QTimer
 from frontend.ui.RemoteControlTab import RemoteControlTab
 from frontend.ui.LogPanel import LogPanel
 from frontend.ui.ProjectFilesList import RUN_ROLE, RUNS_ROLE, ProjectFilesList
-from frontend.ui.ProjectWindow import ProjectWindow, not_connected
+from frontend.ui.ProjectWindow import ProjectWindow, ask_remove, not_connected
 from frontend.ui.connector_setup import default_library_path, make_connector
 from frontend.ui.SettingsDialog import SettingsDialog
 from frontend.core.Translator import Translator
@@ -875,19 +875,11 @@ class MainWindow(QMainWindow):
         if self.project_tab.remove_file(file_name):
             return
 
-        # Conferma eliminazione
-        reply = QMessageBox.question(
-            self,
-            self.translator.t('delete_file'),
-            self.translator.t('mw_delete_file_question').format(file=file_name),
-            QMessageBox.StandardButton.Yes | 
-            QMessageBox.StandardButton.No | 
-            QMessageBox.StandardButton.Discard,
-            QMessageBox.StandardButton.No
-        )
-        
-        if reply == QMessageBox.StandardButton.No:
-            return  # Annulla operazione
+        text = self.translator.t('mw_delete_file_question').format(file=file_name)
+        project_texts = CatalogTranslator("project", self.translator).t
+        choice = ask_remove(self, project_texts, text, enter="cancel")
+        if choice is None:
+            return
         
         # Rimuovi dalla lista appropriata
         removed = False
@@ -909,8 +901,7 @@ class MainWindow(QMainWindow):
             # Salva il progetto aggiornato
             self.save_project_json()
             
-            # Se l'utente ha scelto "Discard", elimina anche il file fisico
-            if reply == QMessageBox.StandardButton.Discard:
+            if choice == "delete":
                 file_path = os.path.join(self.current_project_dir, file_name)
                 try:
                     if os.path.exists(file_path):

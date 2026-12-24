@@ -594,7 +594,7 @@
   "ilb_no": "No",
   "ilb_not_supported": "non supportato",
   "mw_project_save_failed": "Impossibile salvare il progetto:",
-  "mw_delete_file_question": "Rimuovere '{file}' dal progetto?\n\n- Sì: lo toglie solo dall'elenco del progetto\n- No: annulla\n- Scarta: lo toglie dal progetto E cancella il file dal disco",
+  "mw_delete_file_question": "Rimuovere '{file}' dal progetto?",
   "mw_file_removed_deleted": "'{file}' è stato tolto dal progetto e cancellato dal disco.",
   "mw_file_not_deleted": "Il file è stato tolto dal progetto ma non è stato possibile cancellarlo dal disco:",
   "mw_file_removed": "'{file}' è stato tolto dal progetto.",

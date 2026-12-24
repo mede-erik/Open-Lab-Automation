@@ -594,7 +594,7 @@
   "ilb_no": "No",
   "ilb_not_supported": "not supported",
   "mw_project_save_failed": "The project could not be saved:",
-  "mw_delete_file_question": "Remove '{file}' from the project?\n\n- Yes: remove it from the list of the project only\n- No: cancel\n- Discard: remove it from the project AND delete the file from the disk",
+  "mw_delete_file_question": "Remove '{file}' from the project?",
   "mw_file_removed_deleted": "'{file}' was removed from the project and deleted from the disk.",
   "mw_file_not_deleted": "The file was removed from the project but could not be deleted from the disk:",
   "mw_file_removed": "'{file}' was removed from the project.",
