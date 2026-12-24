@@ -1,0 +1,74 @@
+{
+ "version": 1,
+ "backend": "python",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.10-arch1-1-x86_64-with-glibc2.44",
+ "elapsed_s": 1.6561,
+ "dropped": 0,
+ "summary": {},
+ "rows": [
+  {
+   "category": "call",
+   "name": "dut.read_scan",
+   "n": 20,
+   "total_ms": 1654.2272,
+   "mean_ms": 82.7114,
+   "median_ms": 82.524,
+   "p95_ms": 84.9372,
+   "min_ms": 81.796,
+   "max_ms": 84.9372,
+   "parts_ms": {
+    "plan": 0.0399,
+    "lock": 0.0004,
+    "io": 82.6193,
+    "delay": 0.0,
+    "interp": 0.0089,
+    "overhead": 0.0428
+   }
+  },
+  {
+   "category": "lock_wait",
+   "name": "dut",
+   "n": 40,
+   "total_ms": 0.0359,
+   "mean_ms": 0.0009,
+   "median_ms": 0.001,
+   "p95_ms": 0.0018,
+   "min_ms": 0.0003,
+   "max_ms": 0.0033
+  },
+  {
+   "category": "rx",
+   "name": "dut: query READ?",
+   "n": 20,
+   "total_ms": 1651.4508,
+   "mean_ms": 82.5725,
+   "median_ms": 82.3958,
+   "p95_ms": 84.8148,
+   "min_ms": 81.5938,
+   "max_ms": 84.8148
+  },
+  {
+   "category": "step",
+   "name": "dut: query READ?",
+   "n": 20,
+   "total_ms": 1652.3868,
+   "mean_ms": 82.6193,
+   "median_ms": 82.4398,
+   "p95_ms": 84.854,
+   "min_ms": 81.66,
+   "max_ms": 84.854
+  },
+  {
+   "category": "tx",
+   "name": "dut: query READ?",
+   "n": 20,
+   "total_ms": 0.936,
+   "mean_ms": 0.0468,
+   "median_ms": 0.0445,
+   "p95_ms": 0.0746,
+   "min_ms": 0.0388,
+   "max_ms": 0.0746
+  }
+ ]
+}
