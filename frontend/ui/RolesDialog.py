@@ -118,7 +118,7 @@ class RolesDialog(QDialog):
                 show_problem(
                     self,
                     self.t("roles_title"),
-                    self.t("roles_failed").format(error=exc),
+                    self.t("roles_failed").format(error=self.t(exc)),
                     code="MEAS-008",
                     exception=exc,
                 )

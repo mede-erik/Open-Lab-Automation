@@ -344,7 +344,9 @@ Error codes of the engine are `TRN-xxx` (transport) and `CALL-xxx` (calls); see 
 
 ### Translation & Localization
 - `frontend/lang/it.json`, `en.json`, `fr.json`, `es.json`, `de.json` — Translations for the GUI
+- `frontend/lang/modules/` — Translations of the windows of the measurements, and of what the engine says (`engine/`: its errors, the log of a run, the results of the checks)
 - `frontend/core/Translator.py` — Translation management system
+- `frontend/core/engine_texts.py` — The texts of the engine in the language of the program: the engine and its files stay in English
 
 ### Core Functionality
 - `frontend/core/` — Core modules for error handling, validation, translations, logging and utilities
@@ -557,6 +559,8 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 
 - [ ] Layout on high-DPI and scaled displays (Windows and Linux)
 - [ ] The five languages (it, en, fr, es, de) in every window
+  - [ ] the errors of an instrument, the log of a run and the results of the checks, on a real bench
+  - [ ] French, Spanish and German read by a native speaker
 - [ ] The log panel at the bottom of the main window
   - [ ] the colours of the levels and their readability in the dark and in the light theme, on the real screen
   - [ ] messages of a real measurement run (from its thread) while the window stays responsive

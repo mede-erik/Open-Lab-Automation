@@ -116,7 +116,7 @@ class GpibDevicePickerDialog(QDialog):
                 self.status.setText(self._t("gpb_scan_empty", adapter=cfg.name, count=0))
 
         def failed(exc):
-            self.status.setText(self._t("gpb_scan_failed", error=str(exc)))
+            self.status.setText(self._t("gpb_scan_failed", error=exc))
 
         def finished():
             self.scan_button.setEnabled(True)

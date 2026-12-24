@@ -1453,8 +1453,11 @@ class RemoteControlTab(QWidget):
         if not self.translator or not hasattr(self.translator, 't'):
             from frontend.core.Translator import Translator
             self.translator = Translator()  # English until the application gives its own
-        text = self.translator.t(key)
+        text = str(self.translator.t(key))
         if kwargs:
+            # an exception is a message of the engine: in the language of the program too
+            kwargs = {k: self.translator.t(v) if isinstance(v, BaseException) else v
+                      for k, v in kwargs.items()}
             try:
                 text = text.format(**kwargs)
             except (KeyError, ValueError) as e:
@@ -2126,7 +2129,7 @@ class RemoteControlTab(QWidget):
             c = self.run_call(inst, ch, 'read_current')
             label.setText(f'V: {v:.6g}  I: {c:.6g}')
         except Exception as e:
-            label.setText(f"{self._t('error')}: {e}")
+            label.setText(f"{self._t('error')}: {self._t(e)}")
             self._report_call_error(e)
 
     def refresh_measurements_manual(self):

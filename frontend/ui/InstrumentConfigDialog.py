@@ -67,7 +67,7 @@ class InstrumentConfigDialog(QDialog):
         except ValueError as exc:
             self.instruments, self.extra_keys = [], {}
             self.suppress_save = True
-            self.load_error = str(exc)
+            self.load_error = str(self.translator.t(exc))
         else:
             self.load_error = ''
             # every instrument of the file has all the information of its model, also the ones
@@ -843,7 +843,7 @@ class InstrumentConfigDialog(QDialog):
                 show_problem(
                     self,
                     t('inst_rename_title'),
-                    t('inst_rename_failed').format(error=exc),
+                    t('inst_rename_failed').format(error=t(exc)),
                     code="INST-010",
                     exception=exc,
                 )

@@ -9,11 +9,14 @@ program. A measurement module keeps its strings in its own folder instead,
 ``frontend/lang/modules/<module>/<lang>.json``, so adding or changing them never touches the shared
 files. ``CatalogTranslator.t(key)`` looks the key up in the module catalog of the current language,
 then in the English one, then in the application's translator, and finally returns the key.
+The texts that the engine writes in English (its errors, its log) go through ``engine(text)``.
 """
 
 import json
 import os
 from typing import Any, Dict, Optional
+
+from frontend.core.engine_texts import engine_text
 
 LANG_ROOT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lang", "modules"
@@ -54,7 +57,12 @@ class CatalogTranslator:
         self._catalog = load_catalog(self.module, lang, self.root)
 
     def t(self, key: str, **values: Any) -> str:
-        """The translated text for ``key``; ``{name}`` placeholders are filled from ``values``."""
+        """The translated text for ``key``; ``{name}`` placeholders are filled from ``values``. An
+        exception, as a value or in place of the key, is a message of the engine: see ``engine``."""
+        if isinstance(key, BaseException):
+            return self.engine(key)
+        values = {k: self.engine(v) if isinstance(v, BaseException) else v
+                  for k, v in values.items()}  # fmt: skip
         text = self._catalog.get(key) or self._fallback.get(key)
         if text is None and self.base is not None:
             found = self.base.t(key)
@@ -65,6 +73,11 @@ class CatalogTranslator:
             return text.format(**values) if values else text
         except (KeyError, IndexError, ValueError):
             return text
+
+    def engine(self, text: Any) -> str:
+        """A text of the engine (an exception, a line of the log of a run) in the language of the
+        window; what is not in the catalog of the engine is left as it is."""
+        return engine_text(text, self.lang)
 
 
 class ChainedTranslator:
@@ -82,8 +95,14 @@ class ChainedTranslator:
 
     def t(self, key: str, **values: Any) -> str:
         """The text of the first translator that has the key, else the key."""
+        if isinstance(key, BaseException):
+            return self.engine(key)
         for translator in self.translators:
             text = translator.t(key, **values)
             if text != key:
                 return text
         return key
+
+    def engine(self, text: Any) -> str:
+        """A text of the engine in the language of the window (see ``CatalogTranslator``)."""
+        return engine_text(text, self.lang)

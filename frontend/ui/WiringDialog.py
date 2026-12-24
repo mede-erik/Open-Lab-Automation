@@ -147,7 +147,7 @@ class WiringDialog(QDialog):
         self.picture: Optional[ImageView] = None
         self.view: Optional[WiringView] = None
         self.status = QLabel()
-        problems = list(diagram.warnings)
+        problems = [self.tr_.engine(text) for text in diagram.warnings]
         if diagram.image is not None:
             self.picture = ImageView(str(diagram.image))
             if not self.picture.ok:

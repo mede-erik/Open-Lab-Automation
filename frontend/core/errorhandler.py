@@ -24,13 +24,26 @@ from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import QObject, pyqtSignal
 
 
+def settings_language() -> str:
+    """The language chosen in the settings (English if none)."""
+    from PyQt6.QtCore import QSettings
+
+    return QSettings('LabAutomation', 'App').value('language', 'en', type=str) or 'en'
+
+
 def settings_translator():
     """The translations of the language chosen in the settings (English if none)."""
-    from PyQt6.QtCore import QSettings
     from frontend.core.Translator import Translator
 
-    lang = QSettings('LabAutomation', 'App').value('language', 'en', type=str) or 'en'
-    return Translator(default_lang=lang)
+    return Translator(default_lang=settings_language())
+
+
+def shown_text(text) -> str:
+    """A message of the engine (or an exception) as the user reads it, in the language of the
+    program. A window that has a translator uses that one."""
+    from frontend.core.engine_texts import engine_text
+
+    return engine_text(text, settings_language())
 
 
 _translator = settings_translator  # the name used before
@@ -230,10 +243,12 @@ def show_problem(parent, title, text, code=None, exception=None, level="warning"
     """Show a problem to the user in a message box, with its code (see ERROR_CODES.md), and log
     it. ``code`` is an ``ErrorCode`` or ``"XXX-nnn"``; without one, the code of ``exception``,
     else SYS-007. Every warning and error box of the application goes through here, so every
-    message has a code the user can look up. ``level``: ``"warning"`` or ``"critical"``."""
+    message has a code the user can look up. What the engine says in English is shown in the
+    language of the program; the log keeps it as it is. ``level``: ``"warning"`` or
+    ``"critical"``."""
     code = (code_text(code) or exception_code(exception) or _code_in_text(text)
             or code_text(ErrorCode.SYS_UNEXPECTED_ERROR))
-    message = with_code(str(text), code)
+    message = with_code(shown_text(text), code)
     logging.getLogger("frontend.errors").log(
         logging.ERROR if level == "critical" else logging.WARNING,
         "[%s] %s", code, str(text).replace("\n", " "),
@@ -425,7 +440,7 @@ class ErrorHandler(QObject):
             if error_code:
                 full_message += f"\n\n{t('err_code')}: {error_code}"
             if technical_message:
-                full_message += f"\n{t('err_details')}: {technical_message}"
+                full_message += f"\n{t('err_details')}: {shown_text(technical_message)}"
             msg_box.setText(full_message)
 
             if error_code:

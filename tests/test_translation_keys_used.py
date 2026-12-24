@@ -64,7 +64,7 @@ SAME_IN_ITALIAN = {
     "Datalogger", "Ethernet/LXI", "GPIB", "Timer", "Slot", "Stop", "Timeout (ms)", "Offset (V)",
     "Offset", "Sweep", "Auto", "Auto (>10 GΩ)", "Antenna", "Formula", "Console", "File",
     "Benchmark", "Host", "pyvisa-py (Linux, linux-gpib)", "IVI (Keysight / NI)",
-    "Interface Clear (IFC)",
+    "Interface Clear (IFC)", "(offset {0})",
 }
 
 
@@ -91,7 +91,8 @@ SAME_IN_TWO_LANGUAGES = {
 SAME_WORD_IT_ES = set(
     "arbitraria banda bus campo centro componente continua cortocircuito curva dispositivo fase"
     " filtro formato info media modo nota parametro pausa problema punto rampa registro relativa"
-    " residuo serie sinusoide software sonda tema temperatura tipo variante alto family".split()
+    " residuo serie sinusoide software sonda tema temperatura tipo variante alto family"
+    " conforme".split()
 )
 
 

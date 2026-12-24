@@ -226,7 +226,7 @@ class LabelTemplateDialog(QDialog):
         try:
             self.store.put(template, replace=self.current)
         except LabelTemplateError as exc:
-            self.message.setText(self._t("lbl_tpl_problems", problems=str(exc)))
+            self.message.setText(self._t("lbl_tpl_problems", problems=exc))
             return False
         self.current = template.name
         self._fill_list(template.name)
@@ -254,4 +254,4 @@ class LabelTemplateDialog(QDialog):
         if drawing is not None:
             wrong += [self._t("lbl_dropped", fields=d) for d in dict.fromkeys(drawing.dropped)]
             wrong += list(dict.fromkeys(drawing.warnings))
-        self.message.setText("<br>".join(wrong))
+        self.message.setText("<br>".join(self.tr_.engine(text) for text in wrong))

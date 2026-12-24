@@ -279,7 +279,7 @@ class CompareDialog(QDialog):
             try:
                 self.runs.append(compare.load_run(path))
             except CompareError as exc:
-                errors.append(str(exc))
+                errors.append(self._t(exc))
         if errors:
             show_problem(
                 self,
@@ -664,7 +664,7 @@ class CompareDialog(QDialog):
         passed = sum(r.passed for r in results)
         head = self._t("cmp_g_header", ref=reference.label, passed=passed, n=len(results))
         self.g_result.setPlainText(
-            head + "\n\n" + "\n\n".join(golden.format_result(r) for r in results)
+            head + "\n\n" + "\n\n".join(self.tr_.engine(golden.format_result(r)) for r in results)
         )
         return results
 

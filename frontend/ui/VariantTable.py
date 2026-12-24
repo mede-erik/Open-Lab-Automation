@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
 )
 
 from frontend.ui.efficiency_widgets import text_color
+from frontend.core.errorhandler import shown_text
 from frontend.ui.module_translator import CatalogTranslator
 from ola.variants import problem
 
@@ -124,7 +125,8 @@ class VariantTable(QWidget):
             if name in seen:
                 return self._t("var_twice", name=name)
             seen.add(name)
-        return problem(self.variant())
+        wrong = problem(self.variant())
+        return shown_text(wrong) if wrong else None
 
     def add_row(self, name: str = "", value: str = "") -> None:
         """A new row at the end, ready to type in."""

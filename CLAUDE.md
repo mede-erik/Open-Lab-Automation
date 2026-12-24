@@ -68,6 +68,8 @@ Exceptions carry a standardized code (`[RESOURCE-XXX]`) that is displayed to the
 
 Strings are stored in `frontend/lang/<locale>.json` (`it`, `en`, `fr`, `es`, `de`) and, for the windows of the measurement modules, in `frontend/lang/modules/<area>/<locale>.json`. UI code retrieves them via `Translator.t(key)`. When adding a key, add it to **every** locale file and run `python scripts/check_translations.py`.
 
+The engine (`ola/`) writes its errors, the log of a run and the results in English, and the files and the program's log keep them so. The windows translate them when they show them (`frontend/core/engine_texts.py`): `self._t(exc)` for an exception, `self.tr_.engine(text)` for a text, never `str(exc)`; `show_problem` does it by itself. The catalog is `frontend/lang/modules/engine/<locale>.json`, whose key is the English text with `{0}`, `{1}`... for the values: a new or changed text of `ola/` needs its entry in the five files, or `tests/test_engine_texts.py` fails.
+
 ---
 
 ## Project-Specific Guidance

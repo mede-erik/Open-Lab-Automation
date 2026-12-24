@@ -250,7 +250,7 @@ def test_the_example_of_the_tolerances_can_be_used(finished_run, module):
 SYMBOLS = set("vin iin iout vout pin pout rload temp v i k mu prime q r x z l c fs fp rm lm cm vswr"
               " dbv rms h a".split())  # fmt: skip
 GIVEN = {"device", "cable", "filter", "attenuator"}  # the name that the user gives to the object
-GIVEN |= {"verdict", "coupling", "peaks"}  # PASS, AC, numbers: the same in every language
+GIVEN |= {"coupling", "peaks"}  # AC, numbers: the same in every language
 MEASUREMENTS = sorted({name.split(":")[0] for name in campaign.SCENARIOS})
 
 

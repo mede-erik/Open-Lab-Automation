@@ -794,6 +794,10 @@ class EfficiencyEditorDialog(QDialog):
         """Colour for a coloured text, readable in light and dark themes."""
         return text_color(kind, self)
 
+    def _told(self, problem) -> str:
+        """What a problem says, in the language of the window."""
+        return self.tr_.engine(problem.message)
+
     def _color(self, problem) -> str:
         return self._c("error" if problem.severity == "error" else "warning")
 
@@ -850,7 +854,7 @@ class EfficiencyEditorDialog(QDialog):
             changed = self.editor.rename_parameter(self._current, new)
         except EditorError as exc:
             self.name_edit.setText(old)
-            self._status(str(exc), error=True)
+            self._status(self._t(exc), error=True)
             return
         if changed:
             self._status(self._t("eff_renamed_formulas", n=len(changed)))
@@ -923,7 +927,7 @@ class EfficiencyEditorDialog(QDialog):
         self.value_group.setEnabled(has_set)
         values, error = self.editor.sweep_values(index), self.editor.sweep_error(index)
         if error:
-            text = f"<span style='color:{self._c('error')}'>{error}</span>"
+            text = f"<span style='color:{self._c('error')}'>{self.tr_.engine(error)}</span>"
         elif values and mode not in ("none", "fixed"):
             shown_values = format_number_list(values[:8], digits=10) + (" …" if len(values) > 8 else "")
             text = self._t("eff_preview_values", n=len(values), values=shown_values)
@@ -1023,7 +1027,7 @@ class EfficiencyEditorDialog(QDialog):
             changed = self.editor.rename_reading(self._current, old, new)
         except EditorError as exc:
             widget.setText(old)
-            self._status(str(exc), error=True)
+            self._status(self._t(exc), error=True)
             return
         if changed:
             self._status(self._t("eff_renamed_formulas", n=len(changed)))
@@ -1119,7 +1123,7 @@ class EfficiencyEditorDialog(QDialog):
         try:
             changed = self.editor.rename_formula(old, new)
         except EditorError as exc:
-            self._status(str(exc), error=True)
+            self._status(self._t(exc), error=True)
             self._loading = True
             item.setText(old)
             self._loading = False
@@ -1162,11 +1166,11 @@ class EfficiencyEditorDialog(QDialog):
         problems = self.editor.problems_at(f"derived.{names[row]}") if 0 <= row < len(names) else []
         self.formula_message.setText(
             "<br>".join(
-                f"<span style='color:{self._color(p)}'>{p.message}</span>" for p in problems
+                f"<span style='color:{self._color(p)}'>{self._told(p)}</span>" for p in problems
             )
         )
         mark_widget(
-            self.formula_edit, self._worst(problems), problems[0].message if problems else ""
+            self.formula_edit, self._worst(problems), self._told(problems[0]) if problems else ""
         )
 
     # ================================================================ power tab
@@ -1325,7 +1329,7 @@ class EfficiencyEditorDialog(QDialog):
         self.problem_tree.clear()
         for problem in problems:
             item = QTreeWidgetItem(
-                ["●" if problem.severity == "error" else "▲", problem.path, problem.message]
+                ["●" if problem.severity == "error" else "▲", problem.path, self._told(problem)]
             )
             color = self._color(problem)
             item.setForeground(0, QBrush(QColor(color)))
@@ -1370,14 +1374,14 @@ class EfficiencyEditorDialog(QDialog):
                     if p.path.startswith(path + "."):
                         key = p.path.split(path + ".", 1)[1]
                         if key in ("instrument", "call", "args") and key not in marks:
-                            marks[key] = (p.severity, p.message)
+                            marks[key] = (p.severity, self._told(p))
                 field.widget.mark(marks)
                 continue
             found = [p for p in problems if p.path == path]
             if field.invalid:
                 mark_widget(field.widget, "error", self._t("eff_not_a_number"))
             elif found:
-                mark_widget(field.widget, self._worst(found), found[0].message)
+                mark_widget(field.widget, self._worst(found), self._told(found[0]))
             else:
                 mark_widget(field.widget, None)
         if index is None:
@@ -1387,7 +1391,7 @@ class EfficiencyEditorDialog(QDialog):
         self.param_messages.setText(
             "<br>".join(
                 f"<span style='color:{self._color(p)}'>"
-                f"{'●' if p.severity == 'error' else '▲'} {p.message}</span>"
+                f"{'●' if p.severity == 'error' else '▲'} {self._told(p)}</span>"
                 for p in own
             )
         )

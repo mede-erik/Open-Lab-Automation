@@ -186,9 +186,10 @@ class JsonParamsDialog(QDialog):
         if not isinstance(params, dict):
             return [self.tr_.t("prj_json_not_object")]
         try:
-            return list(self.session.registry.create(self.ref.type, params).validate())
+            wrong = self.session.registry.create(self.ref.type, params).validate()
+            return [self.tr_.engine(text) for text in wrong]
         except Exception as exc:  # the module refused the parameters
-            return [str(exc)]
+            return [self.tr_.t(exc)]
 
     def _check(self) -> None:
         problems = self._problems()
@@ -513,7 +514,7 @@ class ProjectWindow(QMainWindow):
             for r in session.rows():
                 row = self.table.rowCount()
                 self.table.insertRow(row)
-                status = r.problem or self._t("prj_ok_status")
+                status = self.tr_.engine(r.problem) or self._t("prj_ok_status")
                 kind = r.info.name_in(self.tr_.lang) if r.info else r.ref.type
                 cells = [r.ref.name, kind, r.ref.file, status]
                 for column, text in enumerate(cells):

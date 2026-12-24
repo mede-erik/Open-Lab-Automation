@@ -165,7 +165,7 @@ class RfGeneratorPanel(QWidget):
             for call, args in calls:
                 self.run(call, **args)
         except Exception as exc:  # the call error says what went wrong (CALL-xxx, TRN-xxx)
-            self.status.setText(self.t("rf_err_call").format(error=exc))
+            self.status.setText(self.t("rf_err_call").format(error=self.t(exc)))
             show_problem(self, self.t("rc_command_failed"), str(exc), exception=exc)
             return False
         return True

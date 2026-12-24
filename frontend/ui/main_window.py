@@ -1079,7 +1079,7 @@ class MainWindow(QMainWindow):
             show_problem(
                 self,
                 "Open Lab Automation",
-                tr.t("res_open_failed", error=f"{default_path()}: {exc}"),
+                tr.t("res_open_failed", error=f"{default_path()}: {tr.t(exc)}"),
                 code="CFG-006",
                 exception=exc,
             )

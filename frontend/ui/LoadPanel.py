@@ -354,7 +354,7 @@ class _PlanDialog(QDialog):
                 margin=info["margin_pct"] / 100,
             )
         except PlanError as exc:
-            self.summary.setText(str(exc))
+            self.summary.setText(self._t(exc))
             return
         finally:
             QApplication.restoreOverrideCursor()

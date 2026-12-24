@@ -143,7 +143,7 @@ class FunctionGeneratorPanel(QWidget):
             for call, args in calls:
                 self.run(number, call, **args)
         except Exception as exc:  # the call error says what went wrong (CALL-xxx, TRN-xxx)
-            w["status"].setText(self.t("fg_err_call").format(error=exc))
+            w["status"].setText(self.t("fg_err_call").format(error=self.t(exc)))
             show_problem(self, self.t("rc_command_failed"), str(exc), exception=exc)
             return False
         w["status"].setText(self.t("fg_applied"))
@@ -157,7 +157,7 @@ class FunctionGeneratorPanel(QWidget):
             self.run(number, "set_output_state", state=bool(on))
         except Exception as exc:
             button.setChecked(not on)
-            w["status"].setText(self.t("fg_err_call").format(error=exc))
+            w["status"].setText(self.t("fg_err_call").format(error=self.t(exc)))
             show_problem(self, self.t("rc_command_failed"), str(exc), exception=exc)
             return False
         button.setText(self.t("fg_output_on") if on else self.t("fg_output_off"))

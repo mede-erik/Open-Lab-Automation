@@ -145,7 +145,7 @@ class TrendDialog(QDialog):
         points = trend.series(self.code, self.run_dirs, figure, self.measurement)
         self.result = trend.assess(points, figure=figure, **self.options())
         self._draw(self.result)
-        self.text.setPlainText(trend.format_trend(self.result))
+        self.text.setPlainText(self.tr_.engine(trend.format_trend(self.result)))
         self.csv_btn.setEnabled(bool(points))
         return self.result
 

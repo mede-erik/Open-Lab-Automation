@@ -23,9 +23,11 @@ ACRONYMS = {"vswr": "VSWR", "vout": "Vout", "pout": "Pout"}  # same in every lan
 # Columns whose text is made by the program with these words in it (``868 MHz (series)``)
 WORDS_IN = {
     "usable_bands": ("to",),
+    "unstable_bands": ("to",),
     "resonances": ("series", "parallel"),
     "point_error": ("efficiency",),
 }
+SENTENCES = ("detail",)  # columns with a sentence of the engine: translated as its log is
 FREQUENCY = re.compile(r"(\d+(?:\.\d+)?)([kmg]?hz)", re.IGNORECASE)
 
 Translate = Callable[[str], str]  # gives the key back when it has no text (the catalog ``run``)

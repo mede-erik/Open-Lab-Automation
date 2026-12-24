@@ -423,5 +423,13 @@
   "run_value_usable_bands_to": "to",
   "run_value_resonances_series": "series",
   "run_value_resonances_parallel": "parallel",
-  "run_value_point_error_efficiency": "efficiency"
+  "run_value_point_error_efficiency": "efficiency",
+  "run_value_unstable_bands_to": "to",
+  "run_value_verdict_pass": "PASS",
+  "run_value_verdict_fail": "FAIL",
+  "run_value_golden_verdict_pass": "PASS",
+  "run_value_golden_verdict_fail": "FAIL",
+  "run_value_golden_verdict_no_data": "NO DATA",
+  "run_value_passed_true": "Yes",
+  "run_value_passed_false": "No"
 }

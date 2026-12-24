@@ -5,6 +5,8 @@
 import os
 import json
 
+from frontend.core.engine_texts import engine_text
+
 class Translator:
     """
     Handles application translations using JSON language files.
@@ -54,9 +56,11 @@ class Translator:
     def t(self, key):
         """
         Translate a key using the current language.
-        :param key: The translation key.
+        :param key: The translation key, or an exception: the message of the engine is translated.
         :return: Translated string or the key if not found.
         """
+        if isinstance(key, BaseException):
+            return engine_text(key, self.current_lang)
         return self.translations.get(key, key)
 
     def get(self, key, default=None):

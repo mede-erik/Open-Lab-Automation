@@ -84,7 +84,9 @@ from ola.run_view import (
 from ola.runner import Runner
 from ola.runs import MAIN_TABLE, csv_name, export_points_csv, export_touchstone, export_trace_csv
 from frontend.core.errorhandler import show_problem
-from frontend.ui.run_titles import axis_title, column_title, table_title, trace_title, value_text
+from frontend.ui.run_titles import (
+    SENTENCES, axis_title, column_title, table_title, trace_title, value_text,
+)  # fmt: skip
 
 POLL_MS = 100
 TIMEOUT_CLOSE_S = 15  # how long closing the window waits for the run to stop
@@ -502,7 +504,7 @@ class RunWindow(QWidget):
             show_problem(
                 self,
                 self._t("run_title"),
-                self._t("run_cannot_start", errors=str(exc)),
+                self._t("run_cannot_start", errors=exc),
                 code="MEAS-003",
                 exception=exc,
                 level="critical",
@@ -629,9 +631,10 @@ class RunWindow(QWidget):
             parts.append(self._t("run_remaining", time=m.format_duration(remaining)))
         self.time_label.setText("   ".join(parts))
         if state == "failed" and m.error:
+            reason = html.escape(self.tr_.engine(failure_text(m.error)), quote=False)
             self.banner.setText(
                 f"<span style='color:{text_color('error', self)}'>"
-                f"{self._t('run_failed_banner', message=failure_text(m.error))}</span>"
+                f"{self._t('run_failed_banner', message=reason)}</span>"
             )
         elif state in ("stopped", "finished"):
             tables = m.table_names()
@@ -680,6 +683,8 @@ class RunWindow(QWidget):
         return column_title(name, self._t)
 
     def _shown(self, name: str, value: Any) -> str:
+        if name in SENTENCES and isinstance(value, str):
+            return self.tr_.engine(value)
         return value_text(name, value, self._t)
 
     def _update_table(self) -> None:
@@ -759,10 +764,12 @@ class RunWindow(QWidget):
         for stamp, level, message in self.model.logs[self._logs_shown :]:
             clock = time.strftime("%H:%M:%S", time.localtime(stamp))
             color = text_color(colors.get(level, "muted"), self)
-            safe = message.replace("&", "&amp;").replace("<", "&lt;")
+            # the file of the run and the log of the program keep the English text
+            safe = html.escape(self.tr_.engine(message), quote=False)
+            word = self.tr_.engine(level.upper())
             self.log_view.appendHtml(
                 f"<span style='color:{text_color('muted', self)}'>{clock}</span> "
-                f"<span style='color:{color}'>{level.upper():8s}</span> {safe}"
+                f"<span style='color:{color}'>{word:8s}</span> {safe}"
             )
         self._logs_shown = len(self.model.logs)
 

@@ -504,13 +504,14 @@ class FormEditorDialog(QDialog):
                 mark_widget(row.widget, "error", row.invalid)
             elif found:
                 severity = "error" if any(p.severity == "error" for p in found) else "warning"
-                mark_widget(row.widget, severity, found[0].message)
+                mark_widget(row.widget, severity, self.tr_.engine(found[0].message))
             else:
                 mark_widget(row.widget, None)
         self.problem_tree.clear()
         for p in problems:
             error = p.severity == "error"
-            item = QTreeWidgetItem(["●" if error else "▲", p.path, p.message])
+            said = self.tr_.engine(p.message)
+            item = QTreeWidgetItem(["●" if error else "▲", p.path, said])
             item.setForeground(0, QBrush(QColor(text_color("error" if error else "warning", self))))
             item.setData(0, Qt.ItemDataRole.UserRole, p.path)
             self.problem_tree.addTopLevelItem(item)
