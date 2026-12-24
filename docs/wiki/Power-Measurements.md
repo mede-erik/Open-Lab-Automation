@@ -269,9 +269,11 @@ no user (`unattended`) skips the point.
 gives 107 % at a light load, which is an error, and 95 % instead of 90 % at a heavier one, which nobody can tell from
 the numbers. Find the cause, then measure again.
 
-* The efficiency is recognised by its **name** in `derived`: one of its words must be `efficiency`, `eff`, `eta`,
+* The efficiency is recognised by its **name** in `derived`: one of its words must be `efficiency`,
   `efficienza`, `rendimento`, `rendement`, `eficiencia`, `rendimiento`, `effizienz` or `wirkungsgrad`
-  (`efficiency_out2` is checked too). A formula with any other name is not checked.
+  (`efficiency_out2` is checked too). The short names `eff` and `eta` must be the **first** word (`eff`, `eff_out2`) or be
+  in a name that ends with `pct` (`boost_eff_pct`): `i_eff` and `v_eff` are effective (RMS) values, and are not checked.
+  A formula with any other name is not checked.
 * The limit is 100 if the formula multiplies by 100 or the name ends with `pct`, and 1 for a plain ratio
   (`pout / pin`).
 * There is **no tolerance**: 100 % is an error too. With a converter that is very efficient, or at a very light load,

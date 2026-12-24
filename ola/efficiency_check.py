@@ -36,9 +36,10 @@ POINT_ERROR = "point_error"  # the column of a point in error: the reason, as a 
 CODE = "[MEAS-011]"
 ROUNDING = 1e-9  # relative
 NAMES = frozenset(
-    ("efficiency", "eff", "eta", "efficienza", "rendimento", "rendement", "eficiencia",
-     "rendimiento", "effizienz", "wirkungsgrad")
+    ("efficiency", "efficienza", "rendimento", "rendement", "eficiencia", "rendimiento",
+     "effizienz", "wirkungsgrad")
 )  # fmt: skip
+SHORT_NAMES = frozenset(("eff", "eta"))  # only at the start: ``i_eff`` is an effective current
 
 
 def in_error(row: Mapping[str, Any]) -> bool:
@@ -48,8 +49,11 @@ def in_error(row: Mapping[str, Any]) -> bool:
 
 def is_efficiency(name: str) -> bool:
     """True if a word of ``name`` (``efficiency_out2``: ``efficiency``, ``out``) is one of
-    ``NAMES``."""
-    return any(word in NAMES for word in re.split(r"[_\d]+", name.lower()))
+    ``NAMES``, or one of ``SHORT_NAMES`` and the first (``eff_out2``) or in a percentage
+    (``boost_eff_pct``)."""
+    words = re.split(r"[_\d]+", name.lower())
+    short = words if words[-1] == "pct" else words[:1]
+    return not NAMES.isdisjoint(words) or not SHORT_NAMES.isdisjoint(short)
 
 
 def _is_percent(name: str, derived: Mapping[str, Formula]) -> bool:

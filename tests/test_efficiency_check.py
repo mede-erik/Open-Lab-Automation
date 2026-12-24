@@ -6,6 +6,7 @@
 formulas are an efficiency and what their limit is, the question of a run (measure the point again,
 skip it, stop), and what the plots, the comparison, the trend and the golden sample do with it."""
 
+import time
 from pathlib import Path
 
 import pytest
@@ -36,6 +37,9 @@ def formulas(**texts):
         ("eta", True), ("rendimento", True), ("rendement", True), ("eficiencia", True),
         ("wirkungsgrad", True), ("eff_pct", True),
         ("effective_current", False), ("beta", False), ("loss", False), ("pout", False),
+        # an effective (RMS) value, not an efficiency
+        ("i_eff", False), ("v_eff", False), ("vout_eff", False), ("r_eff", False),
+        ("eff_out2", True), ("boost_eff_pct", True), ("total_efficiency", True),
     ],
 )  # fmt: skip
 def test_an_efficiency_is_recognised_by_a_word_of_its_name(name, is_one):
@@ -212,6 +216,24 @@ def test_abort_saves_the_point_and_switches_the_outputs_off(tmp_path):
     path = tmp_path / "run.jsonl"
     runner, lab, questions, _ = run(path, lambda q: "abort", offset=-0.05)
     assert runner.state is RunState.STOPPED and len(questions) == 1
+    points = saved(path)
+    assert len(points) == 1 and in_error(points[0])
+    assert efficiency_lab.calls(lab, "psu1", "output_off")
+
+
+def test_stop_during_the_question_saves_the_point_too(tmp_path):
+    path = tmp_path / "run.jsonl"
+    p = efficiency_lab.params()
+    p["variables"][3]["reads"]["daq"]["offset"] = -0.05
+    runner, lab = efficiency_lab.build(p)
+    runner.add_listener(RunWriter(path, RunWriter.header_for(runner)))
+    runner.start()
+    end = time.monotonic() + 20
+    while not runner.pending_questions and time.monotonic() < end:
+        time.sleep(0.005)
+    assert runner.pending_questions
+    runner.stop()  # the button Stop, with the pop-up open
+    assert runner.join(20) and runner.state is RunState.STOPPED
     points = saved(path)
     assert len(points) == 1 and in_error(points[0])
     assert efficiency_lab.calls(lab, "psu1", "output_off")

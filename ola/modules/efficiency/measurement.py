@@ -300,7 +300,10 @@ class Efficiency(Measurement):
                     means, skipped = result
                     row = {**targets, **means, "n_samples": spec.timing.samples}
                     if points == "points":  # (the formulas are not computed while it learns)
-                        choice = self._ask_impossible(ctx, index, row, found)
+                        try:
+                            choice = self._ask_impossible(ctx, index, row, found)
+                        except Stopped:  # Stop with the question open: the point is saved too
+                            choice = "abort"
                     if choice != "remeasure":
                         break
                 last.clear()  # retry: set every parameter again
