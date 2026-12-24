@@ -9,15 +9,18 @@ name and logical arguments are the same for every brand. The handle plans the ca
 model of the instrument (``ola.call_planner``), has it executed (``ola.instrument``) and gives
 back the logical value.
 
-Errors are the CALL-xxx exceptions of ``ola.call_errors``.
+Errors are the CALL-xxx exceptions of ``ola.call_errors``, with the name of the instrument in the
+project and its model before the message.
 """
 
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, Optional
+from contextlib import contextmanager
+from typing import Any, Dict, Iterator, Optional
 
 from . import bench
+from .call_errors import CallError
 from .call_planner import plan_call
 from .compat import note_use, observe
 from .instrument import Instrument
@@ -70,9 +73,18 @@ class InstrumentHandle:
         instrument after a Stop (the runner calls this before it)."""
         self._cancel = None
 
+    @contextmanager
+    def _named(self) -> Iterator[None]:
+        """An error of a call says which instrument it was."""
+        try:
+            yield
+        except CallError as exc:
+            exc.name_instrument(self.name, self.model_id)
+            raise
+
     def call(self, name: str, **args: Any) -> Any:
         """Run a logical call and return its logical result (None for calls without result)."""
-        with bench.call_frame(self.name, name) as frame:
+        with self._named(), bench.call_frame(self.name, name) as frame:
             with frame.part("plan"):
                 plan = plan_call(self._library, self.model_id, name, args)
             raw = self._instrument.run(plan, cancel=self._cancel)
@@ -87,9 +99,18 @@ class InstrumentHandle:
             self._instrument.calibration = None  # a new or removed calibration: the old one is gone
         return result
 
+    def check_call(self, name: str, **args: Any) -> None:
+        """Raise the error (CALL-001, CALL-002, CALL-003) that ``call`` would raise because the
+        model lacks the call or does not take a value. Nothing is sent."""
+        plan = plan_call(self._library, self.model_id, name, args)
+        if plan.access == "driver" and plan.driver:
+            check = getattr(getattr(self._instrument, "driver", None), "check", None)
+            if callable(check):
+                check(plan.driver["function"], plan.driver["args"])
+
     def readback(self, name: str, **args: Any) -> Any:
         """Read back the value of a ``set`` call (for example the voltage setpoint)."""
-        with bench.call_frame(self.name, f"{name} (readback)") as frame:
+        with self._named(), bench.call_frame(self.name, f"{name} (readback)") as frame:
             with frame.part("plan"):
                 plan = plan_call(self._library, self.model_id, name, args, readback=True)
             raw = self._instrument.run(plan, cancel=self._cancel)

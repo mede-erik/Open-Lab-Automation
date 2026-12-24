@@ -516,7 +516,8 @@
             "fr": "Contrôle réussi / échoué facultatif, par exemple {\"min\": 18} (au moins 18 dB) ou par bande.",
             "es": "Comprobación aprobado / suspendido opcional, por ejemplo {\"min\": 18} (al menos 18 dB) o por banda.",
             "de": "Optionale Bestanden / Nicht-bestanden-Prüfung, z. B. {\"min\": 18} (mindestens 18 dB) oder je Band."
-          }
+          },
+          "placeholder": "{\"min\": 18}"
         },
         {
           "path": "golden.name",
@@ -552,7 +553,8 @@
             "fr": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = à 0,5 dB près de l'échantillon à chaque fréquence. Aussi les valeurs du résumé : \"summary\": {\"valeur\": 0.3} ou {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} ne limite qu'un côté.",
             "es": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = a menos de 0,5 dB de la muestra en cada frecuencia. También los valores del resumen: \"summary\": {\"valor\": 0.3} o {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} limita un solo lado.",
             "de": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = innerhalb 0,5 dB vom Referenzmuster bei jeder Frequenz. Auch Werte der Zusammenfassung: \"summary\": {\"Wert\": 0.3} oder {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} begrenzt nur eine Seite."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]}"
         },
         {
           "path": "averages",

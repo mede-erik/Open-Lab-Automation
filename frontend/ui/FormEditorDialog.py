@@ -21,7 +21,7 @@ its ``form.json`` in the language of the application; the ones of this window fr
 import json
 import os
 import sys
-from typing import Any, Dict, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush, QColor
@@ -127,7 +127,8 @@ class FormEditorDialog(QDialog):
         spec = load_form_spec(info)
         if spec is None:
             raise ValueError(self._t("form_no_form", module=info.name))
-        check = check_from_measurement(lambda params: registry.create(type_id, params))
+        module_check = check_from_measurement(lambda params: registry.create(type_id, params))
+        check = lambda params: module_check(params) + self._extra_problems(params)  # noqa: E731
         roles = [r.name for r in info.roles if r.required]
         say = lambda role: self._t("form_choose_instrument", role=role)  # noqa: E731
         if os.path.isfile(file_path):
@@ -155,6 +156,11 @@ class FormEditorDialog(QDialog):
         self.resize(900, 760)
         self._build_ui(info.name)
         self._refresh_all()
+
+    def _extra_problems(self, params: Mapping[str, Any]) -> List[Any]:
+        """The problems that only the window of a type can see (the module does not know which
+        instrument was chosen); none in a plain form."""
+        return []
 
     # ================================================================ building the window
     def _text(self, text: Any) -> str:
@@ -277,7 +283,7 @@ class FormEditorDialog(QDialog):
         elif field.kind == "json":
             widget = QPlainTextEdit()
             widget.setMaximumHeight(90)
-            widget.setPlaceholderText('{"max": 1.5}')
+            widget.setPlaceholderText(self._text(field.placeholder))  # an example of this field
             widget.textChanged.connect(lambda f=field: self._edited(f))
         else:  # text, number, int, numlist
             widget = QLineEdit()

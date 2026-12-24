@@ -37,6 +37,10 @@ for every point of the sweep:
 end:      switch the outputs off (except the always-on ones)
 ```
 
+Before the start every call of the file is checked, with every value of the sweep, for the model of its instrument: a call the
+model does not have or a value it does not take refuses the run, with the field of the file (`variables.vout.reads.daq`), before
+anything is asked or switched on.
+
 What happens to the outputs is **your choice, parameter by parameter** (see "Outputs" below).
 
 ### The file
@@ -160,6 +164,16 @@ sweeps: `["vin", "iout"]` switches the supply on first and the load second. Outp
 order. If you do not give it, the order of the parameter list is used. Outputs that are always on are **not**
 part of this list: they are handled first, before anything in the list.
 
+#### Several outputs of the same supply
+
+Two parameters can be two outputs of the same supply: each has its `channel_number` in the `args` of its `set`, and the
+`on`, `off` and `state` calls act on **that output** (it is selected first, with the `select_channel` call of the model).
+The calls of the `output` block need no `args` for it.
+
+Some supplies have **one switch for all their outputs** (HP E3631A, OWON ODP): there the first `on` switches on every
+output and the first `off` switches off every output, so the power order, a cooldown of one output only and *always on*
+do not work between two outputs of the same instrument. Use another supply for the output that must behave differently.
+
 #### Always on
 
 `always_on` is the "never switch this off" tick: an auxiliary supply that keeps a microcontroller alive, or an
@@ -221,6 +235,50 @@ The point is the **average of each reading**; the formulas are computed on the a
 every 10 s" is `samples: 5, interval_s: 10`; "one reading after 8 s" is `settle_s: 8, samples: 1`. Every
 single reading is also stored, so you can see the converter warming up.
 
+A meter whose input is **beyond its range** (or a thermocouple that is open) answers `9.9E+37`: it is an
+**overload**, not a value. The reading is left empty, the average of a point with a sample in overload is empty
+too, and so is every formula that uses it; the log names the instrument, the reading and the channel, once
+when the overload begins and once when it ends. The sweep goes on.
+
+#### An efficiency of 100 % or more
+
+A converter always loses something, so an efficiency of 100 % or more is an **error of that point**, not a result: a
+reading is wrong. It can be a disturbance, an ammeter with an offset, the `scale` of another shunt, two channels exchanged
+or a range that is too low. The measurement stops at that point and **asks**, with the value and the readings it comes from:
+
+| Button | What happens |
+|---|---|
+| **Measure again** | every parameter is set again, the measurement waits `settle_s` and takes the readings again. If the efficiency is still 100 % or more it asks again, with the values found so far: values that change are a disturbance, always the same one is a connection, a scale or a range |
+| **Skip the point** | the point is **saved with all its values** and marked as an error; the measurement goes on with the next one |
+| **Abort** | the point is saved in the same way, the outputs are switched off and the measurement ends (state *stopped*) |
+
+A point in error:
+
+* has the reason in the column `point_error` (`efficiency 104.3 % >= 100 %`), also in the CSV, and its row is red in the
+  *Results* tab;
+* is a **red cross** in the *Plot* tab and in the comparison window, apart from the curve, which goes on without it. The
+  mouse on the cross shows the point, its efficiency and its coordinates; a click keeps them on show. A cross that is far
+  beyond the curve is drawn at the edge of the plot, with an arrow: the text has the true value;
+* has an error `[MEAS-011]` in the log, with the readings and their instruments, for every time it was measured;
+* does not pass the check against a golden sample, and is not used if the golden sample itself has one.
+
+While the question waits the outputs stay **on**, as they were at that point, for as long as nobody answers. A script with
+no user (`unattended`) skips the point.
+
+**The other points are not proved good**: they come from the same instruments. An ammeter that reads 50 mA too little
+gives 107 % at a light load, which is an error, and 95 % instead of 90 % at a heavier one, which nobody can tell from
+the numbers. Find the cause, then measure again.
+
+* The efficiency is recognised by its **name** in `derived`: one of its words must be `efficiency`,
+  `efficienza`, `rendimento`, `rendement`, `eficiencia`, `rendimiento`, `effizienz` or `wirkungsgrad`
+  (`efficiency_out2` is checked too). The short names `eff` and `eta` must be the **first** word (`eff`, `eff_out2`) or be
+  in a name that ends with `pct` (`boost_eff_pct`): `i_eff` and `v_eff` are effective (RMS) values, and are not checked.
+  A formula with any other name is not checked.
+* The limit is 100 if the formula multiplies by 100 or the name ends with `pct`, and 1 for a plain ratio
+  (`pout / pin`).
+* There is **no tolerance**: 100 % is an error too. With a converter that is very efficient, or at a very light load,
+  the uncertainty of the meters alone can give it: that point is not measured well enough.
+
 ### Checking that the instrument did what was asked
 
 With `verify` the program compares the setpoint (`vin`) with the reading you name (`vin@daq`) on every
@@ -231,6 +289,8 @@ sample. The tolerance is `tol_abs + tol_rel * |setpoint|`. If the reading is off
 | `ask` (default) | the measurement **stops and asks**: *"vin read by daq (10.8) differs from the set value (9) by 20.0%"* with the buttons **Retry**, **Abort**, **Skip** |
 | `warn` | a warning in the log, the measurement goes on |
 | `stop` | the measurement fails without asking |
+
+A reading in overload cannot be compared, so it is treated like one that is off (it asks, warns or stops).
 
 * **Retry** sets every parameter again, waits, and measures the point again.
 * **Abort** ends the measurement (state *stopped*); the shutdown calls are made.
@@ -327,7 +387,7 @@ stops the run **before it starts**, with a message.
 Two tables, written while the measurement runs ([The engine: how a measurement runs](Engine#files)):
 
 * `points`: one row per point: the setpoints, the averaged readings (`vin@daq`...), `n_samples`, the derived
-  quantities (`pin`, `pout`, `efficiency`) and, if any, `verify_skipped`;
+  quantities (`pin`, `pout`, `efficiency`) and, if any, `verify_skipped` and `point_error`;
 * `samples`: one row per reading: `point`, `attempt` (1, or 2... after a retry), `sample`, the setpoints
   and the readings.
 
@@ -350,6 +410,9 @@ day, with its versions, is saved in the header of the run, and the variant stays
 
 Connecting the project window to the main window and to the real instruments. The measurement
 has been tested against simulated instruments only, not on real hardware.
+
+A limit to the time a question can wait: with nobody to answer, the converter stays on. Whether a measurement should stop by
+itself after some time is still to be decided.
 
 ---
 
@@ -627,7 +690,7 @@ At least one of the two tests is needed; both can be in one run (the line test f
 | Field | Meaning |
 |---|---|
 | `device.label`, `device.dut_id`, `device.version`, `device.nominal_v` | the converter, its code and version in the DUT archive ([Devices under test (DUT): the archive](Cables-Devices-and-DUTs#devices-under-test-dut-the-archive)) and its output voltage (the regulation in % refers to it) |
-| `supply_channel` | the output channel of the supply (for a supply with several outputs) |
+| `supply_channel` | the output channel of the supply, **needed for a supply with several outputs**: the voltage is set and read there and only that output is switched on and off |
 | `output_reading` | how the output voltage is read: `call` (`measure_dc_voltage`), `args`, and `scale` / `offset` (the voltage is `reading * scale + offset`: a 1/2 divider has `scale` 2) |
 | `input_reading` | the same for the input voltage **at the converter**; `role` can be `supply` to take the supply's own reading. Without it the setpoint is the input voltage |
 | `line_test.vin_v` | the input voltages to try: `{"start", "stop", "points"}` (or `"step"`) or `{"values": [...]}` |
@@ -647,9 +710,11 @@ The arguments of that call are the instrument's own, and are written in `args`:
 | Instrument | `args` |
 |---|---|
 | a **datalogger** (Keysight 34970A / 34972A, DAQ970A / DAQ973A) | `{"range": "AUTO", "resolution": "DEF", "channels": "103"}`: the channel is the one wired to the output |
-| a **multimeter** (Agilent 34401A) | `{"range": 10, "resolution": 0.001}`: no channels, and **numbers**, not `AUTO` / `DEF` |
+| a **multimeter** (Agilent 34401A) | `{"range": "DEF", "resolution": "DEF"}` (automatic range) or numbers, `{"range": 10, "resolution": 0.001}`: no channels, and `AUTO` is not accepted |
 
-The call needs `range` and `resolution`: without them the instrument's library says so (*"needs argument 'range'"*). The
+The call needs `range` and `resolution`: without them the instrument's library says so (*"needs argument 'range'"*). A new
+file starts with `DEF` for both, which works as it is with a multimeter; with a datalogger add `channels`, otherwise the
+run is refused before the question and the message names the field (`output_reading.args`). The
 HP 3478A does not have this call yet. One datalogger can read the output and the input at the converter on two channels
 (`output_reading` and `input_reading` with different `channels`).
 
@@ -658,6 +723,8 @@ HP 3478A does not have this call yet. One datalogger can read the output and the
 * The load is set to constant current and to **0 A before the supply is switched on**.
 * `safety` refuses a test above `max_vin_v` or `max_load_a` **before** anything is switched on.
 * A test that draws current without an electronic load bound to the role `load` is refused before anything is switched on.
+* A call that one of the instruments does not have, or a value it does not take (any voltage or current of the test, the arguments
+  of a reading), refuses the run **before the question**, with the instrument, its model and the field of the file.
 * At the end, **also after an error or a stop**, the load goes back to 0 A and is switched off, then the supply is
   switched off. If one of them cannot be switched off the log says so and the other is still switched off.
 
@@ -672,7 +739,17 @@ connections: [Connection diagrams (wiring.json)](Wiring-Diagrams#connection-diag
   `line_regulation_mv_per_v`, the reference and the output range. Load: the current range, the output at the lowest and at
   the highest current, `load_regulation_pct`, `output_resistance_mohm`. And the `verdict`, and `max_vin_drop_v` with an
   input reading.
-* **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in.
+* **Curves**: `vout_vs_vin` and `vout_vs_load`, drawn as the points come in. They have a different x axis (V and A), so only one is
+  shown at a time: with both tests the first is the line regulation, tick the other one to see it.
+
+If the meter is in **overload** (it answers `9.9E+37`: the voltage is beyond its range) the voltage of that point is empty
+and the log says which instrument and channel. The figures and the verdict of a test with an empty point are **not
+computed**, and the log says so: the point that is missing could be the worst one.
+
+If the converter gives **no output** at any step (below 5 % of `device.nominal_v`, or below 10 mV without it) the points are
+kept, the regulation is left empty and the log asks whether the converter is on and connected. It never passes the limits: the
+verdict is `FAIL` if the output is below `vout_min_v`, otherwise there is none. If the output goes away only at some points (the
+converter stops, or the supply reaches its current limit) the log says how many and which is the first.
 
 ### What the instruments must provide
 
@@ -743,7 +820,7 @@ From the volts at the probe tip:
 | `scope.bits` | 8 (the default) to 16: the resolution of the transfer |
 | `trigger` | `level_v`, `slope` (`RISE`, `FALL`, `EITHER`) and `mode` (`AUTO`, `NORMAL`); optional. With AC coupling 0 V is the middle of the ripple |
 | `captures` | number of captures (1 to 100) |
-| `capture_wait_s` | seconds to wait after starting an acquisition before reading it (0.5 by default) |
+| `capture_wait_s` | seconds to wait after starting an acquisition before reading it (0.5 by default). It is never less than **one screen and a half** at the time base the oscilloscope says it uses (at 100 ms/div: 1.5 s): the time to fill the screen and for the trigger to arrive |
 | `conditions` | `currents_a` (load currents, at most 50) and `settle_s`: needs an electronic load bound to the role `load`. It is set to constant current, switched on at the first current and **switched off at the end, also after an error or a stop** |
 | `spectrum`, `peaks` | compute the spectrum (the frequency of the ripple and the noise need it) and how many peaks to report (5 by default) |
 | `limits` | `max_pp_v` and `max_rms_v`, in volts |
@@ -763,7 +840,9 @@ ground lead**. A long lead picks up the switching spikes and shows them as rippl
 
 **Warnings** in the log say when the figures cannot be trusted: the signal touches the edge of the screen (the peaks are
 cut), only a few different levels are in the record (the resolution of the oscilloscope is the limit: use a smaller V/div),
-fewer than 5 periods of the ripple in the record, or a sample rate below 5 times the ripple frequency.
+a record shorter than the screen (the oscilloscope was read too early), fewer than 5 periods of the ripple in it, or a sample rate below 5 times the ripple frequency. The edge of the screen is
+found with the scale and the offset that the oscilloscope says it uses, so the check works also without `volts_per_div` in the
+file; if the oscilloscope does not tell them and the file has no `volts_per_div`, the log says that the check was not made.
 
 ### What the oscilloscope must provide
 
@@ -772,6 +851,9 @@ The logical calls of the oscilloscope category ([`Instruments_LIB/COMMAND_NAMES.
 `set_channel_offset`, `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, the trigger calls,
 `run_acquisition`, and the transfer of the whole memory (`handle.read_waveform_full`, which stops the acquisition and
 reads it in blocks). A test plans every one of them for the Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
+All of them, and those of the load, are **checked before the question** for the model that is bound: a call it does not have or a
+value it does not take refuses the run, naming the field. The Rigol and the Tektronix models are refused for now: their entry in
+the library has no `read_waveform` yet.
 `ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, used by the tests; the figures
 the module finds are checked against what the simulation contains. The spectrum is computed by [`ola/spectrum.py`](https://github.com/mede-erik/Open-Lab-Automation/blob/main/ola/spectrum.py).
 
@@ -797,16 +879,17 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 1. **Checks before anything is switched on.** The parameters must be valid (the width must fit in the period). The peak
    and the average power of the pulse (power = current × voltage) are compared with the maximum power the library gives
    for the load. The voltage is the larger of the *working voltage* of the file and the voltage the load reads at that
-   moment. A pulse above the limit, a current above the maximum of the load, or a power limit with no known voltage is
-   **refused**, with the powers and the limit in the message, and nothing is switched on.
+   moment. A pulse above the limit, a current above the maximum of the load, a power limit with no known voltage, or a
+   voltage in overload (the load answers `9.9E+37`) is **refused**, with the powers and the limit in the message, and nothing is switched on.
 2. **Starts the pulse** with logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`,
    `set_dynamic_timing` (frequency and duty cycle), `enable_dynamic_mode`, `load_on`. A load model that lacks one of
    them (or `disable_dynamic_mode`, `load_off`) is refused, naming the calls.
 3. **Reads** `read_voltage` and `read_current` every `read_interval_s` until `duration_s` has passed or you press *Stop*,
    and records the time, the voltage, the current and their product (table `points`, shown as curves in the run window).
    The run window also draws **the shape of the pulse** that was asked for (the curve `profile`).
-4. **Switches the load off at the end**, also after an error or a stop: the dynamic mode first, then the load input. If
-   the first call fails the second is still sent, and the failure is written in the log.
+4. **Switches the load off at the end**, also after an error or a stop: the load input first, then the dynamic mode. In the
+   other order the load would draw, for a moment, the static current that was set before the measurement. If a call fails
+   the others are still sent, `load_off` a second time, and the failure is written in the log.
 
 ### The file
 
@@ -829,7 +912,7 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 | `amplitude_a`, `base_level_a` | the high and the low current in A, 0 or more |
 | `width_us` | the time at the high level in every period, in microseconds (1 or more); it must fit in the period of `frequency_hz` |
 | `frequency_hz` | the repetition frequency; with the width it gives the duty cycle sent to the load (`width × frequency / 10000` %) |
-| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges |
+| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges. An edge that is not in the file is the **fastest the load can make**: the difference between the two levels divided by the slew rate that the library gives for the model (`current_slew_rate_a_per_ms`). If the library does not give it the value is **required**: the editor marks the field and the run is refused before anything is switched on |
 | `voltage_v` | the voltage across the load, which the circuit under test decides. Needed when the load has a power limit and the load cannot read it |
 | `duration_s` | optional: how long the pulse runs; without it, until *Stop* |
 | `read_interval_s` | the time between two readings, 0.05 s or more (0.5 s by default) |
@@ -884,6 +967,10 @@ Each source ends after its `samples`, or when its next sample would fall after t
 source needs `samples`, otherwise the log would never end. If a reading fails the log **stops with an error** and what was recorded
 is kept.
 
+A reading in **overload** (the instrument answers `9.9E+37`: the input is beyond the range, or a thermocouple is open) is an empty
+cell and the log goes on: a warning names the instrument, the reading and the channel when the overload begins, another line says
+when it ends.
+
 ### The file
 
 ```json temperatures.tlg
@@ -929,7 +1016,7 @@ ones are bound.
 #### A datalogger read with one scan
 
 A datalogger can be read **all its channels together**: a source with `"scan": true` has `channels` instead of `readings`. The
-channels are the ones of the instrument file (`channel_id`, `meas_type`, optional `range`, `resolution`, `probe_type`,
+channels are the ones of the instrument file (`channel_id`, `meas_type`, optional `range` and `resolution` (`AUTO` or a number, also written as text: `"10"`), `probe_type`,
 `sensor_type`, `attenuation`); a channel with an `attenuation` has its value divided by it, as in the remote control tab. The datalogger is configured once at the start of the run, and every sample is one scan whose values go to the
 channels in channel-number order. The same channel checks as the remote control tab apply, so a channel the datalogger cannot
 configure is refused before the run starts.
@@ -979,6 +1066,8 @@ in the same file.
    a DMM at a slow rate, can take seconds for one sample.
 3. Watch the progress: the total is the sum of the `samples` of the sources; a source without `samples` counts the samples that fit in `duration_s` at its interval.
 4. Stop it at any moment with the stop button; the samples already read stay in the run.
+5. The samples of each source are a table with its name: choose it in the *Results* or in the *Plot* tab, which draws any channel
+   against the time. *Export CSV* writes the table chosen.
 
 The window of the connections ([Connection diagrams (wiring.json)](Wiring-Diagrams#connection-diagrams-wiringjson)) lists the sources, in order, before the run.
 

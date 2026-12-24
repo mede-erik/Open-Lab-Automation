@@ -7,7 +7,7 @@
 Parameters (``.pls`` file)::
 
     {"amplitude_a": 1.0, "base_level_a": 0.0, "width_us": 100, "frequency_hz": 1000,
-     "rise_time_us": 10, "fall_time_us": 10,       # the edges: for the drawing only
+     "rise_time_us": 10, "fall_time_us": 10,       # the edges: for the drawing only, see below
      "voltage_v": 12,                              # across the load: the power check
      "duration_s": 10, "read_interval_s": 0.5}     # duration is optional: without it, until Stop
 
@@ -18,11 +18,16 @@ and then the load input on. It uses only the logical calls ``set_dynamic_level_h
 ``disable_dynamic_mode`` and ``load_off`` (and ``read_voltage`` / ``read_current``), so every load
 of the library that has them works the same way.
 
+The edges are not sent to the load, which makes its own. One that is not in the file is the fastest
+the load can make, from the slew rate that the library gives for its model; for a load without that
+number it must be written, and the run is refused before anything is switched on.
+
 Safe by construction: before anything is switched on the peak and the average power of the pulse
 (current x voltage) are checked against the power limit of the load, with the larger of the
 entered working voltage and the voltage read from the load; a pulse above the limit, or a power
-limit with no known voltage, is refused. The dynamic mode and the load input are switched off at
-the end, also after an error or a stop.
+limit with no known voltage, is refused. The load input is switched off at the end, also after an
+error or a stop, and only then the dynamic mode: the static mode has the level that somebody set
+before, and with the input still on the load would draw it.
 
 The results are the table ``points`` (the time, the voltage and the current read from the load,
 and their product) and the curve ``profile``, the shape of the pulse that was asked for.
@@ -31,13 +36,19 @@ and their product) and the curve ``profile``, the shape of the pulse that was as
 import time
 from typing import Any, List
 
-from ola.compat import CURRENT, POWER, handle_characteristics
+from ola.compat import CURRENT, POWER
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError
+from ola.overload import OverloadWatch, is_overload
 from ola.pulse_load import (
+    EDGES,
     REQUIRED_CALLS,
+    SLEW_RATE,
     check_params,
     duty_percent,
+    edge_times,
+    limits_of,
+    missing_edges,
     power_message,
     power_of,
     pulse_profile,
@@ -68,8 +79,10 @@ class PulseLoad(Measurement):
                 raise MeasurementError(
                     f"the load does not have the calls the pulse needs: {', '.join(missing)}"
                 )
-        limits = handle_characteristics(self._load)
+        limits = limits_of(self._load)
+        self._slew_rate = limits.get(SLEW_RATE)
         problems = check_params(self.params, limits.get(CURRENT))
+        problems += missing_edges(self.params, self._slew_rate)
         errors = [p for p in problems if p.severity == "error"]
         if errors:
             raise MeasurementError("; ".join(str(p) for p in errors))
@@ -81,9 +94,15 @@ class PulseLoad(Measurement):
             return
         voltage = float(self.params.get("voltage_v") or 0.0)
         try:
-            voltage = max(voltage, float(self._load.call("read_voltage")))
+            answer = float(self._load.call("read_voltage"))
         except Exception:  # the load could not be read: only the entered voltage is known
-            pass
+            answer = 0.0
+        if is_overload(answer):
+            raise MeasurementError(
+                f"{self._load.name}: the voltage across the load is in overload (the instrument "
+                f"answered {answer:g}): the power of the pulse cannot be checked"
+            )
+        voltage = max(voltage, answer)
         if voltage <= 0:
             raise MeasurementError(
                 "the voltage across the load is not known: enter the working voltage, "
@@ -96,10 +115,13 @@ class PulseLoad(Measurement):
     def run(self, ctx: MeasurementContext) -> None:
         """Start the pulse and read the voltage and the current until the end or a stop."""
         p, load = self.params, self._load
+        rise, fall = edge_times(p, self._slew_rate)
+        if any(p.get(key) is None for key in EDGES):
+            ctx.log(f"edges drawn: rise {rise:.3g} us, fall {fall:.3g} us (what is not in the file "
+                    f"is the fastest of the load, {self._slew_rate:g} A/us)")  # fmt: skip
         times, currents = pulse_profile(
-            p["amplitude_a"], p["base_level_a"], p["width_us"], p["frequency_hz"],
-            p.get("rise_time_us", 10.0), p.get("fall_time_us", 10.0),
-        )  # fmt: skip
+            p["amplitude_a"], p["base_level_a"], p["width_us"], p["frequency_hz"], rise, fall
+        )
         ctx.emit_trace(
             "profile", times, currents, kind="real",
             xlabel="Time", x_unit="s", ylabel="Current (A)",
@@ -123,28 +145,41 @@ class PulseLoad(Measurement):
         can_read = supports is None or all(supports(call) for call in READINGS)
         if not can_read:
             ctx.log("the load cannot be read: the pulse runs without readings", "warning")
+        watch = OverloadWatch(ctx.log)  # a reading in overload is an empty value
         start = time.monotonic()
         while True:
             ctx.checkpoint()
             elapsed = time.monotonic() - start
             if duration is not None and elapsed >= duration:
+                ctx.progress(duration, duration, "pulse ended")
                 break
             if can_read:
-                voltage = float(load.call("read_voltage"))
-                current = float(load.call("read_current"))
+                voltage, current = (
+                    watch.value(float(load.call(call)), load.name, name)
+                    for call, name in zip(READINGS, ("voltage", "current"))
+                )
+                known = voltage is not None and current is not None
                 ctx.emit_point(
                     {"t_s": elapsed, "voltage_v": voltage, "current_a": current,
-                     "power_w": voltage * current}
+                     "power_w": voltage * current if known else None}
                 )  # fmt: skip
             ctx.progress(min(elapsed, duration) if duration else elapsed, duration, "pulse running")
             ctx.sleep(interval if duration is None else min(interval, max(duration - elapsed, 0.0)))
 
     def teardown(self, ctx: MeasurementContext) -> None:
-        """The dynamic mode and the load input off: always, whatever happened."""
+        """The load input off, then the dynamic mode: always, whatever happened."""
         if not getattr(self, "_touched", False):
             return
-        for name in ("disable_dynamic_mode", "load_off"):
-            try:
-                self._load.call(name)
-            except Exception as exc:  # keep going: the load must still be switched off
-                ctx.log(f"could not switch the load off ({name}): {exc}", "error")
+        off = self._leave(ctx, "load_off")
+        self._leave(ctx, "disable_dynamic_mode")
+        if not off:  # a load that does not take it while the pulse runs
+            self._leave(ctx, "load_off")
+
+    def _leave(self, ctx: MeasurementContext, name: str) -> bool:
+        """One call of the teardown; False if it failed (the next ones are made anyway)."""
+        try:
+            self._load.call(name)
+        except Exception as exc:
+            ctx.log(f"could not switch the load off ({name}): {exc}", "error")
+            return False
+        return True

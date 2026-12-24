@@ -63,7 +63,8 @@ raw = instrument.run(plan, cancel=stop_event)       # list of raw results, one p
   `INST:NSEL 2` + `VOLT 5` cannot be interleaved with another thread's calls. Other instruments have their
   own locks and are not blocked.
 * The first failing step stops the call: `StepFailedError` (`CALL-004`) with `call`, `step_index` and
-  `cause` (the original `TRN-xxx` exception).
+  `cause` (the original `TRN-xxx` exception). An error of `handle.call` says which instrument it was, with the name it has
+  in the project and its model: `[CALL-004] LOAD1 (EL_Siglent_SDL1030X_E): call 'read_current' failed at step 0: ...`.
 * After a failure or a cancel, the next call first discards pending input, so a late answer is never
   taken for the answer of the next command.
 * `cancel` (a `threading.Event`) interrupts a `delay` and stops the call between steps; the call raises

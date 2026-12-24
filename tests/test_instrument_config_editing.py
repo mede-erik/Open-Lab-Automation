@@ -491,9 +491,11 @@ def test_adding_an_instrument_from_the_library(app, tmp_path, library, monkeypat
     assert entry["model"] == "Keysight E36311A" and entry["model_id"] == "PSU_Keysight_E36311A"
     assert entry["series"] == "Keysight_E36300_Series"
     assert entry["num_channels"] == 3
-    # the new instrument is in the file with all its channels (disabled, with the model limits)
+    # the new instrument is in the file with all its channels (disabled, with their own limits;
+    # the third output is negative, from -25 to 0 V)
     assert [c["enabled"] for c in entry["channels"]] == [False, False, False]
-    assert all(c["max_voltage"] and c["max_current"] for c in entry["channels"])
+    limits = [(c["max_voltage"], c["max_current"]) for c in entry["channels"]]
+    assert limits == [(6, 5), (25, 1), (0, 1)]
     assert dialog.list_widget.count() == 1 and dialog.list_widget.currentRow() == 0
     assert dialog.channel_table.rowCount() == 3  # the new entry is selected and shown
 

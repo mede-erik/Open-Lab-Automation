@@ -281,6 +281,25 @@ def test_stopping_during_the_compression_test_also_restores_the_power(registry):
     assert name == "set_sweep" and args["power"] == -30
 
 
+@pytest.mark.parametrize("fails", [False, True])
+def test_without_a_power_in_the_sweep_the_source_is_left_at_the_lowest_one(registry, fails):
+    class Vna(SimAmplifier):
+        def _read(self, parameter):
+            if fails and self.sweep.get("power", -30) > -35 and self.sweep["points"] == 3:
+                raise RuntimeError("the VNA went away")
+            return super()._read(parameter)
+
+    p = params(compression=COMPRESSION)
+    del p["sweep"]["power_dbm"]
+    runner, vna = run(registry, p, Vna())
+    assert runner.state is (RunState.FAILED if fails else RunState.FINISHED)
+    name, args = vna.calls[-1]
+    assert name == "set_sweep" and args["power"] == COMPRESSION["start_dbm"] == -40
+    assert args["start_frequency"] == 700e6 and "power_dbm" not in p["sweep"]
+    logs = [e.data["message"] for e in runner.drain() if e.kind == "log"]
+    assert any("left at -40 dBm, the lowest power" in m for m in logs)
+
+
 def test_no_restore_when_there_was_no_compression_test(registry):
     _, vna = run(registry, PARAMS)
     assert [c[0] for c in vna.calls] == ["set_sweep", "read_sparameter", "read_sparameter",

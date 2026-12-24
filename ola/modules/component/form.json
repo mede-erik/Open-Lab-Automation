@@ -432,7 +432,8 @@
             "fr": "{\"curves\": [{\"trace\": \"z_abs_ohm\", \"view\": \"value\", \"tolerance\": 5}]} = |Z| à 5 ohms près de l'échantillon à chaque fréquence. Aussi les valeurs du résumé : \"summary\": {\"valeur\": 0.3} ou {\"rel\": 0.05}.",
             "es": "{\"curves\": [{\"trace\": \"z_abs_ohm\", \"view\": \"value\", \"tolerance\": 5}]} = |Z| a menos de 5 ohmios de la muestra en cada frecuencia. También los valores del resumen: \"summary\": {\"valor\": 0.3} o {\"rel\": 0.05}.",
             "de": "{\"curves\": [{\"trace\": \"z_abs_ohm\", \"view\": \"value\", \"tolerance\": 5}]} = |Z| innerhalb von 5 Ohm des Referenzmusters bei jeder Frequenz. Auch Werte der Zusammenfassung: \"summary\": {\"Wert\": 0.3} oder {\"rel\": 0.05}."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"z_abs_ohm\", \"view\": \"value\", \"tolerance\": 5}]}"
         },
         {
           "path": "averages",

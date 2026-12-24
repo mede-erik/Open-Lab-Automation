@@ -7,7 +7,7 @@
 Parameters (``.reg`` file)::
 
     {"device": {"label": "5 V buck", "nominal_v": 5.0},            # nominal_v is optional
-     "supply_channel": 1,                                           # optional
+     "supply_channel": 1,                          # for a supply with several outputs
      "output_reading": {"call": "measure_dc_voltage",
                         "args": {"range": "AUTO", "resolution": "DEF", "channels": "103"}},
      "input_reading": {"call": "measure_dc_voltage",                  # optional
@@ -22,9 +22,9 @@ Parameters (``.reg`` file)::
 A supply feeds the input (role ``supply``), an electronic load draws the current (role ``load``)
 and the output voltage is read by a multimeter or one channel of a datalogger (role ``meter``,
 which instrument and which channel is in ``output_reading``: any instrument that answers
-``measure_dc_voltage``). The arguments of that call are the instrument's: a **datalogger** wants
-``range`` and ``resolution`` (``"AUTO"`` and ``"DEF"`` are fine) and the ``channels``; a
-**multimeter** has no channels and wants **numbers** (``{"range": 10, "resolution": 0.001}``).
+``measure_dc_voltage``). The arguments of that call are the instrument's: ``range`` and
+``resolution`` are numbers or ``"DEF"`` (the automatic range), and a **datalogger** wants the
+``channels`` too; a **multimeter** has no channels.
 At least one of the two tests is needed.
 
 * **Line regulation** (``line_test``): the input voltage is swept at a fixed load current and the
@@ -40,22 +40,26 @@ At least one of the two tests is needed.
 With ``input_reading`` the input voltage used for the line test and the drop in the cables between
 the supply and the converter (the *input* at the converter pins, not the supply setpoint) is what is
 measured: with a long cable the supply setpoint is not the voltage the converter sees. A reading
-with ``role`` ``supply`` takes the voltage the supply itself reports (``read_voltage``).
+with ``role`` ``supply`` takes the voltage the supply itself reports (``read_voltage``, on
+``supply_channel``).
 
 Safe by construction: the load is set to 0 A before the supply is switched on, ``safety`` refuses a
 point above ``max_vin_v`` / ``max_load_a`` before anything is switched on, and the load (set to 0 A
 first) and the supply are switched off at the end, also after an error or a stop. The results are
 the table ``points`` (every step: set and measured input, load current, output, the spread of the
 readings), the table ``summary`` (a row per test with the regulation figures and the verdict), and
-the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, not an error.
+the curves ``vout_vs_vin`` and ``vout_vs_load``. Out of limits is a *result*, not an error. With no
+output (0 V at every step) the regulation is left empty and the log asks if the converter is on.
 """
 
-import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from ola.channel_call import CHANNEL, call_on_channel
 from ola.golden import check_golden_param, finish, recording
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
+from ola.overload import OverloadWatch, mean, reading_name
+from ola.preflight import PlannedCall, planned_on_channel
 from ola.run_view import format_si
 from ola.sweep import SweepError, axis_values
 from ola.vna_common import check_asset, is_number
@@ -63,14 +67,21 @@ from ola.vna_common import check_asset, is_number
 DEFAULT_CALL = "measure_dc_voltage"
 LIMIT_KEYS = ("max_line_pct", "max_load_pct", "vout_min_v", "vout_max_v")
 MAX_POINTS = 1000
+DEAD_V = 0.01  # V: below this the output is 0 V (the meter and the cables read something)
+DEAD_PART = 0.05  # of the nominal voltage: a converter that gives less is off, or not connected
+REGULATION_FIGURES = {  # what a test with no output cannot give
+    "line": ("span_mv", "line_regulation_pct", "line_regulation_mv_per_v"),
+    "load": ("load_regulation_pct", "output_resistance_mohm"),
+}
 READING_KEYS = ("role", "call", "args", "scale", "offset")
 
 
 def default_params() -> Dict[str, Any]:
-    """The starting parameters of a new regulation measurement (used by the editor)."""
+    """The starting parameters of a new regulation measurement (used by the editor). They work with
+    a multimeter; a datalogger needs its channel, which nobody can guess."""
     return {
         "device": {"label": ""},
-        "output_reading": {"call": DEFAULT_CALL, "args": {"range": "AUTO", "resolution": "DEF"}},
+        "output_reading": {"call": DEFAULT_CALL, "args": {"range": "DEF", "resolution": "DEF"}},
         "line_test": {"vin_v": {"start": 9, "stop": 15, "points": 7}, "load_a": 1.0},
         "load_test": {"i_a": {"start": 0, "stop": 2, "points": 5}, "vin_v": 12},
         "timing": {"settle_s": 1.0, "samples": 3, "interval_s": 0.1},
@@ -236,6 +247,18 @@ def _check_timing(timing: Any, out: List[Problem]) -> None:
 
 
 # ----- the numbers ----------------------------------------------------------------------------
+def no_output(vout: float, nominal_v: Optional[float]) -> bool:
+    """True if ``vout`` is the output of a converter that is off: below ``DEAD_PART`` of the
+    nominal voltage, or below ``DEAD_V`` without it (what a meter reads on a dead output is not
+    exactly 0 V)."""
+    return abs(vout) < (DEAD_PART * nominal_v if nominal_v else DEAD_V)
+
+
+def percent(value: float, reference: float) -> Optional[float]:
+    """``value`` in % of ``reference``, or None if the reference is 0 V (below ``DEAD_V``)."""
+    return None if abs(reference) < DEAD_V else value / reference * 100
+
+
 def fit_line(x: Sequence[float], y: Sequence[float]) -> Tuple[float, float]:
     """``(slope, intercept)`` of the straight line that best fits ``y`` against ``x`` (the slope is
     0 if all the ``x`` are equal)."""
@@ -259,7 +282,7 @@ def line_figures(vin: Sequence[float], vout: Sequence[float], nominal_v: Optiona
         "vout_max_v": max(vout),
         "reference_v": reference,
         "span_mv": spread * 1000,
-        "line_regulation_pct": spread / reference * 100,
+        "line_regulation_pct": percent(spread, reference),
         "line_regulation_mv_per_v": slope * 1000,
     }
 
@@ -279,19 +302,20 @@ def load_figures(current: Sequence[float], vout: Sequence[float], nominal_v: Opt
         "v_low_load_v": vout[low],
         "v_high_load_v": vout[high],
         "reference_v": reference,
-        "load_regulation_pct": (vout[low] - vout[high]) / reference * 100,
+        "load_regulation_pct": percent(vout[low] - vout[high], reference),
         "output_resistance_mohm": -slope * 1000,
     }
     return figures
 
 
-def verdict(figures: Dict[str, Any], limits: Dict[str, float], test: str):
-    """``("PASS" | "FAIL", reasons)`` of the figures of one test against ``limits``."""
+def verdict(figures: Dict[str, Any], limits: Dict[str, float], test: str, dead: bool = False):
+    """``("PASS" | "FAIL" | None, reasons)`` of the figures of one test against ``limits``. With no
+    output (``dead``) there is no regulation to judge: a FAIL for the output voltage, or None."""
     reasons: List[str] = []
-    key = "line_regulation_pct" if test == "line" else "load_regulation_pct"
+    value = figures["line_regulation_pct" if test == "line" else "load_regulation_pct"]
     cap = limits.get("max_line_pct" if test == "line" else "max_load_pct")
-    if cap is not None and abs(figures[key]) > cap:
-        reasons.append(f"{test} regulation {figures[key]:.3g} % beyond {cap:g} %")
+    if cap is not None and not dead and (value is None or abs(value) > cap):
+        reasons.append(f"{test} regulation {_percent_text(value)} beyond {cap:g} %")
     if "vout_min_v" in limits and figures["vout_min_v"] < limits["vout_min_v"]:
         reasons.append(
             f"the output goes down to {figures['vout_min_v']:.4g} V, "
@@ -301,6 +325,8 @@ def verdict(figures: Dict[str, Any], limits: Dict[str, float], test: str):
         reasons.append(
             f"the output goes up to {figures['vout_max_v']:.4g} V, above {limits['vout_max_v']:g} V"
         )
+    if dead and not reasons:
+        return None, reasons
     return ("FAIL" if reasons else "PASS"), reasons
 
 
@@ -318,6 +344,16 @@ def build_points(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     return points
 
 
+def _percent_text(value: Optional[float]) -> str:
+    return "without a value (the output goes to 0 V)" if value is None else f"{value:.3g} %"
+
+
+def _takes_channel(handle: Any, call: str) -> bool:
+    """True if the call of this model wants the channel (an instrument with several outputs)."""
+    arguments = getattr(handle, "call_arguments", None)
+    return callable(arguments) and CHANNEL in arguments(call)
+
+
 class Regulation(Measurement):
     """Line and load regulation; see the module docstring."""
 
@@ -329,10 +365,43 @@ class Regulation(Measurement):
         """The errors as readable sentences."""
         return [str(p) for p in self.check() if p.severity == "error"]
 
+    def planned_calls(self, ctx: MeasurementContext) -> List[PlannedCall]:
+        """Every input voltage, every load current, the readings and the switches."""
+        p = self.params
+        supply, meter = ctx.instrument("supply"), ctx.instrument("meter")
+        loads = ctx.instruments("load")
+        channel = {"channel_number": p["supply_channel"]} if p.get("supply_channel") else {}
+        # the field to fill in, if the supply has several outputs and the file does not say which
+        no_channel = "" if channel else "supply_channel"
+        calls: List[PlannedCall] = []
+        for point in build_points(p):
+            where = f"{point['test']}_test"
+            args = {"value": float(point["vin"]), **channel}
+            field = no_channel if _takes_channel(supply, "set_voltage") else ""
+            calls.append(PlannedCall(supply, "set_voltage", args, field or f"{where}.vin_v"))
+            if loads:
+                args = {"value": float(point["i"])}
+                calls.append(PlannedCall(loads[0], "set_current_level", args, where))
+        for name in ("output_on", "output_off"):
+            calls += planned_on_channel(supply, name, p.get("supply_channel"), "supply_channel")
+        if loads:
+            calls.append(PlannedCall(loads[0], "set_mode", {"mode": "CC"}))
+            calls.append(PlannedCall(loads[0], "set_current_level", {"value": 0.0}))
+            calls += [PlannedCall(loads[0], "load_on"), PlannedCall(loads[0], "load_off")]
+        for field in ("output_reading", "input_reading"):
+            if p.get(field):
+                handle, call, args, number = self._reading_call(p[field], supply, meter)
+                where = f"{field}.args"
+                if handle is supply and CHANNEL not in args and _takes_channel(supply, call):
+                    where = no_channel or where
+                calls += planned_on_channel(handle, call, number, where, **args)
+        return calls
+
     def setup(self, ctx: MeasurementContext) -> None:
         """Nothing is switched on before the question."""
         self._supply_on = False
         self._load_on = False
+        self._watch = OverloadWatch(ctx.log)  # a reading in overload is an empty value
 
     # ----- running ------------------------------------------------------------------------
     def run(self, ctx: MeasurementContext) -> None:
@@ -355,11 +424,12 @@ class Regulation(Measurement):
             load.call("set_mode", mode="CC")
             load.call("set_current_level", value=0.0)
         supply.call("set_voltage", value=float(points[0]["vin"]), **channel)
-        supply.call("output_on")
+        # marked before the call: if the answer is lost the output may be on, and must go off
         self._supply_on = True
+        call_on_channel(supply, "output_on", p.get("supply_channel"))
         if load is not None:
-            load.call("load_on")
             self._load_on = True
+            load.call("load_on")
         timing = p.get("timing") or {}
         rows: List[Dict[str, Any]] = []
         last: Dict[str, Optional[float]] = {"vin": None, "i": None}
@@ -385,15 +455,17 @@ class Regulation(Measurement):
 
     def teardown(self, ctx: MeasurementContext) -> None:
         """The load back to 0 A and off, then the supply off: always, whatever happened."""
-        for what, active, steps in (
-            ("load", self._load_on, (("set_current_level", {"value": 0.0}), ("load_off", {}))),
-            ("supply", self._supply_on, (("output_off", {}),)),
+        off = (("set_current_level", {"value": 0.0}), ("load_off", {}))
+        for what, active, channel, steps in (
+            ("load", getattr(self, "_load_on", False), None, off),
+            ("supply", getattr(self, "_supply_on", False), self.params.get("supply_channel"),
+             (("output_off", {}),)),
         ):
             if not active:
                 continue
             for name, args in steps:
                 try:
-                    ctx.instrument(what).call(name, **args)
+                    call_on_channel(ctx.instrument(what), name, channel, **args)
                 except Exception as exc:  # keep going: the other one must still be switched off
                     ctx.log(f"could not switch the {what} off ({name}): {exc}", "error")
 
@@ -413,44 +485,55 @@ class Regulation(Measurement):
                    data={"text_key": key}) == "abort":
             raise Stopped()
 
-    def _reading(self, ctx, spec, supply, meter) -> float:
-        role = spec.get("role", "meter")
-        handle = supply if role == "supply" else meter
-        call = spec.get("call", "read_voltage" if role == "supply" else DEFAULT_CALL)
-        value = handle.call(call, **(spec.get("args") or {}))
+    def _reading_call(self, spec, supply, meter) -> Tuple[Any, str, Dict[str, Any], Optional[int]]:
+        """The instrument, the call, the arguments and the channel of a reading of the file: the
+        supply is read on the output that feeds the converter (``supply_channel``)."""
+        own = spec.get("role", "meter") == "supply"
+        call = spec.get("call", "read_voltage" if own else DEFAULT_CALL)
+        channel = self.params.get("supply_channel") if own else None
+        return supply if own else meter, call, dict(spec.get("args") or {}), channel
+
+    def _reading(self, name, spec, supply, meter) -> Optional[float]:
+        """One reading, or ``None`` if the instrument is in overload (``name`` is for the log)."""
+        handle, call, args, channel = self._reading_call(spec, supply, meter)
+        value = call_on_channel(handle, call, channel, **args)
         if not is_number(value):
             raise MeasurementError(f"{call} did not return a number: {value!r}")
+        value = self._watch.value(value, handle.name, reading_name(name, args))
+        if value is None:
+            return None
         return float(value) * float(spec.get("scale", 1.0)) + float(spec.get("offset", 0.0))
 
     def _read_point(self, ctx, supply, meter, point, timing) -> Dict[str, Any]:
         p = self.params
         n = int(timing.get("samples", 3))
-        outs: List[float] = []
-        ins: List[float] = []
+        outs: List[Optional[float]] = []
+        ins: List[Optional[float]] = []
         for k in range(n):
             ctx.checkpoint()
-            outs.append(self._reading(ctx, p["output_reading"], supply, meter))
+            outs.append(self._reading("output voltage", p["output_reading"], supply, meter))
             if p.get("input_reading"):
-                ins.append(self._reading(ctx, p["input_reading"], supply, meter))
+                ins.append(self._reading("input voltage", p["input_reading"], supply, meter))
             if k + 1 < n:
                 ctx.sleep(float(timing.get("interval_s", 0.1)))
-        vout = sum(outs) / n
+        vout, vin = mean(outs), mean(ins) if ins else point["vin"]
         row: Dict[str, Any] = {
             "test": point["test"],
             "vin_set_v": point["vin"],
-            "vin_v": sum(ins) / n if ins else point["vin"],
+            "vin_v": vin,
             "load_a": point["i"],
             "vout_v": vout,
-            "vout_spread_mv": (max(outs) - min(outs)) * 1000,
+            "vout_spread_mv": None if vout is None else (max(outs) - min(outs)) * 1000,
             "samples": n,
         }
         if ins:
-            row["vin_drop_v"] = point["vin"] - row["vin_v"]
+            row["vin_drop_v"] = None if vin is None else point["vin"] - vin
         return row
 
     def _draw(self, ctx: MeasurementContext, rows: List[Dict[str, Any]]) -> None:
-        line = [r for r in rows if r["test"] == "line"]
-        load = [r for r in rows if r["test"] == "load"]
+        known = [r for r in rows if r["vout_v"] is not None]
+        line = [r for r in known if r["test"] == "line" and r["vin_v"] is not None]
+        load = [r for r in known if r["test"] == "load"]
         if line:
             ctx.emit_trace(
                 "vout_vs_vin", [r["vin_v"] for r in line], [r["vout_v"] for r in line],
@@ -473,37 +556,59 @@ class Regulation(Measurement):
             part = [r for r in rows if r["test"] == test]
             if not part:
                 continue
-            if test == "line":
-                figures = line_figures(
-                    [r["vin_v"] for r in part], [r["vout_v"] for r in part], nominal
+            # the figures are the extremes over the whole range: without a point (perhaps the
+            # worst one) they would be those of another test
+            used = ("vin_v", "vout_v") if test == "line" else ("vout_v",)
+            empty = sum(any(r[key] is None for key in used) for r in part)
+            if empty:
+                ctx.log(
+                    f"{test} regulation{named} not computed: {empty} of {len(part)} points have no "
+                    "voltage (overload of the meter: is its range too low?)",
+                    "warning",
                 )
+                continue
+            vout = [r["vout_v"] for r in part]
+            if test == "line":
+                figures = line_figures([r["vin_v"] for r in part], vout, nominal)
                 figures["load_a"] = part[0]["load_a"]
                 text = (
-                    f"line regulation{named}: {figures['line_regulation_pct']:.3g} % "
+                    f"line regulation{named}: {_percent_text(figures['line_regulation_pct'])} "
                     f"({figures['line_regulation_mv_per_v']:.3g} mV/V) for "
                     f"{format_si(figures['vin_min_v'], 'V')} to "
                     f"{format_si(figures['vin_max_v'], 'V')}"
                 )
             else:
-                figures = load_figures(
-                    [r["load_a"] for r in part], [r["vout_v"] for r in part], nominal
-                )
+                figures = load_figures([r["load_a"] for r in part], vout, nominal)
                 figures["vin_v"] = part[0]["vin_v"]
                 text = (
-                    f"load regulation{named}: {figures['load_regulation_pct']:.3g} % "
+                    f"load regulation{named}: {_percent_text(figures['load_regulation_pct'])} "
                     f"(output resistance {figures['output_resistance_mohm']:.3g} mOhm) for "
                     f"{format_si(figures['i_min_a'], 'A')} to {format_si(figures['i_max_a'], 'A')}"
                 )
+            off = [r for r in part if no_output(r["vout_v"], nominal)]
+            dead = len(off) == len(part)
+            if off and not dead:
+                ctx.log(
+                    f"{test} test{named}: no output at {len(off)} of {len(part)} points (the first "
+                    f"at {off[0]['vin_set_v']:g} V, {off[0]['load_a']:g} A): did the converter "
+                    "stop, or the supply reach its current limit?",
+                    "warning",
+                )
+            if dead:
+                figures.update(dict.fromkeys(REGULATION_FIGURES[test]))
+                text = (
+                    f"{test} regulation{named} not computed, the output is "
+                    f"{max(vout, key=abs):.3g} V: is the converter on and connected?"
+                )
             summary: Dict[str, Any] = {"test": test, "device": label, **figures}
             if limits:
-                summary["verdict"], reasons = verdict(figures, limits, test)
+                told, reasons = verdict(figures, limits, test, dead)
+                if told:
+                    summary["verdict"] = told
                 for why in reasons:
                     ctx.log(f"limit exceeded ({test} test): {why}", "warning")
-            if any("vin_drop_v" in r for r in part):
-                summary["max_vin_drop_v"] = max(
-                    abs(r["vin_drop_v"]) for r in part if "vin_drop_v" in r
-                )
-            ctx.log(text)
+            drops = [abs(r["vin_drop_v"]) for r in part if r.get("vin_drop_v") is not None]
+            if drops:
+                summary["max_vin_drop_v"] = max(drops)
+            ctx.log(text, "warning" if dead else "info")
             ctx.emit_point(summary, table="summary")
-        if not math.isfinite(sum(r["vout_v"] for r in rows)):
-            ctx.log("a reading is not a finite number", "warning")

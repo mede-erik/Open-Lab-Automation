@@ -51,8 +51,10 @@ from ola import rf, spectrum
 from ola.call_errors import CallError
 from ola.efficiency_spec import Problem
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
+from ola.preflight import PlannedCall, waveform_calls
 from ola.run_view import format_si
 from ola.vna_common import check_asset, check_sweep, is_number, sweep_frequencies
+from ola.waveform import capture_time, setting_in_use, short_record
 
 COUPLINGS = ("AC", "DC")
 LIMIT_KEYS = ("min_phase_margin_deg", "min_gain_margin_db", "min_bandwidth_hz", "max_peaking_db")
@@ -321,6 +323,24 @@ class Bode(Measurement):
         """The errors as readable sentences."""
         return [str(p) for p in self.check() if p.severity == "error"]
 
+    def planned_calls(self, ctx: MeasurementContext) -> List[PlannedCall]:
+        """The settings of the two instruments, then every frequency and the captures."""
+        gen, scope = ctx.instrument("generator"), ctx.instrument("oscilloscope")
+        calls = self._setting_calls(gen, scope)
+        channel = {"channel_number": int(self.params["source"].get("channel", 1))}
+        if self._has_output_switch(gen):
+            calls.append(PlannedCall(gen, "set_output_state", {**channel, "state": True}))
+        for f in sweep_frequencies(self.params["sweep"]):
+            calls.append(PlannedCall(gen, "set_frequency", {**channel, "value": float(f)}, "sweep"))
+            timebase = {"value": self._timebase(f)}
+            calls.append(PlannedCall(scope, "set_timebase_scale", timebase, "sweep"))
+        if scope.supports("query_timebase_scale"):
+            calls.append(PlannedCall(scope, "query_timebase_scale"))
+        calls.append(PlannedCall(scope, "run_acquisition"))
+        for number in self._scope_channels():
+            calls += waveform_calls(scope, number, int(self.params["scope"].get("bits", 8)))
+        return calls
+
     def setup(self, ctx: MeasurementContext) -> None:
         """Nothing is switched on before the question."""
         self._on = False
@@ -342,13 +362,13 @@ class Bode(Measurement):
                 "warning",
             )
         freqs = sweep_frequencies(p["sweep"])
-        src, sc = p["source"], p["scope"]
-        self._channels = (int(sc.get("input_channel", 1)), int(sc.get("output_channel", 2)))
+        src = p["source"]
+        self._channels = self._scope_channels()
         self._configure(gen, scope)
         gen.call("set_frequency", channel_number=int(src.get("channel", 1)), value=float(freqs[0]))
         if not self._no_switch:
+            self._on = True  # before the call: if the answer is lost it may be on, and must go off
             gen.call("set_output_state", channel_number=int(src.get("channel", 1)), state=True)
-            self._on = True
         rows: List[Dict[str, Any]] = []
         wrapped: List[float] = []
         for number, f in enumerate(freqs, 1):
@@ -433,40 +453,65 @@ class Bode(Measurement):
                 f"set scope.coupling to {other}"
             ) from exc
 
-    def _configure(self, gen: Any, scope: Any) -> None:
+    def _scope_channels(self) -> Tuple[int, int]:
+        """The channels on the input and on the output of the circuit."""
+        sc = self.params["scope"]
+        return int(sc.get("input_channel", 1)), int(sc.get("output_channel", 2))
+
+    def _setting_calls(self, gen: Any, scope: Any) -> List[PlannedCall]:
+        """The calls that set the generator (still off) and the oscilloscope, in order, each with
+        the field that asks for it."""
         p = self.params
         src, sc = p["source"], p["scope"]
         ch = int(src.get("channel", 1))
+        amplitude = float(src.get("amplitude_vpp", 0.1))
+        calls: List[PlannedCall] = []
 
-        def optional(handle: Any, name: str, **args: Any) -> None:
-            if not hasattr(handle, "supports") or handle.supports(name):
-                handle.call(name, **args)
+        def add(handle: Any, where: str, name: str, **args: Any) -> None:
+            calls.append(PlannedCall(handle, name, args, where))
 
-        if not self._no_switch:
-            gen.call("set_output_state", channel_number=ch, state=False)
+        if self._has_output_switch(gen):
+            add(gen, "source.channel", "set_output_state", channel_number=ch, state=False)
         # both are mandatory in the library: a generator that ignored the offset would be measured
         # at the wrong bias without a word
-        gen.call("set_waveform_shape", channel_number=ch, shape="SINE")
-        gen.call("set_offset", channel_number=ch, value=float(src.get("offset_v", 0)))
-        gen.call("set_amplitude", channel_number=ch, value=float(src.get("amplitude_vpp", 0.1)))
-        self._scale = {}
-        first = snap_up(float(src.get("amplitude_vpp", 0.1)) / 2 / (FILL * 4))
-        for key, number in zip(("input", "output"), self._channels):
-            scope.call("set_channel_state", channel_number=number, state=True)
-            scope.call(
-                "set_probe_attenuation", channel_number=number,
-                value=float(sc.get("probe_attenuation", 1)),
-            )  # fmt: skip
-            self._set_coupling(scope, number, sc.get("coupling", "DC"))
+        add(gen, "source", "set_waveform_shape", channel_number=ch, shape="SINE")
+        add(gen, "source.offset_v", "set_offset",
+            channel_number=ch, value=float(src.get("offset_v", 0)))  # fmt: skip
+        add(gen, "source.amplitude_vpp", "set_amplitude", channel_number=ch, value=amplitude)
+        first = snap_up(amplitude / 2 / (FILL * 4))
+        for key, number in zip(("input", "output"), self._scope_channels()):
+            add(scope, f"scope.{key}_channel", "set_channel_state",
+                channel_number=number, state=True)  # fmt: skip
+            add(scope, "scope.probe_attenuation", "set_probe_attenuation",
+                channel_number=number, value=float(sc.get("probe_attenuation", 1)))  # fmt: skip
+            add(scope, "scope.coupling", "set_channel_coupling",
+                channel_number=number, coupling_type=sc.get("coupling", "DC"))  # fmt: skip
             if "bandwidth_limit_hz" in sc:
-                scope.call(
-                    "set_channel_bandwidth_limit", channel_number=number,
-                    bandwidth=float(sc["bandwidth_limit_hz"]),
-                )  # fmt: skip
-            self._scale[number] = float(sc.get(f"{key}_volts_per_div", first))
-            scope.call("set_channel_scale", channel_number=number, value=self._scale[number])
-        if "memory_depth" in sc:
-            optional(scope, "set_acquisition_depth", depth=int(sc["memory_depth"]))
+                add(scope, "scope.bandwidth_limit_hz", "set_channel_bandwidth_limit",
+                    channel_number=number, bandwidth=float(sc["bandwidth_limit_hz"]))  # fmt: skip
+            scale = float(sc.get(f"{key}_volts_per_div", first))
+            add(scope, f"scope.{key}_volts_per_div", "set_channel_scale",
+                channel_number=number, value=scale)  # fmt: skip
+        if "memory_depth" in sc and (
+            not hasattr(scope, "supports") or scope.supports("set_acquisition_depth")
+        ):  # not every model has it: without it the depth is the one of the scope
+            add(scope, "scope.memory_depth", "set_acquisition_depth", depth=int(sc["memory_depth"]))
+        return calls
+
+    def _configure(self, gen: Any, scope: Any) -> None:
+        self._scale = {}
+        for planned in self._setting_calls(gen, scope):
+            args = planned.args
+            if planned.call == "set_channel_coupling":
+                self._set_coupling(scope, args["channel_number"], args["coupling_type"])
+                continue
+            if planned.call == "set_channel_scale":
+                self._scale[args["channel_number"]] = args["value"]
+            planned.handle.call(planned.call, **args)
+
+    def _timebase(self, f: float) -> float:
+        """The seconds per division that show the cycles asked for at the frequency ``f``."""
+        return int(self.params["scope"].get("cycles", DEFAULT_CYCLES)) / f / 10.0
 
     def _capture(
         self, ctx: MeasurementContext, scope: Any
@@ -474,16 +519,16 @@ class Bode(Measurement):
         sc = self.params["scope"]
         bits = int(sc.get("bits", 8))
         scope.call("run_acquisition")
-        ctx.sleep(float(self.params.get("capture_wait_s", 0.3)))
+        ctx.sleep(capture_time(self._per_div, float(self.params.get("capture_wait_s", 0.3))))
         a = scope.read_waveform_full(self._channels[0], bits=bits, stop=True)
         b = scope.read_waveform_full(self._channels[1], bits=bits, stop=False)  # the same capture
         return a, b
 
     def _measure(self, ctx: MeasurementContext, scope: Any, f: float) -> Dict[str, Any]:
         p = self.params
-        sc = p["scope"]
-        cycles = int(sc.get("cycles", DEFAULT_CYCLES))
-        scope.call("set_timebase_scale", value=cycles / f / 10.0)
+        scope.call("set_timebase_scale", value=self._timebase(f))
+        # an oscilloscope has only some time bases: the screen can be longer than what was asked
+        self._per_div = setting_in_use(scope, "query_timebase_scale", self._timebase(f))
         gains: List[complex] = []
         info: Dict[str, Any] = {}
         for _ in range(int(p.get("averages", 1))):
@@ -514,6 +559,9 @@ class Bode(Measurement):
             self._retarget(
                 scope, number, amplitude
             )  # the next frequency starts near the right scale
+        short = short_record(info["waves"][0], self._per_div)
+        if short:
+            ctx.log(f"{format_si(f, 'Hz')}: {short}", "warning")
         if dt and dt * f > 1.0 / MIN_SAMPLES_PER_CYCLE:
             ctx.log(f"{format_si(f, 'Hz')}: fewer than {MIN_SAMPLES_PER_CYCLE} samples a cycle: "
                     "the result is not reliable, raise the memory depth", "warning")  # fmt: skip

@@ -27,6 +27,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Dict, Iterable, List, Optional
 
+from .overload import is_overload
+
 NEED_MARGIN = 1.2  # the need is the largest value observed plus 20 %
 
 VOLTAGE, CURRENT, POWER = "max_voltage", "max_current", "max_power"
@@ -65,7 +67,7 @@ def observe(store: Dict[str, float], call: str, args: Dict[str, Any], result: An
         return
     quantity, argument = spec
     value = _number(args.get(argument) if argument else result)
-    if value is None or value != value:  # not a number, or NaN
+    if value is None or is_overload(value):  # not a number, or the answer of an overload
         return
     store[quantity] = max(store.get(quantity, 0.0), abs(value))
 
@@ -185,7 +187,7 @@ def role_need(runs: Iterable[Dict[str, Any]], role: str) -> Dict[str, float]:
         for row in ((run.get("end") or {}).get("observed") or {}).get(role, []):
             for quantity, value in (row.get("observed") or {}).items():
                 number = _number(value)
-                if number is not None:
+                if number is not None and not is_overload(number):  # (runs of older versions)
                     largest[quantity] = max(largest.get(quantity, 0.0), number)
     return {quantity: value * NEED_MARGIN for quantity, value in largest.items()}
 

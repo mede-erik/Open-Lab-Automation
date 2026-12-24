@@ -67,13 +67,33 @@ from ola.project import MeasurementFile, MeasurementRef, Project
 from ola.project_session import ProjectSession
 from ola.registry import ModuleRegistry, default_registry
 from ola.scope_capture import WARN_BYTES
-from ola.runs import export_points_csv
+from ola.runs import MAIN_TABLE, csv_name, export_points_csv, read_run, tables_with_rows
 from ola.wavefiles import wave_folder
 from frontend.core.errorhandler import show_problem
 
 logger = logging.getLogger(__name__)
 
 REFRESH_MS = 1000  # the list of runs is refreshed while a run window is open
+
+
+def ask_remove(parent: QWidget, t: Callable[..., str], text: str, enter: str) -> Optional[str]:
+    """Ask whether to take a file out of the project: ``"keep"`` (the file stays on the disk),
+    ``"delete"`` or ``None``. The buttons say what they do: with *Yes / No / Discard*, which Qt
+    writes in English, it was not clear that the third deletes the file. ``enter`` is the answer of
+    the Enter key; ``t`` gives the texts of the catalog ``project``."""
+    box = QMessageBox(parent)
+    box.setWindowTitle(t("prj_remove"))
+    box.setText(text)
+    role = QMessageBox.ButtonRole
+    buttons = {
+        "keep": box.addButton(t("prj_remove_keep"), role.AcceptRole),
+        "delete": box.addButton(t("prj_remove_delete"), role.DestructiveRole),
+        "cancel": box.addButton(t("prj_cancel"), role.RejectRole),
+    }
+    box.setDefaultButton(buttons[enter])
+    box.exec()
+    pressed = box.clickedButton()
+    return next((name for name in ("keep", "delete") if buttons[name] is pressed), None)
 
 
 class NewMeasurementDialog(QDialog):
@@ -578,10 +598,10 @@ class ProjectWindow(QMainWindow):
 
     def _load_limits(self, name: str) -> Dict[str, float]:
         """What the library gives for the model of the instrument ``name`` of the project: the
-        largest voltage, current and power (``ola.compat.characteristics``); empty if it is not in
-        the library."""
+        largest voltage, current and power and the slew rate (``ola.pulse_load.load_limits``);
+        empty if it is not in the library."""
         from frontend.ui.connector_setup import default_library_path, load_library
-        from ola.compat import characteristics
+        from ola.pulse_load import load_limits
 
         entry = self._inst_entries().get(name) or {}
         try:
@@ -590,7 +610,7 @@ class ProjectWindow(QMainWindow):
             return {}
         key = entry.get("model_id") or entry.get("model") or ""
         model_id = library.resolve_model_id(key) if key else None
-        return characteristics(library, model_id) if model_id else {}
+        return load_limits(library, model_id) if model_id else {}
 
     def edit_measurement(self) -> None:
         """Open the editor of the selected measurement's type."""
@@ -867,17 +887,10 @@ class ProjectWindow(QMainWindow):
         ref = self._selected()
         if ref is None:
             return
-        box = QMessageBox(self)
-        box.setWindowTitle(self._t("prj_remove"))
-        box.setText(self._t("prj_confirm_remove", name=ref.name, file=ref.file))
-        only = box.addButton(self._t("prj_remove_keep"), QMessageBox.ButtonRole.AcceptRole)
-        both = box.addButton(self._t("prj_remove_delete"), QMessageBox.ButtonRole.DestructiveRole)
-        box.addButton(self._t("prj_cancel"), QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(only)
-        box.exec()
-        clicked = box.clickedButton()
-        if clicked in (only, both):
-            self.session.remove(ref.id, delete_file=clicked is both)
+        text = self._t("prj_confirm_remove", name=ref.name, file=ref.file)
+        choice = ask_remove(self, self._t, text, enter="keep")
+        if choice:
+            self.session.remove(ref.id, delete_file=choice == "delete")
             self._refresh()
 
     # ================================================================ runs
@@ -1003,17 +1016,40 @@ class ProjectWindow(QMainWindow):
         self._compare_tool = CompareDialog(paths, self.translator, self, start)
         self._compare_tool.show()
 
+    def _table_to_export(self, path: Path) -> Optional[str]:
+        """The table of a run that goes to the CSV file: the main one or, if it is empty (a time
+        log has a table for each source), the only other one or the one the user picks. None if
+        the user gives up."""
+        from frontend.ui.RunWindow import table_title
+
+        run = read_run(path)
+        names = tables_with_rows(run["points"], run["tables"])
+        if len(names) < 2 or names[0] == MAIN_TABLE:
+            return names[0] if names else MAIN_TABLE
+        t = CatalogTranslator("run", self.translator).t
+        titles = [table_title(name, t) for name in names]
+        title, ok = QInputDialog.getItem(
+            self, self._t("prj_export"), self._t("prj_export_table"), titles, 0, False
+        )
+        return names[titles.index(title)] if ok else None
+
     def export_run(self) -> None:
         path = self._selected_run()
         if path is None:
             return
-        target, _ = QFileDialog.getSaveFileName(
-            self, self._t("prj_export"), str(path.with_suffix(".csv")), "CSV (*.csv)"
-        )
-        if not target:
-            return
         try:
-            n = export_points_csv(path, target)
+            table = self._table_to_export(path)
+            if table is None:
+                return
+            name = path.with_suffix(".csv")
+            if table != MAIN_TABLE:
+                name = path.with_name(csv_name(path, table))
+            target, _ = QFileDialog.getSaveFileName(
+                self, self._t("prj_export"), str(name), "CSV (*.csv)"
+            )
+            if not target:
+                return
+            n = export_points_csv(path, target, table)
         except Exception as exc:
             show_problem(
                 self,

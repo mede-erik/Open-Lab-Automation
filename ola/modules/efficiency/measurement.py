@@ -32,6 +32,10 @@ than the tolerance the measurement stops and asks (retry / abort / skip), or onl
 depending on ``on_fail``. *Skip* is remembered while the setpoint stays the same (the points are
 still flagged ``verify_skipped``); a new setpoint is checked and asked about again.
 
+An efficiency of 100 % or more is impossible (``ola/efficiency_check.py``): the measurement asks,
+at that point, whether to measure it again (as many times as wanted), to skip it, or to stop. A
+point that is skipped is saved with its values, marked ``point_error``.
+
 At the end, and after any error or stop, the ``shutdown`` calls are made and the outputs are
 switched off in the reverse ``power_order`` -- except those marked ``always_on``, which this
 measurement never switches off (for example an auxiliary supply that keeps a microcontroller
@@ -61,13 +65,17 @@ import math
 import statistics
 import time
 
+from ola.channel_call import call_on_channel
 from ola.combinations import PlanError, loads_from_plan, plan_loads, targets_for, tree_text
+from ola.efficiency_check import CODE, POINT_ERROR, evaluate
 from ola.efficiency_spec import SpecError, parse_params, validate_params
 from ola.golden import finish, recording
 from ola.labels import render_svg
 from ola.resistors import Open, describe, formula as load_formula, schematic
 from ola.scope_capture import ScopeCapture
 from ola.measurement import Measurement, MeasurementContext, MeasurementError, Stopped
+from ola.overload import OverloadWatch, mean, reading_name
+from ola.preflight import PlannedCall, planned_on_channel
 from ola.sweep import iter_points
 
 
@@ -81,6 +89,50 @@ class Efficiency(Measurement):
         problems = validate_params(self.params, allow_load=self.allow_load)
         return [str(p) for p in problems if p.severity == "error"]
 
+    def planned_calls(self, ctx: MeasurementContext):
+        """Every value of every parameter, the readings, the outputs, the relays of the loads and
+        the calls at the start and at the end (of the instruments that are bound: ``setup`` says
+        which are not)."""
+        spec = parse_params(self.params, allow_load=self.allow_load)
+        handles = {h.name: h for h in ctx.instruments("instruments")}
+        calls = []
+
+        def add(call, where):  # a call of the file (a CallSpec)
+            if call is not None and call.instrument in handles:
+                handle = handles[call.instrument]
+                calls.extend(
+                    planned_on_channel(handle, call.call, call.channel, where, **call.args)
+                )
+
+        for var in spec.variables.values():
+            where = f"variables.{var.name}"
+            if var.set is not None and var.set.instrument in handles:
+                s = var.set
+                for value in var.axis or [var.value]:
+                    args = {**s.args, s.value_arg: value}
+                    calls.append(PlannedCall(handles[s.instrument], s.call, args, f"{where}.set"))
+            for label, r in var.reads.items():
+                if r.instrument in handles:
+                    path = f"{where}.reads.{label}"
+                    calls.append(PlannedCall(handles[r.instrument], r.call, dict(r.args), path))
+            if var.output is not None:
+                add(var.output.state, f"{where}.output.state")
+                add(var.output.on, f"{where}.output.on")
+                if var.output.mode != "always_on":
+                    add(var.output.off, f"{where}.output.off")
+            if var.load is not None and var.load.mode == "mux":
+                relays = handles.get(var.load.instrument)
+                channels = [c for c in (load.channels() for load in var.load.loads) if c]
+                for name in ("close_channel", "open_channels") if relays is not None else ():
+                    for numbers in channels:
+                        args = {"channels": ",".join(numbers)}
+                        calls.append(PlannedCall(relays, name, args, f"{where}.load"))
+        for call in spec.startup:
+            add(call, "startup")
+        for call in spec.shutdown:
+            add(call, "shutdown")
+        return calls
+
     def setup(self, ctx: MeasurementContext) -> None:
         """Parse the parameters and find the instrument of every call, before touching anything."""
         try:
@@ -89,6 +141,7 @@ class Efficiency(Measurement):
             raise MeasurementError(str(exc)) from exc
         self._handles = {h.name: h for h in ctx.instruments("instruments")}
         self._touched = False  # becomes True when the first instrument is changed
+        self._watch = OverloadWatch(ctx.log)  # a reading in overload is an empty value
         self._capture = ScopeCapture.from_params(
             self.params, ctx.instruments("scope"), getattr(self, "_run_path", None)
         )  # the waveforms asked for (None: no); an error here is before anything is touched
@@ -126,15 +179,56 @@ class Efficiency(Measurement):
         self._run_path = path
 
     def derived(self, values):
-        """The formulas of the ``derived`` section, computed on the averaged point."""
+        """The formulas of the ``derived`` section, computed on the averaged point (``None`` for
+        one that cannot be computed). A point with an efficiency of 100 % or more has the reason
+        in ``point_error`` (see ``ola.efficiency_check``)."""
         spec = getattr(self, "_spec", None)
         if spec is None:
             return {}
-        env = dict(values)
-        out = {}
-        for name, formula in spec.derived.items():
-            env[name] = out[name] = formula.evaluate(env)  # None if it cannot be computed
+        out, impossible = evaluate(spec.derived, values)
+        if impossible:
+            out[POINT_ERROR] = "; ".join(i.text for i in impossible)
         return out
+
+    def _ask_impossible(self, ctx, index, row, found):
+        """If the efficiency of the point is 100 % or more, an error in the log with the readings it
+        comes from, and the question: ``remeasure``, ``skip_point`` or ``abort`` (the answer; None
+        if the point is good). ``found`` has the values of this point so far, and gets the new one:
+        values that change are a disturbance, always the same one is a connection or a scale."""
+        spec = self._spec
+        impossible = evaluate(spec.derived, row)[1]
+        where = ", ".join(f"{name} = {row[name]:g}" for name, _values in spec.axes)
+        point = f"point {index + 1}{f' ({where})' if where else ''}"
+        if not impossible:
+            if found:
+                ctx.log(f"{point}: measured again, now the efficiency is possible")
+            return None
+        found.append(", ".join(wrong.shown for wrong in impossible))
+        readings = {}
+        for wrong in impossible:
+            for name, value in wrong.sources.items():
+                var, _, label = name.partition("@")
+                if label:
+                    read = spec.variables[var].reads[label]
+                    name = f"{read.instrument}, {reading_name(name, read.args)}"
+                readings[name] = f"{value:.4g}"
+        errors = "; ".join(wrong.text for wrong in impossible)
+        listed = "; ".join(f"{name} = {value}" for name, value in readings.items())
+        ctx.log(f"{CODE} {point}: {errors} (readings: {listed})", "error")
+        data = {
+            "kind": "efficiency", "point": index + 1, "found": list(found), "readings": readings,
+            "text_key": "run_q_efficiency" if where else "run_q_efficiency_one",
+            "text_args": {"point": index + 1, "where": where, "value": found[-1]},
+        }  # fmt: skip
+        choice = ctx.ask(
+            f"{point}: {errors}",
+            ["remeasure", "skip_point", "abort"],
+            default="skip_point",  # also with nobody to answer: the point is saved, and marked
+            data=data,
+        )
+        if choice == "skip_point":
+            ctx.log(f"{point}: skipped, it is saved as a point in error", "warning")
+        return choice
 
     # ----- the measurement ------------------------------------------------------------------
     def run(self, ctx: MeasurementContext) -> None:
@@ -189,7 +283,7 @@ class Efficiency(Measurement):
                     changed.append((var, load))
             if changed:
                 self._down = self._change_loads(ctx, changed, managed, self._down, last)
-            attempt = 1
+            attempt, found, choice = 1, [], None
             while True:
                 self._apply(setters, targets, last)
                 if not self._started:
@@ -203,17 +297,25 @@ class Efficiency(Measurement):
                 ctx.sleep(spec.timing.settle_s)
                 result = self._sample_point(ctx, index, attempt, targets, samples)
                 if result is not None:
-                    break
+                    means, skipped = result
+                    row = {**targets, **means, "n_samples": spec.timing.samples}
+                    if points == "points":  # (the formulas are not computed while it learns)
+                        try:
+                            choice = self._ask_impossible(ctx, index, row, found)
+                        except Stopped:  # Stop with the question open: the point is saved too
+                            choice = "abort"
+                    if choice != "remeasure":
+                        break
                 last.clear()  # retry: set every parameter again
                 attempt += 1
-            means, skipped = result
-            row = {**targets, **means, "n_samples": spec.timing.samples}
             if sweep_length:
                 row["sweep"] = index // sweep_length
             if skipped:
                 row["verify_skipped"] = ",".join(sorted(skipped))
             ctx.emit_point(row, points)
             rows.append(row)
+            if choice == "abort":  # the point is saved too: it is the reason of the stop
+                raise Stopped()
             if self._capture is not None and points == "points":
                 env = {**row, **self.derived(row)} if self._capture.when else row
                 why = self._capture.due(index, env)
@@ -330,6 +432,11 @@ class Efficiency(Measurement):
         found = {}
         for row in rows:
             ohms = row[var.name]
+            if row[label] is None:
+                raise MeasurementError(
+                    f"learning: the output voltage of the converter ({label}) was in overload: the "
+                    "loads cannot be planned without it (is the range of the reading too low?)"
+                )
             current = 0.0 if math.isinf(ohms) else row[label] / ohms
             found.setdefault(round(current, 9), []).append(row[label])
         known = sorted((i, statistics.fmean(v)) for i, v in found.items())
@@ -375,7 +482,7 @@ class Efficiency(Measurement):
         first_error = None
         for call in calls:
             try:
-                handles[call.instrument].call(call.call, **call.args)
+                self._send(handles[call.instrument], call)
             except Exception as exc:  # keep going: the other outputs must still be switched off
                 ctx.log(f"shutdown {call.instrument}.{call.call} failed: {exc}", "error")
                 first_error = first_error or exc
@@ -450,9 +557,18 @@ class Efficiency(Measurement):
             self._closed.pop(name, None)
 
     def _guard(self, reading) -> None:
-        """Stop if a resistor of a connected load is above its rating at the voltage read."""
+        """Stop if a resistor of a connected load is above its rating at the voltage read, or if it
+        cannot be known because that reading is in overload."""
         for name, (load, spec) in self._connected.items():
             label = self._vout_label(spec)
+            if reading[label] is None:
+                rated, _fraction = load.most_loaded(0.0)
+                if rated is not None:
+                    raise MeasurementError(
+                        f"the voltage on the load {load.name} ({name}) is not known, {label} is in "
+                        "overload: the power of its resistors cannot be checked: stopped"
+                    )
+                continue
             resistor, fraction = load.most_loaded(reading[label])
             if resistor is not None and fraction > 1.0:
                 raise MeasurementError(
@@ -463,7 +579,12 @@ class Efficiency(Measurement):
     # ----- steps of a point -------------------------------------------------------------------
     def _calls(self, calls) -> None:
         for call in calls:
-            self._handles[call.instrument].call(call.call, **call.args)
+            self._send(self._handles[call.instrument], call)
+
+    @staticmethod
+    def _send(handle, call):
+        """Make a call of the file (a ``CallSpec``) on the output it is for."""
+        return call_on_channel(handle, call.call, call.channel, **call.args)
 
     def _confirm_outputs_already_on(self, ctx) -> None:
         """Warn the user about outputs that are on now but will be switched off at the end.
@@ -524,7 +645,7 @@ class Efficiency(Measurement):
 
     def _is_on(self, var, state_call) -> bool:
         """Ask an output whether it is on. Understands booleans, numbers and ON/OFF, 1/0 text."""
-        value = self._handles[state_call.instrument].call(state_call.call, **state_call.args)
+        value = self._send(self._handles[state_call.instrument], state_call)
         if isinstance(value, bool):
             return value
         if isinstance(value, (int, float)):
@@ -571,7 +692,9 @@ class Efficiency(Measurement):
                         f"reading {var.name}@{label} ({r.instrument}.{r.call}): "
                         f"expected a number, got {raw!r}"
                     )
-                reading[f"{var.name}@{label}"] = raw * r.scale + r.offset
+                name = f"{var.name}@{label}"
+                value = self._watch.value(raw, r.instrument, reading_name(name, r.args))
+                reading[name] = None if value is None else value * r.scale + r.offset
         return reading
 
     def _sample_point(self, ctx, index, attempt, targets, table="samples"):
@@ -592,40 +715,48 @@ class Efficiency(Measurement):
                 return None
             if k < timing.samples - 1:
                 ctx.sleep(max(0.0, first + (k + 1) * timing.interval_s - time.monotonic()))
-        means = {key: statistics.fmean(s[key] for s in samples) for key in samples[0]}
+        means = {key: mean([s[key] for s in samples]) for key in samples[0]}
         return means, skipped
 
     def _verify(self, ctx, index, k, targets, reading, skipped):
-        """Compare the verified parameters with their setpoint; ask / warn / stop if they differ."""
+        """Compare the verified parameters with their setpoint; ask / warn / stop if they differ, or
+        if the reading is in overload (it cannot be said that the instrument did what was asked).
+        """
         for var in self._spec.variables.values():
             v = var.verify
             if v is None or var.name in skipped:
                 continue
             set_value, read_value = targets[var.name], reading[f"{var.name}@{v.read}"]
-            error = abs(read_value - set_value)
-            if error <= v.tol_abs + v.tol_rel * abs(set_value):
+            error = None if read_value is None else abs(read_value - set_value)
+            if error is not None and error <= v.tol_abs + v.tol_rel * abs(set_value):
                 continue
             if self._accepted.get(var.name) == set_value:
                 skipped.add(var.name)  # already skipped for this setpoint: flag it, do not ask
                 continue
-            relative = error / abs(set_value) if set_value else None
-            how = f"{relative * 100:.1f}%" if relative is not None else f"{error:g} (set value 0)"
-            # the question is translated from these (the text above is for the log)
-            args = {
-                "variable": var.name, "reading": v.read, "read": f"{read_value:g}",
-                "set": f"{set_value:g}", "tol_abs": f"{v.tol_abs:g}",
-                "tol_rel": f"{v.tol_rel * 100:g}",
-            }
-            if relative is not None:
-                args["pct"] = f"{relative * 100:.1f}"
-                text_key = "run_q_verify_pct"
+            args = {"variable": var.name, "reading": v.read, "set": f"{set_value:g}"}
+            relative = None
+            # the question is translated from the key and the arguments (the text is for the log)
+            if error is None:
+                text_key = "run_q_verify_overload"
+                text = (
+                    f"'{var.name}' read by {v.read} is in overload: it cannot be compared with the "
+                    f"set value ({set_value:g})"
+                )
             else:
-                args["error"] = f"{error:g}"
-                text_key = "run_q_verify_zero"
-            text = (
-                f"'{var.name}' read by {v.read} ({read_value:g}) differs from the set value "
-                f"({set_value:g}) by {how}; allowed: {v.tol_abs:g} + {v.tol_rel * 100:g}%"
-            )
+                args.update(
+                    read=f"{read_value:g}", tol_abs=f"{v.tol_abs:g}", tol_rel=f"{v.tol_rel * 100:g}"
+                )
+                if set_value:
+                    relative = error / abs(set_value)
+                    how, text_key = f"{relative * 100:.1f}%", "run_q_verify_pct"
+                    args["pct"] = f"{relative * 100:.1f}"
+                else:
+                    how, text_key = f"{error:g} (set value 0)", "run_q_verify_zero"
+                    args["error"] = f"{error:g}"
+                text = (
+                    f"'{var.name}' read by {v.read} ({read_value:g}) differs from the set value "
+                    f"({set_value:g}) by {how}; allowed: {v.tol_abs:g} + {v.tol_rel * 100:g}%"
+                )
             data = {
                 "variable": var.name, "reading": v.read, "set_value": set_value,
                 "read_value": read_value, "error_abs": error, "error_rel": relative,

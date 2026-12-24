@@ -18,7 +18,9 @@ A VNA source can overdrive an amplifier, and an amplifier can overdrive a VNA po
 * **Output**: the amplifier output power is not known in advance; the set-up question reminds the user to check that
   it cannot exceed the maximum input of the VNA (put an attenuator at the output, calibrated in).
 * After a compression test the source power is **put back** to `sweep.power_dbm`, also if the test is stopped or
-  fails, so the amplifier is not left at a high drive.
+  fails, so the amplifier is not left at a high drive. Without `sweep.power_dbm` there is nothing to go back to (no
+  VNA of the library tells the power it had before): the source is left at `compression.start_dbm`, the **lowest power of
+  the test**, and the log says so.
 
 ## What it gives
 

@@ -9,16 +9,21 @@ import json
 import os
 import re
 import time
+from types import SimpleNamespace
 
 import pytest
 
 pytest.importorskip("PyQt6")
 
-from PyQt6.QtCore import Qt  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt  # noqa: E402
+from PyQt6.QtGui import QColor, QMouseEvent  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
 from frontend.ui import RunWindow as run_module  # noqa: E402
+from frontend.ui.efficiency_widgets import text_color  # noqa: E402
+from frontend.ui.plot_widget import LinePlot  # noqa: E402
 from frontend.ui.RunWindow import QuestionDialog, RunWindow  # noqa: E402
+from frontend.ui.trace_plot import TracePlot  # noqa: E402
 from ola.demo_lab import INSTRUMENTS, DemoHandle, DemoLab, demo_params  # noqa: E402
 from ola.registry import default_registry  # noqa: E402
 from ola.runner import Runner  # noqa: E402
@@ -122,6 +127,134 @@ def test_a_run_fills_table_plot_and_log(app, windows, tmp_path):
     w.model.apply(Event("log", {"level": "warning", "message": "careful <b>"}))
     w._update_log()
     assert "WARNING" in w.log_view.toPlainText() and "careful <b>" in w.log_view.toPlainText()
+
+
+def test_an_impossible_efficiency_opens_a_popup_and_the_skipped_point_is_a_red_cross(
+    app, windows, monkeypatch
+):
+    monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 1.25)  # the input current is read too low
+    runner, _ = make()
+    w = window(windows, runner, auto_start=True)
+    assert pump(app, lambda: w._dialog is not None)
+    first = w._dialog
+    assert first.windowTitle() == w._t("run_q_efficiency_title") != "run_q_efficiency_title"
+    texts = " ".join(label.text() for label in first.findChildren(QLabel))
+    assert "125 %" in texts and "iin@daq (channel 102)" in texts
+    assert [b.text() for b in first.buttons.values()] == [
+        w._t(f"run_choice_{c}") for c in ("remeasure", "skip_point", "abort")
+    ]
+    assert not any(b.text().startswith("run_") for b in first.buttons.values())
+    first.buttons["remeasure"].click()
+    assert pump(app, lambda: w._dialog not in (None, first))
+    texts = " ".join(label.text() for label in w._dialog.findChildren(QLabel))
+    assert w._t("run_q_efficiency_found", n=2, values="125 %; 125 %") in texts
+    monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 0.9)  # the next points are good
+    w._dialog.buttons["skip_point"].click()
+    assert pump(app, lambda: w.model.finished)
+    assert w.model.state == "finished" and w.model.points_in_error == 1
+    assert w._t("run_points_in_error", n=1) in w.banner.text()
+    column = w.model.columns.index("efficiency") + 1
+    assert w.table.item(0, column).text() == "125"  # what was measured is there, in red
+    assert w.table.item(0, column).foreground().color().name() == text_color("error", w)
+    assert w.table.item(1, column).foreground().color().name() != text_color("error", w)
+    assert "[MEAS-011]" in w.log_view.toPlainText()
+    # the plot: a cross apart from the lines
+    w.tabs.setCurrentIndex(1)
+    assert sum(len(xs) for _label, xs, _ys in w.plot.series) == 8
+    ((x, y, text),) = w.plot.crosses.items
+    assert x == w.model.points[0]["vin"] and y == pytest.approx(125)
+    assert text[0] == "#1: efficiency 125 % >= 100 %" and "efficiency = 125" in text[1]
+
+
+def cross_plot(app, crosses, series=(("a", [1, 2, 3], [90, 91, 92]),)):
+    plot = LinePlot()
+    plot.resize(500, 300)
+    plot.set_series(series, "iout", "efficiency", crosses=crosses)
+    plot.grab()  # draws it
+    return plot
+
+
+def move(plot, pos, click=False):
+    kind = QEvent.Type.MouseButtonPress if click else QEvent.Type.MouseMove
+    button = Qt.MouseButton.LeftButton if click else Qt.MouseButton.NoButton
+    event = QMouseEvent(kind, pos, plot.mapToGlobal(pos), button, button,
+                        Qt.KeyboardModifier.NoModifier)  # fmt: skip
+    (plot.mousePressEvent if click else plot.mouseMoveEvent)(event)
+
+
+def assert_on_paper(plot, image):
+    """The box of the text has the colour of the paper, not the one of a curve or of the grid."""
+    box = plot.crosses.box
+    assert QRectF(plot.rect()).contains(box)
+    corner = QColor(image.pixel(int(box.left()) + 4, int(box.top()) + 3))  # above the text
+    assert corner == plot.palette().base().color()
+
+
+@pytest.mark.parametrize("x", [1.0, 3.0])
+def test_the_text_of_a_cross_goes_where_there_is_room(app, x):
+    """On its right, or on its left near the right edge of the plot."""
+    plot = cross_plot(app, [(x, 120.0, ["#2: 120 %"])])
+    move(plot, plot.crosses.places[0])
+    image = plot.grab().toImage()
+    box, (place,) = plot.crosses.box, plot.crosses.places
+    assert box.left() > place.x() if x == 1.0 else box.right() < place.x()
+    assert_on_paper(plot, image)
+
+
+@pytest.mark.parametrize("kind", ["run", "comparison"])
+def test_a_cross_shows_its_text_under_the_mouse_and_keeps_it_after_a_click(app, kind):
+    crosses = [(2.0, 120.0, ["#2: efficiency 120 % >= 100 %", "iout = 2"])]
+    if kind == "run":
+        plot = cross_plot(app, crosses)
+    else:
+        plot = TracePlot()
+        plot.resize(500, 300)
+        plot.set_curves([("a", [1, 2, 3], [90, 91, 92])], "iout", "efficiency", crosses=crosses)
+    without = plot.grab().toImage()
+    (place,) = plot.crosses.places
+    red = QColor(without.pixel(place.toPoint()))
+    assert red.red() > 180 and red.green() < 120  # the middle of the X
+    move(plot, place + QPointF(4, 3))
+    text = plot.grab().toImage()
+    assert plot.crosses.hover == 0 and text != without  # the text is there
+    assert_on_paper(plot, text)
+    move(plot, place + QPointF(60, 0))
+    plot.grab()
+    assert plot.crosses.hover is None and plot.crosses.box is None
+    move(plot, place, click=True)
+    move(plot, place + QPointF(60, 0))
+    assert plot.crosses.selected == 0
+    move(plot, place + QPointF(60, 0), click=True)  # elsewhere: it goes away
+    assert plot.crosses.selected is None
+
+
+def test_a_cross_near_the_line_is_in_the_scale_and_a_far_one_is_at_the_edge(app):
+    near = cross_plot(app, [(2.0, 120.0, ["x"])])
+    assert near.ranges() == (1, 3, 90, 121.5)  # a little room above the cross
+    assert near.crosses.places[0].y() > 14 + near.crosses.SIZE  # where it is, not at the edge
+    far = cross_plot(app, [(4.0, 5000.0, ["x"])])
+    _x0, x1, _y0, y1 = far.ranges()
+    assert x1 == 4.0 and y1 < 150  # the line is not flattened
+    assert far.crosses.places[0].y() < 40  # the top of the plot
+
+
+@pytest.mark.parametrize("plot_type", ["run", "comparison"])
+def test_a_plot_with_only_points_in_error_has_their_crosses(app, plot_type):
+    crosses = [(1.0, 120.0, ["x"]), (2.0, 125.0, ["y"])]
+    if plot_type == "run":
+        plot = cross_plot(app, crosses, series=())
+    else:
+        plot = TracePlot()
+        plot.set_curves([], "a", "b", crosses=crosses)
+        plot.grab()
+    assert len(plot.crosses.places) == 2 and plot.ranges() == (1.0, 2.0, 119.75, 125.25)
+
+
+def test_a_run_with_no_point_in_error_says_nothing_of_it(app, windows):
+    runner, _ = make()
+    w = window(windows, runner, auto_start=True)
+    assert pump(app, lambda: w.model.finished)
+    assert w.model.points_in_error == 0 and "span" not in w.banner.text()
 
 
 def test_pause_and_resume(app, windows):
@@ -700,3 +833,349 @@ def test_a_run_that_failed_and_was_not_kept_has_nothing_to_export(app, windows, 
     assert w.file_kept()
     w._refresh()
     assert w.export_btn.isEnabled()
+
+
+def test_the_question_of_a_reading_in_overload_has_no_difference_to_show(app):
+    from PyQt6.QtWidgets import QLabel
+
+    from frontend.ui.module_translator import CatalogTranslator
+
+    question = {
+        "id": 1, "text": "english", "choices": ["retry", "abort", "skip"], "default": "abort",
+        "data": {"variable": "vin", "reading": "daq", "set_value": 9.0, "read_value": None,
+                 "error_abs": None, "error_rel": None, "tol_abs": 0.1, "tol_rel": 0.0,
+                 "text_key": "run_q_verify_overload",
+                 "text_args": {"variable": "vin", "reading": "daq", "set": "9"}},
+    }  # fmt: skip
+    d = QuestionDialog(question, CatalogTranslator("run", lang="en"))
+    assert d.windowTitle() == "The reading does not match" and set(d.buttons) == {
+        "retry", "abort", "skip"
+    }
+    assert [x.text() for x in d.findChildren(QLabel)] == [
+        "'vin' read by daq is in overload: it cannot be compared with the set value (9)"
+    ]
+
+
+# ---- more than one table ------------------------------------------------------------------------
+class FedRunner:
+    """A runner whose events are given by the test."""
+
+    pending_questions: list = []
+    replay = True
+
+    def __init__(self):
+        self.events = []
+
+    def drain(self):
+        events, self.events = self.events, []
+        return events
+
+    def stop(self):
+        pass
+
+    def join(self, _timeout=None):
+        return True
+
+
+def sample(table, t, **values):
+    from ola.measurement import Event
+
+    return Event("point", {"table": table, "index": 0, "elapsed_s": t, "values": values}, t)
+
+
+def shown_rows(w):
+    return [[w.table.item(r, c).text() for c in range(w.table.columnCount())]
+            for r in range(w.table.rowCount())]  # fmt: skip
+
+
+def test_the_tables_of_a_time_log_are_shown_drawn_and_chosen(app, windows, tmp_path):
+    from ola.measurement import Event
+
+    runner = FedRunner()
+    path = tmp_path / "log.jsonl"
+    path.write_text("{}")
+    w = window(windows, runner, run_file=str(path))
+    w.show()
+    runner.events = [Event("state", {"state": "running", "run_id": "x"}, 0.0),
+                     sample("daq", 0, vin=12.0, t_s=0.0), sample("daq", 1, vin=12.5, t_s=1.0)]
+    w._tick()
+    results, plot = (bar for bar, _box in w._table_boxes)
+    assert results.isHidden() and plot.isHidden()  # one table only: nothing to choose
+    assert shown_rows(w) == [["1", "0", "12"], ["2", "1", "12.5"]]
+    runner.events = [sample("load", 2, iout=1.0, t_s=0.5), sample("daq", 2, vin=13.0, t_s=2.0)]
+    w._tick()
+    assert not results.isHidden() and len(shown_rows(w)) == 3
+    box = w._table_boxes[0][1]
+    assert [box.itemText(i) for i in range(box.count())] == ["daq", "load"]
+    box.setCurrentIndex(1)
+    box.activated.emit(1)
+    assert shown_rows(w) == [["1", "0.5", "1"]]
+    assert w._table_boxes[1][1].currentData() == "load"  # the box of the plot follows
+    runner.events = [sample("load", 3, iout=2.0, t_s=1.5), sample("daq", 3, vin=14.0, t_s=3.0),
+                     Event("state", {"state": "finished"}, 3.0)]
+    w._tick()
+    assert [r[2] for r in shown_rows(w)] == ["1", "2"]  # the one chosen, still growing
+    w.tabs.setCurrentIndex(1)
+    assert (w.x_box.currentData(), w.y_box.currentData()) == ("t_s", "iout")
+    w.choose_table("daq")
+    assert (w.x_box.currentData(), w.y_box.currentData()) == ("t_s", "vin")
+    assert w.plot.series == [("vin", [0, 1, 2, 3], [12, 12.5, 13, 14])]
+    assert "daq: 4; load: 2" in w.banner.text()
+    assert w.export_btn.isEnabled()
+
+
+def test_the_main_table_takes_the_place_of_the_readings_when_it_has_rows(app, windows):
+    runner = FedRunner()
+    w = window(windows, runner)
+    runner.events = [sample("samples", 0, point=0, vin=11.9), sample("samples", 1, point=0, vin=12)]
+    w._tick()
+    assert len(shown_rows(w)) == 2
+    runner.events = [sample("points", 2, vin=11.95, efficiency=90.0)]
+    w._tick()
+    assert shown_rows(w) == [["1", "11.95", "90"]]
+    assert w._table_boxes[0][1].currentText() == w._t("run_table_points") != "run_table_points"
+
+
+@pytest.mark.parametrize("name", ["daq", "bench/dmm 1"])
+def test_the_table_on_show_is_the_one_exported(app, windows, tmp_path, monkeypatch, name):
+    runner = FedRunner()
+    path = tmp_path / "log_1.jsonl"
+    lines = [{"kind": "run"}, *({"kind": "point", "table": t, "index": 0, "elapsed_s": 0.0,
+                                 "values": v} for t, v in ((name, {"vin": 12, "t_s": 0}),
+                                                           ("load", {"iout": 1, "t_s": 0})))]
+    path.write_text("\n".join(json.dumps(line) for line in lines))
+    w = window(windows, runner, run_file=str(path))
+    runner.events = [sample(name, 0, vin=12.0, t_s=0.0), sample("load", 0, iout=1.0, t_s=0.0)]
+    w._tick()
+    asked = []
+
+    def ask(_parent, _title, proposed, _filter):
+        asked.append(proposed)
+        return str(tmp_path / f"{len(asked)}.csv"), ""
+
+    monkeypatch.setattr(run_module.QFileDialog, "getSaveFileName", staticmethod(ask))
+    w.export_csv()
+    w.choose_table("load")
+    w.export_csv()
+    assert asked == [{"daq": "log_1_daq.csv"}.get(name, "log_1_bench_dmm_1.csv"), "log_1_load.csv"]
+    assert (tmp_path / "1.csv").read_text().splitlines()[0] == "index,elapsed_s,vin,t_s"
+    assert (tmp_path / "2.csv").read_text().splitlines()[0] == "index,elapsed_s,iout,t_s"
+
+
+def test_a_long_line_is_drawn_with_few_points_and_keeps_its_peaks():
+    from frontend.ui.plot_widget import drawn_points
+
+    xs, ys = list(range(50_000)), [0.0] * 50_000
+    ys[31_234] = 9.0
+    few_x, few_y = drawn_points(xs, ys, 600)
+    assert len(few_x) == len(few_y) <= 1200 and max(few_y) == 9.0
+    assert few_x[0] == 0 and few_x[-1] >= 49_900
+    assert drawn_points(xs[:900], ys[:900], 100) == (xs[:900], ys[:900])
+    same = [1.0] * 5000  # a column that does not change
+    assert drawn_points(same, ys[:5000], 100) == (same, ys[:5000])
+
+
+# ---- the theme ----------------------------------------------------------------------------------
+def test_a_change_of_theme_changes_the_colours_already_on_the_window(app, windows, caplog):
+    from ola.measurement import Event
+
+    runner = FedRunner()
+    runner.replay = False
+    app.setProperty("ola_dark_theme", True)
+    app.setStyleSheet("QWidget { color: #f0f0f0; background-color: #232629; }")
+    w = window(windows, runner)
+    w.show()
+    bad = {"vin": 12, "efficiency": 120.0, "point_error": "efficiency 120 % >= 100 %"}
+    runner.events = [Event("state", {"state": "running", "run_id": "x"}, 0.0),
+                     Event("log", {"level": "warning", "message": "careful"}, 1.0),
+                     sample("points", 1, **bad), Event("state", {"state": "finished"}, 2.0)]
+    w._tick()
+    dark = text_color("ok", w), text_color("warning", w), text_color("error", w)
+
+    def colours():
+        cell = w.table.item(0, 1).foreground().color().name()
+        return [w.state_label.text().count(dark[0]), w.log_view.document().toHtml().count(dark[1]),
+                cell == dark[2]]  # fmt: skip
+
+    assert colours() == [1, 1, True]
+    app.setProperty("ola_dark_theme", False)
+    app.setStyleSheet("QWidget { color: #202020; background-color: #ffffff; }")
+    assert colours() == [0, 0, False]
+    assert text_color("ok", w) in w.state_label.text()
+    assert w.log_view.toPlainText().count("careful") == 1
+    told = [r for r in caplog.records if r.name == "frontend.run"]
+    assert len(told) == 1  # not told again to the log of the application
+
+
+# ---- curves with a different x axis -------------------------------------------------------------
+def curve(name, **meta):
+    from ola.measurement import Event
+
+    data = {"name": name, "x": [1, 2, 3], "y": [4, 5, 6], "trace_kind": "real", "meta": meta}
+    return Event("trace", data, 0.0)
+
+
+def ticked(w):
+    return [t["name"] for t in w._shown_traces()]
+
+
+def tick(w, name, on=True):
+    item = next(w.trace_list.item(i) for i in range(w.trace_list.count())
+                if w.trace_list.item(i).text() == name)  # fmt: skip
+    item.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+
+
+def test_curves_with_a_different_x_are_not_drawn_together(app, windows):
+    runner = FedRunner()
+    w = window(windows, runner)
+    runner.events = [curve("line", xlabel="Input voltage", x_unit="V"),
+                     curve("line2", xlabel="Input voltage", x_unit="V"),
+                     curve("load", xlabel="Load current", x_unit="A"), curve("plain")]
+    w._tick()
+    assert ticked(w) == ["line", "line2", "plain"]  # what does not say its x is not judged
+    tick(w, "load")
+    assert ticked(w) == ["load", "plain"]
+    assert (w.trace_plot.xlabel, w.trace_plot.x_unit) == ("Load current", "A")
+    assert [c[0] for c in w.trace_plot.curves] == ["load", "plain"]
+    tick(w, "line2")
+    assert ticked(w) == ["line2", "plain"] and w.trace_plot.x_unit == "V"
+    tick(w, "line2", on=False)
+    assert ticked(w) == ["plain"]
+    runner.events = [curve("load", xlabel="Load current", x_unit="A")]  # the same again
+    w._tick()
+    assert ticked(w) == ["plain"]  # what the user hid stays hidden
+
+
+def test_the_logarithmic_axis_is_the_one_of_the_curve_on_show(app, windows):
+    """The waveform of a ripple is not on a logarithmic axis because its spectrum, hidden, is."""
+    runner = FedRunner()
+    w = window(windows, runner)
+    runner.events = [curve("waveform", xlabel="Time", x_unit="s"),
+                     curve("spectrum", xlabel="Frequency", x_unit="Hz", log_x=True, hidden=True)]
+    w._tick()
+    assert ticked(w) == ["waveform"] and not w.log_x_box.isChecked()
+    tick(w, "spectrum")
+    assert ticked(w) == ["spectrum"] and w.trace_plot.log_x
+    w.log_x_box.setChecked(False)  # the choice of the user stays with this axis
+    tick(w, "spectrum", on=False)
+    tick(w, "spectrum")
+    assert not w.log_x_box.isChecked()
+    tick(w, "waveform")
+    tick(w, "spectrum")
+    assert w.log_x_box.isChecked()
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_a_curve_that_is_not_ticked_has_a_box_that_can_be_seen(app, windows, theme):
+    from collections import Counter
+
+    from frontend.ui.LogPanel import contrast_ratio
+    from frontend.ui.main_window import MainWindow
+
+    MainWindow.load_theme_file(SimpleNamespace(), f"{theme}_theme.qss")  # (no main window here)
+    runner = FedRunner()
+    w = window(windows, runner)
+    w.show()
+    w.tabs.setCurrentIndex(2)
+    runner.events = [curve("volts", x_unit="V"), curve("amperes", x_unit="A")]
+    w._tick()
+    app.processEvents()
+    row = w.trace_list.visualItemRect(w.trace_list.item(1))
+    image = w.trace_list.viewport().grab(row).toImage()
+    side = range(1, row.height() - 2)  # the square on the left, without the line under the row
+    left = [image.pixelColor(x, y).name() for x in side for y in side]
+    behind = Counter(left).most_common(1)[0][0]
+    assert max(contrast_ratio(c, behind) for c in left) >= 3  # WCAG AA for a control
+
+
+@pytest.mark.parametrize("theme,system", [("dark", "#f7f7f7"), ("light", "#101010")])
+def test_every_row_of_the_results_is_readable(app, windows, theme, system):
+    """With the colours of the system the opposite of those of the theme."""
+    from collections import Counter
+
+    from PyQt6.QtGui import QPalette
+
+    from frontend.ui.LogPanel import contrast_ratio
+    from frontend.ui.main_window import MainWindow
+
+    before = app.palette()
+    palette = QPalette(before)
+    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(system))
+    app.setPalette(palette)
+    try:
+        MainWindow.load_theme_file(SimpleNamespace(), f"{theme}_theme.qss")
+        runner = FedRunner()
+        w = window(windows, runner)
+        w.show()
+        runner.events = [sample("points", k, vin=12, vout=5) for k in range(4)]
+        w._tick()
+        app.processEvents()
+        ratios = []
+        for row in range(4):
+            rect = w.table.visualItemRect(w.table.item(row, 1)).adjusted(4, 4, -4, -4)  # no border
+            image = w.table.viewport().grab(rect).toImage()
+            found = Counter(image.pixelColor(x, y).name() for x in range(image.width())
+                            for y in range(image.height()))  # fmt: skip
+            behind = found.most_common(1)[0][0]
+            ratios.append(max(contrast_ratio(c, behind) for c in found))
+        assert min(ratios) >= 4.5, ratios
+    finally:
+        app.setPalette(before)
+
+
+# ---- a plot with many points --------------------------------------------------------------------
+def test_a_noisy_line_is_drawn_quickly():
+    """As one polyline a noisy line took seconds, and the window (with its Stop) waited."""
+    import random
+
+    from PyQt6.QtGui import QPainter, QPen, QPixmap, QPolygonF
+
+    from frontend.ui.plot_widget import draw_line
+
+    dice = random.Random(1)
+    points = [QPointF(0.4 * i, 400 * dice.random()) for i in range(2000)]
+
+    def seconds(draw):
+        picture = QPixmap(900, 450)
+        painter = QPainter(picture)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor("red"), 2))
+        begun = time.perf_counter()
+        draw(painter)
+        painter.end()
+        return time.perf_counter() - begun
+
+    slow = seconds(lambda painter: painter.drawPolyline(QPolygonF(points)))
+    quick = min(seconds(lambda painter: draw_line(painter, points)) for _ in range(3))
+    assert quick < slow / 5, (quick, slow)
+
+
+def test_the_mouse_draws_the_plot_again_only_for_a_cross(app):
+    from frontend.ui.plot_widget import LinePlot
+
+    class Counted(LinePlot):
+        drawn = 0
+
+        def paintEvent(self, event):  # noqa: N802
+            self.drawn += 1
+            super().paintEvent(event)
+
+    plot = Counted()
+    plot.resize(600, 400)
+    plot.set_series([("a", [0, 1, 2], [0, 1, 0])], crosses=[(1, 2, ["120 %"])])
+    plot.show()
+    app.processEvents()
+
+    def drawn_by(x, y):
+        before = plot.drawn
+        move(plot, QPointF(x, y))
+        app.processEvents()
+        return plot.drawn - before
+
+    place = plot.crosses.places[0]
+    far = QPointF(place.x() + 60, place.y() + 60)
+    assert drawn_by(far.x(), far.y()) == 0 and drawn_by(far.x() + 5, far.y()) == 0
+    assert drawn_by(place.x(), place.y()) == 1 and plot.crosses.hover == 0
+    assert drawn_by(place.x() + 1, place.y()) == 0
+    assert drawn_by(far.x(), far.y()) == 1 and plot.crosses.hover is None
+    plot.close()

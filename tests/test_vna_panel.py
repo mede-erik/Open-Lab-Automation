@@ -69,6 +69,18 @@ def test_one_sweep_with_a_litevna_like_analyzer():
     assert [c[0] for c in vna.calls].count("set_frequency_sweep") == 1
 
 
+def test_a_sweep_with_fewer_points_than_asked_is_told_at_every_sweep(monkeypatch):
+    vna, plain = lite(), SimVna._set_sweep
+    monkeypatch.setattr(
+        SimVna, "_set_sweep", lambda self, a, b, points, *rest: plain(self, a, b, 21, *rest)
+    )
+    sweep = vc.sweep_settings(1e6, 1e9, 51)
+    for configure in (True, False):  # the second is a continuous sweep, not set again
+        freq, _, notes = vc.run_one_sweep(vna, sweep, ["S11"], configure=configure)
+        assert len(freq) == 21
+        assert any("measured 21 points, not the 51 asked" in n for n in notes)
+
+
 def test_curves_in_db_and_as_impedance():
     freq = [1e6, 2e6]
     data = {"S11": [0j, 0.5 + 0j], "S21": [1 + 0j, 0.1 + 0j]}

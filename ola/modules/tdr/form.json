@@ -121,11 +121,11 @@
             "de": "Bekannte Länge"
           },
           "help": {
-            "en": "Optional: if you know the length and the far end is open or shorted, the length error and the velocity factor that fits it are given.",
-            "it": "Facoltativa: se conosci la lunghezza e il capo lontano è aperto o in corto, si danno l'errore di lunghezza e il fattore di velocità che torna.",
-            "fr": "Facultative : si vous connaissez la longueur et que l'extrémité lointaine est ouverte ou en court-circuit, l'erreur de longueur et le facteur de vélocité qui convient sont donnés.",
-            "es": "Opcional: si conoce la longitud y el extremo lejano está abierto o en corto, se dan el error de longitud y el factor de velocidad que encaja.",
-            "de": "Optional: ist die Länge bekannt und das ferne Ende offen oder kurzgeschlossen, werden der Längenfehler und der passende Verkürzungsfaktor angegeben."
+            "en": "Optional: if you know the length and the far end is open or shorted, the length error and the velocity factor that fits it are given. Needed for the verdict: it tells the end of the line from a fault.",
+            "it": "Facoltativa: se conosci la lunghezza e il capo lontano è aperto o in corto, si danno l'errore di lunghezza e il fattore di velocità che torna. Serve per il verdetto: distingue la fine della linea da un guasto.",
+            "fr": "Facultative : si vous connaissez la longueur et que l'extrémité lointaine est ouverte ou en court-circuit, l'erreur de longueur et le facteur de vélocité qui convient sont donnés. Nécessaire pour le verdict : elle distingue la fin de la ligne d'un défaut.",
+            "es": "Opcional: si conoce la longitud y el extremo lejano está abierto o en corto, se dan el error de longitud y el factor de velocidad que encaja. Necesaria para el veredicto: distingue el final de la línea de un fallo.",
+            "de": "Optional: ist die Länge bekannt und das ferne Ende offen oder kurzgeschlossen, werden der Längenfehler und der passende Verkürzungsfaktor angegeben. Für das Ergebnis nötig: sie unterscheidet das Ende der Leitung von einem Fehler."
           }
         }
       ]
@@ -357,12 +357,13 @@
             "de": "Grenzwerte"
           },
           "help": {
-            "en": "Optional pass / fail: {\"max_fault_reflection\": 0.1} = no reflection above 0.1 before the end of the line (the last peak is the open, the short or the device).",
-            "it": "Promosso / non promosso facoltativo: {\"max_fault_reflection\": 0.1} = nessuna riflessione sopra 0,1 prima della fine della linea (l'ultimo picco è l'aperto, il corto o il dispositivo).",
-            "fr": "Réussi / échoué facultatif : {\"max_fault_reflection\": 0.1} = aucune réflexion au-dessus de 0,1 avant la fin de la ligne (le dernier pic est l'ouvert, le court-circuit ou le dispositif).",
-            "es": "Aprobado / suspendido opcional: {\"max_fault_reflection\": 0.1} = ninguna reflexión por encima de 0,1 antes del final de la línea (el último pico es el abierto, el corto o el dispositivo).",
-            "de": "Optional bestanden / nicht bestanden: {\"max_fault_reflection\": 0.1} = keine Reflexion über 0,1 vor dem Ende der Leitung (die letzte Spitze ist das Offene, der Kurzschluss oder das Gerät)."
-          }
+            "en": "Optional pass / fail: {\"max_fault_reflection\": 0.1} = no reflection above 0.1 before the end of the line. Give the known length too.",
+            "it": "Promosso / non promosso facoltativo: {\"max_fault_reflection\": 0.1} = nessuna riflessione sopra 0,1 prima della fine della linea. Indica anche la lunghezza nota.",
+            "fr": "Réussi / échoué facultatif : {\"max_fault_reflection\": 0.1} = aucune réflexion au-dessus de 0,1 avant la fin de la ligne. Indiquez aussi la longueur connue.",
+            "es": "Aprobado / suspendido opcional: {\"max_fault_reflection\": 0.1} = ninguna reflexión por encima de 0,1 antes del final de la línea. Indique también la longitud conocida.",
+            "de": "Optional bestanden / nicht bestanden: {\"max_fault_reflection\": 0.1} = keine Reflexion über 0,1 vor dem Ende der Leitung. Auch die bekannte Länge angeben."
+          },
+          "placeholder": "{\"max_fault_reflection\": 0.1}"
         },
         {
           "path": "golden.name",
@@ -398,7 +399,8 @@
             "fr": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]} : voir docs/golden.md.",
             "es": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]}: vea docs/golden.md.",
             "de": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]}: siehe docs/golden.md."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"impulse\", \"tolerance\": 0.05}]}"
         },
         {
           "path": "confirm_setup",

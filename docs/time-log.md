@@ -20,6 +20,10 @@ Each source ends after its `samples`, or when its next sample would fall after t
 source needs `samples`, otherwise the log would never end. If a reading fails the log **stops with an error** and what was recorded
 is kept.
 
+A reading in **overload** (the instrument answers `9.9E+37`: the input is beyond the range, or a thermocouple is open) is an empty
+cell and the log goes on: a warning names the instrument, the reading and the channel when the overload begins, another line says
+when it ends.
+
 ## The file
 
 ```json temperatures.tlg
@@ -65,7 +69,7 @@ ones are bound.
 ### A datalogger read with one scan
 
 A datalogger can be read **all its channels together**: a source with `"scan": true` has `channels` instead of `readings`. The
-channels are the ones of the instrument file (`channel_id`, `meas_type`, optional `range`, `resolution`, `probe_type`,
+channels are the ones of the instrument file (`channel_id`, `meas_type`, optional `range` and `resolution` (`AUTO` or a number, also written as text: `"10"`), `probe_type`,
 `sensor_type`, `attenuation`); a channel with an `attenuation` has its value divided by it, as in the remote control tab. The datalogger is configured once at the start of the run, and every sample is one scan whose values go to the
 channels in channel-number order. The same channel checks as the remote control tab apply, so a channel the datalogger cannot
 configure is refused before the run starts.
@@ -115,6 +119,8 @@ in the same file.
    a DMM at a slow rate, can take seconds for one sample.
 3. Watch the progress: the total is the sum of the `samples` of the sources; a source without `samples` counts the samples that fit in `duration_s` at its interval.
 4. Stop it at any moment with the stop button; the samples already read stay in the run.
+5. The samples of each source are a table with its name: choose it in the *Results* or in the *Plot* tab, which draws any channel
+   against the time. *Export CSV* writes the table chosen.
 
 The window of the connections ([`wiring.md`](wiring.md)) lists the sources, in order, before the run.
 

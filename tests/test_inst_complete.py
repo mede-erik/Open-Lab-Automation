@@ -36,6 +36,16 @@ def test_a_supply_gets_its_channels_with_the_limits_of_the_model():
         "enabled": False, "name": "1", "max_current": 3.0, "max_voltage": 30.0}
 
 
+def test_each_output_of_a_supply_gets_its_own_limits():
+    outputs = {"1": {"max_voltage": 6.0, "max_current": 5.0},
+               "2": {"max_voltage": 25.0, "max_current": 1.0}}  # fmt: skip
+    lib = FakeLibrary({"number_of_channels": 2}, ids=["1", "2"])
+    lib.get_channel_limits = lambda kind, series, model, channel_id=None: outputs[channel_id]
+    for present in ([], [{"enabled": True, "name": "VIN", "max_voltage": 5.0}]):
+        e = complete_entry(lib, entry("power_supply", channels=present))
+        assert (e["channels"][1]["max_voltage"], e["channels"][1]["max_current"]) == (25.0, 1.0)
+
+
 def test_what_the_entry_already_has_is_kept():
     lib = FakeLibrary({"number_of_channels": 2}, {"max_voltage": 30.0, "max_current": 3.0})
     mine = {"enabled": True, "name": "VOUT", "max_voltage": 12.0, "max_current": 1.0}

@@ -60,7 +60,7 @@ all of it (180 for a loop measured with an inverting injection).
 | `scope.memory_depth` | optional, in points; most oscilloscopes accept only some values (`10000`, `100000`, `1000000`...). At the highest frequency it must give at least 8 samples a cycle (a warning says when not) |
 | `scope.bandwidth_limit_hz` | optional; a limit lowers the noise but also changes the phase near it |
 | `scope.input_volts_per_div`, `scope.output_volts_per_div` | optional: where the scales **start** (then they follow the signal) |
-| `settle_s`, `capture_wait_s` | the wait after a change of frequency (0.5 s by default; a slow loop needs more) and after starting an acquisition (0.3 s) |
+| `settle_s`, `capture_wait_s` | the wait after a change of frequency (0.5 s by default; a slow loop needs more) and after starting an acquisition (0.3 s). The second is never less than **one screen and a half**: with 5 cycles on the screen it is 3.75 s at 2 Hz, so a sweep that starts at some hertz takes longer. A record shorter than the screen gives a warning |
 | `averages` | captures averaged at every frequency (the complex ratio is averaged) |
 | `loop` | the circuit is a **loop gain**: the crossover and the margins are found |
 | `phase_offset_deg`, `phase_start_deg` | see above |
@@ -114,6 +114,10 @@ looked into.
 `set_timebase_scale`, `set_acquisition_depth`, `run_acquisition`) and the transfer of the whole memory of a channel
 (`read_waveform_full`). The second channel is read with `stop=False`, from the same acquisition. A test plans these calls for the
 Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
+
+The calls of both instruments are **checked before the question** and before the generator is set, at every frequency of the
+sweep: a call the model does not have or a value it does not take refuses the run, naming the field. The Rigol and the Tektronix
+models are refused for now: their entry in the library has no `read_waveform` yet.
 
 **The function generator** is a category that the library does not have yet. The measurement asks, for the role `generator`
 (category `function_generator`):

@@ -469,7 +469,8 @@
             "fr": "Contrôle réussi / échoué facultatif. Le gain en dB est négatif : {\"bands\": [{\"from\": 863e6, \"to\": 870e6, \"min\": -4}, {\"from\": 1e9, \"to\": 2e9, \"max\": -40}]} = au moins -4 dB dans la bande, au plus -40 dB loin.",
             "es": "Comprobación aprobado / suspendido opcional. La ganancia en dB es negativa: {\"bands\": [{\"from\": 863e6, \"to\": 870e6, \"min\": -4}, {\"from\": 1e9, \"to\": 2e9, \"max\": -40}]} = al menos -4 dB en la banda, como máximo -40 dB lejos.",
             "de": "Optionale Bestanden / Nicht-bestanden-Prüfung. Die Verstärkung in dB ist negativ: {\"bands\": [{\"from\": 863e6, \"to\": 870e6, \"min\": -4}, {\"from\": 1e9, \"to\": 2e9, \"max\": -40}]} = mindestens -4 dB im Band, höchstens -40 dB weit weg."
-          }
+          },
+          "placeholder": "{\"bands\": [{\"from\": 863e6, \"to\": 870e6, \"min\": -4}, {\"from\": 1e9, \"to\": 2e9, \"max\": -40}]}"
         },
         {
           "path": "golden.name",
@@ -505,7 +506,8 @@
             "fr": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = à 0,5 dB près de l'échantillon à chaque fréquence. Aussi les valeurs du résumé : \"summary\": {\"valeur\": 0.3} ou {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} ne limite qu'un côté.",
             "es": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = a menos de 0,5 dB de la muestra en cada frecuencia. También los valores del resumen: \"summary\": {\"valor\": 0.3} o {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} limita un solo lado.",
             "de": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]} = innerhalb 0,5 dB vom Referenzmuster bei jeder Frequenz. Auch Werte der Zusammenfassung: \"summary\": {\"Wert\": 0.3} oder {\"rel\": 0.05}. {\"upper\": 0.5, \"lower\": 5} begrenzt nur eine Seite."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"S21\", \"view\": \"magnitude_db\", \"tolerance\": 0.5}]}"
         },
         {
           "path": "averages",

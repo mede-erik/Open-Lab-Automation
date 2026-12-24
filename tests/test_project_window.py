@@ -466,3 +466,51 @@ def test_a_failed_run_is_not_kept_unless_the_settings_say_so(app, window, monkey
         pump(app, lambda: window.run_windows[-1].model.finished)
     finally:
         settings.remove("keep_failed_runs")
+
+
+# ---- the export of a run ------------------------------------------------------------------------
+@pytest.mark.parametrize("tables,pick,expected", [
+    (["points", "samples"], None, "points"),  # the main table: nothing is asked
+    (["daq"], None, "daq"),
+    (["daq", "load", "waves"], "load", "load"),
+    (["daq", "load"], "", None),  # the user gives up
+])  # fmt: skip
+def test_the_export_of_a_run_takes_its_table(
+    window, tmp_path, monkeypatch, tables, pick, expected
+):
+    path = tmp_path / "log_20260101.jsonl"
+    lines = [{"kind": "run"}] + [
+        {"kind": "point", "table": t, "index": 0, "elapsed_s": 0, "values": {f"of_{t}": 1}}
+        for t in tables
+    ]
+    path.write_text("\n".join(json.dumps(line) for line in lines))
+    asked, proposed = [], []
+
+    def choose(_parent, _title, _label, names, _current, _editable):
+        asked.append(names)
+        return pick, bool(pick)
+
+    def save(_parent, _title, name, _filter):
+        proposed.append(name)
+        return str(tmp_path / "out.csv"), ""
+
+    monkeypatch.setattr(project_module.QInputDialog, "getItem", staticmethod(choose))
+    monkeypatch.setattr(project_module.QFileDialog, "getSaveFileName", staticmethod(save))
+    monkeypatch.setattr(project_module.QMessageBox, "information", staticmethod(lambda *a: None))
+    monkeypatch.setattr(window, "_selected_run", lambda: path)
+    window.export_run()
+    assert asked == ([] if pick is None else [["daq", "load"]])
+    if expected is None:
+        assert proposed == [] and not (tmp_path / "out.csv").exists()
+        return
+    assert (tmp_path / "out.csv").read_text().splitlines()[0] == f"index,elapsed_s,of_{expected}"
+    name = "log_20260101.csv" if expected == "points" else f"log_20260101_{expected}.csv"
+    assert proposed == [str(tmp_path / name)]
+
+
+def test_the_list_of_the_runs_counts_the_rows_of_a_time_log():
+    from ola.runs import row_count
+
+    tables = {"daq": [1, 2], "load": [3], "waves": [4, 5]}
+    assert row_count({"points": [], "tables": tables}) == 3
+    assert row_count({"points": [1], "tables": tables}) == 1

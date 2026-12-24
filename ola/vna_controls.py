@@ -19,7 +19,13 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from . import rf
-from .vna_common import _library_sweep, set_sweep, sweep_frequencies, uses_library_calls
+from .vna_common import (
+    _library_sweep,
+    points_note,
+    set_sweep,
+    sweep_frequencies,
+    uses_library_calls,
+)
 
 ALL_SPARAMETERS = ("S11", "S21", "S12", "S22")
 REFLECTIONS = ("S11", "S22")
@@ -211,6 +217,9 @@ def run_one_sweep(
     if not uses_library_calls(handle):
         raise ValueError("this VNA has no run_sweep / read_sparameters calls")
     freq, values, calibrated = _library_sweep(handle, list(sparameters), sweep_frequencies(sweep))
+    short = points_note(sweep, freq)
+    if short:
+        notes.append(short)
     if not calibrated:
         notes.append("not_calibrated")
     return freq, values, notes

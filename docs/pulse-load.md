@@ -10,16 +10,17 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 1. **Checks before anything is switched on.** The parameters must be valid (the width must fit in the period). The peak
    and the average power of the pulse (power = current × voltage) are compared with the maximum power the library gives
    for the load. The voltage is the larger of the *working voltage* of the file and the voltage the load reads at that
-   moment. A pulse above the limit, a current above the maximum of the load, or a power limit with no known voltage is
-   **refused**, with the powers and the limit in the message, and nothing is switched on.
+   moment. A pulse above the limit, a current above the maximum of the load, a power limit with no known voltage, or a
+   voltage in overload (the load answers `9.9E+37`) is **refused**, with the powers and the limit in the message, and nothing is switched on.
 2. **Starts the pulse** with logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`,
    `set_dynamic_timing` (frequency and duty cycle), `enable_dynamic_mode`, `load_on`. A load model that lacks one of
    them (or `disable_dynamic_mode`, `load_off`) is refused, naming the calls.
 3. **Reads** `read_voltage` and `read_current` every `read_interval_s` until `duration_s` has passed or you press *Stop*,
    and records the time, the voltage, the current and their product (table `points`, shown as curves in the run window).
    The run window also draws **the shape of the pulse** that was asked for (the curve `profile`).
-4. **Switches the load off at the end**, also after an error or a stop: the dynamic mode first, then the load input. If
-   the first call fails the second is still sent, and the failure is written in the log.
+4. **Switches the load off at the end**, also after an error or a stop: the load input first, then the dynamic mode. In the
+   other order the load would draw, for a moment, the static current that was set before the measurement. If a call fails
+   the others are still sent, `load_off` a second time, and the failure is written in the log.
 
 ## The file
 
@@ -42,7 +43,7 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 | `amplitude_a`, `base_level_a` | the high and the low current in A, 0 or more |
 | `width_us` | the time at the high level in every period, in microseconds (1 or more); it must fit in the period of `frequency_hz` |
 | `frequency_hz` | the repetition frequency; with the width it gives the duty cycle sent to the load (`width × frequency / 10000` %) |
-| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges |
+| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges. An edge that is not in the file is the **fastest the load can make**: the difference between the two levels divided by the slew rate that the library gives for the model (`current_slew_rate_a_per_ms`). If the library does not give it the value is **required**: the editor marks the field and the run is refused before anything is switched on |
 | `voltage_v` | the voltage across the load, which the circuit under test decides. Needed when the load has a power limit and the load cannot read it |
 | `duration_s` | optional: how long the pulse runs; without it, until *Stop* |
 | `read_interval_s` | the time between two readings, 0.05 s or more (0.5 s by default) |

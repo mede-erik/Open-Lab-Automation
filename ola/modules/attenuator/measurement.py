@@ -25,7 +25,8 @@ table ``sweep``; and one row in ``points``: the mean, the lowest and the highest
 where, the *flatness* (highest minus lowest), the slope (dB per GHz, a straight-line fit), the
 deviation from the nominal value (mean and worst), the attenuation at the frequencies of interest,
 the worst return loss of each port, and the verdict. The verdict is against ``limits`` if given,
-else against ``nominal_db`` with ``tolerance_db`` (the whole sweep must be inside). A value
+else against ``nominal_db`` with ``tolerance_db`` (the whole sweep must be inside). Without a
+tolerance there is no verdict: the difference from the nominal value is only reported. A value
 outside is a *result*, not an error. A step attenuator has one setting per measurement:
 ``setting`` is only written in the result.
 
@@ -99,10 +100,11 @@ def check_params(params: Dict[str, Any]) -> List[Problem]:
 
 
 def tolerance_limits(spec: Dict[str, Any]) -> Optional[Dict[str, float]]:
-    """``{"min": nominal - tol, "max": nominal + tol}``, or None without a nominal value."""
-    if not is_number(spec.get("nominal_db")):
+    """``{"min": nominal - tol, "max": nominal + tol}``, or None if the nominal value or the
+    tolerance is not given: nobody said how far is too far (a tolerance of 0 is a tolerance)."""
+    if not is_number(spec.get("nominal_db")) or not is_number(spec.get("tolerance_db")):
         return None
-    nominal, tol = float(spec["nominal_db"]), float(spec.get("tolerance_db", 0) or 0)
+    nominal, tol = float(spec["nominal_db"]), float(spec["tolerance_db"])
     return {"min": nominal - tol, "max": nominal + tol}
 
 
@@ -258,6 +260,11 @@ class AttenuatorSweep(Measurement):
             summary["margin_db"] = verdict.margin
             ctx.log(f"limit check: {verdict.summary()}", "info" if verdict.passed else "warning")
         top = result["summary"]
+        if limits.empty and "worst_deviation_db" in top:
+            ctx.log(
+                f"no tolerance given, so no PASS or FAIL: the attenuation is up to "
+                f"{top['worst_deviation_db']:+.3g} dB from the nominal {top['nominal_db']:g} dB"
+            )
         named = f" '{label}'" if label else ""
         ctx.log(
             f"attenuator{named}: {top['mean_attenuation_db']:.3g} dB on average, "

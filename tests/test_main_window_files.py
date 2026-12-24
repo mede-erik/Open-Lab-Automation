@@ -19,11 +19,8 @@ QtCore = pytest.importorskip("PyQt6.QtCore")
 pytest.importorskip("pytestqt")
 
 EXAMPLE = Path(REPO) / "examples" / "test-dcdc-project"
-YES, NO, DISCARD = (
-    QtWidgets.QMessageBox.StandardButton.Yes,
-    QtWidgets.QMessageBox.StandardButton.No,
-    QtWidgets.QMessageBox.StandardButton.Discard,
-)
+LANG = Path(REPO) / "frontend" / "lang" / "modules"
+YES, NO, DISCARD = "prj_remove_keep", "prj_cancel", "prj_remove_delete"
 pytestmark = pytest.mark.gui
 
 
@@ -86,10 +83,20 @@ def item(window, name):
     return next(widget.item(i) for i in range(widget.count()) if widget.item(i).text() == name)
 
 
-def answer(monkeypatch, reply):
-    monkeypatch.setattr(
-        QtWidgets.QMessageBox, "question", staticmethod(lambda *a, **k: reply)
-    )
+def answer(monkeypatch, key):
+    """Press the button of the next box that has the text of ``key`` (as the user reads it).
+    Returns what the box said: the text, the buttons, the one of the Enter key."""
+    texts = json.loads((LANG / "project" / "en.json").read_text(encoding="utf-8"))
+    seen = {}
+
+    def show(box):
+        seen.update(text=box.text(), buttons=[b.text() for b in box.buttons()],
+                    enter=box.defaultButton().text())  # fmt: skip
+        next(b for b in box.buttons() if b.text() == texts[key]).click()
+        return 0
+
+    monkeypatch.setattr(QtWidgets.QMessageBox, "exec", show)
+    return seen
 
 
 def add_dialog(monkeypatch, kind, name, accept=True):
@@ -183,6 +190,14 @@ def test_no_keeps_the_file_in_the_project(window, project, monkeypatch):
     answer(monkeypatch, NO)
     window.delete_file(item(window, "osc1.was"))
     assert "osc1.was" in listed(window) and (project / "osc1.was").exists()
+
+
+def test_the_buttons_of_the_question_say_what_they_do(window, project, monkeypatch):
+    seen = answer(monkeypatch, NO)
+    window.delete_file(item(window, "osc1.was"))
+    assert "osc1.was" in seen["text"]
+    assert set(seen["buttons"]) == {"Remove, keep the file", "Remove and delete the file", "Cancel"}
+    assert seen["enter"] == "Cancel"
 
 
 def test_yes_removes_a_scope_file_from_the_project_but_keeps_it_on_disk(

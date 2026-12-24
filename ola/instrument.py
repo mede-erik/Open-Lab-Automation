@@ -37,7 +37,9 @@ class Aborted(Exception):
 
 
 class Driver(Protocol):
-    """What a driver module must provide (Analog Discovery 2/3, ...)."""
+    """What a driver module must provide (Analog Discovery 2/3, ...). It can also have
+    ``check(function, args)``, which raises the CALL-xxx error of a call or a value the device never
+    takes without reaching it (``InstrumentHandle.check_call``)."""
 
     def call(self, function: str, args: dict) -> Any:
         """Run driver function ``function`` with ``args`` and return its result."""

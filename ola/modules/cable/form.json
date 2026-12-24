@@ -404,7 +404,8 @@
             "fr": "Contrôle réussi / échoué facultatif. Une constante {\"max\": 1.5}, une droite {\"max\": [[1e6, 0.5], [3e9, 2]]} ou des bandes {\"bands\": [{\"from\": 1e6, \"to\": 1e9, \"max\": 1}]}.",
             "es": "Comprobación aprobado / suspendido opcional. Una constante {\"max\": 1.5}, una recta {\"max\": [[1e6, 0.5], [3e9, 2]]} o bandas {\"bands\": [{\"from\": 1e6, \"to\": 1e9, \"max\": 1}]}.",
             "de": "Optionale Bestanden / Nicht-bestanden-Prüfung. Eine Konstante {\"max\": 1.5}, eine Gerade {\"max\": [[1e6, 0.5], [3e9, 2]]} oder Bänder {\"bands\": [{\"from\": 1e6, \"to\": 1e9, \"max\": 1}]}."
-          }
+          },
+          "placeholder": "{\"max\": 1.5}"
         },
         {
           "path": "golden.name",
@@ -440,7 +441,8 @@
             "fr": "{\"curves\": [{\"trace\": \"loss_db\", \"tolerance\": 0.3}], \"summary\": {\"max_loss_db\": 0.2}} = la perte à 0,3 dB près de celle de l'échantillon à chaque fréquence, la pire perte à 0,2 dB près. {\"upper\": 0.3, \"lower\": 5} ne limite qu'une perte plus grande.",
             "es": "{\"curves\": [{\"trace\": \"loss_db\", \"tolerance\": 0.3}], \"summary\": {\"max_loss_db\": 0.2}} = la pérdida a menos de 0,3 dB de la de la muestra en cada frecuencia, la peor pérdida a menos de 0,2 dB. {\"upper\": 0.3, \"lower\": 5} solo limita una pérdida mayor.",
             "de": "{\"curves\": [{\"trace\": \"loss_db\", \"tolerance\": 0.3}], \"summary\": {\"max_loss_db\": 0.2}} = der Verlust innerhalb 0,3 dB vom Referenzmuster bei jeder Frequenz, der schlechteste Verlust innerhalb 0,2 dB. {\"upper\": 0.3, \"lower\": 5} begrenzt nur einen höheren Verlust."
-          }
+          },
+          "placeholder": "{\"curves\": [{\"trace\": \"loss_db\", \"tolerance\": 0.3}], \"summary\": {\"max_loss_db\": 0.2}}"
         },
         {
           "path": "averages",

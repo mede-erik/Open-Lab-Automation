@@ -9,7 +9,13 @@ from array import array
 import pytest
 
 from ola.call_errors import CallError
-from ola.waveform import parse_points, read_waveform_full
+from ola.waveform import (
+    capture_time,
+    parse_points,
+    read_waveform_full,
+    setting_in_use,
+    short_record,
+)
 
 
 class FakeHandle:
@@ -44,6 +50,47 @@ class FakeHandle:
                 "sample_interval": 1e-9,
             }
         return None
+
+
+def test_a_setting_is_the_one_the_instrument_says_or_the_one_of_the_file():
+    class Handle:
+        def __init__(self, answer):
+            self.answer = answer
+
+        def supports(self, name):
+            return name == "query_channel_scale"
+
+        def call(self, name, **args):
+            assert (name, args) == ("query_channel_scale", {"channel_number": 2})
+            if isinstance(self.answer, Exception):
+                raise self.answer
+            return self.answer
+
+    def scale(answer):
+        return setting_in_use(Handle(answer), "query_channel_scale", 0.02, channel_number=2)
+
+    assert scale(0.01) == 0.01 and scale(0) == 0.0
+    refused = CallError("no scale has been set", call="query_channel_scale")
+    for answer in (None, "10 mV", True, float("nan"), float("inf"), refused):
+        assert scale(answer) == 0.02
+    assert setting_in_use(Handle(1.0), "query_timebase_scale") is None  # the model has it not
+
+
+def test_a_capture_takes_the_time_of_the_screen():
+    assert capture_time(0.1, 0.5) == pytest.approx(1.5)  # 10 divisions, and a half for the trigger
+    assert capture_time(1e-6, 0.5) == 0.5 and capture_time(0.1, 4.0) == 4.0  # never less than asked
+    assert capture_time(None, 0.5) == 0.5 and capture_time(0.0) == 0.0  # the time base is not known
+
+
+def test_a_record_shorter_than_the_screen_is_told():
+    def wave(count, **extra):
+        return {"time": [k * 0.01 for k in range(count)], "voltage": [0.0] * count, **extra}
+
+    assert short_record(wave(100), 0.1) is None and short_record(wave(95), 0.1) is None
+    told = short_record(wave(50), 0.1)
+    assert "0.5 s of the 1 s" in told and "capture_wait_s" in told
+    assert short_record(wave(50, sample_interval=0.02), 0.1) is None
+    assert short_record(wave(50), None) is None and short_record(wave(1), 0.1) is None
 
 
 def test_parse_points():

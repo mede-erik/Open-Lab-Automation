@@ -119,8 +119,9 @@ def test_the_settings_window_is_made_once_and_shown_again(window, monkeypatch):
 @pytest.mark.parametrize("theme, dark", [("dark", True), ("light", False), ("surprise", True)])
 def test_a_theme_is_applied_and_remembered(window, theme, dark):
     window.apply_theme(theme)
-    assert window.styleSheet()
-    assert QtWidgets.QApplication.instance().property("ola_dark_theme") is dark
+    app = QtWidgets.QApplication.instance()
+    assert app.styleSheet()  # of the application: the windows with no parent have it too
+    assert app.property("ola_dark_theme") is dark
     assert QtCore.QSettings("LabAutomation", "App").value("theme") == theme
 
 
@@ -136,9 +137,11 @@ def test_the_system_theme_follows_the_color_scheme(window, monkeypatch):
 
 
 def test_a_missing_or_unreadable_theme_file_leaves_no_style(window):
-    window.setStyleSheet("QWidget { color: red; }")
+    window.apply_theme("dark")
     window.load_theme_file("no_such_theme.qss")
-    assert window.styleSheet() == ""
+    app = QtWidgets.QApplication.instance()
+    assert app.styleSheet() == ""
+    assert app.property("ola_dark_theme") is None  # the palette of the system decides
 
 
 # ----- the registries and tools ----------------------------------------------------------------

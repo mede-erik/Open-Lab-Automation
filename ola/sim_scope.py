@@ -76,11 +76,17 @@ class SimScope:
         "set_channel_state": ("state", "state"),
     }
 
+    QUERIES = {
+        "query_channel_scale": "scale", "query_channel_offset": "offset",
+        "query_timebase_scale": "timebase",
+    }  # fmt: skip
+
     def supports(self, name: str) -> bool:
-        """True for the calls this simulated scope knows."""
-        return name in self.SETTERS or name in (
+        """True for the calls this simulated scope knows (``read_waveform`` is what
+        ``read_waveform_full`` stands for)."""
+        return name in self.SETTERS or name in self.QUERIES or name in (
             "set_acquisition_depth", "run_acquisition", "stop_acquisition", "query_sample_rate",
-            "reset",
+            "read_waveform", "reset",
         )  # fmt: skip
 
     def call(self, name: str, **args: Any) -> Any:
@@ -90,6 +96,8 @@ class SimScope:
             key, arg = self.SETTERS[name]
             self.settings[key] = args[arg]
             return None
+        if name in self.QUERIES:
+            return self.settings[self.QUERIES[name]]
         if name == "set_acquisition_depth":
             self.depth = min(int(args["depth"]), self.max_depth)
         elif name == "run_acquisition":

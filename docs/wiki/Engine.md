@@ -212,14 +212,18 @@ the window only draws it. A timer takes `runner.drain()` every 100 ms.
   bar, the time elapsed and an estimate of the time left (time spent waiting for the user is not counted), and
   the buttons Start, Pause / Resume, Stop and Export CSV. If the measurement cannot start (an instrument is
   missing, the parameters are not valid) the reasons are shown and nothing is sent to any instrument.
-* **Results:** the table of points, growing while the measurement runs.
+* **Results:** the table of points, growing while the measurement runs. When a run has more tables (one for each
+  source of a time log, the readings averaged into each point, the reflections of a TDR) a box chooses which one is
+  shown here, drawn in *Plot* and written by *Export CSV*. *Export CSV* of the list of the runs writes the table of
+  points or, if there is none, asks which table.
 * **Plot:** any numeric column against any other, with one line for each value of a third column (by
   default: efficiency against the fastest sweep, one line per slower parameter). Drawn with `QPainter`, so it
   follows the dark or light theme and needs no extra library.
 * **Curves:** the traces the measurement emits (S-parameters, spectra, waveforms). A list with a check box for
   each, a view (magnitude, loss, phase, real, imaginary, **Smith chart**), a logarithmic x axis, dashed limit
   lines, a read-out under the mouse (the value of each curve; on the Smith chart the reflection coefficient, the
-  impedance and the VSWR), and export to CSV and Touchstone. A measurement that produces only curves opens on
+  impedance and the VSWR), and export to CSV and Touchstone. Curves with a different x axis (volts and amperes, time
+  and frequency) are not drawn together: ticking one unticks the others. A measurement that produces only curves opens on
   this tab. What a module can ask of the window is in [Writing a measurement module](Writing-a-Measurement-Module#curves-limits-and-rf-helpers).
 * **Log:** messages, warnings and errors.
 * **Benchmark:** only for a run started with the *Measure timing (benchmark)* box checked (or
@@ -363,7 +367,8 @@ raw = instrument.run(plan, cancel=stop_event)       # list of raw results, one p
   `INST:NSEL 2` + `VOLT 5` cannot be interleaved with another thread's calls. Other instruments have their
   own locks and are not blocked.
 * The first failing step stops the call: `StepFailedError` (`CALL-004`) with `call`, `step_index` and
-  `cause` (the original `TRN-xxx` exception).
+  `cause` (the original `TRN-xxx` exception). An error of `handle.call` says which instrument it was, with the name it has
+  in the project and its model: `[CALL-004] LOAD1 (EL_Siglent_SDL1030X_E): call 'read_current' failed at step 0: ...`.
 * After a failure or a cancel, the next call first discards pending input, so a late answer is never
   taken for the answer of the next command.
 * `cancel` (a `threading.Event`) interrupts a `delay` and stops the call between steps; the call raises

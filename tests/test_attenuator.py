@@ -144,6 +144,34 @@ def test_without_a_nominal_value_there_is_no_verdict(registry):
     assert row["mean_attenuation_db"] == pytest.approx(10.0, abs=0.01)
 
 
+@pytest.mark.parametrize("measured", [10.0, 10.001, 8.0])
+def test_without_a_tolerance_the_difference_is_told_and_not_judged(registry, measured):
+    p = params()
+    del p["attenuator"]["tolerance_db"]
+    assert problems(registry, p) == {}
+    runner, _ = run(registry, p, attenuator_db=measured)
+    assert runner.state is RunState.FINISHED, runner.error
+    traces, row, _, evs = results(runner)
+    assert "verdict" not in row and "margin_db" not in row
+    assert "limits" not in traces["attenuation_db"]["meta"]  # and no band on the curve
+    assert row["nominal_db"] == 10
+    assert row["mean_deviation_db"] == pytest.approx(measured - 10, abs=0.01)
+    logs = [(e.data["level"], e.data["message"]) for e in evs if e.kind == "log"]
+    assert any(level == "info" and "no tolerance given" in m for level, m in logs)
+    assert not any(level == "warning" for level, _ in logs)
+
+
+def test_a_tolerance_of_zero_is_a_tolerance_and_a_mask_needs_none(registry):
+    p = params(attenuator={"tolerance_db": 0})
+    _, row, _, _ = results(run(registry, p, attenuator_db=10.1)[0])
+    assert row["verdict"] == "FAIL"
+    p = params(limits={"min": 7, "max": 9})
+    del p["attenuator"]["tolerance_db"]
+    _, row, _, evs = results(run(registry, p, attenuator_db=8.0)[0])
+    assert row["verdict"] == "PASS"
+    assert not any("no tolerance" in e.data["message"] for e in evs if e.kind == "log")
+
+
 def test_a_mask_replaces_the_tolerance(registry):
     p = params(limits={"bands": [{"from": 0, "to": 3e9, "min": 9, "max": 11}]})
     p["attenuator"]["tolerance_db"] = 0.01  # would fail, but the mask decides
