@@ -115,9 +115,23 @@ class FakePrologix:
     address. ``port`` is the address to give to ``PrologixConnection`` (``127.0.0.1:<tcp port>``).
     """
 
-    def __init__(self, devices, version: bytes = b"Prologix GPIB-ETHERNET version 1.6.6.0"):
+    def __init__(
+        self,
+        devices,
+        version: bytes = b"Prologix GPIB-ETHERNET version 1.6.6.0",
+        ar488: bool = False,
+        max_line: int = 0,
+    ):
+        """``ar488``: behave like AR488 firmware (``++savecfg`` writes the memory and answers
+        ``Settings saved.``); ``max_line``: bytes of a line the adapter can hold, the rest is lost
+        (``overflows`` counts the lines that were too long)."""
         self.devices = dict(devices)
         self.version = version
+        self.ar488, self.max_line = ar488, max_line
+        self.saves = 0
+        self.overflows = 0
+        self.eoi = 1
+        self.lines: list = []  # (address, bytes, EOI on this line) of every data line
         self.commands: list = []
         self.data: dict = {}
         self.addr = None
@@ -128,10 +142,16 @@ class FakePrologix:
     def close(self):
         self._server.close()
 
-    def _line(self, conn, raw: bytes, escaped: bool) -> None:
+    def _line(self, conn, raw: bytes, escaped: bool, wire: int = 0) -> None:
         if raw.startswith(b"++") and not escaped:
             cmd = raw.decode("ascii").strip()
             self.commands.append(cmd)
+            if cmd.startswith("++eoi "):
+                self.eoi = int(cmd.split()[1])
+            elif cmd.startswith("++savecfg"):
+                self.saves += 1
+                if self.ar488:
+                    conn.sendall(b"Settings saved.\r\n")
             if cmd == "++ver":
                 conn.sendall(self.version + b"\r\n")
             elif cmd.startswith("++addr"):
@@ -141,6 +161,10 @@ class FakePrologix:
                 if answer:
                     conn.sendall(answer)
             return
+        if self.max_line and wire > self.max_line:
+            self.overflows += 1
+            raw = raw[: self.max_line]
+        self.lines.append((self.addr, raw, self.eoi))
         self.data.setdefault(self.addr, []).append(raw)
         reply = self.devices.get(self.addr)
         answer = reply(raw.rstrip(b"\r\n")) if reply is not None else None
@@ -148,13 +172,15 @@ class FakePrologix:
             self._pending[self.addr] = answer
 
     def _handle(self, conn) -> None:
-        line, escape, escaped = bytearray(), False, False
+        line, escape, escaped, wire = bytearray(), False, False, 0
         while True:
             data = conn.recv(4096)
             if not data:
                 return
             for byte in data:
                 b = bytes([byte])
+                if escape or b not in (b"\n", b"\r"):
+                    wire += 1
                 if escape:
                     line += b
                     escape, escaped = False, True
@@ -162,7 +188,7 @@ class FakePrologix:
                     escape = True
                 elif b in (b"\n", b"\r"):
                     if line:
-                        self._line(conn, bytes(line), escaped)
-                    line, escaped = bytearray(), False
+                        self._line(conn, bytes(line), escaped, wire)
+                    line, escaped, wire = bytearray(), False, 0
                 else:
                     line += b

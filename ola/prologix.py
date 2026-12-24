@@ -25,17 +25,41 @@ adapter's EEPROM.
 Reading: after a write, the first read asks the adapter to read from the instrument until EOI
 (``++read eoi``); the answer then arrives as plain bytes. The adapter waits at most 3 s between
 two characters (``++read_tmo_ms 3000``, the largest value).
+
+AR488 firmware (Arduino boards, ESP32 boards over USB or WiFi) is recognised from the ``++ver``
+answer and treated with more care than a Prologix original, because it is not identical:
+
+* ``++savecfg`` is not sent: on AR488 it takes no argument and writes the whole configuration to
+  the EEPROM / flash, so sending it at every connection would wear the memory (and it answers
+  with a line that would be mistaken for the first reply).
+* a long write is split into chunks of at most ``AR488_MAX_WRITE`` bytes (the adapter has a
+  128-byte line buffer): EOI is switched off for every chunk but the last one, so the instrument
+  sees one message.
+* the set-up ends by synchronising with the adapter (a second ``++ver``), so that anything it
+  answered to the set-up commands is thrown away.
+
+An ESP32 adapter on WiFi is a plain TCP socket on port 23 (``PROLOGIX::192.168.5.186:23::7::INSTR``
+or ``PROLOGIX::ar488-f1b5ce.local:23::7::INSTR``); USB and WiFi must not be used together.
 """
 
 from __future__ import annotations
 
 import re
 import threading
+import time
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from .errors import TransportClosed, TransportError
 
 PROLOGIX_TCP_PORT = 1234
+AR488_TCP_PORT = 23
+"""TCP port of the WiFi console of an ESP32 AR488 adapter."""
+AR488_MAX_WRITE = 100
+"""Largest line, in bytes, sent to an AR488 (its line buffer is 128 bytes)."""
+AR488_WRITE_GAP_S = 0.01
+"""Pause between the chunks of a long write to an AR488 (its serial buffer is small)."""
+FIRMWARE_PROLOGIX = "prologix"
+FIRMWARE_AR488 = "ar488"
 ESC = b"\x1b"
 _SPECIAL = (b"\x1b", b"\r", b"\n", b"+")  # ESC first: it is the escape character itself
 
@@ -76,13 +100,55 @@ def make_address(port: str, pad: int, sad: Optional[int] = None) -> str:
     return f"PROLOGIX::{port}::{pad}{tail}::INSTR"
 
 
+_SERIAL_NAME = re.compile(r"^(?:\\\\\.\\)?com\d+$|^tty|^cu\.", re.I)
+
+
 def is_network_port(port: str) -> bool:
-    """True when ``port`` names a GPIB-ETHERNET adapter (host or host:port), not a serial port."""
+    """True when ``port`` names an adapter on the network (``host`` or ``host:port``, a name such
+    as ``ar488-f1b5ce.local`` included), not a serial port (``COM5``, ``/dev/ttyACM0``)."""
     p = port.strip()
-    if p.startswith("/") or p.upper().startswith("COM") or p.startswith("\\\\"):
+    if not p or p.startswith("/") or p.startswith("\\\\") or _SERIAL_NAME.match(p):
         return False
-    host = p.rsplit(":", 1)[0] if p.count(":") == 1 else p
-    return "." in host or host.lower() == "localhost"
+    return True
+
+
+def split_port(port: str, default: int = PROLOGIX_TCP_PORT) -> Tuple[str, int]:
+    """``'192.168.1.20:23'`` -> ``('192.168.1.20', 23)``; without a port the ``default`` one."""
+    host, sep, tcp = port.strip().rpartition(":")
+    if sep and tcp.isdigit() and host:
+        return host, int(tcp)
+    return port.strip(), default
+
+
+def firmware_of(version: str) -> str:
+    """The firmware family from the answer to ``++ver``: ``FIRMWARE_PROLOGIX`` for a Prologix
+    original, ``FIRMWARE_AR488`` for an AR488 or anything not recognised (the careful choice)."""
+    low = version.lower()
+    return FIRMWARE_PROLOGIX if "prologix" in low and "ar488" not in low else FIRMWARE_AR488
+
+
+def firmware_version(version: str) -> Tuple[int, ...]:
+    """The numbers of ``'AR488 GPIB controller, ver. 0.49.17, 23/11/2026'`` -> ``(0, 49, 17)``
+    (``()`` if there are none)."""
+    m = re.search(r"ver\.?\s*(\d+(?:\.\d+)*)", version, re.I)
+    return tuple(int(n) for n in m.group(1).split(".")) if m else ()
+
+
+def split_escaped(data: bytes, limit: int) -> list:
+    """Cut escaped data (see ``escape``) into pieces of at most ``limit`` bytes, never between an
+    ESC and the character it protects."""
+    pieces, current = [], bytearray()
+    i = 0
+    while i < len(data):
+        size = 2 if data[i : i + 1] == ESC and i + 1 < len(data) else 1
+        if current and len(current) + size > limit:
+            pieces.append(bytes(current))
+            current = bytearray()
+        current += data[i : i + size]
+        i += size
+    if current or not pieces:
+        pieces.append(bytes(current))
+    return pieces
 
 
 def escape(data: bytes) -> bytes:
@@ -100,9 +166,10 @@ def _default_link_opener(port: str, timeout_ms: int):
     from .transport import open_serial, open_tcp
 
     if is_network_port(port):
-        host, _, tcp = port.partition(":")
-        return open_tcp(host, int(tcp) if tcp else PROLOGIX_TCP_PORT, timeout_ms)
-    # USB adapters ignore the baud rate; AR488 (an Arduino) uses 115200
+        host, tcp = split_port(port)
+        return open_tcp(host, tcp, timeout_ms)
+    # USB adapters ignore the baud rate; AR488 (an Arduino) uses 115200. Never 1200: an ESP32
+    # AR488 takes that for "restart in firmware-update mode".
     return open_serial(port, 115200, timeout_ms)
 
 
@@ -121,6 +188,8 @@ class PrologixLink:
         self.current: Optional[Tuple[int, Optional[int]]] = None
         self.read_requested = False
         self.version = ""
+        self.firmware = FIRMWARE_PROLOGIX
+        self.max_write = 0  # 0: no limit on the length of a line
 
     def command(self, text: str) -> None:
         """Send one ``++`` command to the adapter."""
@@ -150,17 +219,51 @@ class PrologixLink:
                 f"[TRN-001] connection failed: {self.port}: no Prologix-compatible adapter "
                 "answers to ++ver"
             )
+        self.firmware = firmware_of(self.version)
+        careful = self.firmware == FIRMWARE_AR488
+        self.max_write = AR488_MAX_WRITE if careful else 0
         for text in (
-            "++savecfg 0",
+            # AR488: ++savecfg writes the EEPROM and takes no argument; Prologix: 0 = do not save
+            *(() if careful else ("++savecfg 0",)),
             "++mode 1",
             "++auto 0",
             "++eoi 1",
             "++eos 3",
+            "++eot_enable 0",
             "++read_tmo_ms 3000",
         ):
             self.command(text)
+        if careful:
+            self._synchronise()
         self.current = None
         self.read_requested = False
+
+    def _synchronise(self) -> None:
+        """Throw away whatever the adapter answered to the set-up commands: ask ``++ver`` again and
+        read until that answer comes back (best effort: a silent adapter is not an error)."""
+        try:
+            self.command("++ver")
+            for _ in range(8):
+                if self.transport.read_line(1000).strip() == self.version:
+                    break
+        except TransportError:
+            pass
+
+    def send_data(self, payload: bytes) -> None:
+        """Send escaped data to the instrument in one line, or (adapter with a line limit) in
+        chunks that reach it as one message: EOI is off for all but the last chunk."""
+        pieces = split_escaped(payload, self.max_write) if self.max_write else [payload]
+        if len(pieces) == 1:
+            self.transport.write(pieces[0] + b"\n")
+            return
+        self.command("++eoi 0")
+        try:
+            for piece in pieces[:-1]:
+                self.transport.write(piece + b"\n")
+                time.sleep(AR488_WRITE_GAP_S)
+        finally:
+            self.command("++eoi 1")
+        self.transport.write(pieces[-1] + b"\n")
 
     def select(self, pad: int, sad: Optional[int]) -> None:
         """Address instrument ``pad`` (and ``sad``) if the adapter is talking to another one."""
@@ -213,6 +316,18 @@ def adapter_version(port: str, timeout_ms: int = 2000, opener: Optional[LinkOpen
     link = _acquire_link(port, timeout_ms, opener)
     try:
         return link.version
+    finally:
+        _release_link(link)
+
+
+def adapter_info(
+    port: str, timeout_ms: int = 2000, opener: Optional[LinkOpener] = None
+) -> Tuple[str, str]:
+    """``(version, firmware)`` of the adapter on ``port``: the answer to ``++ver`` and its family
+    (``FIRMWARE_PROLOGIX`` or ``FIRMWARE_AR488``); ``TransportError`` if none answers."""
+    link = _acquire_link(port, timeout_ms, opener)
+    try:
+        return link.version, link.firmware
     finally:
         _release_link(link)
 
@@ -309,7 +424,7 @@ class PrologixConnection:
     def write(self, data) -> None:
         """Send ``data`` exactly as given (no terminator), in a single write."""
         with self._selected() as link:
-            link.transport.write(escape(_b(data)) + b"\n")
+            link.send_data(escape(_b(data)))
             link.read_requested = False
 
     def send(self, cmd) -> None:
@@ -390,13 +505,22 @@ class PrologixConnection:
 
 
 __all__ = [
+    "AR488_MAX_WRITE",
+    "AR488_TCP_PORT",
+    "FIRMWARE_AR488",
+    "FIRMWARE_PROLOGIX",
     "PrologixConnection",
     "PrologixLink",
     "PROLOGIX_TCP_PORT",
+    "adapter_info",
     "adapter_version",
     "escape",
+    "firmware_of",
+    "firmware_version",
     "is_network_port",
     "is_prologix_address",
     "make_address",
     "parse_address",
+    "split_escaped",
+    "split_port",
 ]

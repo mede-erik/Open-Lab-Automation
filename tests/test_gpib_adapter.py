@@ -9,6 +9,7 @@ import json
 import os
 import re
 import threading
+from contextlib import closing
 
 import pytest
 
@@ -438,3 +439,63 @@ def test_every_message_is_translated(lang):
     placeholder = re.compile(r"\{(\w+)\}")
     for key, text in ga.MESSAGES.items():
         assert set(placeholder.findall(catalog[key])) == set(placeholder.findall(text)), key
+
+
+# ----- AR488 ESP32 --------------------------------------------------------------------------------
+def test_esp32_profile_default_port_is_23():
+    cfg = GpibAdapterConfig(name="E", profile="ar488_esp32", port="192.168.5.186").validate()
+    assert cfg.address(7) == "PROLOGIX::192.168.5.186:23::7::INSTR"
+    cfg.port = "ar488-f1b5ce.local"
+    assert cfg.address(7) == "PROLOGIX::ar488-f1b5ce.local:23::7::INSTR"
+    cfg.port = "ar488-f1b5ce.local:2323"  # an explicit port is kept
+    assert cfg.address(7) == "PROLOGIX::ar488-f1b5ce.local:2323::7::INSTR"
+    cfg.port = "/dev/ttyACM0"  # USB: the port is not touched
+    assert cfg.address(7) == "PROLOGIX::/dev/ttyACM0::7::INSTR"
+
+
+def test_other_prologix_models_keep_1234_implicit():
+    eth = GpibAdapterConfig(name="P", profile="prologix_ethernet", port="10.0.0.9")
+    assert eth.address(3) == "PROLOGIX::10.0.0.9::3::INSTR"
+    assert GpibAdapterConfig(name="A", profile="ar488", port="COM5").address(3) == (
+        "PROLOGIX::COM5::3::INSTR"
+    )
+
+
+def test_detect_esp32_by_vendor_id():
+    found = ga.detect_adapters(
+        existing=[],
+        rm_factory=lambda backend: (_ for _ in ()).throw(RuntimeError("no VISA")),
+        usb_devices=lambda: [],
+        serial_ports=lambda: [
+            ("/dev/ttyACM0", 0x303A, 0x4001, "AR488 GPIB-USB"),
+            ("/dev/ttyACM1", 0x2341, 0x0043, "AR488 GPIB"),
+        ],
+    )
+    assert [(c.profile, c.port) for c in found] == [
+        ("ar488_esp32", "/dev/ttyACM0"),
+        ("ar488", "/dev/ttyACM1"),
+    ]
+
+
+def test_scan_through_an_ar488_does_not_write_its_memory():
+    fake = FakePrologix(
+        {4: answers({"*IDN?": "TEKTRONIX,TDS 210,0,CF:91.1CT"})},
+        b"AR488 GPIB controller, ver. 0.49.17, 23/11/2026",
+        True,
+        128,
+    )
+    with closing(fake):
+        cfg = fast(name="E", profile="ar488_esp32", port=fake.port, scan_last=6)
+        found = ga.scan_bus(cfg)
+        assert [(f.address, f.idn) for f in found] == [(4, "TEKTRONIX,TDS 210,0,CF:91.1CT")]
+        assert fake.saves == 0
+
+
+def test_check_ar488_reports_firmware_and_warns_about_slow_wifi():
+    fake = FakePrologix({}, b"AR488 GPIB controller, ver. 0.49.15, 01/10/2026", True, 128)
+    with closing(fake):
+        cfg = GpibAdapterConfig(name="E", profile="ar488_esp32", port=fake.port)
+        items = ga.check_environment(cfg, usb_devices=lambda: [], platform="linux")
+    assert "diag_ar488_note" in keys(items)
+    assert "diag_ar488_slow_wifi" in keys(items)  # 127.0.0.1:port is a network address
+    assert items[-1].key == "hint_ar488_esp32"
