@@ -42,6 +42,7 @@ def isolated(monkeypatch, tmp_path):
     QSettings("LabAutomation", "App").clear()
     monkeypatch.setattr(QtWidgets.QDialog, "exec", lambda self: 0)
     yield
+    QtCore.QSettings("LabAutomation", "App").clear()  # the next test is not in this language
 
 
 def window(qtbot, lang):
