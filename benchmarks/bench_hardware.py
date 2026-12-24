@@ -97,6 +97,29 @@ def parse_args_option(items):
     return out
 
 
+def list_models(library):
+    """One line per model: its id and the connections the library gives for it."""
+    lines = []
+    for series_list in library.categories.values():
+        for series in series_list:
+            for model in series.get("models", []) or []:
+                kinds = model.get("interface", {}).get("supported_connection_types", [])
+                lines.append(f"{model['id']:34s} {', '.join(k['type'] for k in kinds)}")
+    return lines
+
+
+def list_calls(library, model_id):
+    """One line per query of the model that can be measured, with the arguments it takes."""
+    schema = library.schema(library.find_model(model_id).category) or {}
+    lines = []
+    for name in library.commands(model_id) or {}:
+        args = schema.get("calls", {}).get(name, {}).get("args") or {}
+        if safe_calls(library, model_id, [name], args)[0]:
+            shown = [a if s.get("required", True) else f"[{a}]" for a, s in args.items()]
+            lines.append(f"{name:34s} {' '.join(shown)}".rstrip())
+    return lines
+
+
 def switch_mode(handle, address, call):
     """``set_remote`` / ``set_local`` of a serial instrument that has it (others need nothing)."""
     if address.upper().startswith("ASRL") and handle.supports(call):
@@ -137,8 +160,13 @@ def summary_lines(report):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--model", required=True, help="library model id")
-    ap.add_argument("--address", required=True, help="VISA address, as in the instrument file")
+    ap.add_argument("--model", help="library model id")
+    ap.add_argument("--address", help="VISA address, as in the instrument file")
+    ap.add_argument(
+        "--list",
+        action="store_true",
+        help="connect to nothing: list the models or, with --model, the queries of that model",
+    )
     ap.add_argument("--repeat", type=int, default=50, help="measured repetitions of each call")
     ap.add_argument("--calls", help="comma separated calls (default: the safe set above)")
     ap.add_argument(
@@ -165,8 +193,16 @@ def main():
     a = ap.parse_args()
 
     library = Library.load(a.library)
+    if a.list and not a.model:
+        print("\n".join(list_models(library)))
+        return
+    if not a.model or not (a.address or a.list):
+        ap.error("--model and --address are needed (--list shows the models)")
     if library.find_model(a.model) is None:
         sys.exit(f"model {a.model!r} is not in the library")
+    if a.list:
+        print("\n".join(list_calls(library, a.model)))
+        return
     names = [n.strip() for n in a.calls.split(",")] if a.calls else list(DEFAULT_CALLS)
     extra = parse_args_option(a.arg)
     calls, refused = safe_calls(library, a.model, names, extra)

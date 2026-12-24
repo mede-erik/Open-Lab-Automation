@@ -30,6 +30,9 @@ python scripts/bench_report.py new.jsonl --compare old.jsonl      # median of ev
 
 ## Measuring a real instrument
 
+Step-by-step guide with examples for LAN, USB, GPIB and serial instruments:
+[`latency-test.md`](latency-test.md).
+
 `benchmarks/bench_hardware.py` connects to one instrument and answers: how long does it take, and
 how much of that is the software?
 

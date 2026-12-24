@@ -283,7 +283,7 @@ transport  ola/transport.py                          TCP raw socket, serial (Rus
 | `ola/bench.py` | **Benchmark mode** (`OLA_BENCH=1`): times every instrument call (planning, lock wait, steps, instrument response, delays, interpretation), the phases and the publishing of results, and gives a report at the end of a run. Guide: [`docs/benchmark.md`](docs/benchmark.md). |
 | `ola/errors.py`, `ola/call_errors.py` | Exceptions with a stable `code`: `TRN-xxx` (transport) and `CALL-xxx` (calls); see `ERROR_CODES.md`. |
 
-**Guides** (in `docs/`): [how a run works, events, files and guarantees](docs/engine.md) · [writing a measurement module](docs/measurement-modules.md) · [instrument calls, steps, transports and RS-232 notes](docs/instrument-calls.md) · [benchmark mode: where the time goes](docs/benchmark.md).
+**Guides** (in `docs/`): [how a run works, events, files and guarantees](docs/engine.md) · [writing a measurement module](docs/measurement-modules.md) · [instrument calls, steps, transports and RS-232 notes](docs/instrument-calls.md) · [benchmark mode: where the time goes](docs/benchmark.md) · [latency test of an instrument (LAN, USB, GPIB, serial)](docs/latency-test.md).
 
 **Why a new transport.** The former C backend (removed) needed about 44 ms per SCPI query on loopback (Nagle + delayed ACK: no `TCP_NODELAY`, command and terminator sent separately). The new transport needs about 35 µs (Rust) or 55 µs (pure-Python fallback); see `benchmarks/bench_transport.py`. On real instruments a query costs 1-50 ms, so the instrument dominates; the engine's job is to add nothing on top.
 

@@ -514,3 +514,60 @@ def test_hardware_benchmark_goes_on_after_a_call_that_fails(capsys):
     _load_hardware_script().measure(Handle(), ["bad", "good"], {"bad": {}, "good": {}}, 3)
     assert done == ["bad", "good", "good", "good"]
     assert "bad stopped after 1 of 3: no answer" in capsys.readouterr().out
+
+
+def _guide_commands():
+    import pathlib
+    import shlex
+
+    text = pathlib.Path("docs/latency-test.md").read_text(encoding="utf-8")
+    lines = [line.strip() for line in text.splitlines()]
+    return [shlex.split(x)[2:] for x in lines if x.startswith("python benchmarks/bench_hardware")]
+
+
+def test_the_commands_of_the_latency_guide_fit_the_library(library):
+    """Model, connection, calls and arguments of every example (nothing is opened)."""
+    from ola.call_planner import plan_call
+
+    script = _load_hardware_script()
+    kinds = {
+        "TCPIP": ("LXI", "LXI raw socket"),
+        "USB": ("USB-TMC",),
+        "GPIB": ("GPIB",),
+        "PROLOGIX": ("GPIB",),
+        "ASRL": ("SERIAL",),
+        "DWF": ("WAVEFORMS",),
+    }
+    seen = set()
+    for argv in _guide_commands():
+        if "--list" in argv:
+            continue
+        options = {}
+        for key, value in zip(argv[::2], argv[1::2]):
+            assert key.startswith("--"), argv
+            options.setdefault(key[2:], []).append(value)
+        model, address = options["model"][0], options["address"][0]
+        ref = library.find_model(model)
+        assert ref is not None, model
+        kind = next(k for k in kinds if address.startswith(k))
+        types = {t["type"] for t in ref.model["interface"]["supported_connection_types"]}
+        assert types & set(kinds[kind]), f"{model} has no {kind}"
+        seen.add(kind)
+        extra = script.parse_args_option(options.get("arg", []))
+        chosen = options.get("calls")
+        names = chosen[0].split(",") if chosen else list(script.DEFAULT_CALLS)
+        ok, refused = script.safe_calls(library, model, names, extra)
+        assert ok and (not chosen or not refused), (model, refused)
+        for name in ok:
+            plan_call(library, model, name, script.call_args(library, model, name, extra))
+    assert seen == set(kinds)
+
+
+def test_hardware_benchmark_lists_models_and_queries(library):
+    script = _load_hardware_script()
+    assert any(
+        x.startswith("DL_Agilent_34970A ") and "SERIAL" in x for x in script.list_models(library)
+    )
+    calls = {x.split()[0]: x.split()[1:] for x in script.list_calls(library, "DL_Agilent_34970A")}
+    assert calls["query_configuration"] == ["channels"] and calls["identification_query"] == []
+    assert not {"self_test", "reset", "read_scan", "set_remote"} & set(calls)
