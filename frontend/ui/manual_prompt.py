@@ -68,7 +68,7 @@ class ManualPrompter(QObject):
         dialog = QDialog(self.parent_widget)
         dialog.setWindowTitle(t("prj_manual_title"))
         layout = QVBoxLayout(dialog)
-        text = QLabel(pending.request.text)
+        text = QLabel(self.tr_.engine(pending.request.text))
         font = text.font()
         font.setPointSize(font.pointSize() + 2)
         font.setBold(True)

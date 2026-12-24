@@ -16,8 +16,14 @@ pytest.importorskip("PyQt6")
 
 from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
+from frontend.core.Translator import Translator  # noqa: E402
 from frontend.ui import ProjectWindow as project_module  # noqa: E402
-from frontend.ui.ProjectWindow import JsonParamsDialog, ProjectWindow, demo_project  # noqa: E402
+from frontend.ui.ProjectWindow import (  # noqa: E402
+    JsonParamsDialog,
+    NewMeasurementDialog,
+    ProjectWindow,
+    demo_project,
+)
 from ola.demo_lab import DemoHandle, DemoLab  # noqa: E402
 from ola.project import Project  # noqa: E402
 from ola.registry import default_registry  # noqa: E402
@@ -514,3 +520,20 @@ def test_the_list_of_the_runs_counts_the_rows_of_a_time_log():
     tables = {"daq": [1, 2], "load": [3], "waves": [4, 5]}
     assert row_count({"points": [], "tables": tables}) == 3
     assert row_count({"points": [1], "tables": tables}) == 1
+
+
+def test_the_types_of_measurement_are_in_the_language_of_the_program(app, tmp_path):
+    w = ProjectWindow(demo_project(str(tmp_path)), translator=Translator(default_lang="it"))
+    try:
+        kinds = [w.table.item(row, 1).text() for row in range(w.table.rowCount())]
+        assert "Efficienza" in kinds and "Efficiency" not in kinds
+        dialog = NewMeasurementDialog(w.session.module_types(), w.tr_, w)
+        shown = [dialog.type_box.itemText(i) for i in range(dialog.type_box.count())]
+        assert "Filtro  (.flt)" in shown and "Diagramma di Bode  (.bod)" in shown
+        dialog.type_box.setCurrentIndex(shown.index("Filtro  (.flt)"))
+        assert dialog.chosen() == ("filter", "Filtro")
+        assert dialog.description.text().startswith("La risposta in frequenza di un filtro")
+    finally:
+        w._timer.stop()
+        w._mapping_timer.stop()
+        w.close()

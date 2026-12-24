@@ -147,7 +147,7 @@ class WiringDialog(QDialog):
         self.picture: Optional[ImageView] = None
         self.view: Optional[WiringView] = None
         self.status = QLabel()
-        problems = list(diagram.warnings)
+        problems = [self.tr_.engine(text) for text in diagram.warnings]
         if diagram.image is not None:
             self.picture = ImageView(str(diagram.image))
             if not self.picture.ok:
@@ -256,7 +256,8 @@ def main(argv=None) -> int:
                  (data.get("role_bindings") or {}).items()}  # fmt: skip
     lang = args[-1] if args[-1] in ("en", "it", "fr", "es", "de") else "en"
     app = QApplication.instance() or QApplication(sys.argv)
-    dialog = WiringDialog(diagram_for(wiring, params, names, lang, info.path), None, info.name)
+    diagram = diagram_for(wiring, params, names, lang, info.path)
+    dialog = WiringDialog(diagram, None, info.name_in(lang))
     dialog.show()
     return app.exec()
 

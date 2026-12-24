@@ -6,6 +6,16 @@
   "extension": ".spm",
   "entry": "measurement.py:SParameters",
   "description": "Sweeps a vector network analyzer and records the S-parameters (complex traces over frequency), once or repeatedly.",
+  "translations": {
+    "it": {"name": "Parametri S (VNA)",
+           "description": "Fa lo sweep di un analizzatore di reti vettoriale e registra i parametri S (curve complesse in funzione della frequenza), una volta o più volte."},
+    "fr": {"name": "Paramètres S (VNA)",
+           "description": "Fait le balayage d'un analyseur de réseau vectoriel et enregistre les paramètres S (courbes complexes en fonction de la fréquence), une ou plusieurs fois."},
+    "es": {"name": "Parámetros S (VNA)",
+           "description": "Hace el barrido de un analizador vectorial de redes y registra los parámetros S (curvas complejas en función de la frecuencia), una o varias veces."},
+    "de": {"name": "S-Parameter (VNA)",
+           "description": "Führt den Sweep eines vektoriellen Netzwerkanalysators aus und zeichnet die S-Parameter auf (komplexe Kurven über der Frequenz), einmal oder mehrmals."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer",
      "description": "The network analyzer (calibrate it first for the sweep you use)"}

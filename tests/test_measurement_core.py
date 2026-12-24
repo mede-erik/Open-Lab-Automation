@@ -37,6 +37,18 @@ def test_lifecycle_and_events():
     assert points[1]["elapsed_s"] >= points[0]["elapsed_s"] >= 0
 
 
+def test_progress_can_carry_its_text_as_a_translation_key():
+    def run(ctx):
+        ctx.progress(1, 2, "point 1 of 2", "run_p_point", n=1, m=2)
+        ctx.progress(2, 2, "done")
+
+    r = run_to_end(Runner(Scripted(run), {}))
+    first, last = [e.data for e in r.drain() if e.kind == "progress"]
+    assert first["message"] == "point 1 of 2"  # the file keeps the English text
+    assert (first["text_key"], first["text_args"]) == ("run_p_point", {"n": 1, "m": 2})
+    assert "text_key" not in last
+
+
 def test_failure_in_run_still_tears_down():
     m = Scripted(lambda ctx: 1 / 0)
     r = run_to_end(Runner(m, {}))

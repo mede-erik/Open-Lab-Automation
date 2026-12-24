@@ -130,7 +130,7 @@ class LabelDialog(QDialog):
         try:
             self.templates = templates if templates is not None else TemplateStore()
         except LabelTemplateError as exc:
-            self.templates, self.templates_error = None, str(exc)
+            self.templates, self.templates_error = None, self._t(exc)
         self.setWindowTitle(self._t("lbl_title", n=len(self.assets)))
         self.resize(900, 600)
         self._build_ui()
@@ -374,7 +374,7 @@ class LabelDialog(QDialog):
                     SHEETS[name], spec, self.assets, self.skip_box.value(), lines, text_measure
                 )
         except RuntimeError as exc:  # the QR code needs segno
-            self.pages, self.error = [], str(exc)
+            self.pages, self.error = [], self._t(exc)
         turn = int(self.turn_box.currentData() or 0)
         self.turn_box.setEnabled(kind != SHEET)  # a sheet is printed as it is
         if turn and kind != SHEET:
@@ -406,8 +406,9 @@ class LabelDialog(QDialog):
         for page in self.pages:
             for fields in sorted({d for d in page.dropped}):
                 lines.append(self._t("lbl_dropped", fields=fields.replace(":", " - ")))
-            lines += sorted({w for w in page.warnings})
-            lines += sorted({n for n in page.notes})  # what the layout decided by itself
+            lines += sorted({self.tr_.engine(w) for w in page.warnings})
+            # what the layout decided by itself
+            lines += sorted({self.tr_.engine(n) for n in page.notes})
         self.message.setText("<br>".join(dict.fromkeys(lines)))
         enabled = bool(self.pages)
         for button in (self.pdf_btn, self.png_btn, self.svg_btn, self.each_btn):

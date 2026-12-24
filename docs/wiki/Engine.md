@@ -225,7 +225,7 @@ the window only draws it. A timer takes `runner.drain()` every 100 ms.
   impedance and the VSWR), and export to CSV and Touchstone. Curves with a different x axis (volts and amperes, time
   and frequency) are not drawn together: ticking one unticks the others. A measurement that produces only curves opens on
   this tab. What a module can ask of the window is in [Writing a measurement module](Writing-a-Measurement-Module#curves-limits-and-rf-helpers).
-* **Log:** messages, warnings and errors.
+* **Log:** messages, warnings and errors, in the language of the program (the file of the run keeps them in English).
 * **Benchmark:** only for a run started with the *Measure timing (benchmark)* box checked (or
   with `OLA_BENCH=1`): the timing report of the run, shown when it ends. See [Benchmark mode](Testing-and-CI#benchmark-mode).
 * **Questions:** when the measurement asks something (`ctx.ask`) a pop-up shows the question with one button per

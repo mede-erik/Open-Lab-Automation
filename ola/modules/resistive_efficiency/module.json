@@ -6,6 +6,16 @@
   "extension": ".rfe",
   "entry": "measurement.py:ResistiveEfficiency",
   "description": "Efficiency of a converter whose load is made of real resistors that you write down or take from a kit (one resistor, or series and parallel groups, each with its tolerance and its power rating). It is the efficiency measurement with the same editor: the load parameter steps through the resistors, connecting each load by hand or through the relays of a multiplexer, with the converter switched off while the load changes; the power in every resistor is checked against its rating on every reading.",
+  "translations": {
+    "it": {"name": "Efficienza con carico resistivo",
+           "description": "L'efficienza di un convertitore il cui carico è fatto di resistenze vere, scritte a mano o prese da un kit (una resistenza sola, o gruppi in serie e in parallelo, ciascuna con la sua tolleranza e la sua potenza). È la misura di efficienza con lo stesso editor: il parametro del carico passa da una resistenza all'altra, collegata a mano o con i relè di un multiplexer, con il convertitore spento mentre il carico cambia; a ogni lettura la potenza in ogni resistenza è confrontata con quella che può reggere."},
+    "fr": {"name": "Rendement avec une charge résistive",
+           "description": "Le rendement d'un convertisseur dont la charge est faite de vraies résistances, saisies à la main ou prises dans un kit (une seule résistance, ou des groupes en série et en parallèle, chacune avec sa tolérance et sa puissance). C'est la mesure de rendement avec le même éditeur : le paramètre de la charge passe d'une résistance à l'autre, branchée à la main ou par les relais d'un multiplexeur, le convertisseur étant éteint pendant le changement de charge ; à chaque lecture, la puissance dans chaque résistance est comparée à celle qu'elle supporte."},
+    "es": {"name": "Eficiencia con carga resistiva",
+           "description": "La eficiencia de un convertidor cuya carga está hecha de resistencias reales, escritas a mano o tomadas de un kit (una sola resistencia, o grupos en serie y en paralelo, cada una con su tolerancia y su potencia). Es la medida de eficiencia con el mismo editor: el parámetro de la carga pasa de una resistencia a otra, conectada a mano o con los relés de un multiplexor, con el convertidor apagado mientras cambia la carga; en cada lectura la potencia en cada resistencia se compara con la que soporta."},
+    "de": {"name": "Wirkungsgrad mit Widerstandslast",
+           "description": "Der Wirkungsgrad eines Wandlers, dessen Last aus echten Widerständen besteht, von Hand eingetragen oder aus einem Kit (ein einzelner Widerstand oder Gruppen in Serie und parallel, jeder mit seiner Toleranz und seiner Belastbarkeit). Es ist die Wirkungsgradmessung mit demselben Editor: Der Lastparameter geht die Widerstände durch, von Hand oder über die Relais eines Multiplexers angeschlossen, mit ausgeschaltetem Wandler, während die Last wechselt; bei jeder Ablesung wird die Leistung in jedem Widerstand mit seiner Belastbarkeit verglichen."}
+  },
   "roles": [
     {
       "name": "instruments",

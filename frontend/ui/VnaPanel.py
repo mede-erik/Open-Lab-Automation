@@ -43,7 +43,7 @@ class _SweepWorker(QThread):
     """One sweep, away from the window: ``done((freq, data, notes))`` or ``failed(text)``."""
 
     done = pyqtSignal(object)
-    failed = pyqtSignal(str)
+    failed = pyqtSignal(object)  # the exception
 
     def __init__(
         self, connect, sweep, sparameters, configure, restore=None, calibration_sweep=None,
@@ -74,7 +74,7 @@ class _SweepWorker(QThread):
                     log.warning("the sweep of the saved calibration is not known: %s", exc)
             self.done.emit(result)
         except Exception as exc:  # the error says what went wrong (CALL-xxx, TRN-xxx, connection)
-            self.failed.emit(str(exc))
+            self.failed.emit(exc)
 
 
 class VnaPanel(QGroupBox):
@@ -282,11 +282,11 @@ class VnaPanel(QGroupBox):
         if self.continuous.isChecked():
             self.sweep_once()
 
-    def _failed(self, text: str):
+    def _failed(self, exc: Exception):
         self.sweep_button.setEnabled(True)
         self._sent_sweep = None  # set the sweep again next time
-        self.status.setText(self.t("vna_err_call").format(error=text))
-        show_problem(self, self.t("rc_command_failed"), text)  # the text has the code if it has one
+        self.status.setText(self.t("vna_err_call").format(error=self.t(exc)))
+        show_problem(self, self.t("rc_command_failed"), str(exc), exception=exc)
         self.continuous.setChecked(False)
 
     def _continuous_toggled(self, on: bool):
@@ -341,7 +341,7 @@ class VnaPanel(QGroupBox):
         try:
             vc.export_touchstone(path, self.freq, self.data)
         except Exception as exc:
-            self.status.setText(self.t("vna_err_call").format(error=exc))
+            self.status.setText(self.t("vna_err_call").format(error=self.t(exc)))
             return False
         self.status.setText(self.t("vna_saved").format(path=path))
         return True

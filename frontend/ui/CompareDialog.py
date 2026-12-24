@@ -61,21 +61,12 @@ from ola import compare, golden
 from ola.compare import CompareError, RunData
 from ola.run_view import VIEW_SMITH, format_si, trace_views, trace_xy
 from frontend.core.errorhandler import show_problem
+from frontend.ui.run_titles import axis_title, column_title, trace_title, value_text
 
 NO_GROUP = ""
 REFERENCE_MARK = "★ "
 SIDES = ("both", "upper", "lower")  # which side of the golden curve the tolerance limits
 WIDE = 1e9  # the tolerance of the side that is not limited
-
-
-def figure(value: Any, key: str = "") -> str:
-    """A value for a cell of the summary table: numbers with 6 significant digits, a frequency (a
-    figure whose name ends in ``_hz``) with its unit (``868 MHz``)."""
-    if value is None:
-        return ""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return str(value)
-    return format_si(float(value), "Hz") if key.endswith("_hz") else f"{value:.6g}"
 
 
 def signed(value: float, key: str = "") -> str:
@@ -288,7 +279,7 @@ class CompareDialog(QDialog):
             try:
                 self.runs.append(compare.load_run(path))
             except CompareError as exc:
-                errors.append(str(exc))
+                errors.append(self._t(exc))
         if errors:
             show_problem(
                 self,
@@ -390,7 +381,8 @@ class CompareDialog(QDialog):
         self.trace_box.blockSignals(True)
         self.trace_box.clear()
         for name, count in compare.trace_names(runs):
-            self.trace_box.addItem(f"{name}  ({self._t('cmp_count', n=count, m=len(runs))})", name)
+            of_all = self._t("cmp_count", n=count, m=len(runs))
+            self.trace_box.addItem(f"{trace_title(name, self.views_tr.t)}  ({of_all})", name)
         position = self.trace_box.findData(keep)
         self.trace_box.setCurrentIndex(max(position, 0))
         self.trace_box.blockSignals(False)
@@ -435,16 +427,18 @@ class CompareDialog(QDialog):
             return
         self.stack.setCurrentWidget(self.plot)
         meta = having[0].traces[name].get("meta", {}) if having else {}
-        ylabel = meta.get("ylabel") if view == "value" else self.views_tr.t(f"run_view_{view}")
-        xlabel, unit = meta.get("xlabel", ""), meta.get("x_unit", "")
+        t = self.views_tr.t
+        ylabel = (axis_title(meta.get("ylabel") or "", t) if view == "value"
+                  else t(f"run_view_{view}"))  # fmt: skip
+        xlabel, unit = axis_title(meta.get("xlabel", ""), t), meta.get("x_unit", "")
         log = self.log_box.isChecked() or bool(
             meta.get("log_x") and not self.log_box.isChecked() and False
         )
         if self.mode_box.currentData() == "difference":
-            self._draw_difference(runs, having, name, view, xlabel, unit, ylabel or "", log)
+            self._draw_difference(runs, having, name, view, xlabel, unit, ylabel, log)
         else:
             curves = [(r.label, *compare.curve(r, name, view)) for r in having]
-            self.plot.set_curves(curves, xlabel, ylabel or "", log_x=log, x_unit=unit)
+            self.plot.set_curves(curves, xlabel, ylabel, log_x=log, x_unit=unit)
 
     def _draw_difference(self, runs, having, name, view, xlabel, unit, ylabel, log) -> None:
         reference = self._reference_run(having)
@@ -483,10 +477,10 @@ class CompareDialog(QDialog):
             + [(REFERENCE_MARK if n == index else "") + r.label for n, r in enumerate(runs)]
         )
         for row_no, row in enumerate(rows):
-            self.summary.setItem(row_no, 0, QTableWidgetItem(row["key"]))
+            self.summary.setItem(row_no, 0, self._figure_item(row["key"]))
             for col, (value, delta) in enumerate(zip(row["values"], row["deltas"]), 1):
                 shown = delta is not None and changed(delta, value or 0.0)
-                text = figure(value, row["key"]) + (
+                text = value_text(row["key"], value, self.views_tr.t) + (
                     f"  ({signed(delta, row['key'])})" if shown else ""
                 )
                 item = QTableWidgetItem(text)
@@ -495,6 +489,16 @@ class CompareDialog(QDialog):
         self.summary.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.ResizeToContents
         )
+
+    def _title(self, name: str) -> str:
+        return column_title(name, self.views_tr.t)
+
+    def _figure_item(self, name: str) -> QTableWidgetItem:
+        """The cell of a figure: its title; the name in the run is its data and its tip."""
+        item = QTableWidgetItem(self._title(name))
+        item.setData(Qt.ItemDataRole.UserRole, name)
+        item.setToolTip(name)
+        return item
 
     def _fill_table_boxes(self, runs: Sequence[RunData]) -> None:
         columns = compare.points_columns(runs)
@@ -511,7 +515,7 @@ class CompareDialog(QDialog):
             if none is not None:
                 box.addItem(none, NO_GROUP)
             for column in columns:
-                box.addItem(column, column)
+                box.addItem(self._title(column), column)
             box.setCurrentIndex(max(box.findData(keep), 0))
             box.blockSignals(False)
         if columns:  # a sensible start: the first column against the last
@@ -524,17 +528,20 @@ class CompareDialog(QDialog):
             self.y_box.currentData(),
             self.group_box.currentData(),
         )
-        curves, crosses = [], []
+        curves, crosses, lines = [], [], [group] if group else None
+        texts = {
+            "title": self._title,
+            "shown": lambda name, value: value_text(name, value, self.views_tr.t),
+        }
         if x and y:
             for run in self.checked_runs():
-                for cx, cy, text in compare.points_crosses(run, x, y, [group] if group else None):
+                for cx, cy, text in compare.points_crosses(run, x, y, lines, **texts):
                     crosses.append((cx, cy, [run.label, *text]))
                 if len(run.points) > 1:
-                    for label, xs, ys in compare.points_series(
-                        run, x, y, [group] if group else None
-                    ):
+                    for label, xs, ys in compare.points_series(run, x, y, lines, **texts):
                         curves.append((f"{run.label}: {label}" if group else run.label, xs, ys))
-        self.table_plot.set_curves(curves, x or "", y or "", crosses=crosses)
+        self.table_plot.set_curves(
+            curves, self._title(x or ""), self._title(y or ""), crosses=crosses)
 
     # ================================================================ export
     def export_csv(self) -> None:
@@ -571,7 +578,7 @@ class CompareDialog(QDialog):
         keep = self.g_trace_box.currentData()
         self.g_trace_box.clear()
         for name, _count in compare.trace_names(runs):
-            self.g_trace_box.addItem(name, name)
+            self.g_trace_box.addItem(trace_title(name, self.views_tr.t), name)
         self.g_trace_box.setCurrentIndex(max(self.g_trace_box.findData(keep), 0))
         self._fill_golden_views()
         reference = self._reference_run(runs)
@@ -579,12 +586,12 @@ class CompareDialog(QDialog):
         for row in range(self.g_figures.rowCount()):
             key, tol = self.g_figures.item(row, 0), self.g_figures.item(row, 1)
             if key is not None and tol is not None and tol.text().strip():
-                kept[key.text()] = tol.text()
+                kept[key.data(Qt.ItemDataRole.UserRole)] = tol.text()
         keys = [k for k, v in (reference.summary if reference else {}).items()
                 if compare._is_number(v)]  # fmt: skip
         self.g_figures.setRowCount(len(keys))
         for row, key in enumerate(keys):
-            item = QTableWidgetItem(key)
+            item = self._figure_item(key)
             item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.g_figures.setItem(row, 0, item)
             self.g_figures.setItem(row, 1, QTableWidgetItem(kept.get(key, "")))
@@ -629,7 +636,7 @@ class CompareDialog(QDialog):
             if not text or key is None:
                 continue
             try:
-                figures[key.text()] = (
+                figures[key.data(Qt.ItemDataRole.UserRole)] = (
                     {"rel": float(text[:-1]) / 100.0} if text.endswith("%") else float(text)
                 )
             except ValueError as exc:
@@ -657,7 +664,7 @@ class CompareDialog(QDialog):
         passed = sum(r.passed for r in results)
         head = self._t("cmp_g_header", ref=reference.label, passed=passed, n=len(results))
         self.g_result.setPlainText(
-            head + "\n\n" + "\n\n".join(golden.format_result(r) for r in results)
+            head + "\n\n" + "\n\n".join(self.tr_.engine(golden.format_result(r)) for r in results)
         )
         return results
 
@@ -677,7 +684,8 @@ class CompareDialog(QDialog):
             if self.g_curve_box.isChecked() and name
             else []
         )
-        keys = [self.g_figures.item(r, 0).text() for r in range(self.g_figures.rowCount())]
+        keys = [self.g_figures.item(r, 0).data(Qt.ItemDataRole.UserRole)
+                for r in range(self.g_figures.rowCount())]  # fmt: skip
         try:
             spec = golden.derive_tolerances(reference, good, curves, keys)
         except golden.GoldenError as exc:

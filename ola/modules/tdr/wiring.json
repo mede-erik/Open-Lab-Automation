@@ -35,7 +35,13 @@
         1,
         0
       ],
-      "title": "{device.label|Line under test}",
+      "title": {
+        "en": "{device.label|Line under test}",
+        "it": "{device.label|Linea in prova}",
+        "fr": "{device.label|Ligne testée}",
+        "es": "{device.label|Línea en prueba}",
+        "de": "{device.label|Leitung im Test}"
+      },
       "ports": [
         {
           "id": "a",

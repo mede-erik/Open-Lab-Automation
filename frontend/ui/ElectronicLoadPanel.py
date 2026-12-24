@@ -135,7 +135,7 @@ class ElectronicLoadPanel(QGroupBox):
             for call, args in calls:
                 self.run(call, **args)
         except Exception as exc:  # the call error says what went wrong (CALL-xxx, TRN-xxx)
-            self.status.setText(self.t("el_err_call").format(error=exc))
+            self.status.setText(self.t("el_err_call").format(error=self.t(exc)))
             show_problem(self, self.t("rc_command_failed"), str(exc), exception=exc)
             return False
         return True
@@ -182,7 +182,7 @@ class ElectronicLoadPanel(QGroupBox):
             for call, unit in self.controls.readings:
                 values.append(f"{float(self.run(call)):.6g} {unit}")
         except Exception as exc:
-            self.status.setText(self.t("el_err_call").format(error=exc))
+            self.status.setText(self.t("el_err_call").format(error=self.t(exc)))
             show_problem(self, self.t("rc_command_failed"), str(exc), exception=exc)
             return False
         self.readings_label.setText("   ".join(values))

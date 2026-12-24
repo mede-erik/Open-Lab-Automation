@@ -54,6 +54,7 @@ from frontend.ui.module_translator import CatalogTranslator
 from frontend.core.LoadInstruments import LoadInstruments, get_library_path
 from frontend.core.logger import Logger
 from frontend.core.errorhandler import ErrorHandler
+from frontend.core.qt_texts import use_qt_language
 from frontend.core.tools import read_json, save_json
 from frontend.core.errorhandler import settings_translator, show_problem
 class MainWindow(QMainWindow):
@@ -92,6 +93,7 @@ class MainWindow(QMainWindow):
             QSettings('LabAutomation', 'App').value('language', self.translator.current_lang))
         self.logger.debug("Translator initialized.")
         super().__init__()
+        use_qt_language(self.translator.current_lang)
         # Initialize error handler
         self.error_handler = ErrorHandler()
         self.logger.debug("ErrorHandler initialized.")
@@ -328,13 +330,15 @@ class MainWindow(QMainWindow):
         Show information about the software in a message box.
         """
         self.logger.debug("Showing software info dialog.")
-        info = self.appinfo
-        text = f"<b>{info.get('app_name','')}</b><br>Version: {info.get('version','')}<br>Author: {info.get('author','')}<br>"
+        info, t = self.appinfo, self.translator.t
+        text = (f"<b>{info.get('app_name', '')}</b><br>"
+                f"{t('about_version')}: {info.get('version', '')}<br>"
+                f"{t('about_author')}: {info.get('author', '')}<br>")
         repo = info.get('repository','')
         if repo:
             # (a style sheet does not give its colour to the links)
             colour = text_color("link", self)
-            text += f"<br><a href='{repo}' style='color: {colour}'>Repository</a>"
+            text += f"<br><a href='{repo}' style='color: {colour}'>{t('about_repository')}</a>"
         
         msg = QMessageBox(self)
         msg.setWindowTitle(self.translator.t('about_software'))
@@ -544,6 +548,7 @@ class MainWindow(QMainWindow):
         Update the UI texts and menus according to the current language.
         """
         self.logger.debug("Updating UI translations.")
+        use_qt_language(self.translator.current_lang)
         self.setWindowTitle(self.appinfo.get('app_name', 'Lab Automation'))
         self.tabs.setTabText(0, self.translator.t('remote_control'))
         self.log_panel.retranslate()
@@ -1074,7 +1079,7 @@ class MainWindow(QMainWindow):
             show_problem(
                 self,
                 "Open Lab Automation",
-                tr.t("res_open_failed", error=f"{default_path()}: {exc}"),
+                tr.t("res_open_failed", error=f"{default_path()}: {tr.t(exc)}"),
                 code="CFG-006",
                 exception=exc,
             )
@@ -1240,7 +1245,8 @@ class AddFileDialog(QDialog):
         
         self.type_combo = QComboBox()
         for info in measurement_types:  # one entry per measurement type, e.g. "Cable (.cbl)"
-            self.type_combo.addItem(f"{info.name} ({info.extension})", info.id)
+            name = info.name_in(self.translator.current_lang)
+            self.type_combo.addItem(f"{name} ({info.extension})", info.id)
         self.type_combo.addItem(self.translator.t('oscilloscope_settings'), '.was')
         
         self.name_edit = QLineEdit()

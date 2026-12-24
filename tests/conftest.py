@@ -58,7 +58,7 @@ def lose_the_answer(handle, name, **with_args):
         value = call(made, **args)
         if made in left and with_args.items() <= args.items():
             left.remove(made)
-            raise TransportClosed("[TRN-004] the connection was lost")
+            raise TransportClosed("[TRN-004] connection closed")
         return value
 
     handle.call = lost

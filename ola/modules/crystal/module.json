@@ -6,6 +6,16 @@
   "extension": ".xtl",
   "entry": "measurement.py:CrystalResonator",
   "description": "The equivalent circuit of a quartz crystal or a ceramic resonator with a vector network analyzer (VNA), the crystal in series between the ports: the series and parallel resonances fs and fp, the motional Rm, Lm and Cm, the electrode capacitance C0, the quality factor, the frequency with a load capacitance and its pulling, and a check of the frequency in ppm. Needs only S21: it works with a forward-only VNA such as the LiteVNA.",
+  "translations": {
+    "it": {"name": "Cristallo di quarzo",
+           "description": "Il circuito equivalente di un cristallo di quarzo o di un risonatore ceramico con un analizzatore di reti vettoriale (VNA), con il cristallo in serie tra le porte: le risonanze serie e parallelo fs e fp, i parametri dinamici Rm, Lm e Cm, la capacità degli elettrodi C0, il fattore di qualità, la frequenza con una capacità di carico e quanto si sposta, e un controllo della frequenza in ppm. Basta S21: va bene anche un VNA a una sola direzione come il LiteVNA."},
+    "fr": {"name": "Quartz",
+           "description": "Le circuit équivalent d'un quartz ou d'un résonateur céramique avec un analyseur de réseau vectoriel (VNA), le quartz étant en série entre les ports : les résonances série et parallèle fs et fp, les paramètres dynamiques Rm, Lm et Cm, la capacité des électrodes C0, le facteur de qualité, la fréquence avec une capacité de charge et son décalage, et un contrôle de la fréquence en ppm. S21 suffit : cela marche aussi avec un VNA à un seul sens comme le LiteVNA."},
+    "es": {"name": "Cristal de cuarzo",
+           "description": "El circuito equivalente de un cristal de cuarzo o de un resonador cerámico con un analizador vectorial de redes (VNA), con el cristal en serie entre los puertos: las resonancias serie y paralelo fs y fp, los parámetros dinámicos Rm, Lm y Cm, la capacidad de los electrodos C0, el factor de calidad, la frecuencia con una capacidad de carga y cuánto se desplaza, y un control de la frecuencia en ppm. Basta con S21: funciona también con un VNA de un solo sentido como el LiteVNA."},
+    "de": {"name": "Schwingquarz",
+           "description": "Die Ersatzschaltung eines Schwingquarzes oder eines Keramikresonators mit einem vektoriellen Netzwerkanalysator (VNA), der Quarz in Serie zwischen den Toren: die Serien- und die Parallelresonanz fs und fp, die dynamischen Größen Rm, Lm und Cm, die Elektrodenkapazität C0, die Güte, die Frequenz mit einer Lastkapazität und ihre Verschiebung und eine Prüfung der Frequenz in ppm. S21 genügt: Es geht auch mit einem VNA mit nur einer Richtung wie dem LiteVNA."}
+  },
   "roles": [
     {"name": "vna", "category": "network_analyzer", "required": true,
      "description": "The network analyzer, calibrated at the plane of the crystal (one port and a thru)"}

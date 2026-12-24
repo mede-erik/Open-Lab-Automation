@@ -520,7 +520,8 @@ class AmplifierResponse(Measurement):
                 raise MeasurementError("the compression test needs the 3 points it asked for")
             pin.append(power - attenuation - before)
             gain.append(rf.db20(values[1]) + before + after)
-            ctx.progress(n, len(powers), f"power {power:g} dBm ({n} of {len(powers)})")
+            ctx.progress(n, len(powers), f"power {power:g} dBm ({n} of {len(powers)})",
+                         "run_p_power", power=f"{power:g}", n=n, m=len(powers))  # fmt: skip
         drop = float(comp.get("compression_db", 1.0))
         point = compression_point(pin, gain, drop)
         pout = [a + g for a, g in zip(pin, gain)]

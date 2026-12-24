@@ -258,7 +258,7 @@ class WaveformView(QWidget):
         try:
             entries = align_run(self.run_file)
         except AlignmentError as exc:
-            self.info.setText(str(exc))
+            self.info.setText(self._t(exc))
             return
         self.refresh()
         done = [e for e in entries if "shift_s" in e]

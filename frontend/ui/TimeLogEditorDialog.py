@@ -424,7 +424,8 @@ class TimeLogEditorDialog(QDialog):
         except Exception as exc:  # the module refuses what it cannot read: say why
             problems = [str(exc)]
         if problems:
-            self.problems.setText("\n".join(self._t("tlg_problem", text=text) for text in problems))
+            texts = [self.tr_.engine(text) for text in problems]
+            self.problems.setText("\n".join(self._t("tlg_problem", text=text) for text in texts))
             return False
         self.file.params = params
         self.file.save(self.path)

@@ -59,6 +59,12 @@ def dialog(app, two_cables):
     d.close()
 
 
+def name_of(item):
+    """The name of a figure in the runs; the cell shows its title."""
+    assert item.text() != item.data(Qt.ItemDataRole.UserRole)
+    return item.data(Qt.ItemDataRole.UserRole)
+
+
 # ---- translations -------------------------------------------------------------------------------
 def test_strings_are_in_every_language_with_the_same_placeholders():
     catalogs = {}
@@ -141,7 +147,7 @@ def test_unticking_a_run_takes_it_out(dialog):
 
 
 def test_the_summary_table_shows_the_changes_from_the_reference(dialog):
-    keys = [dialog.summary.item(r, 0).text() for r in range(dialog.summary.rowCount())]
+    keys = [name_of(dialog.summary.item(r, 0)) for r in range(dialog.summary.rowCount())]
     row = keys.index("loss_868MHz_db")
     reference_cell, other_cell = (
         dialog.summary.item(row, 1).text(),
@@ -253,8 +259,8 @@ def test_runs_with_tables_are_compared_column_against_column(app, tmp_path):
         d.group_box.setCurrentIndex(d.group_box.findData("iout"))
         d._draw_tables()
         labels = [c[0] for c in d.table_plot.curves]
-        assert len(labels) == 4 and labels[0].endswith("iout=1") and labels[3].endswith("iout=2")
-        assert d.table_plot.xlabel == "vin" and d.table_plot.ylabel == "efficiency"
+        assert len(labels) == 4 and labels[0].endswith("Iout=1") and labels[3].endswith("Iout=2")
+        assert d.table_plot.xlabel == "Vin" and d.table_plot.ylabel == "Efficiency"
         assert d.summary.rowCount() == 0  # a table of many points has no summary row
     finally:
         d.close()
@@ -349,15 +355,13 @@ def test_the_main_window_menu_opens_the_tool():
 
 
 def test_figures_show_frequencies_with_units_and_hide_changes_that_are_nothing(dialog):
-    from frontend.ui.CompareDialog import changed, figure, signed
+    from frontend.ui.CompareDialog import changed, signed
 
-    assert figure(868e6, "peak_at_hz") == "868 MHz" and figure(868e6, "vin") == "8.68e+08"
-    assert figure(None) == "" and figure("PASS") == "PASS" and figure(True) == "True"
     assert (
         signed(50e6, "f_low_hz") == "+50 MHz" and signed(-2.0) == "-2" and signed(0.31) == "+0.31"
     )
     assert changed(0.5, 10) and not changed(0.0, 10) and not changed(1e-12, 1.0)
-    keys = [dialog.summary.item(r, 0).text() for r in range(dialog.summary.rowCount())]
+    keys = [name_of(dialog.summary.item(r, 0)) for r in range(dialog.summary.rowCount())]
     same = dialog.summary.item(keys.index("points"), 2).text()
     assert same == "301"  # the same in both runs: no "(+0)"
     top = dialog.summary.item(keys.index("max_loss_at_hz"), 2).text()
@@ -379,7 +383,7 @@ def golden_dialog(app, registry, tmp_path):
 
 def figure_row(dialog, key):
     for row in range(dialog.g_figures.rowCount()):
-        if dialog.g_figures.item(row, 0).text() == key:
+        if name_of(dialog.g_figures.item(row, 0)) == key:
             return row
     raise AssertionError(f"no figure {key}")
 

@@ -47,6 +47,7 @@ def isolated(monkeypatch, tmp_path):
 
     monkeypatch.setattr(layout_utils, "available_size", lambda widget: QtCore.QSize(1536, 824))
     yield
+    QtCore.QSettings("LabAutomation", "App").clear()  # the next test is not in this language
 
 
 def settle():

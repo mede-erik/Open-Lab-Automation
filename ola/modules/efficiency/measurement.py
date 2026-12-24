@@ -321,7 +321,9 @@ class Efficiency(Measurement):
                 why = self._capture.due(index, env)
                 if why:  # every N steps, or a quantity of the step beyond a limit
                     self._capture.capture(ctx, index, targets, why)
-            ctx.progress(index + 1, total, f"{label}point {index + 1} of {total}")
+            ctx.progress(index + 1, total, f"{label}point {index + 1} of {total}",
+                         "run_p_learning" if label else "run_p_point",
+                         n=index + 1, m=total)  # fmt: skip
         return rows
 
     # ----- learning the converter -------------------------------------------------------------
@@ -666,7 +668,8 @@ class Efficiency(Measurement):
         self._outputs_off(cooled)
         for var in cooled:
             last.pop(var.name, None)  # set again before it is switched on again
-        ctx.progress(self._done_points(sweeps_done), total, f"cooling down {seconds:g} s")
+        ctx.progress(self._done_points(sweeps_done), total, f"cooling down {seconds:g} s",
+                     "run_p_cooling", seconds=f"{seconds:g}")  # fmt: skip
         ctx.sleep(seconds)
 
     def _done_points(self, sweeps_done) -> int:

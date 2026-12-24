@@ -109,7 +109,7 @@
   "ast_t_limit": "Limite (à ne pas atteindre)",
   "ast_t_rate": "Dégradation la plus rapide acceptée, par an",
   "ast_t_warn": "Avertir si la limite est atteinte d'ici (jours)",
-  "ast_t_lower_worse": "Une valeur plus basse est pire (pour un affaiblissement de réflexion)",
+  "ast_t_lower_worse": "Une valeur plus basse est pire (pour un affaiblissement de retour)",
   "ast_t_csv": "Enregistrer en CSV...",
   "ast_t_none": "Aucune mesure terminée de {code} n'a de valeur à suivre.",
   "ast_t_measured": "mesuré",

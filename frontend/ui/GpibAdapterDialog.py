@@ -706,7 +706,7 @@ class GpibAdapterDialog(QDialog):
             answer = action(self._connection(), command)
         except (GpibError, TransportError) as exc:
             self._close_console()
-            self.console_log.appendPlainText(f"[{address}] ✖ {exc}")
+            self.console_log.appendPlainText(f"[{address}] ✖ {self._t(exc)}")
             return
         if command and action is not _read:
             self.console_log.appendPlainText(f"[{address}] → {command}")
@@ -861,7 +861,7 @@ class GpibAdapterDialog(QDialog):
         self.status.setText(text)
 
     def _error(self, exc: Exception, key: str):
-        text = self._t(key, error=str(exc))
+        text = self._t(key, error=exc)
         self._set_status(text)
         handle_error(exc, text)  # a GPIB-xxx of the adapter, else SYS-007
 

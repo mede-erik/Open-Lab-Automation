@@ -153,7 +153,7 @@ class ScpiDevice:
             else:
                 self._dead = how
         if self._dead == "closed":
-            raise TransportClosed("[TRN-004] the instrument closed the connection")
+            raise TransportClosed("[TRN-004] connection closed")
         return bool(self._dead)
 
     def respond(self, command: str) -> Reply:
@@ -166,7 +166,7 @@ class ScpiDevice:
             self.repair()
             self._dead = ""
             self._carry_out(command)
-            raise TransportClosed("[TRN-004] the connection was lost")
+            raise TransportClosed("[TRN-004] connection closed")
         return self._carry_out(command)
 
     def _carry_out(self, command: str) -> Reply:

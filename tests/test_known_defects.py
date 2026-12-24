@@ -245,6 +245,72 @@ def test_the_example_of_the_tolerances_can_be_used(finished_run, module):
     assert result.checks and result.reasons == []
 
 
+# ---- the names of a run --------------------------------------------------------------------------
+# Symbols, the same in every language, and the names that the scenarios give (vin, iout, temp...)
+SYMBOLS = set("vin iin iout vout pin pout rload temp v i k mu prime q r x z l c fs fp rm lm cm vswr"
+              " dbv rms h a".split())  # fmt: skip
+GIVEN = {"device", "cable", "filter", "attenuator"}  # the name that the user gives to the object
+GIVEN |= {"coupling", "peaks"}  # AC, numbers: the same in every language
+MEASUREMENTS = sorted({name.split(":")[0] for name in campaign.SCENARIOS})
+
+
+@needs_library
+@pytest.mark.parametrize("module", MEASUREMENTS)
+def test_every_name_of_a_run_has_a_title_in_the_catalog(finished_run, module):
+    """The columns, the curves and the axes of a run have a text in the languages: a word that is
+    not in the catalog would be shown in English."""
+    from frontend.ui import run_titles
+
+    folder = Path(REPO) / "frontend" / "lang" / "modules" / "run"
+    texts = json.loads((folder / "en.json").read_text(encoding="utf-8"))
+    asked = {}
+
+    def text(key):
+        asked[key] = key in texts
+        return texts.get(key, key)
+
+    run, missing = campaign.read_run(finished_run(module)), []
+    columns = {c for rows in run["tables"].values() for point in rows for c in point["values"]}
+    metas = [trace.get("meta") or {} for trace in run["traces"]]
+    labels = {meta.get(which) for meta in metas for which in ("xlabel", "ylabel")} - {None}
+    for title, names in ((run_titles.column_title, {c for c in columns if "@" not in c}),
+                         (run_titles.trace_title, {trace["name"] for trace in run["traces"]}),
+                         (run_titles.axis_title, labels)):  # fmt: skip
+        for name in names:
+            asked.clear()
+            title(name, text)
+            words = {k[len("run_word_"):] for k, known in asked.items()
+                     if k.startswith("run_word_") and not known}  # fmt: skip
+            if any(known for k, known in asked.items() if not k.startswith("run_word_")):
+                continue  # it has its own text
+            missing += [f"{name}: {w}" for w in words
+                        if w.lower() not in SYMBOLS and not any(map(str.isdigit, w))]
+    for rows in run["tables"].values():  # and the words in the cells
+        for name, value in ((n, v) for point in rows for n, v in point["values"].items()):
+            if not isinstance(value, (str, bool)) or name in GIVEN | set(run_titles.WORDS_IN):
+                continue
+            asked.clear()
+            run_titles.value_text(name, value, text)
+            missing += [f"{name} = {value}"] if not all(asked.values()) else []
+    assert not missing
+
+
+@needs_library
+@pytest.mark.parametrize("module", MEASUREMENTS)
+def test_the_progress_of_a_run_is_told_in_five_languages(finished_run, module):
+    """What a measurement says while it runs (point 1 of 5) comes with its translation."""
+    lines = Path(finished_run(module)).read_text(encoding="utf-8").splitlines()
+    said = [e for e in map(json.loads, lines) if e.get("kind") == "progress"]
+    for language in LANGUAGES:
+        path = Path(REPO) / "frontend" / "lang" / "modules" / "run" / f"{language}.json"
+        texts = json.loads(path.read_text(encoding="utf-8"))
+        for data in said:
+            if data["message"]:
+                text = texts[data["text_key"]].format(**data["text_args"])
+                figures = re.findall(r"\d+", data["message"])
+                assert set(figures) <= set(re.findall(r"\d+", text)), (data, text)
+
+
 # ---- the run window -----------------------------------------------------------------------------
 EFFICIENCY = "efficiency: TDK_GEN80_19 + Siglent_SDL1030X_E"
 TIME_LOG = "time_log: scan of Agilent_34970A, supply and load"

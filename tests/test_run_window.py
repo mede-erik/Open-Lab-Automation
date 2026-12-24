@@ -19,6 +19,7 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt  # noqa: E402
 from PyQt6.QtGui import QColor, QMouseEvent  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
+from frontend.core.Translator import Translator  # noqa: E402
 from frontend.ui import RunWindow as run_module  # noqa: E402
 from frontend.ui.efficiency_widgets import text_color  # noqa: E402
 from frontend.ui.plot_widget import LinePlot  # noqa: E402
@@ -163,7 +164,7 @@ def test_an_impossible_efficiency_opens_a_popup_and_the_skipped_point_is_a_red_c
     assert sum(len(xs) for _label, xs, _ys in w.plot.series) == 8
     ((x, y, text),) = w.plot.crosses.items
     assert x == w.model.points[0]["vin"] and y == pytest.approx(125)
-    assert text[0] == "#1: efficiency 125 % >= 100 %" and "efficiency = 125" in text[1]
+    assert text[0] == "#1: efficiency 125 % >= 100 %" and "Efficiency = 125" in text[1]
 
 
 def cross_plot(app, crosses, series=(("a", [1, 2, 3], [90, 91, 92]),)):
@@ -498,7 +499,7 @@ def test_a_cable_run_in_the_window_shows_the_loss_and_asks_about_calibration(app
     w._tick()
     assert w.model.state == "finished"
     shown = [c[0] for c in w.trace_plot.curves]
-    assert shown == ["loss_db"]  # the raw S-parameters and the delay start hidden
+    assert shown == ["Loss (dB)"]  # the raw S-parameters and the delay start hidden
     assert len(w.trace_plot.limits) == 1  # the limit of the measurement is drawn
     assert w.trace_list.count() >= 5 and w.touchstone_btn.isEnabled() is False  # no run file here
     row = w.model.points[0]
@@ -529,15 +530,6 @@ def test_a_filter_run_shows_s21_in_db_with_its_mask(app, windows):
     assert [c[0] for c in w.trace_plot.curves] == ["S21"]
     assert len(w.trace_plot.limits) == 1 and w.trace_plot.ylabel == "Magnitude (dB)"
     assert w.model.points[0]["verdict"] == "PASS" and "cutoff_hz" in w.model.points[0]
-
-
-def test_frequencies_in_the_table_are_written_with_their_unit():
-    from frontend.ui.RunWindow import number
-
-    assert number(868e6, "peak_at_hz") == "868 MHz" and number(2.4e9, "f_high_hz") == "2.4 GHz"
-    assert number(868e6, "vin") == "8.68e+08"  # only the columns that are frequencies
-    assert number(True) == "True" and number(None) == "" and number("PASS") == "PASS"
-    assert number(0.5, "loss_db") == "0.5"
 
 
 def test_an_antenna_run_opens_on_the_smith_chart(app, windows):
@@ -581,13 +573,13 @@ def test_the_compression_curve_of_an_amplifier_can_be_shown_on_its_own(app, wind
     assert pump(app, lambda: w.model.finished)
     w._tick()
     assert w.model.state == "finished" and w.model.points[0]["p1db_input_dbm"] < -10
-    names = [w.trace_list.item(i).text() for i in range(w.trace_list.count())]
+    names = [curve_of(w.trace_list.item(i)) for i in range(w.trace_list.count())]
     assert "gain_vs_power_db" in names
     for i, name in enumerate(names):
         w.trace_list.item(i).setCheckState(
             Qt.CheckState.Checked if name == "gain_vs_power_db" else Qt.CheckState.Unchecked
         )
-    assert [c[0] for c in w.trace_plot.curves] == ["gain_vs_power_db"]
+    assert [c[0] for c in w.trace_plot.curves] == ["Gain vs power (dB)"]
     assert w.trace_plot.xlabel == "Input power (dBm)" and w.trace_plot.ylabel == "Gain (dB)"
     assert not w.trace_plot.log_x
 
@@ -665,6 +657,11 @@ def test_a_run_without_the_benchmark_has_no_such_tab(app, windows):
 
 
 # ---- results table, several y scales, Smith chart only for complex data -----------------------
+def curve_of(item):
+    """The name in the run of a curve of the list, which shows a title."""
+    return item.data(Qt.ItemDataRole.UserRole)
+
+
 def cable_window(windows):
     from ola.registry import default_registry
     from ola.sim_vna import SimVna
@@ -690,6 +687,8 @@ def test_the_headers_of_the_results_are_translated(app, windows):
     assert "Max loss (dB)" in headers and "Mean delay (ns)" in headers
     assert "Velocity factor" in headers
     assert not any("_" in h for h in headers)  # no raw column names
+    tips = [w.table.horizontalHeaderItem(c).toolTip() for c in range(1, w.table.columnCount())]
+    assert "max_loss_db" in tips  # the name in the files is in the tip
 
 
 def test_column_titles_in_every_language_and_for_unknown_columns():
@@ -701,7 +700,8 @@ def test_column_titles_in_every_language_and_for_unknown_columns():
         assert run_module.column_title("max_loss_db", lambda k: catalog.get(k, k)) == expected
     en = json.load(open(os.path.join(LANG_DIR, "en.json"), encoding="utf-8"))
     t = lambda k: en.get(k, k)  # noqa: E731
-    assert run_module.column_title("peak_gain_db", t) == "Peak gain (dB)"  # built from words
+    assert run_module.column_title("peak_gain_db", t) == "Peak gain (dB)"
+    assert run_module.column_title("peak_power_w", t) == "Peak power (W)"  # built from words
     assert run_module.column_title("line_regulation_mv_per_v", t) == "Line regulation (mV/V)"
     assert run_module.column_title("zzz_hz", t) == "Zzz (Hz)"  # unknown word: kept, capitalised
 
@@ -732,12 +732,13 @@ def test_the_window_grows_for_a_wide_table_but_stays_on_the_screen(app, windows,
 
 def test_a_frequency_in_a_column_name_is_written_as_such():
     assert run_module.column_title("loss_433mhz_db", lambda k: k) == "Loss 433 MHz (dB)"
+    assert run_module.column_title("loss_2.4GHz_db", lambda k: k) == "Loss 2.4 GHz (dB)"
 
 
 def test_curves_of_different_units_get_their_own_y_scale(app, windows):
     w = cable_window(windows)
     for i in range(w.trace_list.count()):
-        name = w.trace_list.item(i).text()
+        name = curve_of(w.trace_list.item(i))
         on = name in ("loss_db", "loss_db_per_m", "group_delay_ns", "return_loss_db")
         w.trace_list.item(i).setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
     axes = w.trace_plot.y_axes()
@@ -755,7 +756,7 @@ def test_one_unit_means_one_scale(app, windows):
     for i in range(w.trace_list.count()):
         w.trace_list.item(i).setCheckState(
             Qt.CheckState.Checked
-            if w.trace_list.item(i).text() == "loss_db"
+            if curve_of(w.trace_list.item(i)) == "loss_db"
             else Qt.CheckState.Unchecked
         )
     assert len(w.trace_plot.y_axes()) == 1
@@ -780,14 +781,14 @@ def test_the_smith_chart_is_not_selectable_with_incompatible_data(app, windows):
     for i in range(w.trace_list.count()):  # a real trace (the loss) with a complex one (S21)
         w.trace_list.item(i).setCheckState(
             Qt.CheckState.Checked
-            if w.trace_list.item(i).text() in ("loss_db", "S21")
+            if curve_of(w.trace_list.item(i)) in ("loss_db", "S21")
             else Qt.CheckState.Unchecked
         )
     item = w.view_box.model().item(w.view_box.findData("smith"))
     assert not item.isEnabled() and item.toolTip()  # greyed out, with the reason
     # only S-parameters (complex): it can be chosen
     for i in range(w.trace_list.count()):
-        name = w.trace_list.item(i).text()
+        name = curve_of(w.trace_list.item(i))
         w.trace_list.item(i).setCheckState(
             Qt.CheckState.Checked if name in ("S21", "S11") else Qt.CheckState.Unchecked
         )
@@ -797,7 +798,7 @@ def test_the_smith_chart_is_not_selectable_with_incompatible_data(app, windows):
     assert w.trace_stack.currentWidget() is w.smith
     # a real trace joins: back to a plain view, Smith greyed out again
     for i in range(w.trace_list.count()):
-        if w.trace_list.item(i).text() == "loss_db":
+        if curve_of(w.trace_list.item(i)) == "loss_db":
             w.trace_list.item(i).setCheckState(Qt.CheckState.Checked)
     assert w.trace_stack.currentWidget() is w.trace_plot
     assert w.view_box.currentData() != "smith"
@@ -919,7 +920,7 @@ def test_the_tables_of_a_time_log_are_shown_drawn_and_chosen(app, windows, tmp_p
     assert (w.x_box.currentData(), w.y_box.currentData()) == ("t_s", "iout")
     w.choose_table("daq")
     assert (w.x_box.currentData(), w.y_box.currentData()) == ("t_s", "vin")
-    assert w.plot.series == [("vin", [0, 1, 2, 3], [12, 12.5, 13, 14])]
+    assert w.plot.series == [("Vin", [0, 1, 2, 3], [12, 12.5, 13, 14])]
     assert "daq: 4; load: 2" in w.banner.text()
     assert w.export_btn.isEnabled()
 
@@ -1021,8 +1022,25 @@ def ticked(w):
 
 def tick(w, name, on=True):
     item = next(w.trace_list.item(i) for i in range(w.trace_list.count())
-                if w.trace_list.item(i).text() == name)  # fmt: skip
+                if curve_of(w.trace_list.item(i)) == name)  # fmt: skip
     item.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+
+
+def test_the_progress_is_told_in_the_language_of_the_program(app, windows):
+    from ola.measurement import Event
+
+    runner = FedRunner()
+    w = window(windows, runner, translator=Translator(default_lang="it"))
+    told = {"done": 1, "total": 5, "message": "point 1 of 5", "text_key": "run_p_point",
+            "text_args": {"n": 1, "m": 5}}  # fmt: skip
+    for data, shown in [
+        (told, "Punto 1 di 5"),
+        ({**told, "text_key": "run_p_not_in_the_catalog"}, "point 1 of 5"),  # a newer engine
+        ({"done": 2, "total": 5, "message": "my own text"}, "my own text"),  # a user module
+    ]:
+        runner.events = [Event("progress", data, 0.0)]
+        w._tick()
+        assert w.message_label.text() == shown
 
 
 def test_curves_with_a_different_x_are_not_drawn_together(app, windows):
@@ -1036,7 +1054,7 @@ def test_curves_with_a_different_x_are_not_drawn_together(app, windows):
     tick(w, "load")
     assert ticked(w) == ["load", "plain"]
     assert (w.trace_plot.xlabel, w.trace_plot.x_unit) == ("Load current", "A")
-    assert [c[0] for c in w.trace_plot.curves] == ["load", "plain"]
+    assert [c[0] for c in w.trace_plot.curves] == ["Load", "Plain"]
     tick(w, "line2")
     assert ticked(w) == ["line2", "plain"] and w.trace_plot.x_unit == "V"
     tick(w, "line2", on=False)

@@ -126,7 +126,7 @@ class FormEditorDialog(QDialog):
         info = registry.get(type_id)
         spec = load_form_spec(info)
         if spec is None:
-            raise ValueError(self._t("form_no_form", module=info.name))
+            raise ValueError(self._t("form_no_form", module=info.name_in(self.lang)))
         module_check = check_from_measurement(lambda params: registry.create(type_id, params))
         check = lambda params: module_check(params) + self._extra_problems(params)  # noqa: E731
         roles = [r.name for r in info.roles if r.required]
@@ -152,9 +152,9 @@ class FormEditorDialog(QDialog):
         upgrade_params_of(registry, type_id, self.model.params)  # keys renamed since the file
         if not self.model.params:
             self.model.params = default_params_of(registry, type_id)
-        self.setWindowTitle(f"{info.name} - {os.path.basename(file_path)}")
+        self.setWindowTitle(f"{info.name_in(self.lang)} - {os.path.basename(file_path)}")
         self.resize(900, 760)
-        self._build_ui(info.name)
+        self._build_ui(info.name_in(self.lang))
         self._refresh_all()
 
     def _extra_problems(self, params: Mapping[str, Any]) -> List[Any]:
@@ -504,13 +504,14 @@ class FormEditorDialog(QDialog):
                 mark_widget(row.widget, "error", row.invalid)
             elif found:
                 severity = "error" if any(p.severity == "error" for p in found) else "warning"
-                mark_widget(row.widget, severity, found[0].message)
+                mark_widget(row.widget, severity, self.tr_.engine(found[0].message))
             else:
                 mark_widget(row.widget, None)
         self.problem_tree.clear()
         for p in problems:
             error = p.severity == "error"
-            item = QTreeWidgetItem(["●" if error else "▲", p.path, p.message])
+            said = self.tr_.engine(p.message)
+            item = QTreeWidgetItem(["●" if error else "▲", p.path, said])
             item.setForeground(0, QBrush(QColor(text_color("error" if error else "warning", self))))
             item.setData(0, Qt.ItemDataRole.UserRole, p.path)
             self.problem_tree.addTopLevelItem(item)

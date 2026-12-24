@@ -85,6 +85,7 @@ works with any power supply the library knows.
 | `roles` | list of `{name, category, accepts, required=true, multiple=false, description}`; unknown fields are rejected |
 | `params_schema` | free-form description of the parameters for editors; **not enforced**, your `validate()` must check |
 | `description` | text shown to the user |
+| `translations` | optional: `name` and `description` in the other languages of the program, `{"it": {"name": "...", "description": "..."}, "fr": ...}`; what is missing is shown in English |
 
 If two modules share an id or an extension, the first one found wins (built-in, then user folder, then
 project folder) and the other is reported in `registry.problems`. An invalid manifest is reported and
@@ -112,8 +113,8 @@ file: `power_supply`, `electronic_load`, `multimeter`, `datalogger`, `oscillosco
 | `ctx.emit_point({...}, table="points")` | one row of scalar results; `table` names another table (for example `"samples"`) |
 | `ctx.ask(text, choices, default, data)` | stop and ask the user (retry / abort / skip...); returns the chosen option |
 | `ctx.emit_trace(name, x, y, kind="real"\|"complex", **meta)` | a waveform, spectrum, Bode curve... |
-| `ctx.progress(done, total, message)` | progress for the user |
-| `ctx.log(message, level)` | a line in the run log |
+| `ctx.progress(done, total, message, text_key, **args)` | progress for the user; the optional `text_key` and its arguments are the message in the language of the program (`run_p_...` in `frontend/lang/modules/run/`) |
+| `ctx.log(message, level)` | a line in the run log, in English (see *Messages* below) |
 | `ctx.checkpoint()` | raise `Stopped` if the user stopped, wait while paused |
 | `ctx.sleep(seconds)` | like `time.sleep`, but a stop interrupts it |
 | `ctx.stop_requested`, `ctx.cancel_event` | the stop flag, for your own loops |
@@ -121,7 +122,26 @@ file: `power_supply`, `electronic_load`, `multimeter`, `datalogger`, `oscillosco
 The framework also calls `derived(values)` for every point: return a dict of computed quantities (for
 example `{"efficiency": pout / pin}`) and they are added to the point. It cannot overwrite a measured value.
 
-### Curves, limits and RF helpers
+#**Names and titles.** A column, a table or a curve has a short name with its unit at the end
+(`phase_margin_deg`), the same in every language: the files, the CSV and the tolerances of a golden sample
+use it. The windows show a title in its place, "Phase margin (°)", and the name in the tip. The titles are in
+`frontend/lang/modules/run/<lang>.json`: `run_name_<name without the unit>`, or word by word
+(`run_word_<word>`); the unit is added. A word that the measurement writes in a cell has its text too
+(`run_value_<column>_<word>`, "lowpass" is "Passa-basso"). What is not there is shown as it is.
+
+**Messages.** Write `ctx.log`, the errors that you raise and the problems of `validate` in English: the file
+of the run keeps them so in every language, and they can be searched and compared. The windows translate them
+when they show them, with `frontend/lang/modules/engine/<lang>.json`. The key is the English text, with a number
+in braces for each value: `ctx.log(f"limit exceeded: {what}")` has the key `"limit exceeded: {0}"`. Two rules help:
+
+- a text needs its entry in the five files (a test of the repository lists those without one). In your own
+  module, outside the repository, a text without an entry is shown in English;
+- a word that changes in the middle of a sentence ("line" or "load") changes the sentence in another language:
+  give the catalog one text for each word, or keep the word out of the sentence.
+
+A message of the operating system, a name, an address and what is between quotes are left as they are.
+
+## Curves, limits and RF helpers
 
 A measurement that produces a curve (a Bode plot, S-parameters, a spectrum, a waveform) emits it with
 `ctx.emit_trace(name, x, y, kind="complex", **meta)`. A sweep that is repeated emits the same `name` again; the
@@ -129,7 +149,7 @@ window shows the newest. The `meta` keys that the run window understands (all op
 
 | key | meaning |
 |---|---|
-| `xlabel`, `ylabel` | axis titles (`ylabel` is used for a real trace) |
+| `xlabel`, `ylabel` | axis titles in English (`ylabel` is used for a real trace) |
 | `x_unit` | unit of x, for the tick labels: `"Hz"` gives `1 MHz`, `2 GHz`. Traces with a different unit are not drawn together: the ones after the first start hidden |
 | `log_x` | `True`: the x axis starts logarithmic (frequency sweeps) |
 | `limits` | `{"view": "loss_db", "min": [[f, v], ...], "max": [[f, v], ...]}`: limit lines, dashed in red, drawn when the window shows that view |

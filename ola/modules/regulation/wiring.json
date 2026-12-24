@@ -35,7 +35,13 @@
         1,
         0
       ],
-      "title": "{device.label|Converter under test}",
+      "title": {
+        "en": "{device.label|Converter under test}",
+        "it": "{device.label|Convertitore in prova}",
+        "fr": "{device.label|Convertisseur testé}",
+        "es": "{device.label|Convertidor en prueba}",
+        "de": "{device.label|Wandler im Test}"
+      },
       "ports": [
         {
           "id": "in",

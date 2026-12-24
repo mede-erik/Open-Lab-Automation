@@ -724,7 +724,7 @@ class LabelDesignDialog(QDialog):
             wrong += list(dict.fromkeys(drawing.warnings))
             wrong += [self._t("lbl_dropped", fields=d) for d in dict.fromkeys(drawing.dropped)
                       if d not in " ".join(drawing.warnings)]  # fmt: skip
-        self.message.setText("<br>".join(wrong))
+        self.message.setText("<br>".join(self.tr_.engine(text) for text in wrong))
         self.advice.setText(self._advice_text(setup, design, card))
 
     def _advice_text(self, setup: LabelSetup, design: KindDesign, card: Any) -> str:
@@ -750,7 +750,7 @@ class LabelDesignDialog(QDialog):
                 if design.to_dict() != self.store.design(kind).to_dict():
                     self.store.set_design(kind, design)
         except LabelTemplateError as exc:
-            self.message.setText(self._t("lbl_tpl_problems", problems=str(exc)))
+            self.message.setText(self._t("lbl_tpl_problems", problems=exc))
             return False
         self.message.setText(self._t("ldg_saved"))
         self._update_state()

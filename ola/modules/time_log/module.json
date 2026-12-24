@@ -6,6 +6,16 @@
   "extension": ".tlg",
   "entry": "measurement.py:TimeLog",
   "description": "Reads one or more values from instruments at a fixed interval (temperatures, voltages, currents...) and records them over time.",
+  "translations": {
+    "it": {"name": "Registrazione nel tempo",
+           "description": "Legge uno o più valori dagli strumenti a intervalli regolari (temperature, tensioni, correnti...) e li registra nel tempo."},
+    "fr": {"name": "Enregistrement dans le temps",
+           "description": "Lit une ou plusieurs valeurs des instruments à intervalle régulier (températures, tensions, courants...) et les enregistre dans le temps."},
+    "es": {"name": "Registro en el tiempo",
+           "description": "Lee uno o más valores de los instrumentos a intervalos regulares (temperaturas, tensiones, corrientes...) y los registra en el tiempo."},
+    "de": {"name": "Zeitaufzeichnung",
+           "description": "Liest einen oder mehrere Werte von Instrumenten in festen Abständen (Temperaturen, Spannungen, Ströme...) und zeichnet sie über der Zeit auf."}
+  },
   "roles": [
     {"name": "instruments", "category": "any", "multiple": true,
      "description": "Instruments read during the log"}

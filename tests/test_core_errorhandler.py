@@ -140,6 +140,18 @@ def test_ui_errors_are_classified(handler, monkeypatch):
     assert len(shown) == 2
 
 
+def test_the_message_of_an_error_is_in_the_language_of_the_program(handler, monkeypatch):
+    from frontend.core.Translator import Translator
+
+    shown = []
+    monkeypatch.setattr(ErrorHandler, "show_error_dialog", lambda self, *a: shown.append(a))
+    monkeypatch.setattr(eh, "settings_translator", lambda: Translator(default_lang="it"))
+    handler.handle_ui_error(RuntimeError("other"))
+    handler.handle_visa_error(Exception("something else"), "reading")
+    texts = [str(a) for a in shown]
+    assert "Errore nella finestra" in texts[0] and "non è riuscita" in texts[1]
+
+
 def test_show_dialog_is_used_only_when_asked(handler, monkeypatch):
     shown = []
     monkeypatch.setattr(ErrorHandler, "show_error_dialog", lambda self, *a: shown.append(a))

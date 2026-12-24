@@ -131,7 +131,7 @@ class DutVersionsDialog(QDialog):
         try:
             self.registry.add_version(self.code, self.label_edit.text(), self.note_edit.text())
         except (AssetError, OSError) as exc:
-            self.message.setText(str(exc))
+            self.message.setText(self._t(exc))
             return
         self.message.setText("")
         self.label_edit.clear()
@@ -147,7 +147,7 @@ class DutVersionsDialog(QDialog):
         try:
             self.registry.retire_version(self.code, label, retired=not retired)
         except (AssetError, OSError) as exc:
-            self.message.setText(str(exc))
+            self.message.setText(self._t(exc))
             return
         self.message.setText("")
         self.refresh()

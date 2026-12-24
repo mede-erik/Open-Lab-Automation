@@ -35,7 +35,13 @@
         1,
         0
       ],
-      "title": "{device.label|Circuit under test}",
+      "title": {
+        "en": "{device.label|Circuit under test}",
+        "it": "{device.label|Circuito in prova}",
+        "fr": "{device.label|Circuit testé}",
+        "es": "{device.label|Circuito en prueba}",
+        "de": "{device.label|Schaltung im Test}"
+      },
       "ports": [
         {
           "id": "in",
