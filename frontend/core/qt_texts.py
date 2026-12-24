@@ -7,7 +7,7 @@ language of the program: they are not in ``frontend/lang``, Qt has its own files
 
 from PyQt6.QtCore import QCoreApplication, QLibraryInfo, QTranslator
 
-_installed = {}  # the translator in use: Qt does not keep a reference to it
+NAME = "qt_texts"  # the translator in use is a child of the application with this name
 
 
 def use_qt_language(lang: str) -> bool:
@@ -16,13 +16,15 @@ def use_qt_language(lang: str) -> bool:
     app = QCoreApplication.instance()
     if app is None:
         return False
-    old = _installed.pop("qt", None)
+    old = app.findChild(QTranslator, NAME)
     if old is not None:
         app.removeTranslator(old)
+        old.setParent(None)  # (and so deleted)
     translator = QTranslator()
     folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
     if not translator.load(f"qtbase_{lang}", folder):
         return False
+    translator.setObjectName(NAME)
+    translator.setParent(app)
     app.installTranslator(translator)
-    _installed["qt"] = translator
     return True
