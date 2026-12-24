@@ -169,7 +169,7 @@ The library currently describes:
 | Function generators | Rigol DG1022 / DG1022A, Agilent 33120A, Digilent Analog Discovery 2 (driver) |
 | Multimeters | HP 3478A, Agilent 34401A (experimental, never tried on a real instrument) |
 | Logic analyzers | WeAct Logic Analyzer V2 (driver, USB), Digilent Analog Discovery 2 digital inputs (driver) (experimental) |
-| Network analyzers | Zenko LiteVNA (driver), Siglent SNA, Rohde & Schwarz ZNB/ZNL/ZNLE, ZVA/ZVB/ZVT/ZVL (all experimental; only the LiteVNA 67 was connected, for the duration of raw sweeps: its values are not verified) |
+| Network analyzers | Zenko LiteVNA (driver), Siglent SNA, Rohde & Schwarz ZNB/ZNL/ZNLE, ZVA/ZVB/ZVT/ZVL (all experimental; only the LiteVNA 67 was connected, for raw sweeps of a cable: repeatable, but not compared with a reference) |
 
 Tried on a real instrument so far: **Agilent 34970A** over RS-232 and **Siglent SDS824X HD** over LAN (readings, settings, 8/16-bit waveforms and whole-memory transfers, `.was` files). All the other models are written from the manuals; many are marked experimental in the library. The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on other instruments are welcome: `Instruments_LIB/TESTING.md` explains how to test and what to report.
 
@@ -536,7 +536,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
   - [x] on an instrument with a driver: five queries of the oscilloscope (Analog Discovery 2)
   - [x] on a network analyzer: identification and raw sweeps of 101, 255 and 401 points, only their duration (LiteVNA 67)
   - [x] LiteVNA sweep read with only the records it needs, starting at any point: duration (LiteVNA 67)
-  - [ ] the same sweep: values (a continuous trace, the same from one sweep to the next)
+  - [x] the same sweep: S21 of a cable, not calibrated, is the same in five sweeps in a row (LiteVNA 67)
 - [ ] Interactive instrument shell (`scripts/instrument_shell.py`) and dry run (`scripts/dry_run_call.py`)
 
 ### Interface, languages and installation
