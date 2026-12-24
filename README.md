@@ -532,7 +532,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 - [ ] Hardware benchmark (`benchmarks/bench_hardware.py`)
   - [x] on an oscilloscope over LAN (VXI-11): six queries and an 8-bit waveform of 10 000 points (Siglent SDS824X HD)
   - [ ] on the lab power supply
-  - [ ] on an instrument with a driver (Analog Discovery 2)
+  - [x] on an instrument with a driver: five queries of the oscilloscope (Analog Discovery 2)
 - [ ] Interactive instrument shell (`scripts/instrument_shell.py`) and dry run (`scripts/dry_run_call.py`)
 
 ### Interface, languages and installation
