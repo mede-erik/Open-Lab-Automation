@@ -23,8 +23,8 @@ msgstr ""
 "strumento, usa lo stesso file come `.rfe`: vedi [`resistive-efficiency.md`](resistive-"
 "efficiency.md)."
 
-msgid "![How the instruments are connected](images/wiring-efficiency.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-efficiency.svg)"
+msgid "![How the instruments are connected](../ola/modules/efficiency/efficiency.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/efficiency/efficiency.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"

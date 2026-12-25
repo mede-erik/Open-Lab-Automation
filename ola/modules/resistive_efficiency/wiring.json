@@ -218,5 +218,11 @@
         ]
       ]
     }
+  ],
+  "images": [
+    {
+      "file": "resistive_efficiency",
+      "optional": true
+    }
   ]
 }

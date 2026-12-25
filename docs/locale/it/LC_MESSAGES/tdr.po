@@ -18,8 +18,8 @@ msgstr ""
 "distanza** dal piano della calibrazione. È la misura per trovare dove un cavo coassiale è "
 "rovinato, quanto è lungo e qual è il suo fattore di velocità, senza tagliarlo."
 
-msgid "![How the instruments are connected](images/wiring-tdr.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-tdr.svg)"
+msgid "![How the instruments are connected](../ola/modules/tdr/tdr.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/tdr/tdr.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"

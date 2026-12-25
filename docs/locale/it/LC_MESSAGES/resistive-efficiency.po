@@ -26,8 +26,8 @@ msgstr ""
 "Ci sono due tipi di misura (`.eff` e `.rfe`) perché un file dica che cosa è, ma tutti e due si "
 "aprono con lo stesso editor."
 
-msgid "![How the instruments are connected](images/wiring-resistive-efficiency.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-resistive-efficiency.svg)"
+msgid "![How the instruments are connected](../ola/modules/resistive_efficiency/resistive_efficiency.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/resistive_efficiency/resistive_efficiency.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"

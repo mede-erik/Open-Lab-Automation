@@ -5,7 +5,7 @@ A current pulse on an electronic load, as a measurement of the project: the load
 records them. It replaces the *Pulse Generator* tool of the *Tools* menu, which is gone: the pulse is created from *New
 measurement*, its parameters are saved in a file, and it runs from the project window like the other measurements.
 
-![How the instruments are connected](images/wiring-pulse-load.svg)
+![How the instruments are connected](../ola/modules/pulse_load/pulse_load.svg)
 
 ## What it does
 

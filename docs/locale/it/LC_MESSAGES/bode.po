@@ -23,8 +23,8 @@ msgstr ""
 "(Per le frequenze radio la misura di un [filtro](filter.md) con un VNA fa lo stesso molto più in "
 "fretta.)"
 
-msgid "![How the instruments are connected](images/wiring-bode.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-bode.svg)"
+msgid "![How the instruments are connected](../ola/modules/bode/bode.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/bode/bode.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"

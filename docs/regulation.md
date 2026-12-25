@@ -4,7 +4,7 @@ How much the output voltage of a converter or a regulator changes when the **inp
 and when the **load current** changes (load regulation). A supply feeds the input, an electronic load draws the current,
 and the output voltage is read by a **multimeter or a channel of a datalogger**.
 
-![How the instruments are connected](images/wiring-regulation.svg)
+![How the instruments are connected](../ola/modules/regulation/regulation.svg)
 
 ## What it measures
 

@@ -32,13 +32,12 @@ updated with the module)::
   ``key``) of the parameters, the item being available as ``{v.name}``: the sentences are written
   from the file the user edited (the efficiency measurement says "connect channel 101 of daq1 to
   vin").
-* ``images`` is a list of ``{"file": "name", "when": ..., "optional": true}``: pictures drawn by
-  hand. The first whose condition holds and whose file exists (next to ``wiring.json``) is shown
-  instead of the drawn diagram. A name without an extension is looked for as ``.svg``, ``.png``,
-  ``.jpg``, ``.jpeg`` and ``.webp``; ``{lang}`` in it is the language (the English file is the
-  fallback). A placeholder (see ``is_placeholder``) counts as not there. A file that is not there
-  is reported, unless the entry is ``optional``: a module can list the pictures it would like and
-  the user drops them in.
+* ``images`` is a list of ``{"file": "name", "when": ..., "optional": true}``: pictures of the
+  set-up (``scripts/draw_setups.py`` draws them). The first whose condition holds and whose file
+  exists (next to ``wiring.json``) is shown instead of the diagram. A name without an extension
+  is looked for as ``.svg``, ``.png``, ``.jpg``, ``.jpeg`` and ``.webp``; ``{lang}`` in it is the
+  language (the English file is the fallback). A placeholder (see ``is_placeholder``) counts as
+  not there. A file that is not there is reported, unless the entry is ``optional``.
 
 A file needs ``nodes``, ``steps`` or ``images`` (at least one). ``diagram_for`` builds the diagram
 for a measurement, ``layout`` draws it as a ``ola.labels.Drawing`` (millimetres, so it can be

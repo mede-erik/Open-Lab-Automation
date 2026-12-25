@@ -5,7 +5,7 @@ An RF amplifier measured with a vector network analyzer (VNA) with two ports: **
 attenuators that will be in the test**; the program does not touch the calibration, it asks once whether it is done,
 how to connect the amplifier, and reminds of the two power limits (below).
 
-![How the instruments are connected](images/wiring-amplifier.svg)
+![How the instruments are connected](../ola/modules/amplifier/amplifier.svg)
 
 ## Protect the amplifier and the VNA
 
@@ -23,6 +23,8 @@ A VNA source can overdrive an amplifier, and an amplifier can overdrive a VNA po
   fails, so the amplifier is not left at a high drive. Without `sweep.power_dbm` there is nothing to go back to (no
   VNA of the library tells the power it had before): the source is left at `compression.start_dbm`, the **lowest power of
   the test**, and the log says so.
+
+![An attenuator before the input of the amplifier, inside the calibration](../ola/modules/amplifier/amplifier_with_attenuator.svg)
 
 ## What it gives
 

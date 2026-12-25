@@ -16,8 +16,8 @@ msgstr ""
 "dell'oscilloscopio si mette sull'uscita, **accoppiato in AC** e limitato a **20 MHz**, il modo "
 "usuale di dichiarare ripple e rumore, e si legge e si analizza tutta la memoria di acquisizione."
 
-msgid "![How the instruments are connected](images/wiring-ripple.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-ripple.svg)"
+msgid "![How the instruments are connected](../ola/modules/ripple/ripple.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/ripple/ripple.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"
@@ -71,6 +71,19 @@ msgid ""
 msgstr ""
 "un **verdetto** rispetto a `limits` (`max_pp_v`, `max_rms_v`). Troppo ripple è un **risultato**: "
 "l'esecuzione finisce comunque come *terminata*, con `FAIL` e un avviso nel registro."
+
+msgid "With `conditions` the electronic load is on the output too; the probe stays on the capacitor:"
+msgstr "Con `conditions` sull'uscita c'è anche il carico elettronico; la sonda resta sul condensatore:"
+
+msgid ""
+"![The probe on the output capacitor and the electronic load on the terminals of the "
+"output](../ola/modules/ripple/ripple_with_load.svg)"
+msgstr ""
+"![La sonda sul condensatore di uscita e il carico elettronico sui morsetti "
+"dell'uscita](../ola/modules/ripple/ripple_with_load.svg)"
+
+msgid "The probe on the output capacitor and the electronic load on the terminals of the output"
+msgstr "La sonda sul condensatore di uscita e il carico elettronico sui morsetti dell'uscita"
 
 msgid ""
 "![The ripple of an output: its peak-to-peak value, its period and the spikes of the "

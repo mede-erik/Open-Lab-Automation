@@ -18,8 +18,8 @@ msgstr ""
 "prova**; il programma non tocca la calibrazione, chiede una volta se è fatta e come collegare "
 "l'amplificatore, e ricorda i due limiti di potenza (più sotto)."
 
-msgid "![How the instruments are connected](images/wiring-amplifier.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-amplifier.svg)"
+msgid "![How the instruments are connected](../ola/modules/amplifier/amplifier.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/amplifier/amplifier.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"
@@ -77,6 +77,16 @@ msgstr ""
 "`sweep.power_dbm` non c'è un valore a cui tornare (nessun VNA della libreria dice la potenza che "
 "aveva prima): la sorgente resta a `compression.start_dbm`, la **potenza più bassa della prova**, "
 "e il registro lo dice."
+
+msgid ""
+"![An attenuator before the input of the amplifier, inside the "
+"calibration](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
+msgstr ""
+"![Un attenuatore prima dell'ingresso dell'amplificatore, dentro la "
+"calibrazione](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
+
+msgid "An attenuator before the input of the amplifier, inside the calibration"
+msgstr "Un attenuatore prima dell'ingresso dell'amplificatore, dentro la calibrazione"
 
 msgid "What it gives"
 msgstr "Che cosa dà"

@@ -6,7 +6,7 @@ The impedance of an antenna (or of any one-port) against frequency, measured wit
 done and to connect the antenna to port 1. It is the companion of [`return-loss.md`](return-loss.md): the same S11,
 read as an impedance.
 
-![How the instruments are connected](images/wiring-antenna.svg)
+![How the instruments are connected](../ola/modules/antenna/antenna.svg)
 
 ## What it gives
 
@@ -90,6 +90,8 @@ like 12 dB, and a VSWR of 3 like 1.6). The correction takes the cable out, using
 ```json
 "correction": {"cable": {"asset_id": "CBL-0042"}}
 ```
+
+![The measured cable goes between the calibration plane and the antenna](../ola/modules/antenna/antenna_with_cable.svg)
 
 The antenna can be corrected too: the cable must then be known **with its phase** (measured in transmission, or in reflection with an open or short): a cable known only by its loss is refused, because the impedance needs the phase. Then everything the antenna measurement gives is of the antenna alone, the impedance and the Smith chart included.
 

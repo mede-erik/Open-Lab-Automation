@@ -167,6 +167,12 @@ msgstr ""
 msgid "Put the crystal in series between the two ports with short leads, and start the run."
 msgstr "Metti il quarzo in serie tra le due porte con i terminali corti, e avvia l'esecuzione."
 
+msgid "![The crystal in series between port 1 and port 2](../ola/modules/crystal/crystal.svg)"
+msgstr "![Il quarzo in serie tra la porta 1 e la porta 2](../ola/modules/crystal/crystal.svg)"
+
+msgid "The crystal in series between port 1 and port 2"
+msgstr "Il quarzo in serie tra la porta 1 e la porta 2"
+
 msgid "What the VNA must provide"
 msgstr "Che cosa deve avere il VNA"
 

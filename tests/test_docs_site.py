@@ -76,7 +76,7 @@ def test_every_link_goes_to_a_page_or_to_a_file(source, page):
             generated = re.fullmatch(r"api/generated/(ola\.[\w.]+)\.rst", path)
             if generated:
                 found = (ROOT / (generated.group(1).replace(".", "/") + ".py")).is_file()
-            elif path.startswith("images/"):
+            elif path.startswith(("images/", "../ola/modules/")):  # the pictures
                 found = (DOCS / path).is_file()
             else:
                 name = posixpath.splitext(path)[0]

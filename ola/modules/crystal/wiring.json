@@ -1,0 +1,148 @@
+{
+  "nodes": [
+    {
+      "id": "vna",
+      "role": "vna",
+      "at": [
+        0,
+        0
+      ],
+      "title": {
+        "en": "VNA",
+        "it": "VNA",
+        "fr": "VNA",
+        "es": "VNA",
+        "de": "VNA"
+      },
+      "ports": [
+        {
+          "id": "p1",
+          "side": "right",
+          "label": {
+            "en": "Port 1",
+            "it": "Porta 1",
+            "fr": "Port 1",
+            "es": "Puerto 1",
+            "de": "Tor 1"
+          }
+        },
+        {
+          "id": "p2",
+          "side": "right",
+          "label": {
+            "en": "Port 2",
+            "it": "Porta 2",
+            "fr": "Port 2",
+            "es": "Puerto 2",
+            "de": "Tor 2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dut",
+      "kind": "device",
+      "at": [
+        1,
+        0
+      ],
+      "title": {
+        "en": "{device.label|Crystal}",
+        "it": "{device.label|Quarzo}",
+        "fr": "{device.label|Quartz}",
+        "es": "{device.label|Cuarzo}",
+        "de": "{device.label|Quarz}"
+      },
+      "ports": [
+        {
+          "id": "a",
+          "side": "left",
+          "label": {
+            "en": "Terminal 1",
+            "it": "Terminale 1",
+            "fr": "Borne 1",
+            "es": "Terminal 1",
+            "de": "Anschluss 1"
+          }
+        },
+        {
+          "id": "b",
+          "side": "left",
+          "label": {
+            "en": "Terminal 2",
+            "it": "Terminale 2",
+            "fr": "Borne 2",
+            "es": "Terminal 2",
+            "de": "Anschluss 2"
+          }
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "vna.p1",
+      "to": "dut.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      }
+    },
+    {
+      "from": "vna.p2",
+      "to": "dut.b",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "text": {
+        "en": "Connect the crystal ({device.label|crystal}) in series between port 1 and port 2 of the VNA: one terminal to the centre of each.",
+        "it": "Collega il quarzo ({device.label|quarzo}) in serie tra la porta 1 e la porta 2 del VNA: un terminale al centro di ciascuna.",
+        "fr": "Connectez le quartz ({device.label|quartz}) en série entre le port 1 et le port 2 du VNA : une borne au centre de chacun.",
+        "es": "Conecte el cuarzo ({device.label|cuarzo}) en serie entre el puerto 1 y el puerto 2 del VNA: un terminal al centro de cada uno.",
+        "de": "Den Quarz ({device.label|Quarz}) in Reihe zwischen Tor 1 und Tor 2 des VNA anschließen: je ein Anschluss an die Mitte jedes Tors."
+      }
+    },
+    {
+      "text": {
+        "en": "Keep its leads short.",
+        "it": "Tieni corti i suoi terminali.",
+        "fr": "Gardez ses fils courts.",
+        "es": "Mantenga cortos sus terminales.",
+        "de": "Seine Anschlüsse kurz halten."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Calibrate the VNA beforehand at the place where the crystal is connected (open / short / load on port 1 and a thru), over the narrow sweep you will use.",
+      "it": "Calibra il VNA prima, nel punto in cui si collega il quarzo (open / short / load sulla porta 1 e un thru), sull'intervallo stretto dello sweep che userai.",
+      "fr": "Calibrez le VNA avant, à l'endroit où le quartz est connecté (open / short / load sur le port 1 et un thru), sur la plage étroite du balayage utilisé.",
+      "es": "Calibre el VNA antes, en el punto donde se conecta el cuarzo (open / short / load en el puerto 1 y un thru), en el rango estrecho del barrido que usará.",
+      "de": "Den VNA vorher an der Stelle kalibrieren, an der der Quarz angeschlossen wird (Open / Short / Load an Tor 1 und ein Thru), über den verwendeten schmalen Sweep-Bereich."
+    },
+    {
+      "en": "Keep the power of the VNA low (-10 dBm or less): a crystal driven too hard changes its frequency.",
+      "it": "Tieni bassa la potenza del VNA (-10 dBm o meno): un quarzo pilotato troppo forte cambia frequenza.",
+      "fr": "Gardez la puissance du VNA faible (-10 dBm ou moins) : un quartz trop excité change de fréquence.",
+      "es": "Mantenga baja la potencia del VNA (-10 dBm o menos): un cuarzo excitado en exceso cambia de frecuencia.",
+      "de": "Die Leistung des VNA niedrig halten (-10 dBm oder weniger): ein zu stark angeregter Quarz ändert seine Frequenz."
+    }
+  ],
+  "images": [
+    {
+      "file": "crystal",
+      "optional": true
+    }
+  ]
+}

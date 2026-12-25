@@ -16,8 +16,8 @@ msgstr ""
 "misura con il VNA; il programma non tocca la calibrazione. Prima di misurare chiede una volta se "
 "il VNA è calibrato e come collegare il cavo."
 
-msgid "![How the instruments are connected](images/wiring-cable.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-cable.svg)"
+msgid "![How the instruments are connected](../ola/modules/cable/cable_transmission.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/cable/cable_transmission.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"
@@ -48,6 +48,29 @@ msgstr "un'estremità sulla porta 1, un **aperto** o un **corto** sull'altra"
 
 msgid "`-20 log10 |S11| / 2` (the signal goes to the end and back)"
 msgstr "`-20 log10 |S11| / 2` (il segnale va all'altra estremità e torna)"
+
+msgid "In `reflection` only port 1 is used, and the other end stays open or takes a short:"
+msgstr "In `reflection` si usa solo la porta 1, e l'altra estremità resta aperta o prende un corto:"
+
+msgid ""
+"![Reflection with the other end open: nothing on it, port 2 is not "
+"used](../ola/modules/cable/cable_reflection_open.svg)"
+msgstr ""
+"![Riflessione con l'altra estremità aperta: non c'è nulla, e la porta 2 non si "
+"usa](../ola/modules/cable/cable_reflection_open.svg)"
+
+msgid "Reflection with the other end open: nothing on it, port 2 is not used"
+msgstr "Riflessione con l'altra estremità aperta: non c'è nulla, e la porta 2 non si usa"
+
+msgid ""
+"![Reflection with a short on the other end: port 2 is not "
+"used](../ola/modules/cable/cable_reflection_short.svg)"
+msgstr ""
+"![Riflessione con un corto sull'altra estremità: la porta 2 non si "
+"usa](../ola/modules/cable/cable_reflection_short.svg)"
+
+msgid "Reflection with a short on the other end: port 2 is not used"
+msgstr "Riflessione con un corto sull'altra estremità: la porta 2 non si usa"
 
 msgid ""
 "With `\"also_s11\": true` in transmission mode the return loss and the VSWR of the cable are "

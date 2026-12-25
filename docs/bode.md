@@ -6,7 +6,7 @@ for the response of a filter or an amplifier at audio and low radio frequencies,
 margin** and the **gain margin**), and the transfer function of anything that has an input and an output. (For radio
 frequencies the [filter](filter.md) measurement with a VNA does the same much faster.)
 
-![How the instruments are connected](images/wiring-bode.svg)
+![How the instruments are connected](../ola/modules/bode/bode.svg)
 
 ## How it measures
 

@@ -203,6 +203,32 @@ msgstr ""
 msgid "Start the run."
 msgstr "Avvia l'esecuzione."
 
+msgid "![Series: the component between port 1 and port 2](../ola/modules/component/component_series.svg)"
+msgstr "![Serie: il componente tra la porta 1 e la porta 2](../ola/modules/component/component_series.svg)"
+
+msgid "Series: the component between port 1 and port 2"
+msgstr "Serie: il componente tra la porta 1 e la porta 2"
+
+msgid ""
+"![Shunt: the component from the line between the ports to "
+"ground](../ola/modules/component/component_shunt.svg)"
+msgstr ""
+"![Parallelo: il componente dalla linea tra le due porte verso "
+"massa](../ola/modules/component/component_shunt.svg)"
+
+msgid "Shunt: the component from the line between the ports to ground"
+msgstr "Parallelo: il componente dalla linea tra le due porte verso massa"
+
+msgid ""
+"![Reflection: the component from port 1 to ground, port 2 is not "
+"used](../ola/modules/component/component_reflection.svg)"
+msgstr ""
+"![Riflessione: il componente dalla porta 1 verso massa, la porta 2 non si "
+"usa](../ola/modules/component/component_reflection.svg)"
+
+msgid "Reflection: the component from port 1 to ground, port 2 is not used"
+msgstr "Riflessione: il componente dalla porta 1 verso massa, la porta 2 non si usa"
+
 msgid "What the VNA must provide"
 msgstr "Che cosa deve avere il VNA"
 

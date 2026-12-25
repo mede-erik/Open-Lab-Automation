@@ -68,13 +68,14 @@ python scripts/docs_translations.py --update             # after a change of the
 
 ## Pictures
 
-The pictures are made by two scripts, so that they can be made again when the program changes, and in every language:
+The pictures are made by scripts, so that they can be made again when the program changes, and in every language:
 `name.svg` or `name.png` is the English one, `name.it.svg` the Italian one. A page names the English one and the site
 takes the one of its language, if it is there.
 
 | Pictures | Script | What it does |
 |---|---|---|
-| diagrams (`.svg`) | `python scripts/docs_diagrams.py` | draws them; the connections of the measurements come from their `wiring.json`. The words in the other languages are in `docs/images/texts.json`. A text that does not fit is an error |
+| diagrams (`.svg`) | `python scripts/docs_diagrams.py` | draws them. The words in the other languages are in `docs/images/texts.json`. A text that does not fit is an error |
+| set-ups of the measurements (`.svg`, in `ola/modules/`) | `python scripts/draw_setups.py` | draws them, once for every language: they have no words. They are the pictures that the program shows before a measurement ([`wiring-images.md`](wiring-images.md)) |
 | windows of the program (`.png`) | `python scripts/docs_windows.py` | takes them from the real program on the [simulated bench](simulated-bench.md), in about a minute. It needs PyQt6, the instrument library and Pillow |
 
 `tests/test_docs_images.py` checks that the diagrams are up to date and that every picture is used. It cannot say if

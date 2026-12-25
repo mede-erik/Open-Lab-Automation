@@ -19,8 +19,8 @@ msgstr ""
 " di collegare l'antenna alla porta 1. È la compagna di [`return-loss.md`](return-loss.md): lo "
 "stesso S11, letto come impedenza."
 
-msgid "![How the instruments are connected](images/wiring-antenna.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-antenna.svg)"
+msgid "![How the instruments are connected](../ola/modules/antenna/antenna.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/antenna/antenna.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"
@@ -199,6 +199,16 @@ msgstr ""
 " cavo da 3 dB perde 6 dB lungo il percorso, quindi una perdita di ritorno di 6 dB sembra 12 dB, e"
 " un VSWR di 3 sembra 1,6). La correzione toglie il cavo, con le misure che ne hai già fatto "
 "([`cable.md`](cable.md)):"
+
+msgid ""
+"![The measured cable goes between the calibration plane and the "
+"antenna](../ola/modules/antenna/antenna_with_cable.svg)"
+msgstr ""
+"![Il cavo misurato sta tra il piano di calibrazione e "
+"l'antenna](../ola/modules/antenna/antenna_with_cable.svg)"
+
+msgid "The measured cable goes between the calibration plane and the antenna"
+msgstr "Il cavo misurato sta tra il piano di calibrazione e l'antenna"
 
 msgid ""
 "The antenna can be corrected too: the cable must then be known **with its phase** (measured in "

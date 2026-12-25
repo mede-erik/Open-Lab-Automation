@@ -87,5 +87,11 @@
       "es": "La carga genera el pulso y se apaga al final, también tras un error o una parada. Introduzca la tensión de trabajo si la carga tiene un límite de potencia.",
       "de": "Die Last erzeugt den Impuls und schaltet sich am Ende aus, auch nach einem Fehler oder Stopp. Die Arbeitsspannung eingeben, wenn die Last eine Leistungsgrenze hat."
     }
+  ],
+  "images": [
+    {
+      "file": "pulse_load",
+      "optional": true
+    }
   ]
 }

@@ -16,8 +16,8 @@ msgstr ""
 "(regolazione di carico). Un alimentatore alimenta l'ingresso, un carico elettronico assorbe la "
 "corrente, e la tensione di uscita è letta da un **multimetro o da un canale di un datalogger**."
 
-msgid "![How the instruments are connected](images/wiring-regulation.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-regulation.svg)"
+msgid "![How the instruments are connected](../ola/modules/regulation/regulation.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/regulation/regulation.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"

@@ -50,12 +50,11 @@ SCREEN = (1920, 1080)
 # The steps that fail for a defect of the program: ``{step: (issue, a text of the failure)}``
 KNOWN = {}
 # The message boxes that are right, with a text they have in every language: a VNA with no
-# calibration, a measurement with no diagram
+# calibration
 RF = ("cable", "return_loss", "antenna", "filter", "attenuator", "amplifier", "component",
       "crystal", "tdr", "sparameters")  # fmt: skip
 EXPECTED = {
     **{f"run_{kind}": ("warning", "[MEAS-003]") for kind in RF},
-    **{f"wiring_{kind}": ("information", "") for kind in ("component", "crystal", "sparameters")},
 }
 
 

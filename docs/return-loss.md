@@ -5,7 +5,7 @@ attenuator, the input of an amplifier. The VNA is calibrated by the user **at th
 one-port calibration: open, short, load) before measuring; the program does not touch the calibration, it asks once
 whether it is done and to connect the device to port 1.
 
-![How the instruments are connected](images/wiring-return-loss.svg)
+![How the instruments are connected](../ola/modules/return_loss/return_loss.svg)
 
 ## What it measures
 
@@ -81,6 +81,8 @@ like 12 dB, and a VSWR of 3 like 1.6). The correction takes the cable out, using
 ```json
 "correction": {"cable": {"asset_id": "CBL-0042"}}
 ```
+
+![The measured cable goes between the calibration plane and the device](../ola/modules/return_loss/return_loss_with_cable.svg)
 
 The cable is named with **one** of:
 

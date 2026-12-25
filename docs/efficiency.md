@@ -7,7 +7,7 @@ efficiency. The engine runs it ([engine.md](engine.md)); the file is the `params
 with the extension `.eff` (the old `.eff` format is not read). If the load is made of resistors instead of
 an instrument, use the same file as `.rfe`: see [`resistive-efficiency.md`](resistive-efficiency.md).
 
-![How the instruments are connected](images/wiring-efficiency.svg)
+![How the instruments are connected](../ola/modules/efficiency/efficiency.svg)
 
 ## How a measurement runs
 

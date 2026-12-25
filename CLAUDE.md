@@ -92,7 +92,8 @@ The engine (`ola/`) writes its errors, the log of a run and the results in Engli
 * **Tests** for new code; the docs are kept in sync by tests (`tests/test_docs.py`): public items of `ola/` need a docstring, every `ola/` file and module must be in the README engine table, relative links must work.
 * **Documentation site**: a new guide goes in a menu of `docs/index.md`, a new module of `ola/` in `docs/api/index.rst` (`tests/test_docs_site.py` checks both).
 * **Pictures of the documentation** (`docs/images/`) are made by scripts, never by hand: the diagrams by `scripts/docs_diagrams.py`,
-  the windows of the program by `scripts/docs_windows.py`. Take the windows again when one of them changes.
+  the windows of the program by `scripts/docs_windows.py`. Take the windows again when one of them changes. The set-ups of the
+  measurements (`ola/modules/*/*.svg`, shown by the program too) are drawn by `scripts/draw_setups.py`; see `docs/wiring-images.md`.
 * **Pull requests** go to `main`. Do not stack a pull request on the branch of another one: when the first is merged the second ends up in the old branch and not in `main`.
 * **Test status list**: the "Software test status" section of `README.md` lists the features not yet tested on real hardware. A new feature goes there unchecked, in its category, with sub-items for its parts. Check a box only after a run on the real instrument, with the model written next to it; a simulated run does not count.
 

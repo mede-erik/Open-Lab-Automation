@@ -74,6 +74,12 @@ rises, an inductor's winding capacitance does the same to it. Check the nominal 
    series with it.
 3. Start the run.
 
+![Series: the component between port 1 and port 2](../ola/modules/component/component_series.svg)
+
+![Shunt: the component from the line between the ports to ground](../ola/modules/component/component_shunt.svg)
+
+![Reflection: the component from port 1 to ground, port 2 is not used](../ola/modules/component/component_reflection.svg)
+
 ## What the VNA must provide
 
 The calls of the network analyzer category ([`vna-calls.md`](vna-calls.md)): one S-parameter per run (`S11` or `S21`).

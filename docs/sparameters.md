@@ -64,6 +64,9 @@ interval with a single sweep is only a warning. A new file starts from 1 MHz to 
 1. **Calibrate** the VNA for the sweep you will use, at the plane of the connectors where the device goes. A change of the start,
    the stop, the points or the IF bandwidth afterwards can make the calibration invalid: the data then say `calibrated: false`.
 2. Connect the device, with the ports that match the parameters you ask for (`S21` needs both ports).
+
+   ![The device between the two ports; port 2 is needed only for S21, S12 and S22](../ola/modules/sparameters/sparameters.svg)
+
 3. Start the run. The sweeps are shown as they arrive; a repeated measurement gives one curve for every sweep (to watch a
    filter drift with temperature, for example).
 

@@ -4,7 +4,7 @@ The loss of an RF cable against frequency, measured with a vector network analyz
 calibrated by the user beforehand, at the ends of the test leads, as for any VNA measurement; the program does not
 touch the calibration. It asks once, before measuring, whether the VNA is calibrated and how to connect the cable.
 
-![How the instruments are connected](images/wiring-cable.svg)
+![How the instruments are connected](../ola/modules/cable/cable_transmission.svg)
 
 ## What it measures
 
@@ -12,6 +12,12 @@ touch the calibration. It asks once, before measuring, whether the VNA is calibr
 |---|---|---|---|
 | `transmission` (default) | cable between port 1 and port 2 | S21 | `-20 log10 \|S21\|` |
 | `reflection` | one end on port 1, an **open** or **short** on the other end | S11 | `-20 log10 \|S11\| / 2` (the signal goes to the end and back) |
+
+In `reflection` only port 1 is used, and the other end stays open or takes a short:
+
+![Reflection with the other end open: nothing on it, port 2 is not used](../ola/modules/cable/cable_reflection_open.svg)
+
+![Reflection with a short on the other end: port 2 is not used](../ola/modules/cable/cable_reflection_short.svg)
 
 With `"also_s11": true` in transmission mode the return loss and the VSWR of the cable are reported too.
 

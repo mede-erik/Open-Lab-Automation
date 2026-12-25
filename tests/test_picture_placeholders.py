@@ -2,8 +2,8 @@
 # This file is part of Open Lab Automation.
 # Licensed under the GNU General Public License v3.0; see the LICENSE file.
 
-"""The placeholders of the connection pictures: one per picture of the work list, ignored by the
-program until they are replaced."""
+"""The pictures of the connections: the work list, and the placeholders that the program ignores
+until they are replaced. The drawings are checked by ``test_draw_setups.py``."""
 
 import importlib.util
 import json
@@ -41,8 +41,8 @@ def listed(registry):
 
 def test_the_work_list_is_read_with_all_its_fields(registry):
     entries = script.parse_work_list((ROOT / "docs" / "wiring-images.md").read_text("utf-8"))
-    assert len(entries) == len(listed(registry)) == 19
-    assert [e["number"] for e in entries] == [str(n) for n in range(1, 20)]
+    assert len(entries) == len(listed(registry)) == 26
+    assert [e["number"] for e in entries] == [str(n) for n in range(1, 27)]
     first = entries[0]
     assert first["file"] == "cable_transmission" and first["folder"] == "ola/modules/cable/"
     assert "transmission" in first["when"] and "VNA" in first["draw"] and first["details"]
@@ -55,22 +55,14 @@ def test_the_work_list_and_the_modules_name_the_same_pictures(registry):
     assert from_doc == {(folder, name) for folder, name in listed(registry)}
 
 
-def test_every_picture_has_its_placeholder_in_the_folder_of_its_module(registry):
-    for folder, name in listed(registry):
-        path = folder / f"{name}.svg"
-        assert path.is_file(), f"run scripts/make_picture_placeholders.py: {path} is missing"
-        assert wiring.is_placeholder(path), f"{path} is a real drawing or lost its mark"
-        root = ET.parse(path).getroot()  # a well-formed SVG
-        assert root.tag.endswith("svg") and float(root.get("width")) == 1600
-        text = path.read_text(encoding="utf-8")
-        assert name in text and "PLACEHOLDER" in text and wiring.PLACEHOLDER_MARK in text
-
-
-def test_the_placeholders_say_what_the_work_list_says():
+def test_a_placeholder_says_what_the_work_list_says():
     entries = script.parse_work_list((ROOT / "docs" / "wiring-images.md").read_text("utf-8"))
     for entry in entries:
-        svg = (ROOT / entry["folder"] / f"{entry['file']}.svg").read_text(encoding="utf-8")
-        assert entry["folder"] in svg
+        svg = script.render_placeholder(entry)
+        root = ET.fromstring(svg)  # a well-formed SVG
+        assert root.tag.endswith("svg") and float(root.get("width")) == 1600
+        assert entry["file"] in svg and entry["folder"] in svg
+        assert "PLACEHOLDER" in svg and wiring.PLACEHOLDER_MARK in svg
         first_words = " ".join(script.plain(entry["draw"]).split()[:4])
         assert first_words in svg, entry["file"]
         assert "**" not in svg and "`" not in svg  # no markdown marks
@@ -97,13 +89,16 @@ def test_the_program_ignores_a_placeholder_and_uses_a_real_drawing(tmp_path):
     assert warnings == ["picture not found: pad"]
 
 
-def test_a_module_shows_its_own_diagram_while_the_picture_is_a_placeholder(registry):
+def test_a_module_shows_its_own_diagram_while_the_picture_is_a_placeholder(registry, tmp_path):
     from ola.wiring import diagram_for
 
+    for folder, name in listed(registry):
+        entry = {"file": name, "folder": "x/", "title": name}
+        (tmp_path / f"{name}.svg").write_text(script.render_placeholder(entry), encoding="utf-8")
     for info in registry.list():
         raw = wiring.load_wiring(info.path)
-        if raw and raw.get("images") and raw.get("nodes"):
-            diagram = diagram_for(raw, {}, None, "en", info.path)
+        if raw and raw.get("images"):
+            diagram = diagram_for(raw, {}, None, "en", tmp_path)
             assert diagram.image is None and diagram.warnings == [], info.id
             assert diagram.nodes, info.id  # the program's drawing is what is shown
 

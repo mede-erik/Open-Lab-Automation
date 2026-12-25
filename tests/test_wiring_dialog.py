@@ -275,14 +275,17 @@ def write_svg(path, text="drawn"):
 def test_a_picture_replaces_the_drawn_diagram(app, registry, tmp_path):
     write_svg(tmp_path / "mine.svg")
     raw = {
-        "nodes": [{"id": "a", "title": "A"}],
+        "nodes": [{"id": "a", "title": "A <1>", "role": "a"}, {"id": "b", "title": "B"}],
         "steps": ["Do it"],
         "images": [{"file": "mine.svg"}],
     }
-    d = WiringDialog(wiring.diagram_for(raw, {}, None, "en", tmp_path), None, "x")
+    d = WiringDialog(wiring.diagram_for(raw, {}, {"a": ["psu1"]}, "en", tmp_path), None, "x")
     assert d.picture is not None and d.picture.ok and d.view is None
     assert d.picture.natural_size().width() == 200 and d.picture.sizeHint().width() == 200
-    assert not d.save_btn.isVisibleTo(d)  # nothing drawn by the program to save
+    # a picture does not name the instruments of the project: they are written under it
+    assert d.instruments.isVisibleTo(d) and d.instruments.text() == "<b>A &lt;1&gt;</b>: psu1"
+    assert d.save_btn.isVisibleTo(d) and d.save_svg(str(tmp_path / "copy.svg"))
+    assert (tmp_path / "copy.svg").read_bytes() == (tmp_path / "mine.svg").read_bytes()
     assert "Do it" in d.connections.text()
     image = d.picture.grab()
     assert not image.isNull()

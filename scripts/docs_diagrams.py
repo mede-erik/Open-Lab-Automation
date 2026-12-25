@@ -5,9 +5,9 @@
 
 """Draw the diagrams of the documentation (``docs/images/*.svg``) in every language of the site.
 
-Two kinds: the drawings that explain an idea, one function each (``@diagram``), and the connection
-diagrams of the measurements, those the program shows (``wiring.json`` of each module). The English
-one is ``name.svg``, the others ``name.<language>.svg``: Sphinx takes the one of its language.
+The drawings that explain an idea, one function each (``@diagram``). The English one is
+``name.svg``, the others ``name.<language>.svg``: Sphinx takes the one of its language. The set-ups
+of the measurements have no words: ``scripts/draw_setups.py`` draws them once, in the modules.
 
 The texts are written here in English; ``docs/images/texts.json`` has them in the other languages.
 A text that is missing there, or that does not fit in its place, stops the script. The windows of
@@ -31,7 +31,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "docs" / "_ext")]
 
 from ola_docs import LANGUAGES  # noqa: E402  (docs/_ext)
 
-from ola.labels import render_svg, text_width  # noqa: E402
+from ola.labels import text_width  # noqa: E402
 
 IMAGES = ROOT / "docs" / "images"
 INK, SOFT, LINE = "#1c2733", "#566573", "#8a99a8"
@@ -784,24 +784,6 @@ def translator(language):
     return translate
 
 
-def wiring_diagrams(language):
-    """``{name: SVG}`` of the connection diagrams of the measurements that have one."""
-    import simulated_campaign
-    import simulated_screenshots
-
-    from ola import wiring
-
-    found = {}
-    for kind, (params, roles, _device) in simulated_screenshots.measurements(
-        simulated_campaign
-    ).items():
-        described = wiring.load_wiring(ROOT / "ola" / "modules" / kind)
-        drawn = described and wiring.diagram_for(described, params, roles, language)
-        if drawn and drawn.nodes:
-            found[f"wiring-{kind.replace('_', '-')}"] = render_svg(wiring.layout(drawn))
-    return found
-
-
 def draw(language, only=""):
     """``{file name: SVG}`` of every diagram in a language."""
     translate, files = translator(language), {}
@@ -815,8 +797,6 @@ def draw(language, only=""):
         except ValueError as exc:
             raise ValueError(f"{name} ({language}): {exc}") from exc
         drawings[name] = picture.svg()
-    if only in "wiring" or only.startswith("wiring"):
-        drawings.update({n: s for n, s in wiring_diagrams(language).items() if only in n})
     end = ".svg" if language == "en" else f".{language}.svg"
     for name, svg in drawings.items():
         files[name + end] = svg

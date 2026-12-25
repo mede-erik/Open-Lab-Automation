@@ -4,7 +4,7 @@ How much an attenuator attenuates **as a function of frequency**, measured with 
 is calibrated by the user beforehand (thru, at the ends of the test leads); the program does not touch the calibration, it
 asks once whether it is done and to connect the attenuator between port 1 and port 2.
 
-![How the instruments are connected](images/wiring-attenuator.svg)
+![How the instruments are connected](../ola/modules/attenuator/attenuator.svg)
 
 The attenuation is `-20 log10 |S21|` and is a **positive** number: a 10 dB attenuator reads 10 (unlike the gain of a
 filter, which is negative). It is the measurement for a fixed attenuator, a pad or one setting of a step attenuator.
@@ -78,6 +78,8 @@ What is between the plane of the calibration and the attenuator is in the result
 `correction` the fixtures that were measured are taken out (`port1`, `port2`, each a registry code `asset_id`, a `run` file
 or a `touchstone` file; `mode` `complex` or `magnitude`; `model` `matched` or `full`), so the result is of the attenuator alone and
 the raw measurement stays as `attenuation_raw_db` and `S21_raw`. How, and the two models, in [`deembedding.md`](deembedding.md).
+
+![The measured cables or pads go between the calibration planes and the attenuator; the one on port 2 is not always there](../ola/modules/attenuator/attenuator_with_fixtures.svg)
 
 ## What the VNA must provide
 

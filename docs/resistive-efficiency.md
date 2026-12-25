@@ -7,7 +7,7 @@ card. Everything in [`efficiency.md`](efficiency.md) applies; this page is only 
 
 Two types of measurement exist (`.eff` and `.rfe`) so that a file says what it is, but both are opened with the same editor.
 
-![How the instruments are connected](images/wiring-resistive-efficiency.svg)
+![How the instruments are connected](../ola/modules/resistive_efficiency/resistive_efficiency.svg)
 
 ## The load parameter
 

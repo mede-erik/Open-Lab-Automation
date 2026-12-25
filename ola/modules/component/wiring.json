@@ -1,0 +1,299 @@
+{
+  "nodes": [
+    {
+      "id": "vna",
+      "role": "vna",
+      "at": [
+        0,
+        0
+      ],
+      "title": {
+        "en": "VNA",
+        "it": "VNA",
+        "fr": "VNA",
+        "es": "VNA",
+        "de": "VNA"
+      },
+      "ports": [
+        {
+          "id": "p1",
+          "side": "right",
+          "label": {
+            "en": "Port 1",
+            "it": "Porta 1",
+            "fr": "Port 1",
+            "es": "Puerto 1",
+            "de": "Tor 1"
+          }
+        },
+        {
+          "id": "p2",
+          "side": "right",
+          "label": {
+            "en": "Port 2",
+            "it": "Porta 2",
+            "fr": "Port 2",
+            "es": "Puerto 2",
+            "de": "Tor 2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dut",
+      "kind": "device",
+      "at": [
+        1,
+        0
+      ],
+      "title": {
+        "en": "{device.label|Component}",
+        "it": "{device.label|Componente}",
+        "fr": "{device.label|Composant}",
+        "es": "{device.label|Componente}",
+        "de": "{device.label|Bauteil}"
+      },
+      "ports": [
+        {
+          "id": "a",
+          "side": "left",
+          "label": {
+            "en": "Terminal 1",
+            "it": "Terminale 1",
+            "fr": "Borne 1",
+            "es": "Terminal 1",
+            "de": "Anschluss 1"
+          }
+        },
+        {
+          "id": "b",
+          "side": "left",
+          "label": {
+            "en": "Terminal 2",
+            "it": "Terminale 2",
+            "fr": "Borne 2",
+            "es": "Terminal 2",
+            "de": "Anschluss 2"
+          },
+          "when": [
+            "method!=reflection",
+            "method!=shunt"
+          ]
+        },
+        {
+          "id": "g",
+          "side": "right",
+          "label": {
+            "en": "Terminal 2",
+            "it": "Terminale 2",
+            "fr": "Borne 2",
+            "es": "Terminal 2",
+            "de": "Anschluss 2"
+          },
+          "when": "method=reflection"
+        },
+        {
+          "id": "s",
+          "side": "right",
+          "label": {
+            "en": "Terminal 2",
+            "it": "Terminale 2",
+            "fr": "Borne 2",
+            "es": "Terminal 2",
+            "de": "Anschluss 2"
+          },
+          "when": "method=shunt"
+        }
+      ]
+    },
+    {
+      "id": "gnd",
+      "at": [
+        2,
+        0
+      ],
+      "when": "method=reflection",
+      "title": {
+        "en": "Ground",
+        "it": "Massa",
+        "fr": "Masse",
+        "es": "Masa",
+        "de": "Masse"
+      },
+      "ports": [
+        {
+          "id": "g",
+          "side": "left",
+          "label": {
+            "en": "GND",
+            "it": "GND",
+            "fr": "GND",
+            "es": "GND",
+            "de": "GND"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gnds",
+      "at": [
+        2,
+        0
+      ],
+      "when": "method=shunt",
+      "title": {
+        "en": "Ground",
+        "it": "Massa",
+        "fr": "Masse",
+        "es": "Masa",
+        "de": "Masse"
+      },
+      "ports": [
+        {
+          "id": "g",
+          "side": "left",
+          "label": {
+            "en": "GND",
+            "it": "GND",
+            "fr": "GND",
+            "es": "GND",
+            "de": "GND"
+          }
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "vna.p1",
+      "to": "dut.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      }
+    },
+    {
+      "from": "vna.p2",
+      "to": "dut.b",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      },
+      "when": [
+        "method!=reflection",
+        "method!=shunt"
+      ]
+    },
+    {
+      "from": "vna.p2",
+      "to": "dut.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      },
+      "when": "method=shunt"
+    },
+    {
+      "from": "dut.g",
+      "to": "gnd.g",
+      "label": {
+        "en": "short lead",
+        "it": "filo corto",
+        "fr": "fil court",
+        "es": "hilo corto",
+        "de": "kurzer Draht"
+      },
+      "when": "method=reflection"
+    },
+    {
+      "from": "dut.s",
+      "to": "gnds.g",
+      "label": {
+        "en": "short lead",
+        "it": "filo corto",
+        "fr": "fil court",
+        "es": "hilo corto",
+        "de": "kurzer Draht"
+      },
+      "when": "method=shunt"
+    }
+  ],
+  "steps": [
+    {
+      "when": [
+        "method!=reflection",
+        "method!=shunt"
+      ],
+      "text": {
+        "en": "Connect the component ({device.label|component}) in series between port 1 and port 2 of the VNA: one terminal to the centre of each.",
+        "it": "Collega il componente ({device.label|componente}) in serie tra la porta 1 e la porta 2 del VNA: un terminale al centro di ciascuna.",
+        "fr": "Connectez le composant ({device.label|composant}) en série entre le port 1 et le port 2 du VNA : une borne au centre de chacun.",
+        "es": "Conecte el componente ({device.label|componente}) en serie entre el puerto 1 y el puerto 2 del VNA: un terminal al centro de cada uno.",
+        "de": "Das Bauteil ({device.label|Bauteil}) in Reihe zwischen Tor 1 und Tor 2 des VNA anschließen: je ein Anschluss an die Mitte jedes Tors."
+      }
+    },
+    {
+      "when": "method=shunt",
+      "text": {
+        "en": "Join port 1 and port 2 of the VNA with a straight line, and connect the component ({device.label|component}) from that line to ground.",
+        "it": "Unisci la porta 1 e la porta 2 del VNA con una linea diretta e collega il componente ({device.label|componente}) da quella linea a massa.",
+        "fr": "Reliez le port 1 et le port 2 du VNA par une ligne directe et connectez le composant ({device.label|composant}) entre cette ligne et la masse.",
+        "es": "Una el puerto 1 y el puerto 2 del VNA con una línea directa y conecte el componente ({device.label|componente}) de esa línea a masa.",
+        "de": "Tor 1 und Tor 2 des VNA mit einer geraden Leitung verbinden und das Bauteil ({device.label|Bauteil}) von dieser Leitung nach Masse anschließen."
+      }
+    },
+    {
+      "when": "method=reflection",
+      "text": {
+        "en": "Connect the component ({device.label|component}) from the centre of port 1 of the VNA to ground. Port 2 is not used.",
+        "it": "Collega il componente ({device.label|componente}) dal centro della porta 1 del VNA a massa. La porta 2 non si usa.",
+        "fr": "Connectez le composant ({device.label|composant}) entre le centre du port 1 du VNA et la masse. Le port 2 n'est pas utilisé.",
+        "es": "Conecte el componente ({device.label|componente}) del centro del puerto 1 del VNA a masa. El puerto 2 no se usa.",
+        "de": "Das Bauteil ({device.label|Bauteil}) von der Mitte von Tor 1 des VNA nach Masse anschließen. Tor 2 wird nicht benutzt."
+      }
+    },
+    {
+      "text": {
+        "en": "Keep the leads of the component as short as possible: every millimetre adds inductance in series with it.",
+        "it": "Tieni i terminali del componente più corti possibile: ogni millimetro aggiunge induttanza in serie.",
+        "fr": "Gardez les fils du composant aussi courts que possible : chaque millimètre ajoute de l'inductance en série.",
+        "es": "Mantenga los terminales del componente lo más cortos posible: cada milímetro añade inductancia en serie.",
+        "de": "Die Anschlüsse des Bauteils so kurz wie möglich halten: jeder Millimeter fügt Induktivität in Reihe hinzu."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Calibrate the VNA beforehand at the place where the component is connected, over the sweep you will use: open / short / load on port 1, and also a thru for the series and shunt connections.",
+      "it": "Calibra il VNA prima, nel punto in cui si collega il componente, sull'intervallo dello sweep che userai: open / short / load sulla porta 1 e anche un thru per i collegamenti in serie e in derivazione.",
+      "fr": "Calibrez le VNA avant, à l'endroit où le composant est connecté, sur la plage du balayage utilisé : open / short / load sur le port 1, et aussi un thru pour les connexions en série et en dérivation.",
+      "es": "Calibre el VNA antes, en el punto donde se conecta el componente, en el rango del barrido que usará: open / short / load en el puerto 1 y también un thru para las conexiones en serie y en derivación.",
+      "de": "Den VNA vorher an der Stelle kalibrieren, an der das Bauteil angeschlossen wird, über den verwendeten Sweep-Bereich: Open / Short / Load an Tor 1 und für Reihen- und Parallelschaltung zusätzlich ein Thru."
+    }
+  ],
+  "images": [
+    {
+      "file": "component_reflection",
+      "optional": true,
+      "when": "method=reflection"
+    },
+    {
+      "file": "component_shunt",
+      "optional": true,
+      "when": "method=shunt"
+    },
+    {
+      "file": "component_series",
+      "optional": true
+    }
+  ]
+}

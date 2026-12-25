@@ -117,6 +117,8 @@ def site_page(repo_path: str, anchor: str = "") -> Optional[str]:
             return "api/generated/" + ".".join(parts)[: -len(".py")] + ".rst"
     if repo_path.startswith("docs/images/"):
         return "/".join(parts[1:])
+    if repo_path.startswith("ola/modules/") and repo_path.endswith(".svg"):
+        return f"../{repo_path}"  # the set-up of a measurement: the picture that the program shows
     if parts[0] == "docs" and repo_path.endswith((".md", ".rst")) and (ROOT / repo_path).is_file():
         return _with_anchor("/".join(parts[1:]), anchor)
     return None

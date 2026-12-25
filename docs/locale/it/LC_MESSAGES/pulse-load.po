@@ -19,8 +19,8 @@ msgstr ""
 " si crea da *Nuova misura*, i suoi parametri si salvano in un file, e parte dalla finestra del "
 "progetto come le altre misure."
 
-msgid "![How the instruments are connected](images/wiring-pulse-load.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-pulse-load.svg)"
+msgid "![How the instruments are connected](../ola/modules/pulse_load/pulse_load.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/pulse_load/pulse_load.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"

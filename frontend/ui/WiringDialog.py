@@ -4,18 +4,19 @@
 
 """The connection diagram of a measurement: which instrument goes where.
 
-``WiringDialog`` shows the picture (a hand-drawn image of the module if it has one for these
-parameters, else the diagram drawn by ``ola.wiring.layout``), the numbered list of what to
-connect, and the notes ("calibrate first", "keep the antenna away from metal"). Before a
-measurement starts it is a question (*Start* / *Cancel*, and a tick to stop showing it); from the
-project window it is simply shown. *Save SVG* writes a drawn diagram as a file. Strings:
-``frontend/lang/modules/wiring``. To look at one without a project:
+``WiringDialog`` shows the picture of the set-up (the one of the module for these parameters, with
+the names of the instruments of the project under it, else the diagram drawn by
+``ola.wiring.layout``), the numbered list of what to connect, and the notes ("calibrate first",
+"keep the antenna away from metal"). Before a measurement starts it is a question (*Start* /
+*Cancel*, and a tick to stop showing it); from the project window it is simply shown. *Save SVG*
+writes the picture or the diagram as a file. Strings: ``frontend/lang/modules/wiring``. To look at one without a project:
 ``python -m frontend.ui.WiringDialog <module id> [measurement file] [language]``.
 """
 
 from __future__ import annotations
 
 from html import escape
+from pathlib import Path
 from typing import Optional
 
 from PyQt6.QtCore import QRectF, QSize, Qt
@@ -153,8 +154,13 @@ class WiringDialog(QDialog):
             if not self.picture.ok:
                 problems.append(t("wir_image_failed", path=diagram.image))
                 self.picture = None
+        self.instruments = QLabel(self._instruments_html(), self)
+        self.instruments.setTextFormat(Qt.TextFormat.RichText)
+        self.instruments.setWordWrap(True)
+        self.instruments.setVisible(self.picture is not None and bool(self.instruments.text()))
         if self.picture is not None:
             root.addWidget(self.picture, 1)
+            root.addWidget(self.instruments)
         elif diagram.nodes:
             self.view = WiringView(self.drawing)
             root.addWidget(self.view)  # no stretch: the drawing is as tall as it needs
@@ -170,7 +176,8 @@ class WiringDialog(QDialog):
         root.addWidget(self.notes)
         self.status.setText(" ".join(problems))
         root.addWidget(self.status)
-        root.addStretch(1)
+        if self.picture is None:  # a picture takes the room that is left
+            root.addStretch(1)
         self.show_before = QCheckBox(t("wir_show_before"))
         self.show_before.setChecked(show_before)
         self.show_before.setVisible(confirm)
@@ -178,7 +185,8 @@ class WiringDialog(QDialog):
         row = QHBoxLayout()
         self.save_btn = QPushButton(t("wir_save_svg"))
         self.save_btn.clicked.connect(self.save_svg)
-        self.save_btn.setVisible(self.view is not None)
+        svg = self.picture is not None and self.picture.svg is not None
+        self.save_btn.setVisible(self.view is not None or svg)
         row.addWidget(self.save_btn)
         row.addStretch(1)
         self.start_btn = QPushButton(t("wir_start"))
@@ -190,7 +198,13 @@ class WiringDialog(QDialog):
         row.addWidget(self.start_btn)
         row.addWidget(self.cancel_btn)
         root.addLayout(row)
-        self.resize(760, 520)
+        size = QSize(900, 780) if self.picture is not None else QSize(760, 520)
+        self.resize(size.boundedTo(self.screen().availableSize() * 0.92))
+
+    def _instruments_html(self) -> str:
+        """The instruments of the project, by role: a picture does not name them."""
+        named = [node for node in self.diagram.nodes if node.subtitle]
+        return " &nbsp; ".join(f"<b>{escape(n.title)}</b>: {escape(n.subtitle)}" for n in named)
 
     def _connections_html(self) -> str:
         """The numbered steps; without steps, the links of the diagram as sentences."""
@@ -205,15 +219,19 @@ class WiringDialog(QDialog):
         return f"<b>{escape(self.tr_.t('wir_notes'))}</b><ul>{items}</ul>"
 
     def save_svg(self, path: Optional[str] = None) -> bool:
-        """Write the diagram as an SVG file (asks for the file if ``path`` is not given)."""
+        """Write what is shown, the picture or the diagram, as an SVG file (asks for the file if
+        ``path`` is not given)."""
         t = self.tr_.t
         if not path:
             path, _ = QFileDialog.getSaveFileName(self, t("wir_save_svg"), "", "SVG (*.svg)")
         if not path:
             return False
         try:
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(render_svg(self.drawing))
+            if self.picture is not None and self.picture.svg is not None:
+                text = Path(self.picture.path).read_text(encoding="utf-8")
+            else:
+                text = render_svg(self.drawing)
+            Path(path).write_text(text, encoding="utf-8")
         except OSError as exc:
             self.status.setText(t("wir_failed", error=exc))
             return False

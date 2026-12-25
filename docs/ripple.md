@@ -4,7 +4,7 @@ The ripple and the noise on the output of a supply (a rail of a converter, a lin
 measured with an oscilloscope. The scope channel is put across the output, **AC coupled** and limited to **20 MHz**, the
 usual way to quote ripple and noise, and the whole acquisition memory is read and analysed.
 
-![How the instruments are connected](images/wiring-ripple.svg)
+![How the instruments are connected](../ola/modules/ripple/ripple.svg)
 
 ## What it measures
 
@@ -20,6 +20,10 @@ From the volts at the probe tip:
 * with `conditions` (a list of load currents and an electronic load) one row for each current: **ripple against load**;
 * a **verdict** against `limits` (`max_pp_v`, `max_rms_v`). Too much ripple is a **result**, the run still ends as
   *finished*, with `FAIL` and a warning in the log.
+
+With `conditions` the electronic load is on the output too; the probe stays on the capacitor:
+
+![The probe on the output capacitor and the electronic load on the terminals of the output](../ola/modules/ripple/ripple_with_load.svg)
 
 ![The ripple of an output: its peak-to-peak value, its period and the spikes of the switching](images/ripple.svg)
 

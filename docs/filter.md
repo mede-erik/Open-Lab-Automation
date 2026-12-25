@@ -4,7 +4,7 @@ The frequency response of a filter, measured with a vector network analyzer (VNA
 band-stop. The VNA is calibrated by the user beforehand (at the ends of the test leads); the program does not touch
 the calibration, it asks once whether it is done and to connect the filter between port 1 and port 2.
 
-![How the instruments are connected](images/wiring-filter.svg)
+![How the instruments are connected](../ola/modules/filter/filter.svg)
 
 ## What it measures
 
@@ -88,6 +88,8 @@ What is between the plane of the calibration and the filter is in the result: a 
 `correction` the fixtures that were measured are taken out (`port1`, `port2`, each a registry code `asset_id`, a `run` file
 or a `touchstone` file; `mode` `complex` or `magnitude`; `model` `matched` or `full`), so the result is of the filter alone and
 the raw measurement stays as `S21_raw`. How, and the two models, in [`deembedding.md`](deembedding.md).
+
+![The measured cables or pads go between the calibration planes and the filter; the one on port 2 is not always there](../ola/modules/filter/filter_with_fixtures.svg)
 
 ## What the VNA must provide
 

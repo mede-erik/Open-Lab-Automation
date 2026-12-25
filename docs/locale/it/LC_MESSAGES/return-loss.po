@@ -18,8 +18,8 @@ msgstr ""
 "porta: open, short, load); il programma non tocca la calibrazione, chiede una volta se è fatta e "
 "di collegare il dispositivo alla porta 1."
 
-msgid "![How the instruments are connected](images/wiring-return-loss.svg)"
-msgstr "![Come sono collegati gli strumenti](images/wiring-return-loss.svg)"
+msgid "![How the instruments are connected](../ola/modules/return_loss/return_loss.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/return_loss/return_loss.svg)"
 
 msgid "How the instruments are connected"
 msgstr "Come sono collegati gli strumenti"
@@ -214,6 +214,16 @@ msgstr ""
 " cavo da 3 dB perde 6 dB lungo il percorso, quindi una perdita di ritorno di 6 dB sembra 12 dB, e"
 " un VSWR di 3 sembra 1,6). La correzione toglie il cavo, con le misure che ne hai già fatto "
 "([`cable.md`](cable.md)):"
+
+msgid ""
+"![The measured cable goes between the calibration plane and the "
+"device](../ola/modules/return_loss/return_loss_with_cable.svg)"
+msgstr ""
+"![Il cavo misurato sta tra il piano di calibrazione e il "
+"dispositivo](../ola/modules/return_loss/return_loss_with_cable.svg)"
+
+msgid "The measured cable goes between the calibration plane and the device"
+msgstr "Il cavo misurato sta tra il piano di calibrazione e il dispositivo"
 
 msgid "The cable is named with **one** of:"
 msgstr "Il cavo si indica in **uno** di questi modi:"

@@ -63,6 +63,8 @@ motional arm alone by a fraction of a ppm (the tests check this on a simulated c
 2. Keep the source power low (`power_dbm`, -10 dBm or less): a crystal driven too hard changes its frequency.
 3. Put the crystal in series between the two ports with short leads, and start the run.
 
+![The crystal in series between port 1 and port 2](../ola/modules/crystal/crystal.svg)
+
 ## What the VNA must provide
 
 Only `S21` ([`vna-calls.md`](vna-calls.md)): it works with a forward-only VNA such as the LiteVNA. `ola/sim_vna.py` has
