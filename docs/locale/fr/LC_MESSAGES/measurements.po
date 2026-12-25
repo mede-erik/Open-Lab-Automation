@@ -160,7 +160,7 @@ msgid "[![S-parameters](../ola/modules/sparameters/sparameters.svg)](sparameters
 msgstr "[![Paramètres S](../ola/modules/sparameters/sparameters.svg)](sparameters.md)"
 
 msgid "S-parameters"
-msgstr "Paramètres S"
+msgstr "paramètres S"
 
 msgid "[Return loss / VSWR](return-loss.md)"
 msgstr "[Affaiblissement de retour / VSWR](return-loss.md)"
@@ -196,7 +196,7 @@ msgid "[![RF amplifier](../ola/modules/amplifier/amplifier.svg)](amplifier.md)"
 msgstr "[![Amplificateur RF](../ola/modules/amplifier/amplifier.svg)](amplifier.md)"
 
 msgid "RF amplifier"
-msgstr "Amplificateur RF"
+msgstr "amplificateur RF"
 
 msgid "[Attenuator](attenuator.md)"
 msgstr "[Atténuateur](attenuator.md)"
@@ -283,7 +283,7 @@ msgid "[![Bode plot](../ola/modules/bode/bode.svg)](bode.md)"
 msgstr "[![Diagramme de Bode](../ola/modules/bode/bode.svg)](bode.md)"
 
 msgid "Bode plot"
-msgstr "Diagramme de Bode"
+msgstr "diagramme de Bode"
 
 msgid "Shared by the measurements"
 msgstr "Commun aux mesures"

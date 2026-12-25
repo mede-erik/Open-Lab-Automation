@@ -94,11 +94,21 @@ the run still ends as *finished*, with `FAIL` and a warning in the log.
 
 ## Connecting a loop gain
 
-For the loop gain of a converter or a regulator, inject the signal **in series with the loop** (a small resistor of some ohms, or an
-injection transformer) and measure on both sides of the injection: channel 1 on the side that goes into the loop, channel 2 on the
-side that comes back. The circuit must be working in its normal state. Use the same kind of probe and the same ground lead on the two
-channels: a difference in cable delay shows as phase at high frequency. The window of the connections ([`wiring.md`](wiring.md)) says
-all this before the measurement starts.
+For the loop gain of a converter or a regulator the signal goes **in series with the loop**:
+
+1. Open the loop where a low impedance drives a high one: between the output of the circuit and the top of the feedback divider.
+   Close it again with a **small resistor** (10 to 50 ohm): it changes nothing in the circuit.
+2. Connect the generator across the resistor **through an injection transformer** (an isolation transformer for the
+   frequencies of the sweep). Not directly: the shield of the generator is at ground, as the one of the oscilloscope, and it would
+   short that point of the loop.
+3. Channel 1 goes to the end of the resistor on the side of the feedback divider, where the signal goes into the loop; channel 2
+   to the end on the side of the output, where it comes back. The grounds of both probes go to the ground of the circuit.
+4. Switch the circuit on with its supply and its load: it must be working in its normal state.
+
+![The loop opened by a small resistor R, the generator across it through a transformer, a probe on each end of R](../ola/modules/bode/bode_loop.svg)
+
+Use the same kind of probe and the same ground lead on the two channels: a difference in cable delay shows as phase at high
+frequency. The window of the connections ([`wiring.md`](wiring.md)) says all this before the measurement starts.
 
 ## Safety
 

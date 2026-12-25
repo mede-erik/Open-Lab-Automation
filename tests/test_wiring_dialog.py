@@ -140,6 +140,49 @@ def test_every_editor_with_a_form_has_the_tab(app, registry, tmp_path):
         editor.close()
 
 
+def test_a_wrong_wiring_file_does_not_stop_the_editor(app, tmp_path):
+    """A module of the user with a wrong ``wiring.json``: the editor opens, the tab says why."""
+    import shutil
+
+    from frontend.ui.FormEditorDialog import FormEditorDialog
+
+    folder = tmp_path / "modules" / "myfilter"
+    shutil.copytree(default_registry(user_dir="/nonexistent").get("filter").path, folder)
+    manifest = folder / "module.json"
+    text = manifest.read_text(encoding="utf-8")
+    text = text.replace('"id": "filter"', '"id": "myfilter"').replace('".flt"', '".myf"')
+    manifest.write_text(text, encoding="utf-8")
+    registry = default_registry(user_dir=str(tmp_path / "modules"))
+    for wrong in ("{ not json", '{"nodes": "x"}'):
+        (folder / "wiring.json").write_text(wrong, encoding="utf-8")
+        editor = FormEditorDialog(str(tmp_path / "x.myf"), registry, "myfilter")
+        assert shown(editor) is None and editor.wiring_tab.message.text()
+        editor.dirty = False
+        editor.close()
+
+
+def test_the_editor_of_the_time_log_has_the_tab_too(app, tmp_path):
+    from frontend.ui.TimeLogEditorDialog import TimeLogEditorDialog
+
+    path = tmp_path / "x.tlg"
+    sources = [
+        {
+            "name": "oven",
+            "instrument": "dmm1",
+            "interval_s": 5,
+            "readings": [{"name": "t", "call": "read_voltage"}],
+        }
+    ]
+    MeasurementFile(type="time_log", params={"sources": sources}).save(path)
+    editor = TimeLogEditorDialog(str(path), {"dmm1": {}, "dmm2": {}}, lambda p: [], lambda e: [])
+    assert "«oven» to dmm1" in shown(editor).connections.text()
+    editor.instrument_combo.setCurrentIndex(editor.instrument_combo.findData("dmm2"))
+    assert "«oven» to dmm2" in shown(editor).connections.text()
+    assert MeasurementFile.load(path).params["sources"] == sources  # looking changes nothing
+    empty = TimeLogEditorDialog(str(tmp_path / "new.tlg"), {}, lambda p: [], lambda e: [])
+    assert shown(empty) is None and "no connection diagram" in empty.wiring_tab.message.text()
+
+
 def test_the_tab_says_when_there_is_nothing_to_show(app):
     def broken():
         raise wiring.WiringError("link a.b -> c.d: no such node or port")
@@ -355,6 +398,10 @@ def test_a_picture_replaces_the_drawn_diagram(app, registry, tmp_path):
     assert d.instruments.isVisibleTo(d) and d.instruments.text() == "<b>A &lt;1&gt;</b>: psu1"
     assert d.save_btn.isVisibleTo(d) and d.save_svg(str(tmp_path / "copy.svg"))
     assert (tmp_path / "copy.svg").read_bytes() == (tmp_path / "mine.svg").read_bytes()
+    latin = "<?xml version='1.0' encoding='ISO-8859-1'?><!-- perché -->".encode("latin-1")
+    (tmp_path / "mine.svg").write_bytes(latin + (tmp_path / "mine.svg").read_bytes())
+    assert d.save_svg(str(tmp_path / "copy.svg"))  # copied as it is, whatever its encoding
+    assert (tmp_path / "copy.svg").read_bytes().startswith(latin)
     assert "Do it" in d.connections.text()
     image = d.picture.grab()
     assert not image.isNull()

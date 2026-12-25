@@ -121,11 +121,11 @@ msgstr "**Collegamenti...**: lo schema di collegamento della misura selezionata.
 
 msgid ""
 "Checking a run against a known-good unit (**golden sample**) is a tab of *Compare results* and a "
-"step of every measurement but the time log: [guide](golden.md)."
+"step of every measurement but the time log and the pulse on a load: [guide](golden.md)."
 msgstr ""
 "Il confronto di un'esecuzione con un'unità che si sa buona (**campione di riferimento**) è una "
-"scheda di *Confronta risultati* e un passo di tutte le misure tranne la registrazione nel tempo: "
-"[guida](golden.md)."
+"scheda di *Confronta risultati* e un passo di tutte le misure tranne la registrazione nel tempo e"
+" l'impulso su un carico: [guida](golden.md)."
 
 msgid "From the terminal"
 msgstr "Dal terminale"

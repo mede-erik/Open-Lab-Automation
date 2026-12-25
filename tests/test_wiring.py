@@ -447,3 +447,35 @@ def test_the_pictures_a_module_lists_can_be_dropped_in(registry, tmp_path):
     short = {"mode": "reflection", "termination": "short"}
     assert wiring.diagram_for(cable, short, None, "en", tmp_path).image is not None
     assert wiring.diagram_for(cable, {"mode": "reflection"}, None, "en", tmp_path).image is None
+
+
+def test_a_parameter_with_two_names():
+    raw = {
+        "aliases": {"a.new": "a.old"},
+        "steps": [{"text": "with {a.new.code}", "when": "a.new"},
+                  {"text": "without", "when": "!a.new"}],
+    }  # fmt: skip
+    for params, steps in (
+        ({"a": {"new": {"code": "N"}}}, ["with N"]),
+        ({"a": {"old": {"code": "O"}}}, ["with O"]),
+        ({"a": {"new": {"code": "N"}, "old": {"code": "O"}}}, ["with N"]),
+        ({}, ["without"]),
+        ({"a": None}, ["without"]),
+    ):
+        before = str(params)
+        assert wiring.diagram_for(raw, params).steps == steps
+        assert str(params) == before  # the parameters of the file are not touched
+
+
+def test_a_picture_with_words_has_a_file_for_each_language(tmp_path):
+    def shown(lang, name="mine"):
+        found = wiring.pick_image([{"file": name}], {}, lang, tmp_path, [])
+        return found and found.name
+
+    (tmp_path / "mine.svg").write_text("<svg/>", encoding="utf-8")
+    assert shown("it") == "mine.svg"
+    (tmp_path / "mine_it.png").write_bytes(b"png")
+    assert shown("it") == "mine_it.png" and shown("fr") == shown("en") == "mine.svg"
+    (tmp_path / "mine_en.svg").write_text("<svg/>", encoding="utf-8")
+    assert shown("it") == "mine_it.png" and shown("fr") == shown("en") == "mine_en.svg"
+    assert shown("it", "mine.png") == "mine_it.png" and shown("fr", "mine.svg") == "mine_en.svg"

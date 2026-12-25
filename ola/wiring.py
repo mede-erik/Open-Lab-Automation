@@ -35,9 +35,13 @@ updated with the module)::
 * ``images`` is a list of ``{"file": "name", "when": ..., "optional": true}``: pictures of the
   set-up (``scripts/draw_setups.py`` draws them). The first whose condition holds and whose file
   exists (next to ``wiring.json``) is shown instead of the diagram. A name without an extension
-  is looked for as ``.svg``, ``.png``, ``.jpg``, ``.jpeg`` and ``.webp``; ``{lang}`` in it is the
-  language (the English file is the fallback). A placeholder (see ``is_placeholder``) counts as
-  not there. A file that is not there is reported, unless the entry is ``optional``.
+  is looked for as ``.svg``, ``.png``, ``.jpg``, ``.jpeg`` and ``.webp``, first with the language
+  after it (``filter_it.svg``, then ``filter_en.svg``) and then as it is; ``{lang}`` in it is the
+  language, for another place. A placeholder (see ``is_placeholder``) counts as not there. A file
+  that is not there is reported, unless the entry is ``optional``.
+* ``aliases`` is ``{"path": "other path"}``: where the parameter ``path`` is not given, the value of
+  the other one is used, so that the conditions and the texts name only the first (a parameter with
+  two names: ``correction.cable`` and ``correction.port1``).
 
 A file needs ``nodes``, ``steps`` or ``images`` (at least one). ``diagram_for`` builds the diagram
 for a measurement, ``layout`` draws it as a ``ola.labels.Drawing`` (millimetres, so it can be
@@ -165,6 +169,25 @@ def lookup(params: Mapping[str, Any], path: str) -> Any:
     return value
 
 
+def with_aliases(params: Mapping[str, Any], aliases: Mapping[str, str]) -> Mapping[str, Any]:
+    """The parameters (a copy, if something changes) with every missing ``path`` of ``aliases``
+    set to the value of its other path."""
+    for path, other in aliases.items():
+        value = lookup(params, other)
+        if lookup(params, path) or not value:
+            continue
+        *parents, last = path.split(".")
+        copy: Dict[str, Any] = dict(params)
+        place = copy
+        for part in parents:
+            inside = place.get(part)
+            place[part] = dict(inside) if isinstance(inside, Mapping) else {}
+            place = place[part]
+        place[last] = value
+        params = copy
+    return params
+
+
 def text_of(value: Any, lang: str, params: Mapping[str, Any]) -> str:
     """A text of the file in ``lang`` (English if missing) with its ``{fields}`` filled in."""
     if isinstance(value, Mapping):
@@ -208,7 +231,7 @@ def diagram_for(
     their texts in ``lang`` and, under each node that has a ``role``, the instrument names of
     ``names`` (role -> names). ``directory`` is the folder of the module: the pictures of
     ``images`` are looked for there. ``WiringError`` for a link to a port that is not drawn."""
-    params = params or {}
+    params = with_aliases(params or {}, wiring.get("aliases") or {})
     names = names or {}
     diagram = Diagram()
     for raw in wiring.get("nodes", []):
@@ -325,20 +348,26 @@ def pick_image(
     warnings: List[str],
 ) -> Optional[Path]:
     """The picture to show: the first of ``images`` whose ``when`` holds and whose file exists in
-    ``directory`` (the file for ``lang``, then the English one; see the module docstring for the
-    extensions). A listed file that is missing is reported in ``warnings``, unless it is
-    ``optional``, and the next one is tried."""
+    ``directory`` (the file for ``lang``, then the English one, then the one of every language; see
+    the module docstring for the names). A listed file that is missing is reported in
+    ``warnings``, unless it is ``optional``, and the next one is tried."""
     if directory is None:
         return None
     for raw in images:
         if not is_on(raw.get("when"), params):
             continue
         name = str(raw.get("file", ""))
-        for language in dict.fromkeys((lang, FALLBACK_LANG)):
-            base = name.replace("{lang}", language)
-            names = [base] if base.lower().endswith(IMAGE_EXTENSIONS) else [
-                base + ext for ext in IMAGE_EXTENSIONS
-            ]  # fmt: skip
+        stem, dot = name, ""
+        if name.lower().endswith(IMAGE_EXTENSIONS):
+            stem, dot = name[: name.rindex(".")], name[name.rindex(".") :]
+        languages = list(dict.fromkeys((lang, FALLBACK_LANG)))
+        bases = (
+            [stem.replace("{lang}", language) for language in languages]
+            if "{lang}" in stem
+            else [f"{stem}_{language}" for language in languages] + [stem]
+        )
+        for base in bases:
+            names = [base + dot] if dot else [base + ext for ext in IMAGE_EXTENSIONS]
             found = next(
                 (
                     Path(directory) / n
@@ -349,8 +378,6 @@ def pick_image(
             )
             if found is not None:
                 return found
-            if "{lang}" not in name:
-                break
         if not raw.get("optional"):
             warnings.append(f"picture not found: {name.replace('{lang}', lang)}")
     return None

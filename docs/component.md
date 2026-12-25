@@ -74,7 +74,7 @@ rises, an inductor's winding capacitance does the same to it. Check the nominal 
    series with it.
 3. Start the run.
 
-![Series: the component between port 1 and port 2](../ola/modules/component/component_series.svg)
+![Series: the component between port 1 and port 2, with a calibration plane at each of its pads](../ola/modules/component/component_series.svg)
 
 ![Shunt: the component from the line between the ports to ground](../ola/modules/component/component_shunt.svg)
 

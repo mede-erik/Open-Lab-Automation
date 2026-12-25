@@ -45,6 +45,7 @@ TEXTS_NOT_SHOWN = (
     # the questions of the measurements: translated by their key
     r"(Connect|Disconnect|Put|Turn|Is) .*",
     r"(The|These) (load|supply|device|antenna|outputs|generator) .*",
+    r"(The fixture that was|The two fixtures that were) measured .*|WARNING: this generator .*",
     r"(, the electronic load to the output|\. The supply and the load are switched on .*)",
     r"and that (no more than|the source power) .*",
     # the titles of the curves and of the axes (frontend/ui/run_titles.py)

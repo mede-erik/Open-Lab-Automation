@@ -28,13 +28,17 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from frontend.ui.module_translator import CatalogTranslator
+from frontend.ui.WiringDialog import WiringTab
 from ola.datalogger_setup import scan_channels
 from ola.project import MeasurementFile
+from ola.registry import BUILTIN_DIR
+from ola.wiring import diagram_of_module
 
 
 def _text(edit: QLineEdit) -> str:
@@ -63,6 +67,7 @@ class TimeLogEditorDialog(QDialog):
         instrument's model in the library (``ola.readings.Readable``: name, unit, channel)."""
         super().__init__(parent)
         self.tr_ = CatalogTranslator("timelog", translator)
+        self._translator = translator
         self.path = path
         self.instruments = dict(instruments)
         self.validate = validate
@@ -90,7 +95,14 @@ class TimeLogEditorDialog(QDialog):
 
     # ----- layout ---------------------------------------------------------------------------
     def _build(self) -> None:
-        root = QVBoxLayout(self)
+        window = QVBoxLayout(self)
+        page = QWidget()
+        root = QVBoxLayout(page)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(page, self._t("tlg_tab_sources"))
+        self.wiring_tab = WiringTab(self._wiring, self._translator)
+        self.tabs.addTab(self.wiring_tab, self.wiring_tab.title)
+        window.addWidget(self.tabs, 1)
         top = QHBoxLayout()
         top.addWidget(QLabel(self._t("tlg_duration")))
         self.duration_edit = QLineEdit("" if self.duration is None else f"{self.duration:g}")
@@ -169,7 +181,7 @@ class TimeLogEditorDialog(QDialog):
 
         self.problems = QLabel("")
         self.problems.setWordWrap(True)
-        root.addWidget(self.problems)
+        window.addWidget(self.problems)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         save = QPushButton(self._t("tlg_save"))
@@ -178,7 +190,13 @@ class TimeLogEditorDialog(QDialog):
         cancel.clicked.connect(self.reject)
         buttons.addWidget(save)
         buttons.addWidget(cancel)
-        root.addLayout(buttons)
+        window.addLayout(buttons)
+
+    def _wiring(self) -> Any:
+        """The connections for the sources as they are now in the window."""
+        return diagram_of_module(
+            BUILTIN_DIR / "time_log", self.params(), self.file.role_bindings, self.tr_.lang
+        )
 
     @staticmethod
     def _row_widget(*buttons: QPushButton) -> QWidget:

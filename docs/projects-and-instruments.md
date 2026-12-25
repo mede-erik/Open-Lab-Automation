@@ -33,7 +33,7 @@ The results of each run are written in the `runs/` folder of the project, as JSO
 | File | What it holds |
 |---|---|
 | `.inst` | the instruments of the project: name, library model, VISA address (or *manual*), channels, limits, timeout and, when they differ from the library, serial settings |
-| `.was` | the oscilloscope settings (channels, time base, trigger), applied by the *Remote control* tab |
+| `.was` | the oscilloscope settings (channels, time base, trigger), applied by the *Remote control of instruments* tab |
 
 The instrument file editor checks every entry and shows a warning on the instrument that has a problem: a name used twice, a model that is not in the library, a limit above what the model can do, a sweep outside the model's range. A file that cannot be read is never overwritten.
 
@@ -69,6 +69,6 @@ Connections stay open between runs. The address can be:
 
 The adapters are in [GPIB adapters](gpib-adapters.md), the settings of each datalogger channel in [Datalogger channels](datalogger-channels.md). Errors at connection time carry a `TRN-` or `VISA-` code; see [Error codes](../ERROR_CODES.md). Guide: [The engine: how a measurement runs](engine.md#connecting-the-instruments).
 
-Once connected, an instrument can be driven by hand in the *Remote control* tab:
+Once connected, an instrument can be driven by hand in the *Remote control of instruments* tab:
 
 ![The Remote control tab: a power supply with two channels on, and their readings](images/remote-control.png)

@@ -46,6 +46,7 @@ from ola.limits import parse_limits
 from ola.measurement import Measurement, MeasurementContext
 from ola.run_view import format_si
 from ola.deembed import check_correction
+from ola.fixtures import one_port_spec
 from ola.vna_common import (
     acquire,
     apply_correction,
@@ -171,7 +172,7 @@ class ReturnLoss(Measurement):
         if p.get("confirm_setup", True):
             connect = "Connect the device under test to port 1 of the VNA."
             key = "run_connect_device"
-            if (p.get("correction") or {}).get("cable"):
+            if one_port_spec(p.get("correction")):
                 connect = CABLE_CONNECT.format(device="device under test")
                 key = "run_connect_behind_cable_device"
             ask_setup(ctx, connect, sweep, connect_key=key, mode="reflection")

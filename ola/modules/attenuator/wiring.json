@@ -378,7 +378,20 @@
     {
       "file": "attenuator_with_fixtures",
       "optional": true,
-      "when": "correction"
+      "when": [
+        "correction.port1",
+        "correction.port2"
+      ]
+    },
+    {
+      "file": "attenuator_with_fixture_port1",
+      "optional": true,
+      "when": "correction.port1"
+    },
+    {
+      "file": "attenuator_with_fixture_port2",
+      "optional": true,
+      "when": "correction.port2"
     },
     {
       "file": "attenuator",

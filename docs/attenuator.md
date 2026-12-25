@@ -79,15 +79,14 @@ What is between the plane of the calibration and the attenuator is in the result
 or a `touchstone` file; `mode` `complex` or `magnitude`; `model` `matched` or `full`), so the result is of the attenuator alone and
 the raw measurement stays as `attenuation_raw_db` and `S21_raw`. How, and the two models, in [`deembedding.md`](deembedding.md).
 
-![The measured cables or pads go between the calibration planes and the attenuator; the one on port 2 is not always there](../ola/modules/attenuator/attenuator_with_fixtures.svg)
+![A measured cable or pad on each port, between the calibration plane and the attenuator](../ola/modules/attenuator/attenuator_with_fixtures.svg)
 
 ## What the VNA must provide
 
-The logical calls `set_sweep` and `read_sparameter` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py`
+The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py`
 (`SimVna(attenuator_db=10, attenuator_slope_db_per_ghz=0.2)`) is a simulated VNA with an attenuator between the ports, used
 by the tests.
 
 ## Not done yet
 
-Tried only with the simulated VNA. A measurement that **removes** a cable or an attenuator already measured from the
-result (de-embedding) is planned and discussed, not built: see `PLAN.md`.
+Tried only with the simulated VNA.

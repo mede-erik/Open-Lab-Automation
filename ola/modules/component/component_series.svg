@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" font-family="Helvetica, Arial, sans-serif">
-<!-- drawn by scripts/draw_setups.py -->
+<!-- drawn by scripts/draw_setups.py, checksum 797d952f87cd8799 -->
 <rect width="1600" height="800" fill="#ffffff"/>
 <rect x="520" y="332" width="50" height="16" rx="4" fill="#1f2a33" stroke="#1f2a33" stroke-width="2"/>
 <rect x="1030" y="332" width="50" height="16" rx="4" fill="#1f2a33" stroke="#1f2a33" stroke-width="2"/>
@@ -61,14 +61,14 @@
 <rect x="1040" y="555" width="30" height="30" rx="3" fill="#dcae45" stroke="#8a671a" stroke-width="4"/>
 <rect x="530" y="555" width="30" height="30" rx="3" fill="#dcae45" stroke="#8a671a" stroke-width="4"/>
 <rect x="560" y="480" width="480" height="270" rx="10" fill="#dfe9e2" stroke="#7b8893" stroke-width="4"/>
-<path d="M530,470 L530,670" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#c25e00" stroke-width="6" stroke-dasharray="16 10"/>
-<rect x="486.4" y="429.5" width="87.2" height="45" rx="8" fill="#c25e00" stroke="none"/>
-<text x="530" y="462.8" font-size="30" font-weight="bold" text-anchor="middle" fill="#ffffff">CAL</text>
-<path d="M1070,470 L1070,670" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#c25e00" stroke-width="6" stroke-dasharray="16 10"/>
-<rect x="1026.4" y="429.5" width="87.2" height="45" rx="8" fill="#c25e00" stroke="none"/>
-<text x="1070" y="462.8" font-size="30" font-weight="bold" text-anchor="middle" fill="#ffffff">CAL</text>
 <path d="M562,570 L1038,570" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#8a671a" stroke-width="16"/>
 <rect x="735" y="532" width="130" height="76" rx="6" fill="#e8f6eb" stroke="#1f7a38" stroke-width="6"/>
 <rect x="744" y="541" width="112" height="58" rx="3" fill="none" stroke="#1f7a38" stroke-width="3"/>
 <text x="800" y="585.1" font-size="42" font-weight="bold" text-anchor="middle" fill="#1f7a38">Z</text>
+<path d="M728,464 L728,676" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#c25e00" stroke-width="6" stroke-dasharray="16 10"/>
+<rect x="684.4" y="423.5" width="87.2" height="45" rx="8" fill="#c25e00" stroke="none"/>
+<text x="728" y="456.8" font-size="30" font-weight="bold" text-anchor="middle" fill="#ffffff">CAL</text>
+<path d="M872,464 L872,676" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#c25e00" stroke-width="6" stroke-dasharray="16 10"/>
+<rect x="828.4" y="423.5" width="87.2" height="45" rx="8" fill="#c25e00" stroke="none"/>
+<text x="872" y="456.8" font-size="30" font-weight="bold" text-anchor="middle" fill="#ffffff">CAL</text>
 </svg>

@@ -80,10 +80,90 @@
       ]
     },
     {
-      "id": "dut",
+      "id": "fix1",
       "kind": "device",
       "at": [
         2,
+        0
+      ],
+      "when": "correction.port1",
+      "title": {
+        "en": "{correction.port1.asset_id|Fixture 1}",
+        "it": "{correction.port1.asset_id|Accessorio 1}",
+        "fr": "{correction.port1.asset_id|Accessoire 1}",
+        "es": "{correction.port1.asset_id|Accesorio 1}",
+        "de": "{correction.port1.asset_id|Zubehör 1}"
+      },
+      "ports": [
+        {
+          "id": "a",
+          "side": "left",
+          "label": {
+            "en": "VNA side",
+            "it": "Lato VNA",
+            "fr": "Côté VNA",
+            "es": "Lado VNA",
+            "de": "VNA-Seite"
+          }
+        },
+        {
+          "id": "b",
+          "side": "right",
+          "label": {
+            "en": "Device side",
+            "it": "Lato dispositivo",
+            "fr": "Côté dispositif",
+            "es": "Lado dispositivo",
+            "de": "Geräteseite"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fix2",
+      "kind": "device",
+      "at": [
+        2,
+        1
+      ],
+      "when": "correction.port2",
+      "title": {
+        "en": "{correction.port2.asset_id|Fixture 2}",
+        "it": "{correction.port2.asset_id|Accessorio 2}",
+        "fr": "{correction.port2.asset_id|Accessoire 2}",
+        "es": "{correction.port2.asset_id|Accesorio 2}",
+        "de": "{correction.port2.asset_id|Zubehör 2}"
+      },
+      "ports": [
+        {
+          "id": "a",
+          "side": "left",
+          "label": {
+            "en": "VNA side",
+            "it": "Lato VNA",
+            "fr": "Côté VNA",
+            "es": "Lado VNA",
+            "de": "VNA-Seite"
+          }
+        },
+        {
+          "id": "b",
+          "side": "right",
+          "label": {
+            "en": "Device side",
+            "it": "Lato dispositivo",
+            "fr": "Côté dispositif",
+            "es": "Lado dispositivo",
+            "de": "Geräteseite"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dut",
+      "kind": "device",
+      "at": [
+        3,
         0
       ],
       "title": {
@@ -142,7 +222,25 @@
         "es": "coaxial",
         "de": "Koax"
       },
-      "when": "input_attenuation_db"
+      "when": [
+        "input_attenuation_db",
+        "!correction.port1"
+      ]
+    },
+    {
+      "from": "att.out",
+      "to": "fix1.a",
+      "label": {
+        "en": "coax",
+        "it": "coassiale",
+        "fr": "coaxial",
+        "es": "coaxial",
+        "de": "Koax"
+      },
+      "when": [
+        "input_attenuation_db",
+        "correction.port1"
+      ]
     },
     {
       "from": "vna.p1",
@@ -154,7 +252,37 @@
         "es": "cable de prueba",
         "de": "Messkabel"
       },
-      "when": "!input_attenuation_db"
+      "when": [
+        "!input_attenuation_db",
+        "!correction.port1"
+      ]
+    },
+    {
+      "from": "vna.p1",
+      "to": "fix1.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      },
+      "when": [
+        "!input_attenuation_db",
+        "correction.port1"
+      ]
+    },
+    {
+      "from": "fix1.b",
+      "to": "dut.in",
+      "label": {
+        "en": "coax",
+        "it": "coassiale",
+        "fr": "coaxial",
+        "es": "coaxial",
+        "de": "Koax"
+      },
+      "when": "correction.port1"
     },
     {
       "from": "vna.p2",
@@ -165,16 +293,54 @@
         "fr": "câble de test",
         "es": "cable de prueba",
         "de": "Messkabel"
-      }
+      },
+      "when": "!correction.port2"
+    },
+    {
+      "from": "vna.p2",
+      "to": "fix2.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      },
+      "when": "correction.port2"
+    },
+    {
+      "from": "fix2.b",
+      "to": "dut.out",
+      "label": {
+        "en": "coax",
+        "it": "coassiale",
+        "fr": "coaxial",
+        "es": "coaxial",
+        "de": "Koax"
+      },
+      "when": "correction.port2"
     }
   ],
   "notes": [
     {
-      "en": "Calibrate the VNA beforehand (open / short / load or thru) at the ends of the test leads, over the sweep you will use.",
-      "it": "Calibra il VNA prima (open / short / load oppure thru) alle estremità dei cavi di test, sull'intervallo dello sweep che userai.",
-      "fr": "Calibrez le VNA avant (open / short / load ou thru) aux extrémités des câbles de test, sur la plage du balayage utilisé.",
-      "es": "Calibre el VNA antes (open / short / load o thru) en los extremos de los cables de prueba, en el rango del barrido que usará.",
-      "de": "Den VNA vorher kalibrieren (Open / Short / Load oder Thru) an den Enden der Messkabel, über den verwendeten Sweep-Bereich."
+      "when": "!input_attenuation_db",
+      "text": {
+        "en": "Calibrate the VNA beforehand (open / short / load or thru) at the ends of the test leads, over the sweep you will use.",
+        "it": "Calibra il VNA prima (open / short / load oppure thru) alle estremità dei cavi di test, sull'intervallo dello sweep che userai.",
+        "fr": "Calibrez le VNA avant (open / short / load ou thru) aux extrémités des câbles de test, sur la plage du balayage utilisé.",
+        "es": "Calibre el VNA antes (open / short / load o thru) en los extremos de los cables de prueba, en el rango del barrido que usará.",
+        "de": "Den VNA vorher kalibrieren (Open / Short / Load oder Thru) an den Enden der Messkabel, über den verwendeten Sweep-Bereich."
+      }
+    },
+    {
+      "when": "input_attenuation_db",
+      "text": {
+        "en": "Calibrate the VNA beforehand (open / short / load or thru) with the attenuator on the test lead of port 1: at the output of the attenuator and at the end of the test lead of port 2, over the sweep you will use.",
+        "it": "Calibra il VNA prima (open / short / load oppure thru) con l'attenuatore sul cavo di test della porta 1: all'uscita dell'attenuatore e all'estremità del cavo di test della porta 2, sull'intervallo dello sweep che userai.",
+        "fr": "Calibrez le VNA avant (open / short / load ou thru) avec l'atténuateur sur le câble de test du port 1 : à la sortie de l'atténuateur et à l'extrémité du câble de test du port 2, sur la plage du balayage utilisé.",
+        "es": "Calibre el VNA antes (open / short / load o thru) con el atenuador en el cable de prueba del puerto 1: a la salida del atenuador y en el extremo del cable de prueba del puerto 2, en el rango del barrido que usará.",
+        "de": "Den VNA vorher kalibrieren (Open / Short / Load oder Thru) mit dem Dämpfungsglied am Messkabel von Tor 1: am Ausgang des Dämpfungsglieds und am Ende des Messkabels von Tor 2, über den verwendeten Sweep-Bereich."
+      }
     },
     {
       "en": "The amplifier needs its own supply: connect and switch it on according to its data sheet. Check that its output cannot exceed the maximum input power of port 2 (add an attenuator if it can).",
@@ -182,6 +348,16 @@
       "fr": "L'amplificateur a besoin de sa propre alimentation : branchez-la et allumez-la selon la fiche technique. Vérifiez que sa sortie ne peut pas dépasser la puissance d'entrée maximale du port 2 (ajoutez un atténuateur si c'est possible).",
       "es": "El amplificador necesita su propia alimentación: conéctela y enciéndala según la hoja de datos. Compruebe que su salida no puede superar la potencia máxima de entrada del puerto 2 (añada un atenuador si puede).",
       "de": "Der Verstärker braucht seine eigene Versorgung: nach Datenblatt anschließen und einschalten. Prüfen, dass sein Ausgang die maximale Eingangsleistung von Tor 2 nicht überschreiten kann (sonst ein Dämpfungsglied einfügen)."
+    },
+    {
+      "when": "correction",
+      "text": {
+        "en": "Calibrate the VNA WITHOUT the fixtures: they are not part of the calibration, their loss is taken out by the correction. Use the same cables / pads that were measured, in the same position.",
+        "it": "Calibra il VNA SENZA gli accessori: non fanno parte della calibrazione, la loro perdita viene tolta dalla correzione. Usa gli stessi cavi / attenuatori che sono stati misurati, nella stessa posizione.",
+        "fr": "Étalonnez le VNA SANS les accessoires : ils ne font pas partie de l'étalonnage, leur perte est retirée par la correction. Utilisez les mêmes câbles / atténuateurs que ceux mesurés, dans la même position.",
+        "es": "Calibre el VNA SIN los accesorios: no forman parte de la calibración, su pérdida se quita con la corrección. Use los mismos cables / atenuadores que se midieron, en la misma posición.",
+        "de": "Den VNA OHNE das Zubehör kalibrieren: es gehört nicht zur Kalibrierung, sein Verlust wird durch die Korrektur herausgerechnet. Dieselben Kabel / Dämpfungsglieder wie bei der Messung verwenden, in derselben Lage."
+      }
     }
   ],
   "steps": [
@@ -203,7 +379,23 @@
         "es": "Conecte la salida del atenuador a la entrada del amplificador ({device.label|amplificador}).",
         "de": "Den Ausgang des Dämpfungsglieds mit dem Eingang des Verstärkers ({device.label|Verstärker}) verbinden."
       },
-      "when": "input_attenuation_db"
+      "when": [
+        "input_attenuation_db",
+        "!correction.port1"
+      ]
+    },
+    {
+      "text": {
+        "en": "Connect the output of the attenuator to the fixture on port 1 ({correction.port1.asset_id|the cable or pad that was measured}), and its other end to the input of the amplifier ({device.label|amplifier}).",
+        "it": "Collega l'uscita dell'attenuatore all'accessorio sulla porta 1 ({correction.port1.asset_id|il cavo o attenuatore che è stato misurato}) e il suo altro capo all'ingresso dell'amplificatore ({device.label|amplificatore}).",
+        "fr": "Connectez la sortie de l'atténuateur à l'accessoire du port 1 ({correction.port1.asset_id|le câble ou l'atténuateur qui a été mesuré}) et son autre extrémité à l'entrée de l'amplificateur ({device.label|amplificateur}).",
+        "es": "Conecte la salida del atenuador al accesorio del puerto 1 ({correction.port1.asset_id|el cable o atenuador que se midió}) y su otro extremo a la entrada del amplificador ({device.label|amplificador}).",
+        "de": "Den Ausgang des Dämpfungsglieds an das Zubehör an Tor 1 ({correction.port1.asset_id|das gemessene Kabel oder Dämpfungsglied}) anschließen und sein anderes Ende an den Eingang des Verstärkers ({device.label|Verstärker})."
+      },
+      "when": [
+        "input_attenuation_db",
+        "correction.port1"
+      ]
     },
     {
       "text": {
@@ -213,7 +405,23 @@
         "es": "Conecte el puerto 1 del VNA a la entrada del amplificador ({device.label|amplificador}).",
         "de": "Tor 1 des VNA mit dem Eingang des Verstärkers ({device.label|Verstärker}) verbinden."
       },
-      "when": "!input_attenuation_db"
+      "when": [
+        "!input_attenuation_db",
+        "!correction.port1"
+      ]
+    },
+    {
+      "text": {
+        "en": "Connect port 1 of the VNA, with the test lead, to the fixture on port 1 ({correction.port1.asset_id|the cable or pad that was measured}), and its other end to the input of the amplifier ({device.label|amplifier}).",
+        "it": "Collega la porta 1 del VNA, con il cavetto di test, all'accessorio sulla porta 1 ({correction.port1.asset_id|il cavo o attenuatore che è stato misurato}) e il suo altro capo all'ingresso dell'amplificatore ({device.label|amplificatore}).",
+        "fr": "Connectez le port 1 du VNA, avec le câble de test, à l'accessoire du port 1 ({correction.port1.asset_id|le câble ou l'atténuateur qui a été mesuré}) et son autre extrémité à l'entrée de l'amplificateur ({device.label|amplificateur}).",
+        "es": "Conecte el puerto 1 del VNA, con el cable de prueba, al accesorio del puerto 1 ({correction.port1.asset_id|el cable o atenuador que se midió}) y su otro extremo a la entrada del amplificador ({device.label|amplificador}).",
+        "de": "Tor 1 des VNA mit dem Messkabel an das Zubehör an Tor 1 ({correction.port1.asset_id|das gemessene Kabel oder Dämpfungsglied}) anschließen und sein anderes Ende an den Eingang des Verstärkers ({device.label|Verstärker})."
+      },
+      "when": [
+        "!input_attenuation_db",
+        "correction.port1"
+      ]
     },
     {
       "text": {
@@ -222,7 +430,18 @@
         "fr": "Connectez la sortie de l'amplificateur au port 2 du VNA. Si elle peut dépasser la puissance d'entrée maximale du VNA, mettez un atténuateur entre les deux (et dans l'étalonnage).",
         "es": "Conecte la salida del amplificador al puerto 2 del VNA. Si puede superar la potencia máxima de entrada del VNA, ponga un atenuador en medio (y en la calibración).",
         "de": "Den Ausgang des Verstärkers mit Tor 2 des VNA verbinden. Kann er die maximale Eingangsleistung des VNA überschreiten, ein Dämpfungsglied dazwischensetzen (auch in der Kalibrierung)."
-      }
+      },
+      "when": "!correction.port2"
+    },
+    {
+      "text": {
+        "en": "Connect the output of the amplifier to the fixture on port 2 ({correction.port2.asset_id|the cable or pad that was measured}), and its other end, with the test lead, to port 2 of the VNA. After the loss of the fixture, the power must stay below the maximum input of the VNA.",
+        "it": "Collega l'uscita dell'amplificatore all'accessorio sulla porta 2 ({correction.port2.asset_id|il cavo o attenuatore che è stato misurato}) e il suo altro capo, con il cavetto di test, alla porta 2 del VNA. Dopo la perdita dell'accessorio, la potenza deve restare sotto la massima d'ingresso del VNA.",
+        "fr": "Connectez la sortie de l'amplificateur à l'accessoire du port 2 ({correction.port2.asset_id|le câble ou l'atténuateur qui a été mesuré}) et son autre extrémité, avec le câble de test, au port 2 du VNA. Après la perte de l'accessoire, la puissance doit rester sous l'entrée maximale du VNA.",
+        "es": "Conecte la salida del amplificador al accesorio del puerto 2 ({correction.port2.asset_id|el cable o atenuador que se midió}) y su otro extremo, con el cable de prueba, al puerto 2 del VNA. Después de la pérdida del accesorio, la potencia debe quedar por debajo de la máxima de entrada del VNA.",
+        "de": "Den Ausgang des Verstärkers an das Zubehör an Tor 2 ({correction.port2.asset_id|das gemessene Kabel oder Dämpfungsglied}) anschließen und sein anderes Ende mit dem Messkabel an Tor 2 des VNA. Nach dem Verlust des Zubehörs muss die Leistung unter der maximalen Eingangsleistung des VNA bleiben."
+      },
+      "when": "correction.port2"
     },
     {
       "text": {
@@ -247,11 +466,41 @@
     {
       "file": "amplifier_with_attenuator",
       "optional": true,
-      "when": "input_attenuation_db"
+      "when": [
+        "input_attenuation_db",
+        "!correction.port1",
+        "!correction.port2"
+      ]
+    },
+    {
+      "file": "amplifier_with_fixtures",
+      "optional": true,
+      "when": [
+        "!input_attenuation_db",
+        "correction.port1",
+        "correction.port2"
+      ]
+    },
+    {
+      "file": "amplifier_with_fixture_port1",
+      "optional": true,
+      "when": [
+        "!input_attenuation_db",
+        "correction.port1"
+      ]
+    },
+    {
+      "file": "amplifier_with_fixture_port2",
+      "optional": true,
+      "when": [
+        "!input_attenuation_db",
+        "correction.port2"
+      ]
     },
     {
       "file": "amplifier",
-      "optional": true
+      "optional": true,
+      "when": "!input_attenuation_db"
     }
   ]
 }

@@ -92,13 +92,13 @@ msgstr "Rigol DSA800 und RSA3000, Siglent SSA3000X Plus"
 
 msgid ""
 "No measurement uses the last three categories yet. The RF signal generators have a panel in the "
-"*Remote control* tab."
+"*Remote control of instruments* tab."
 msgstr ""
 "Noch keine Messung benutzt die letzten drei Kategorien. Die HF-Signalgeneratoren haben ein Feld "
 "auf der Registerkarte *Fernsteuerung der Geräte*."
 
 msgid "What \"tested\" means"
-msgstr "Was „getestet“ bedeutet"
+msgstr "Was \"getestet\" bedeutet"
 
 msgid ""
 "A model is **experimental** until its commands have been run on a real instrument. The library's "

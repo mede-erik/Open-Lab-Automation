@@ -29,6 +29,57 @@
       ]
     },
     {
+      "id": "inj",
+      "kind": "device",
+      "at": [
+        1,
+        0
+      ],
+      "when": "loop",
+      "title": {
+        "en": "Injection transformer",
+        "it": "Trasformatore di iniezione",
+        "fr": "Transformateur d'injection",
+        "es": "Transformador de inyección",
+        "de": "Einspeisetransformator"
+      },
+      "ports": [
+        {
+          "id": "p",
+          "side": "left",
+          "label": {
+            "en": "Primary",
+            "it": "Primario",
+            "fr": "Primaire",
+            "es": "Primario",
+            "de": "Primär"
+          }
+        },
+        {
+          "id": "a",
+          "side": "right",
+          "label": {
+            "en": "Secondary, end 1",
+            "it": "Secondario, capo 1",
+            "fr": "Secondaire, extrémité 1",
+            "es": "Secundario, extremo 1",
+            "de": "Sekundär, Ende 1"
+          }
+        },
+        {
+          "id": "b",
+          "side": "right",
+          "label": {
+            "en": "Secondary, end 2",
+            "it": "Secondario, capo 2",
+            "fr": "Secondaire, extrémité 2",
+            "es": "Secundario, extremo 2",
+            "de": "Sekundär, Ende 2"
+          }
+        }
+      ]
+    },
+    {
       "id": "dut",
       "kind": "device",
       "at": [
@@ -65,13 +116,76 @@
             "de": "Ausgang"
           }
         }
+      ],
+      "when": "!loop"
+    },
+    {
+      "id": "loop",
+      "kind": "device",
+      "at": [
+        2,
+        0
+      ],
+      "when": "loop",
+      "title": {
+        "en": "{device.label|Circuit under test}",
+        "it": "{device.label|Circuito in prova}",
+        "fr": "{device.label|Circuit testé}",
+        "es": "{device.label|Circuito en prueba}",
+        "de": "{device.label|Schaltung im Test}"
+      },
+      "ports": [
+        {
+          "id": "in",
+          "side": "left",
+          "label": {
+            "en": "R in the loop, feedback side",
+            "it": "R nell'anello, lato retroazione",
+            "fr": "R dans la boucle, côté rétroaction",
+            "es": "R en el lazo, lado realimentación",
+            "de": "R in der Schleife, Rückkopplungsseite"
+          }
+        },
+        {
+          "id": "out",
+          "side": "left",
+          "label": {
+            "en": "R in the loop, output side",
+            "it": "R nell'anello, lato uscita",
+            "fr": "R dans la boucle, côté sortie",
+            "es": "R en el lazo, lado salida",
+            "de": "R in der Schleife, Ausgangsseite"
+          }
+        },
+        {
+          "id": "tin",
+          "side": "right",
+          "label": {
+            "en": "Feedback side",
+            "it": "Lato retroazione",
+            "fr": "Côté rétroaction",
+            "es": "Lado realimentación",
+            "de": "Rückkopplungsseite"
+          }
+        },
+        {
+          "id": "tout",
+          "side": "right",
+          "label": {
+            "en": "Output side",
+            "it": "Lato uscita",
+            "fr": "Côté sortie",
+            "es": "Lado salida",
+            "de": "Ausgangsseite"
+          }
+        }
       ]
     },
     {
       "id": "scope",
       "role": "oscilloscope",
       "at": [
-        2,
+        3,
         0
       ],
       "title": {
@@ -105,7 +219,8 @@
         "fr": "sinusoïde",
         "es": "sinusoide",
         "de": "Sinus"
-      }
+      },
+      "when": "!loop"
     },
     {
       "from": "dut.out",
@@ -116,7 +231,8 @@
         "fr": "sortie",
         "es": "salida",
         "de": "Ausgang"
-      }
+      },
+      "when": "!loop"
     },
     {
       "from": "gen.out",
@@ -128,7 +244,68 @@
         "es": "entrada",
         "de": "Eingang"
       },
-      "style": "dashed"
+      "style": "dashed",
+      "when": "!loop"
+    },
+    {
+      "from": "gen.out",
+      "to": "inj.p",
+      "label": {
+        "en": "sine",
+        "it": "sinusoide",
+        "fr": "sinusoïde",
+        "es": "sinusoide",
+        "de": "Sinus"
+      },
+      "when": "loop"
+    },
+    {
+      "from": "inj.a",
+      "to": "loop.in",
+      "label": {
+        "en": "wire",
+        "it": "filo",
+        "fr": "fil",
+        "es": "cable",
+        "de": "Draht"
+      },
+      "when": "loop"
+    },
+    {
+      "from": "inj.b",
+      "to": "loop.out",
+      "label": {
+        "en": "wire",
+        "it": "filo",
+        "fr": "fil",
+        "es": "cable",
+        "de": "Draht"
+      },
+      "when": "loop"
+    },
+    {
+      "from": "loop.tin",
+      "to": "scope.chb",
+      "label": {
+        "en": "input",
+        "it": "ingresso",
+        "fr": "entrée",
+        "es": "entrada",
+        "de": "Eingang"
+      },
+      "when": "loop"
+    },
+    {
+      "from": "loop.tout",
+      "to": "scope.cha",
+      "label": {
+        "en": "output",
+        "it": "uscita",
+        "fr": "sortie",
+        "es": "salida",
+        "de": "Ausgang"
+      },
+      "when": "loop"
     }
   ],
   "steps": [
@@ -139,7 +316,8 @@
         "fr": "Connectez la sortie du générateur de fonctions à l'entrée du circuit ({device.label|circuit testé}).",
         "es": "Conecte la salida del generador de funciones a la entrada del circuito ({device.label|circuito en prueba}).",
         "de": "Den Ausgang des Funktionsgenerators mit dem Eingang der Schaltung ({device.label|Schaltung im Test}) verbinden."
-      }
+      },
+      "when": "!loop"
     },
     {
       "text": {
@@ -148,7 +326,8 @@
         "fr": "Connectez la voie {scope.input_channel|1} de l'oscilloscope à l'entrée du circuit, au plus près : c'est la référence.",
         "es": "Conecte el canal {scope.input_channel|1} del osciloscopio a la entrada del circuito, lo más cerca posible: es la referencia.",
         "de": "Kanal {scope.input_channel|1} des Oszilloskops so nah wie möglich an den Eingang der Schaltung anschließen: er ist die Referenz."
-      }
+      },
+      "when": "!loop"
     },
     {
       "text": {
@@ -157,7 +336,48 @@
         "fr": "Connectez la voie {scope.output_channel|2} de l'oscilloscope à la sortie du circuit.",
         "es": "Conecte el canal {scope.output_channel|2} del osciloscopio a la salida del circuito.",
         "de": "Kanal {scope.output_channel|2} des Oszilloskops an den Ausgang der Schaltung anschließen."
-      }
+      },
+      "when": "!loop"
+    },
+    {
+      "text": {
+        "en": "Open the loop of the circuit ({device.label|circuit under test}) between its output and the top of the feedback divider, and close it again with a small resistor (10 to 50 ohm).",
+        "it": "Apri l'anello del circuito ({device.label|circuito in prova}) tra la sua uscita e la parte alta del partitore di retroazione, e richiudilo con una piccola resistenza (da 10 a 50 ohm).",
+        "fr": "Ouvrez la boucle du circuit ({device.label|circuit testé}) entre sa sortie et le haut du diviseur de rétroaction, et refermez-la avec une petite résistance (10 à 50 ohms).",
+        "es": "Abra el lazo del circuito ({device.label|circuito en prueba}) entre su salida y la parte alta del divisor de realimentación, y ciérrelo de nuevo con una resistencia pequeña (de 10 a 50 ohmios).",
+        "de": "Die Schleife der Schaltung ({device.label|Schaltung im Test}) zwischen ihrem Ausgang und dem oberen Ende des Rückkopplungsteilers auftrennen und mit einem kleinen Widerstand (10 bis 50 Ohm) wieder schließen."
+      },
+      "when": "loop"
+    },
+    {
+      "text": {
+        "en": "Connect the output of the function generator to the primary of an injection (isolation) transformer, and its secondary to the two ends of the resistor. Not the generator directly: its shield is at ground, and it would short that point of the loop.",
+        "it": "Collega l'uscita del generatore di funzioni al primario di un trasformatore di iniezione (di isolamento) e il suo secondario ai due capi della resistenza. Non il generatore direttamente: il suo schermo è a massa e metterebbe in corto quel punto dell'anello.",
+        "fr": "Connectez la sortie du générateur de fonctions au primaire d'un transformateur d'injection (d'isolement), et son secondaire aux deux extrémités de la résistance. Pas le générateur directement : son blindage est à la masse et mettrait ce point de la boucle en court-circuit.",
+        "es": "Conecte la salida del generador de funciones al primario de un transformador de inyección (de aislamiento) y su secundario a los dos extremos de la resistencia. No el generador directamente: su malla está a masa y pondría en corto ese punto del lazo.",
+        "de": "Den Ausgang des Funktionsgenerators mit der Primärseite eines Einspeisetransformators (Trenntransformators) verbinden und dessen Sekundärseite mit den beiden Enden des Widerstands. Nicht den Generator direkt: sein Schirm liegt an Masse und würde diesen Punkt der Schleife kurzschließen."
+      },
+      "when": "loop"
+    },
+    {
+      "text": {
+        "en": "Connect channel {scope.input_channel|1} of the oscilloscope to the end of the resistor on the side of the feedback divider (where the signal goes into the loop): it is the reference.",
+        "it": "Collega il canale {scope.input_channel|1} dell'oscilloscopio al capo della resistenza dal lato del partitore di retroazione (dove il segnale entra nell'anello): è il riferimento.",
+        "fr": "Connectez la voie {scope.input_channel|1} de l'oscilloscope à l'extrémité de la résistance du côté du diviseur de rétroaction (où le signal entre dans la boucle) : c'est la référence.",
+        "es": "Conecte el canal {scope.input_channel|1} del osciloscopio al extremo de la resistencia del lado del divisor de realimentación (donde la señal entra en el lazo): es la referencia.",
+        "de": "Kanal {scope.input_channel|1} des Oszilloskops an das Ende des Widerstands auf der Seite des Rückkopplungsteilers anschließen (wo das Signal in die Schleife geht): er ist die Referenz."
+      },
+      "when": "loop"
+    },
+    {
+      "text": {
+        "en": "Connect channel {scope.output_channel|2} of the oscilloscope to the other end of the resistor, on the side of the output of the circuit (where the signal comes back). The grounds of both probes go to the ground of the circuit.",
+        "it": "Collega il canale {scope.output_channel|2} dell'oscilloscopio all'altro capo della resistenza, dal lato dell'uscita del circuito (dove il segnale ritorna). Le masse delle due sonde vanno sulla massa del circuito.",
+        "fr": "Connectez la voie {scope.output_channel|2} de l'oscilloscope à l'autre extrémité de la résistance, du côté de la sortie du circuit (où le signal revient). Les masses des deux sondes vont à la masse du circuit.",
+        "es": "Conecte el canal {scope.output_channel|2} del osciloscopio al otro extremo de la resistencia, del lado de la salida del circuito (donde la señal vuelve). Las masas de las dos sondas van a la masa del circuito.",
+        "de": "Kanal {scope.output_channel|2} des Oszilloskops an das andere Ende des Widerstands anschließen, auf der Seite des Ausgangs der Schaltung (wo das Signal zurückkommt). Die Massen beider Tastköpfe an die Masse der Schaltung."
+      },
+      "when": "loop"
     },
     {
       "text": {
@@ -170,11 +390,11 @@
     },
     {
       "text": {
-        "en": "For a loop gain, inject the signal in series with the loop (a small resistor or a transformer) and measure on both sides of the injection: the circuit has to be working in its normal state.",
-        "it": "Per un guadagno d'anello inietta il segnale in serie all'anello (una piccola resistenza o un trasformatore) e misura da entrambi i lati dell'iniezione: il circuito deve funzionare nel suo stato normale.",
-        "fr": "Pour un gain de boucle, injectez le signal en série avec la boucle (une petite résistance ou un transformateur) et mesurez des deux côtés de l'injection : le circuit doit fonctionner dans son état normal.",
-        "es": "Para una ganancia de lazo, inyecte la señal en serie con el lazo (una resistencia pequeña o un transformador) y mida a ambos lados de la inyección: el circuito debe funcionar en su estado normal.",
-        "de": "Bei einer Schleifenverstärkung das Signal in Reihe mit der Schleife einspeisen (ein kleiner Widerstand oder ein Transformator) und auf beiden Seiten der Einspeisung messen: die Schaltung muss in ihrem normalen Zustand arbeiten."
+        "en": "Switch the circuit on, with its supply and its load: the loop has to be working in its normal state.",
+        "it": "Accendi il circuito, con la sua alimentazione e il suo carico: l'anello deve funzionare nel suo stato normale.",
+        "fr": "Allumez le circuit, avec son alimentation et sa charge : la boucle doit fonctionner dans son état normal.",
+        "es": "Encienda el circuito, con su alimentación y su carga: el lazo debe funcionar en su estado normal.",
+        "de": "Die Schaltung mit ihrer Versorgung und ihrer Last einschalten: die Schleife muss in ihrem normalen Zustand arbeiten."
       },
       "when": "loop"
     }
@@ -189,6 +409,11 @@
     }
   ],
   "images": [
+    {
+      "file": "bode_loop",
+      "optional": true,
+      "when": "loop"
+    },
     {
       "file": "bode",
       "optional": true

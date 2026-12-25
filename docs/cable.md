@@ -27,7 +27,7 @@ The VNA is calibrated before the measurement, with the same sweep (same range an
 
 | Mode | Calibration needed |
 |---|---|
-| `reflection` | **One port** on port 1: open, short, load. The cable is connected straight to the VNA connector, with no other cable in between; this moves the reference plane to the connector. |
+| `reflection` | **One port** on port 1: open, short, load. The cable goes straight to the calibrated plane (the end of the test lead, or the connector of the VNA), with nothing in between. |
 | `transmission` | One port (open, short, load) **and** a **thru**: port 1 connected to port 2 without the cable (a short jumper or adapters with the connectors of the cable under test). The thru gives the 0 dB of S21. |
 
 A one-port calibration corrects S11 only. If the VNA says that S21 is not corrected, the *transmission* measurement does not run and the error explains why: the loss would include the cables, the connectors and the band changes of the VNA and the numbers would be wrong. Make the thru calibration or use the *reflection* mode.
@@ -74,6 +74,8 @@ The fields that every VNA measurement has (`z0`, `require_calibration`, `average
 cable that was measured) can be taken out with `correction.port1` / `correction.port2` in transmission, `correction.port1`
 in reflection. See [`deembedding.md`](deembedding.md#in-the-amplifier-and-the-cable-measurements).
 
+![A measured adapter or short cable on each port, between the calibration plane and the cable under test](../ola/modules/cable/cable_transmission_with_fixtures.svg)
+
 ## Results
 
 * **Curves** (*Curves* tab): `loss_db` (positive = loss, with the limit drawn dashed in red), and, hidden at first
@@ -91,13 +93,14 @@ A cable that fails its limit is a **result**: the run still ends as *finished*, 
 
 ## What the VNA must provide
 
-The measurement asks for two *logical calls*, the same for every VNA; the instrument library translates them for
-the model (this is the contract of the network analyzer category (`network_analyzers_series`), written in full in [`vna-calls.md`](vna-calls.md)):
+The measurement asks for *logical calls*, the same for every VNA; the instrument library translates them for the model. They are
+the ones of the network analyzer category (`network_analyzers_series`), written in full in [`vna-calls.md`](vna-calls.md):
 
 | Call | Arguments | Gives |
 |---|---|---|
-| `set_sweep` | `start_frequency`, `stop_frequency`, `points`, `sweep_type` (`linear`/`log`), optional `if_bandwidth`, `power` | nothing |
-| `read_sparameter` | `parameter` (`"S11"` or `"S21"`) | `{"frequency": [...], "values": [[re, im], ...]}`, or a plain list of complex numbers (then the frequencies are those of the sweep) |
+| `set_frequency_sweep` | `start_frequency`, `stop_frequency`, `points` | nothing: the sweep is linear; `set_sweep_type`, for a model that has it, makes it logarithmic |
+| `run_sweep` | none | nothing: it starts a new sweep |
+| `read_sparameters` | `sparameters` (`["S11", "S21"]`) | the frequencies, the complex values of each parameter, and whether they are calibrated |
 
 `ola/sim_vna.py` (`SimVna`) is a simulated VNA with a cable of a given length, loss and velocity factor, used by
 the tests and to try the measurement without hardware.

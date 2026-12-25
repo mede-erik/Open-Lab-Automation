@@ -218,7 +218,7 @@ missing value), that value is stored empty and the measurement goes on.
 ## At every point
 
 `timing`: `settle_s` (wait after setting), `samples` (how many readings), `interval_s` (time between them),
-and `cooldown_s` (rest between sweeps, see below; default 0).
+and `cooldown_s` (rest between sweeps, see above; default 0).
 The point is the **average of each reading**; the formulas are computed on the averages. "Five readings
 every 10 s" is `samples: 5, interval_s: 10`; "one reading after 8 s" is `settle_s: 8, samples: 1`. Every
 single reading is also stored, so you can see the converter warming up.
@@ -371,7 +371,7 @@ stops the run **before it starts**, with a message.
   the same name on the two (the `name` of the channel in the `.was` file, it comes from the channel of the `.inst`): after the
   run `ola.wave_align.align_run` finds the shift between their time axes from that signal and `export_aligned_csv` writes both on
   one time axis ([`waveform-files.md`](waveform-files.md)).
-* A capture can be exported as CSV (`ola.wavefiles.export_csv`). Drawing the waveforms in the Curves tab is not done yet.
+* A capture can be exported as CSV (`ola.wavefiles.export_csv`). The window of the run draws the waveforms in its *Waveforms* tab, from the first capture on.
 
 ## Results
 
@@ -405,8 +405,7 @@ day, with its versions, is saved in the header of the run, and the variant stays
 
 ## Not done yet
 
-Connecting the project window to the main window and to the real instruments. The measurement
-has been tested against simulated instruments only, not on real hardware.
+The measurement has been tested against simulated instruments only, not on real hardware.
 
 A limit to the time a question can wait: with nobody to answer, the converter stays on. Whether a measurement should stop by
 itself after some time is still to be decided.

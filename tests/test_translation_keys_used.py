@@ -92,7 +92,7 @@ SAME_WORD_IT_ES = set(
     "arbitraria banda bus campo centro componente continua cortocircuito curva dispositivo fase"
     " filtro formato info media modo nota parametro pausa problema punto rampa registro relativa"
     " residuo serie sinusoide software sonda tema temperatura tipo variante alto family"
-    " conforme".split()
+    " conforme primario".split()
 )
 
 

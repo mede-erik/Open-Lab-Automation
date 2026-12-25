@@ -1,6 +1,6 @@
 # Wiring diagram images: the set-ups of the measurements
 
-The pictures that the connection window shows before a measurement: which instrument goes where. There are **26**, and
+The pictures that the connection window shows before a measurement: which instrument goes where. There are **39**, and
 all of them are drawn by a script:
 
 ```bash
@@ -14,9 +14,9 @@ How the window works is explained in [`wiring.md`](wiring.md).
 
 * **A detail of the drawing**: change its function in `scripts/draw_setups.py` (the name of the function is the name of
   the picture) and run the script. `tests/test_draw_setups.py` checks that the files are up to date.
-* **A drawing of your own**: save it **with the same name** over the file (`filter.svg`). The script recognises that it
-  is not one of its drawings and does not touch it any more. To use a `.png`, `.jpg` or `.webp`, delete the `.svg` too:
-  the `.svg` comes first.
+* **A drawing of your own**: save it **with the same name** over the file (`filter.svg`). The script sees that the
+  file is not as it wrote it, also if you only changed a detail, and does not touch it any more. To use a `.png`, `.jpg` or
+  `.webp`, delete the `.svg` too, because the `.svg` comes first: the script does not write it again while the other is there.
 * **To see it** without starting any measurement, `python -m frontend.ui.WiringDialog filter` (the name of the module).
   With other parameters, for example the amplifier **with** an attenuator, give a measurement file and the language too:
   `python -m frontend.ui.WiringDialog amplifier my_measurement.amp it`.
@@ -25,8 +25,8 @@ How the window works is explained in [`wiring.md`](wiring.md).
 |---|---|
 | Format | **SVG** (stays sharp at any size); a PNG at least **1500 px wide** |
 | Proportions | **Landscape**, about 2:1 or 16:9, on white: the window shows it on white with the dark theme too |
-| Words | None: the numbered list under the picture has them, in the right language. Only short labels that are the same in every language (`P1`, `CH1`, `CAL`, `GND`). With words, one file for each language: `filter_it.svg`, `filter_en.svg`... |
-| Colours | **Black** = signal, coaxial cable; **red** = positive; **blue** = negative, ground; **green** and a double frame = the device under test; **orange** = the calibration plane, a warning |
+| Words | None: the numbered list under the picture has them, in the right language. Only short labels that are the same in every language (`P1`, `CH1`, `CAL`, `GND`). With words, one file for each language: `filter_it.svg`, `filter_en.svg`... They come before `filter.svg` |
+| Colours | **Black** = signal, coaxial cable; **red** = positive; **blue** = negative, ground (the second wire of a shunt is black: it is not on the ground); **green** and a double frame = the device under test; **orange** = the calibration plane, a warning |
 | Dashed | What is not always there |
 | Test leads | Short and black, inside the calibration. A cable **measured before** is grey and wavy, a cable **under test** is green |
 
@@ -42,7 +42,7 @@ placeholders and which are missing.
 
 ---
 
-# The 26 images
+# The 39 images
 
 ## 1. Cable, transmission
 
@@ -171,7 +171,8 @@ placeholders and which are missing.
 * **What it shows**: the **input supply**, a **shunt** on the positive, the **converter under test**, the **electronic
   load**, and the **datalogger** with three pairs of wires: **IIN** (the ends of the shunt), **VIN** (the input of the
   converter), **VOUT** (its output).
-* **Details**: **VIN** is read after the shunt, at the converter; the numbers of the channels are in the list, that is
+* **Details**: both wires of **IIN** are on the positive, so the second one is black and not blue;
+  **VIN** is read after the shunt, at the converter; the numbers of the channels are in the list, that is
   written from the file; the **auxiliary supply** (for the control of the converter) is dashed, because it is not
   always there.
 
@@ -209,21 +210,20 @@ placeholders and which are missing.
 * **What it shows**: the same as image 5, with the **measured cable** between the test lead and the antenna.
 * **Details**: the calibration plane is **before the cable**.
 
-## 16. Filter with accessories (cables or attenuators) on one or two ports
+## 16. Filter with accessories (cables or attenuators) on both ports
 
-![Filter with accessories (cables or attenuators) on one or two ports](../ola/modules/filter/filter_with_fixtures.svg)
+![Filter with accessories (cables or attenuators) on both ports](../ola/modules/filter/filter_with_fixtures.svg)
 
 * **File**: `filter_with_fixtures`
 * **Folder**: `ola/modules/filter/`
-* **When it is seen**: when the measurement file has the correction (`correction`): the filter is behind cables,
-  adapters or attenuators that were measured, on one port or on both.
-* **What it shows**: the same as image 6, with an **accessory** on each side; the one on **P2** is dashed, because it
-  is not always there.
+* **When it is seen**: when the measurement file has the correction (`correction`) on both ports: the filter is behind
+  cables, adapters or attenuators that were measured.
+* **What it shows**: the same as image 6, with an **accessory** on each side, grey and wavy.
 * **Details**: the calibration planes are **before the accessories**.
 
-## 17. Attenuator with accessories on one or two ports
+## 17. Attenuator with accessories on both ports
 
-![Attenuator with accessories on one or two ports](../ola/modules/attenuator/attenuator_with_fixtures.svg)
+![Attenuator with accessories on both ports](../ola/modules/attenuator/attenuator_with_fixtures.svg)
 
 * **File**: `attenuator_with_fixtures`
 * **Folder**: `ola/modules/attenuator/`
@@ -238,7 +238,7 @@ placeholders and which are missing.
 * **File**: `bode`
 * **Folder**: `ola/modules/bode/`
 * **When it is seen**: Bode plot measurement (gain and phase of a circuit) with a function generator and an
-  oscilloscope.
+  oscilloscope, when it is not a loop gain (image 27).
 * **What it shows**: the **function generator** into the input of the **circuit under test**, and two equal probes:
   **CH1** on the input of the circuit (the reference), **CH2** on its output.
 * **Details**: **CH1** is on the circuit, not at the output of the generator; the grounds of the two probes are on the
@@ -273,7 +273,8 @@ placeholders and which are missing.
 * **Folder**: `ola/modules/component/`
 * **When it is seen**: impedance of a component with the `method` `series` (the default).
 * **What it shows**: a small board between **P1** and **P2**, with the component (**Z**) **in the line**.
-* **Details**: the calibration planes are where the component goes.
+* **Details**: the calibration planes are at the **pads of the component**, not at the connectors: the tracks of the
+  board are inside the calibration, or their length would be measured as inductance.
 
 ## 22. Component in shunt
 
@@ -283,7 +284,8 @@ placeholders and which are missing.
 * **Folder**: `ola/modules/component/`
 * **When it is seen**: impedance of a component with the `method` `shunt`.
 * **What it shows**: the same board: a line from **P1** to **P2**, and the component **from the line to ground**.
-* **Details**: short leads: their inductance is measured too.
+* **Details**: the calibration plane is at the point of the line where the component goes; short leads: their
+  inductance is measured too.
 
 ## 23. Component in reflection
 
@@ -293,7 +295,7 @@ placeholders and which are missing.
 * **Folder**: `ola/modules/component/`
 * **When it is seen**: impedance of a component with the `method` `reflection`.
 * **What it shows**: the component from **P1** **to ground**.
-* **Details**: **P2** is not used.
+* **Details**: the calibration plane is at the pad of the component; **P2** is not used.
 
 ## 24. Quartz crystal
 
@@ -303,7 +305,7 @@ placeholders and which are missing.
 * **Folder**: `ola/modules/crystal/`
 * **When it is seen**: measurement of the equivalent circuit of a quartz crystal.
 * **What it shows**: the same as image 21, with the symbol of a crystal.
-* **Details**: short leads.
+* **Details**: the calibration planes are at the pads of the crystal; short leads.
 
 ## 25. Efficiency with resistors as the load
 
@@ -326,5 +328,140 @@ placeholders and which are missing.
 * **What it shows**: the output of the circuit under test on the **electronic load**, + to + and − to −, with short
   thick cables.
 * **Details**: the shape of the current is over the cables and on the display of the load.
+
+## 27. Bode plot of a loop gain
+
+![Bode plot of a loop gain](../ola/modules/bode/bode_loop.svg)
+
+* **File**: `bode_loop`
+* **Folder**: `ola/modules/bode/`
+* **When it is seen**: Bode plot measurement of a loop (`loop`): a converter, a regulator.
+* **What it shows**: the loop is opened between **VOUT** and the feedback (**FB**) and closed by a
+  small resistor **R**; the **function generator** goes across it through an **injection transformer**.
+* **Details**: **CH1** is on the side of FB (the signal goes in), **CH2** on the side of VOUT (it comes back); the
+  generator is never on the loop directly, because its shield is at ground.
+
+## 28. Filter with an accessory on port 1
+
+![Filter with an accessory on port 1](../ola/modules/filter/filter_with_fixture_port1.svg)
+
+* **File**: `filter_with_fixture_port1`
+* **Folder**: `ola/modules/filter/`
+* **When it is seen**: like 16, with the correction on port 1 only.
+* **What it shows**: the same as image 16, with the accessory on **P1** only.
+* **Details**: the calibration plane of **P1** is before the accessory, the one of **P2** is at the device.
+
+## 29. Filter with an accessory on port 2
+
+![Filter with an accessory on port 2](../ola/modules/filter/filter_with_fixture_port2.svg)
+
+* **File**: `filter_with_fixture_port2`
+* **Folder**: `ola/modules/filter/`
+* **When it is seen**: like 16, with the correction on port 2 only.
+* **What it shows**: the same as image 16, with the accessory on **P2** only.
+* **Details**: the calibration plane of **P2** is before the accessory, the one of **P1** is at the device.
+
+## 30. Attenuator with an accessory on port 1
+
+![Attenuator with an accessory on port 1](../ola/modules/attenuator/attenuator_with_fixture_port1.svg)
+
+* **File**: `attenuator_with_fixture_port1`
+* **Folder**: `ola/modules/attenuator/`
+* **When it is seen**: like 17, with the correction on port 1 only.
+* **What it shows**: the same as image 17, with the accessory on **P1** only.
+* **Details**: the calibration plane of **P1** is before the accessory, the one of **P2** is at the device.
+
+## 31. Attenuator with an accessory on port 2
+
+![Attenuator with an accessory on port 2](../ola/modules/attenuator/attenuator_with_fixture_port2.svg)
+
+* **File**: `attenuator_with_fixture_port2`
+* **Folder**: `ola/modules/attenuator/`
+* **When it is seen**: like 17, with the correction on port 2 only.
+* **What it shows**: the same as image 17, with the accessory on **P2** only.
+* **Details**: the calibration plane of **P2** is before the accessory, the one of **P1** is at the device.
+
+## 32. Amplifier with accessories on both ports
+
+![Amplifier with accessories on both ports](../ola/modules/amplifier/amplifier_with_fixtures.svg)
+
+* **File**: `amplifier_with_fixtures`
+* **Folder**: `ola/modules/amplifier/`
+* **When it is seen**: amplifier measurement with the correction (`correction`) on both ports, and no `input_attenuation_db`
+  (with both there is no image: the program shows its diagram).
+* **What it shows**: the same as image 8, with a measured cable or attenuator on each side.
+* **Details**: the calibration planes are **before the accessories**: the correction takes them out.
+  Leaving out the one on **P1** can overdrive the amplifier.
+
+## 33. Amplifier with an accessory on port 1
+
+![Amplifier with an accessory on port 1](../ola/modules/amplifier/amplifier_with_fixture_port1.svg)
+
+* **File**: `amplifier_with_fixture_port1`
+* **Folder**: `ola/modules/amplifier/`
+* **When it is seen**: like 32, with the correction on port 1 only.
+* **What it shows**: the same as image 32, with the accessory on **P1** only.
+* **Details**: the calibration plane of **P1** is before the accessory, the one of **P2** is at the device.
+
+## 34. Amplifier with an accessory on port 2
+
+![Amplifier with an accessory on port 2](../ola/modules/amplifier/amplifier_with_fixture_port2.svg)
+
+* **File**: `amplifier_with_fixture_port2`
+* **Folder**: `ola/modules/amplifier/`
+* **When it is seen**: like 32, with the correction on port 2 only.
+* **What it shows**: the same as image 32, with the accessory on **P2** only.
+* **Details**: the calibration plane of **P2** is before the accessory, the one of **P1** is at the device.
+
+## 35. Cable, transmission, with accessories on both ports
+
+![Cable, transmission, with accessories on both ports](../ola/modules/cable/cable_transmission_with_fixtures.svg)
+
+* **File**: `cable_transmission_with_fixtures`
+* **Folder**: `ola/modules/cable/`
+* **When it is seen**: cable measurement in transmission with the correction (`correction`) on both ports.
+* **What it shows**: the same as image 1, with a measured adapter or short cable (grey) on each side of
+  the cable under test (green).
+* **Details**: the calibration planes are **before the accessories**: the correction takes them out.
+
+## 36. Cable, transmission, with an accessory on port 1
+
+![Cable, transmission, with an accessory on port 1](../ola/modules/cable/cable_transmission_with_fixture_port1.svg)
+
+* **File**: `cable_transmission_with_fixture_port1`
+* **Folder**: `ola/modules/cable/`
+* **When it is seen**: like 35, with the correction on port 1 only.
+* **What it shows**: the same as image 35, with the accessory on **P1** only.
+* **Details**: the calibration plane of **P1** is before the accessory, the one of **P2** is at the cable.
+
+## 37. Cable, transmission, with an accessory on port 2
+
+![Cable, transmission, with an accessory on port 2](../ola/modules/cable/cable_transmission_with_fixture_port2.svg)
+
+* **File**: `cable_transmission_with_fixture_port2`
+* **Folder**: `ola/modules/cable/`
+* **When it is seen**: like 35, with the correction on port 2 only.
+* **What it shows**: the same as image 35, with the accessory on **P2** only.
+* **Details**: the calibration plane of **P2** is before the accessory, the one of **P1** is at the cable.
+
+## 38. Cable, reflection with open end, with an accessory
+
+![Cable, reflection with open end, with an accessory](../ola/modules/cable/cable_reflection_open_with_fixture.svg)
+
+* **File**: `cable_reflection_open_with_fixture`
+* **Folder**: `ola/modules/cable/`
+* **When it is seen**: cable measurement in reflection, open end, with the correction on port 1.
+* **What it shows**: the same as image 2, with the measured accessory between the test lead and the cable.
+* **Details**: the calibration plane is **before the accessory**.
+
+## 39. Cable, reflection with short-circuited end, with an accessory
+
+![Cable, reflection with short-circuited end, with an accessory](../ola/modules/cable/cable_reflection_short_with_fixture.svg)
+
+* **File**: `cable_reflection_short_with_fixture`
+* **Folder**: `ola/modules/cable/`
+* **When it is seen**: cable measurement in reflection, short-circuited end, with the correction on port 1.
+* **What it shows**: the same as image 3, with the measured accessory between the test lead and the cable.
+* **Details**: the calibration plane is **before the accessory**.
 
 The **time log** has no image: its connections depend on the file (the numbered list says what to connect).

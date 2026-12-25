@@ -12,7 +12,7 @@
 
 **Manual instrument**: a bench supply or load without remote control. The operator is asked, by a pop-up, to set it by hand.
 
-**Role**: the name a measurement gives to an instrument it needs (for example `psu`, `vna`). A project maps roles to the instruments you have.
+**Role**: the name a measurement gives to an instrument it needs (for example `supply`, `vna`). A project maps roles to the instruments you have.
 
 **Run**: one execution of a measurement. Its file records the results and the identity of the instruments used.
 
@@ -26,4 +26,4 @@
 
 **Kit of resistors**: the power resistors of a bench, kept once with their value, tolerance and power rating, so a measurement can say "resistor R22 of the kit PWR" instead of repeating the values.
 
-**Scope settings (`.was`)**: the file that says how the oscilloscope is set (time base, volts per division, trigger). It is applied by the *Remote control* tab.
+**Scope settings (`.was`)**: the file that says how the oscilloscope is set (time base, volts per division, trigger). It is applied by the *Remote control of instruments* tab.

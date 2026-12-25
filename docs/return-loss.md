@@ -116,7 +116,7 @@ The same idea for a device between **two** ports, with a fixture on port 1, port
 
 ## What the VNA must provide
 
-The two logical calls `set_sweep` and `read_sparameter` (S11 here), described in [`vna-calls.md`](vna-calls.md).
+The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` (S11 here), described in [`vna-calls.md`](vna-calls.md).
 `ola/sim_vna.py` (`SimVna(termination="antenna")`) is a simulated VNA with a resonant antenna on port 1, used by the
 tests (`termination="antenna_via_cable"` puts the same antenna at the end of the cable: a test checks that the correction
 recovers the VSWR of the antenna alone).

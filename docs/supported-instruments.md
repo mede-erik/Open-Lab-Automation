@@ -16,7 +16,7 @@ The instruments are described in the [instrument library](instrument-library.md)
 | RF signal generators | Keysight EXG and MXG |
 | Spectrum analyzers | Rigol DSA800 and RSA3000, Siglent SSA3000X Plus |
 
-No measurement uses the last three categories yet. The RF signal generators have a panel in the *Remote control* tab.
+No measurement uses the last three categories yet. The RF signal generators have a panel in the *Remote control of instruments* tab.
 
 ## What "tested" means
 

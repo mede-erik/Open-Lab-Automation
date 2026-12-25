@@ -97,6 +97,8 @@ The fields that every VNA measurement has (`z0`, `require_calibration`, `average
 `.s2p`) can be taken out with `correction.port1` / `correction.port2`, as in the filter; the compression test takes them out
 as losses at its frequency. See [`deembedding.md`](deembedding.md#in-the-amplifier-and-the-cable-measurements).
 
+![A measured cable or pad on each port of the amplifier, after the calibration plane](../ola/modules/amplifier/amplifier_with_fixtures.svg)
+
 ## A VNA that measures in one direction
 
 The stability, the output return loss and the isolation need `S12` and `S22`. A VNA with a source on port 1 only (the
@@ -129,10 +131,9 @@ A gain below the mask, or an amplifier that can oscillate, is a **result**: the 
 
 ## What the VNA must provide
 
-The two logical calls `set_sweep` and `read_sparameter`, for all four parameters `S11`, `S21`, `S12`, `S22`
-([`vna-calls.md`](vna-calls.md)). The compression test calls `set_sweep` again for **every power** (a 3-point sweep
-around the frequency with that source power) and reads `S21`, so a library entry should make `set_sweep` with `power`
-quick. `ola/sim_vna.py` (`SimAmplifier`) is a simulated VNA with an amplifier that compresses (its 1 dB point is known),
+The calls of the network analyzer category, `set_frequency_sweep`, `run_sweep` and `read_sparameters`, for all four
+parameters `S11`, `S21`, `S12`, `S22` ([`vna-calls.md`](vna-calls.md)). The compression test needs `set_source_power` too: it
+sets **every power** in turn, with a sweep of 3 points around the frequency, and reads `S21`. `ola/sim_vna.py` (`SimAmplifier`) is a simulated VNA with an amplifier that compresses (its 1 dB point is known),
 used by the tests.
 
 ## Not done yet

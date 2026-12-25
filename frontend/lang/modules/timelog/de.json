@@ -2,6 +2,7 @@
   "tlg_title": "Zeitprotokoll",
   "tlg_duration": "Dauer (s):",
   "tlg_duration_hint": "leer: jede Quelle endet nach ihren Messungen",
+  "tlg_tab_sources": "Quellen",
   "tlg_sources": "Quellen (eine pro Gerät)",
   "tlg_add": "Quelle hinzufügen",
   "tlg_remove": "Quelle entfernen",

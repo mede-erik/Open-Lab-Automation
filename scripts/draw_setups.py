@@ -13,13 +13,17 @@ no words but short labels that are the same in every language (``P1``, ``CAL``, 
     python scripts/draw_setups.py --only ripple    # those with this text in their name
     python scripts/draw_setups.py --check          # write nothing; 1 if one is not up to date
 
-A drawing of your own is never overwritten: only the files with the mark of this script, the
-placeholders and the missing ones are written. The SVGs are shown by Qt, which knows a part of the
-format: no filters, no clips, no style sheets.
+A drawing of your own is never overwritten, also if it was made by changing one of these: only the
+files that are still as this script wrote them (their mark has a checksum), the placeholders and the
+missing ones are written; not a missing one that has a picture of another format in its place.
+
+The SVGs are shown by Qt, which knows a part of the format: no filters, no clips, no style sheets.
 """
 
 import argparse
+import hashlib
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -27,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MODULES = ROOT / "ola" / "modules"
 MARK = "drawn by scripts/draw_setups.py"
 PLACEHOLDER = "OLA-PLACEHOLDER"
+OTHER_FORMATS = (".png", ".jpg", ".jpeg", ".webp")
 
 INK, GREY, PALE, BODY, SHADE = "#1f2a33", "#7b8893", "#c5ced6", "#edf0f3", "#d3dae0"
 SCREEN, GRID = "#10242f", "#2b4654"
@@ -52,6 +57,11 @@ def number(value):
     """A coordinate as text, the same on every machine."""
     text = f"{value:.1f}"
     return "0" if text in ("0.0", "-0.0") else text.removesuffix(".0")
+
+
+def checksum(text):
+    """A short checksum of a file without its mark: a drawing changed by hand has another one."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def bezier(a, b, c, d, steps=40):
@@ -110,14 +120,16 @@ class Picture:
 
     def svg(self):
         """The whole file."""
-        return (
+        head = (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{self.height}" '
             f'viewBox="0 0 {self.width} {self.height}" font-family="{FONT}">\n'
-            f"<!-- {MARK} -->\n"
+        )
+        body = (
             f'<rect width="{self.width}" height="{self.height}" fill="#ffffff"/>\n'
             + "\n".join(self.marks)
             + "\n</svg>\n"
         )
+        return f"{head}<!-- {MARK}, checksum {checksum(head + body)} -->\n{body}"
 
     # ----- small parts
     def tag(self, x, y, text, colour=ORANGE, size=30):
@@ -620,34 +632,108 @@ def attenuator(p):
     p.in_out(x, y, 320, 190)
 
 
-def _with_fixtures(p, symbol):
-    """The device between two fixtures; the one of port 2 is not always there."""
-    p.vna()
-    p.left_lead(330, ROW)
-    p.right_lead(1270, ROW)
-    p.wavy(386, 574, ROW, 1.0, 40)
-    p.wavy(1026, 1214, ROW, 1.0, 40, "18 9")
-    p.jack(630, ROW, "left")
-    p.jack(970, ROW, "right")
+FIXTURES = {"_with_fixtures": (True, True), "_with_fixture_port1": (True, False),
+            "_with_fixture_port2": (False, True)}  # fmt: skip
+
+
+def _fixtures(p, left, right, first, second, device=True):
+    """The leads and the calibration planes of the two ports of a device with its connectors at
+    ``left`` and ``right``, and the fixtures (measured before: grey and wavy) after the planes: on
+    port 1 if ``first``, on port 2 if ``second`` (None: port 2 is not used). ``device``: it has
+    connectors of its own, on its sides."""
+    p.vna(second=second is not None)
+    a, b = (330 if first else left), (1270 if second else right)
+    p.left_lead(a, ROW)
+    if first:
+        p.wavy(a + 56, left - 56, ROW, 1.0, 40)
+    if second is not None:
+        p.right_lead(b, ROW)
+        if second:
+            p.wavy(right + 56, b - 56, ROW, 1.0, 40)
+    if device:
+        p.jack(left, ROW, "left")
+        p.jack(right, ROW, "right")
+    if first:
+        p.plug(a, ROW, "left")
+        p.plug(left, ROW, "right")
+    if second:
+        p.plug(right, ROW, "left")
+        p.plug(b, ROW, "right")
+    p.calibration(a, ROW)
+    if second is not None:
+        p.calibration(b, ROW)
+
+
+def _for_each_port(module, name, height, drawing):
+    """Register the three pictures of a device with fixtures: on both ports, and on one."""
+    for ending, (first, second) in FIXTURES.items():
+
+        def function(p, first=first, second=second):
+            drawing(p, first, second)
+
+        function.__name__ = name + ending
+        setup(module, height=height)(function)
+
+
+def _filter_with_fixtures(p, first, second):
+    _fixtures(p, 630, 970, first, second)
     p.dut(660, ROW - 95, 280, 190)
-    for place, way in ((330, "left"), (630, "right"), (970, "left"), (1270, "right")):
-        p.plug(place, ROW, way)
-    p.calibration(330, ROW)
-    p.calibration(1270, ROW)
-    symbol(p, 800)
+    p.filter_symbol(800, ROW + 14)
     p.in_out(660, ROW - 95, 280, 190)
 
 
-@setup("filter")
-def filter_with_fixtures(p):
-    """A filter between cables or pads that were measured."""
-    _with_fixtures(p, lambda p, x: p.filter_symbol(x, ROW + 14))
+def _attenuator_with_fixtures(p, first, second):
+    _fixtures(p, 630, 970, first, second)
+    p.dut(660, ROW - 95, 280, 190)
+    p.attenuator_symbol(800, ROW + 12, 0.95)
+    p.in_out(660, ROW - 95, 280, 190)
 
 
-@setup("attenuator")
-def attenuator_with_fixtures(p):
-    """An attenuator between cables or pads that were measured."""
-    _with_fixtures(p, lambda p, x: p.attenuator_symbol(x, ROW + 12, 0.95))
+def _amplifier_with_fixtures(p, first, second):
+    _fixtures(p, 640, 960, first, second)
+    _amplifier(p, 670)
+    _warning(p, 1190, 270, "P2 MAX")
+
+
+def _cable_with_fixtures(p, first, second):
+    left, right = (630 if first else 430), (970 if second else 1170)
+    _fixtures(p, left, right, first, second, device=False)
+    p.coil(left + 52, right - 52, ROW, turns=2 if first and second else 3)
+    p.plug(left, ROW, "left", GREEN, GREEN_DARK)
+    p.plug(right, ROW, "right", GREEN, GREEN_DARK)
+    p.text(left + 70, ROW + 62, "A", 46, GREEN_DARK)
+    p.text(right - 70, ROW + 62, "B", 46, GREEN_DARK)
+
+
+_for_each_port("filter", "filter", 760, _filter_with_fixtures)
+_for_each_port("attenuator", "attenuator", 760, _attenuator_with_fixtures)
+_for_each_port("amplifier", "amplifier", 960, _amplifier_with_fixtures)
+_for_each_port("cable", "cable_transmission", 760, _cable_with_fixtures)
+
+
+def _reflection_with_fixture(p):
+    _fixtures(p, 630, 1170, True, None, device=False)
+    p.coil(682, 1118, ROW)
+    p.plug(630, ROW, "left", GREEN, GREEN_DARK)
+    p.plug(1170, ROW, "right", GREEN, GREEN_DARK)
+    p.text(700, ROW + 62, "A", 46, GREEN_DARK)
+    p.text(1100, ROW + 62, "B", 46, GREEN_DARK)
+
+
+@setup("cable")
+def cable_reflection_open_with_fixture(p):
+    """Only port 1, with a fixture before the cable; nothing on the far end."""
+    _reflection_with_fixture(p)
+    _open_end(p, 1170, ROW)
+    p.text(1261, ROW + 72, "OPEN", 42, ORANGE)
+
+
+@setup("cable")
+def cable_reflection_short_with_fixture(p):
+    """Only port 1, with a fixture before the cable; a short on the far end."""
+    _reflection_with_fixture(p)
+    _short_end(p, 1170, ROW)
+    p.text(1240, ROW + 72, "SHORT", 42, ORANGE)
 
 
 def _amplifier(p, x):
@@ -768,9 +854,19 @@ def _board(p, second=True):
         p.jack(1070, ROW, "right")
     p.jack(530, ROW, "left")
     p.pcb(560, ROW - 90, 480, 270)
-    p.calibration(530, ROW, 100)
-    if second:
-        p.calibration(1070, ROW, 100)
+
+
+def _at_the_pads(p, *places):
+    """The calibration planes at the pads of the component: the tracks of the board are inside the
+    calibration, or they would be measured with it."""
+    for x in places:
+        p.calibration(x, ROW, 106)
+
+
+def _at_the_line(p, x):
+    """The calibration plane at the point of the line where the component goes to ground."""
+    p.line([(x, ROW - 106), (x, ROW + 8)], ORANGE, 6, dash="16 10", cap="butt")
+    p.tag(x, ROW - 124, "CAL")
 
 
 def _part(p, x, y, text="Z", upright=False):
@@ -787,6 +883,7 @@ def component_series(p):
     _board(p)
     p.line([(562, ROW), (1038, ROW)], GOLD_DARK, 16, cap="butt")
     _part(p, 800, ROW)
+    _at_the_pads(p, 728, 872)
 
 
 @setup("component", height=800)
@@ -797,6 +894,7 @@ def component_shunt(p):
     p.line([(800, ROW), (800, ROW + 84)], GOLD_DARK, 14, cap="butt")
     _part(p, 800, ROW + 62, upright=True)
     p.ground(800, ROW + 116)
+    _at_the_line(p, 800)
 
 
 @setup("component", height=800)
@@ -806,6 +904,7 @@ def component_reflection(p):
     p.line([(562, ROW), (800, ROW), (800, ROW + 40)], GOLD_DARK, 16, cap="butt")
     _part(p, 800, ROW + 62, upright=True)
     p.ground(800, ROW + 116)
+    _at_the_line(p, 800)
 
 
 @setup("crystal", height=800)
@@ -820,6 +919,7 @@ def crystal(p):
     for side in (-1, 1):
         p.line([(800 + side * 26, ROW - 28), (800 + side * 26, ROW + 28)], INK, 6)
         p.line([(800 + side * 26, ROW), (800 + side * 58, ROW)], INK, 6)
+    _at_the_pads(p, 722, 878)
 
 
 # ----- power -------------------------------------------------------------------------------------
@@ -851,7 +951,8 @@ def _thick(p, right, plus, minus, x, up, down):
 
 
 def _logger(p, x, y, names):
-    """A data logger with a pair of terminals for each name: returns the x of the pairs."""
+    """A data logger with a pair of terminals for each name: returns the x of the pairs. The second
+    wire of IIN is black: it is on the positive too, after the shunt, and not on the ground."""
     w = 190 * len(names) + 210
     p.case(x, y, w, 170)
     p.screen(x + 24, y + 28, 150, 104, grid=False)
@@ -862,18 +963,19 @@ def _logger(p, x, y, names):
         cx = x + 290 + 190 * k
         p.rect(cx - 80, y + 18, 160, 134, SHADE, GREY, 3, 6)
         for side, sign in ((-24, "+"), (24, "-")):
-            p.circle(cx + side, y + 48, 12, RED if sign == "+" else BLUE, INK, 3)
+            low = INK if name == "IIN" else BLUE
+            p.circle(cx + side, y + 48, 12, RED if sign == "+" else low, INK, 3)
         p.text(cx, y + 106, name, 34)
         places.append(cx)
     return places
 
 
-def _pair(p, places, start, dash="", level=0.0):
-    """The two thin wires of a reading, from the terminals (red, blue) up to two points."""
-    for (tx, ty), (px, py), colour, step in zip(places, start, (RED, BLUE), (0, 22)):
+def _pair(p, places, start, dash="", level=0.0, low=BLUE):
+    """The two thin wires of a reading, from the terminals (red, ``low``) up to two points."""
+    for (tx, ty), (px, py), colour, step in zip(places, start, (RED, low), (0, 22)):
         turn = level + step
         route = [(tx, ty), (tx, turn), (px, turn), (px, py)] if tx != px else [(tx, ty), (px, py)]
-        p.wire(route, colour, 5, dash, over=not dash)
+        p.wire(route, colour, 5, dash, over=True)
         p.circle(px, py, 9, colour, INK, 3)
         p.circle(tx, ty, 12, colour, INK, 3)
 
@@ -896,7 +998,7 @@ def _efficiency(p, connect_load):
     connect_load(right, plus, minus)
     places = _logger(p, 330, 760, ["IIN", "VIN", "VOUT"])
     ends = [(place + side, 808) for place in places for side in (-24, 24)]
-    _pair(p, ends[0:2], [(410, plus), (530, plus)], level=660)
+    _pair(p, ends[0:2], [(410, plus), (530, plus)], level=660, low=INK)
     _pair(p, ends[2:4], [(left - 64, plus), (left - 38, minus)], level=660)
     _pair(p, ends[4:6], [(right + 44, plus), (right + 70, minus)], level=660)
     for side in (left, right):
@@ -1049,20 +1151,30 @@ def ripple_with_load(p):
     _thick(p, right, plus, minus, x, up, down)
 
 
-@setup("bode", height=860)
-def bode(p):
-    """A generator into a circuit, an oscilloscope on its input and on its output."""
+def _generator(p):
+    """A function generator; its output is at (420, 310)."""
     p.case(60, 60, 440, 310)
     p.screen(88, 88, 260, 150)
     p.trace(98, 98, 240, 130, lambda t: 0.5 + 0.38 * math.sin(4 * math.pi * t))
     p.keys(374, 92, 3, 4)
     p.knob(130, 300, 30)
     p.bnc(420, 310)
-    places = p.scope(
+
+
+def _bode_scope(p):
+    """An oscilloscope with the two signals: returns the x of its channels."""
+    return p.scope(
         1030, 40, ("CH1", "CH2"),
         [(lambda t: 0.5 + 0.38 * math.sin(4 * math.pi * t), YELLOW),
          (lambda t: 0.5 + 0.2 * math.sin(4 * math.pi * t - 1.1), CYAN)],
     )  # fmt: skip
+
+
+@setup("bode", height=860)
+def bode(p):
+    """A generator into a circuit, an oscilloscope on its input and on its output."""
+    _generator(p)
+    places = _bode_scope(p)
     p.dut(700, 560, 340, 240)
     zigzag = [(-120, 0), (-90, 0)] + [(-80 + 16 * k, -16 if k % 2 == 0 else 16) for k in range(6)]
     p.line([(870 + a, 640 + b) for a, b in zigzag + [(10, 0), (120, 0)]], INK, 6)
@@ -1100,6 +1212,67 @@ def bode(p):
     p.text(1160, 560, "CH2", 34)
 
 
+@setup("bode", height=920)
+def bode_loop(p):
+    """A loop gain: the signal goes in series with the loop, through a transformer and across a
+    small resistor; a probe on each side of it."""
+    a, b, level, low, top = 600, 900, 580, 655, 735  # ends of the resistor, wires, board
+    _generator(p)
+    places = _bode_scope(p)
+    # the circuit: feedback divider, error amplifier, power stage
+    p.dut(380, top, 740, 170)
+    y = top + 92
+    p.line([(a, top), (a, y), (650, y)], INK, 6)
+    p.line([(b, top), (b, y), (850, y)], INK, 6)
+    p.line([(650, y - 42), (650, y + 42), (722, y)], INK, 6, "#ffffff", close=True)
+    p.arrow([(722, y), (760, y)], INK, 6, 18)
+    p.rect(766, y - 42, 84, 84, "#ffffff", INK, 6)
+    p.line([(766, y + 42), (850, y - 42)], INK, 5)
+    p.text(a - 26, y, "FB", 36, GREEN_DARK, "end")
+    p.text(b + 26, y, "VOUT", 36, GREEN_DARK, "start")
+    # the injection transformer: the generator is not on the loop
+    p.case(90, 518, 250, 200)
+    for x, way in ((180, 1), (238, -1)):
+        coil = [
+            (x + way * 20 * abs(math.sin(math.pi * n / 10)), 564 + 3.6 * n) for n in range(31)
+        ]  # fmt: skip
+        p.line([(x - way * 28, 564), *coil, (x - way * 28, 672)], INK, 6)
+    for x in (203, 215):
+        p.line([(x, 558), (x, 678)], GREY, 5)
+    p.line([(266, 564), (266, level), (316, level)], INK, 6)
+    p.line([(266, 672), (266, low), (316, low)], INK, 6)
+    p.lead(bezier((420, 374), (420, 480), (152, 370), (152, 462)))
+    p.panel_plug(420, 310)
+    p.rect(130, 458, 44, 60, GOLD, GOLD_DARK, 4, 5)
+    # the resistor in the loop, and the secondary across it
+    for x in (a, b):
+        p.line([(x, level), (x, top)], INK, 8)
+    p.line([(a - 40, low), (a + 40, low)], "#ffffff", 20, cap="butt")
+    p.line([(316, low), (b, low)], INK, 6)
+    p.line([(316, level), (b, level)], INK, 8)
+    p.rect(688, level - 24, 124, 48, "#ffffff", INK, 6, 4)
+    p.text(750, level, "R", 38)
+    # the probes: tips on the two ends of R, grounds on the ground of the circuit
+    for x, channel, side in ((a, 0, -1), (b, 1, 1)):
+        px, py = p.probe(x, level, size=0.72)
+        ground = x + side * 84
+        route = [(x + side * 9, level - 36), (ground, level - 36), (ground, top)]
+        p.wire(route, BLUE, 5, over=True)
+        cx = places[channel]
+        bend = (200, 470) if channel == 0 else (350, 570)  # the cables do not cross
+        p.lead(bezier((cx, 392), (cx, bend[1]), (px, bend[0]), (px, py)))
+        p.panel_plug(cx, 332)
+        p.circle(ground, top, 14, BLUE, INK, 5)
+        p.text(ground + side * 26, top - 26, "GND", 30, BLUE, "end" if side < 0 else "start")
+        p.circle(x, top, 14, "#ffffff", INK, 5)
+        p.circle(x, level, 10, INK, INK, 3)
+    p.circle(b, low, 10, INK, INK, 3)
+    for y in (level, low):
+        p.circle(316, y, 12, "#ffffff", INK, 5)
+    p.text(a - 36, 480, "CH1", 34, INK, "end")
+    p.text(b - 36, 480, "CH2", 34, INK, "end")
+
+
 # ----- files -------------------------------------------------------------------------------------
 def draw(name):
     """The SVG of a picture."""
@@ -1115,11 +1288,16 @@ def path_of(name):
 
 
 def is_ours(path):
-    """True if the file can be written: missing, a placeholder, or drawn by this script."""
+    """True if the file can be written: missing (with no picture of another format in its place), a
+    placeholder, or still as this script wrote it."""
     if not path.is_file():
+        return not any(path.with_suffix(ending).is_file() for ending in OTHER_FORMATS)
+    data = path.read_bytes().replace(b"\r\n", b"\n")  # Git can change the ends of the lines
+    if PLACEHOLDER.encode() in data[:4096]:
         return True
-    start = path.read_bytes()[:4096]
-    return MARK.encode() in start or PLACEHOLDER.encode() in start
+    text = data.decode("utf-8", errors="replace")
+    mark = re.search(rf"<!-- {re.escape(MARK)}, checksum (\w+) -->\n", text)
+    return bool(mark) and mark[1] == checksum(text.replace(mark[0], "", 1))
 
 
 def main(argv=None) -> int:

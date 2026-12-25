@@ -1,4 +1,7 @@
 {
+  "aliases": {
+    "correction.port1": "correction.cable"
+  },
   "nodes": [
     {
       "id": "vna",
@@ -41,10 +44,93 @@
       ]
     },
     {
-      "id": "dut",
+      "id": "fix1",
       "kind": "device",
       "at": [
         1,
+        0
+      ],
+      "when": "correction.port1",
+      "title": {
+        "en": "{correction.port1.asset_id|Fixture 1}",
+        "it": "{correction.port1.asset_id|Accessorio 1}",
+        "fr": "{correction.port1.asset_id|Accessoire 1}",
+        "es": "{correction.port1.asset_id|Accesorio 1}",
+        "de": "{correction.port1.asset_id|Zubehör 1}"
+      },
+      "ports": [
+        {
+          "id": "a",
+          "side": "left",
+          "label": {
+            "en": "VNA side",
+            "it": "Lato VNA",
+            "fr": "Côté VNA",
+            "es": "Lado VNA",
+            "de": "VNA-Seite"
+          }
+        },
+        {
+          "id": "b",
+          "side": "right",
+          "label": {
+            "en": "Cable side",
+            "it": "Lato cavo",
+            "fr": "Côté câble",
+            "es": "Lado cable",
+            "de": "Kabelseite"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fix2",
+      "kind": "device",
+      "at": [
+        1,
+        1
+      ],
+      "when": [
+        "mode!=reflection",
+        "correction.port2"
+      ],
+      "title": {
+        "en": "{correction.port2.asset_id|Fixture 2}",
+        "it": "{correction.port2.asset_id|Accessorio 2}",
+        "fr": "{correction.port2.asset_id|Accessoire 2}",
+        "es": "{correction.port2.asset_id|Accesorio 2}",
+        "de": "{correction.port2.asset_id|Zubehör 2}"
+      },
+      "ports": [
+        {
+          "id": "a",
+          "side": "left",
+          "label": {
+            "en": "VNA side",
+            "it": "Lato VNA",
+            "fr": "Côté VNA",
+            "es": "Lado VNA",
+            "de": "VNA-Seite"
+          }
+        },
+        {
+          "id": "b",
+          "side": "right",
+          "label": {
+            "en": "Cable side",
+            "it": "Lato cavo",
+            "fr": "Côté câble",
+            "es": "Lado cable",
+            "de": "Kabelseite"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dut",
+      "kind": "device",
+      "at": [
+        2,
         0
       ],
       "title": {
@@ -96,7 +182,7 @@
       "id": "open",
       "kind": "device",
       "at": [
-        2,
+        3,
         0
       ],
       "when": [
@@ -128,7 +214,7 @@
       "id": "short",
       "kind": "device",
       "at": [
-        2,
+        3,
         0
       ],
       "when": [
@@ -167,7 +253,32 @@
         "fr": "câble de test",
         "es": "cable de prueba",
         "de": "Messkabel"
-      }
+      },
+      "when": "!correction.port1"
+    },
+    {
+      "from": "vna.p1",
+      "to": "fix1.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      },
+      "when": "correction.port1"
+    },
+    {
+      "from": "fix1.b",
+      "to": "dut.a",
+      "label": {
+        "en": "coax",
+        "it": "coassiale",
+        "fr": "coaxial",
+        "es": "coaxial",
+        "de": "Koax"
+      },
+      "when": "correction.port1"
     },
     {
       "from": "vna.p2",
@@ -179,7 +290,40 @@
         "es": "cable de prueba",
         "de": "Messkabel"
       },
-      "when": "mode!=reflection"
+      "when": [
+        "mode!=reflection",
+        "!correction.port2"
+      ]
+    },
+    {
+      "from": "vna.p2",
+      "to": "fix2.a",
+      "label": {
+        "en": "test lead",
+        "it": "cavo di test",
+        "fr": "câble de test",
+        "es": "cable de prueba",
+        "de": "Messkabel"
+      },
+      "when": [
+        "mode!=reflection",
+        "correction.port2"
+      ]
+    },
+    {
+      "from": "fix2.b",
+      "to": "dut.b",
+      "label": {
+        "en": "coax",
+        "it": "coassiale",
+        "fr": "coaxial",
+        "es": "coaxial",
+        "de": "Koax"
+      },
+      "when": [
+        "mode!=reflection",
+        "correction.port2"
+      ]
     },
     {
       "from": "dut.far",
@@ -228,6 +372,16 @@
       "fr": "Transmission : le câble va entre le port 1 et le port 2. Réflexion : seulement le port 1 ; laissez l'extrémité lointaine ouverte ou court-circuitée, comme dans le fichier.",
       "es": "Transmisión: el cable va entre el puerto 1 y el puerto 2. Reflexión: solo el puerto 1; deje el extremo lejano abierto o en corto, como en el archivo.",
       "de": "Transmission: das Kabel liegt zwischen Tor 1 und Tor 2. Reflexion: nur Tor 1; das ferne Ende offen lassen oder kurzschließen, wie in der Datei."
+    },
+    {
+      "when": "correction",
+      "text": {
+        "en": "Calibrate the VNA at the end of the test leads, WITHOUT the fixtures: they are not part of the calibration, their loss is taken out by the correction. Use the same cables / pads that were measured, in the same position.",
+        "it": "Calibra il VNA all'estremità dei cavetti di test, SENZA gli accessori: non fanno parte della calibrazione, la loro perdita viene tolta dalla correzione. Usa gli stessi cavi / attenuatori che sono stati misurati, nella stessa posizione.",
+        "fr": "Étalonnez le VNA à l'extrémité des câbles de test, SANS les accessoires : ils ne font pas partie de l'étalonnage, leur perte est retirée par la correction. Utilisez les mêmes câbles / atténuateurs que ceux mesurés, dans la même position.",
+        "es": "Calibre el VNA en el extremo de los cables de prueba, SIN los accesorios: no forman parte de la calibración, su pérdida se quita con la corrección. Use los mismos cables / atenuadores que se midieron, en la misma posición.",
+        "de": "Den VNA am Ende der Messkabel OHNE das Zubehör kalibrieren: es gehört nicht zur Kalibrierung, sein Verlust wird durch die Korrektur herausgerechnet. Dieselben Kabel / Dämpfungsglieder wie bei der Messung verwenden, in derselben Lage."
+      }
     }
   ],
   "steps": [
@@ -238,7 +392,18 @@
         "fr": "Connectez une extrémité du câble ({cable.label|câble testé}) au port 1 du VNA.",
         "es": "Conecte un extremo del cable ({cable.label|cable en prueba}) al puerto 1 del VNA.",
         "de": "Ein Ende des Kabels ({cable.label|Prüfkabel}) mit Tor 1 des VNA verbinden."
-      }
+      },
+      "when": "!correction.port1"
+    },
+    {
+      "text": {
+        "en": "Connect port 1 of the VNA, with the test lead, to the fixture on port 1 ({correction.port1.asset_id|the cable or pad that was measured}), and its other end to one end of the cable ({cable.label|cable under test}).",
+        "it": "Collega la porta 1 del VNA, con il cavetto di test, all'accessorio sulla porta 1 ({correction.port1.asset_id|il cavo o attenuatore che è stato misurato}) e il suo altro capo a un capo del cavo ({cable.label|cavo in prova}).",
+        "fr": "Connectez le port 1 du VNA, avec le câble de test, à l'accessoire du port 1 ({correction.port1.asset_id|le câble ou l'atténuateur qui a été mesuré}) et son autre extrémité à une extrémité du câble ({cable.label|câble testé}).",
+        "es": "Conecte el puerto 1 del VNA, con el cable de prueba, al accesorio del puerto 1 ({correction.port1.asset_id|el cable o atenuador que se midió}) y su otro extremo a un extremo del cable ({cable.label|cable en prueba}).",
+        "de": "Tor 1 des VNA mit dem Messkabel an das Zubehör an Tor 1 ({correction.port1.asset_id|das gemessene Kabel oder Dämpfungsglied}) anschließen und sein anderes Ende an ein Ende des Kabels ({cable.label|Prüfkabel})."
+      },
+      "when": "correction.port1"
     },
     {
       "text": {
@@ -248,7 +413,23 @@
         "es": "Conecte el otro extremo del cable al puerto 2 del VNA.",
         "de": "Das andere Ende des Kabels mit Tor 2 des VNA verbinden."
       },
-      "when": "mode!=reflection"
+      "when": [
+        "mode!=reflection",
+        "!correction.port2"
+      ]
+    },
+    {
+      "text": {
+        "en": "Connect port 2 of the VNA, with the test lead, to the fixture on port 2 ({correction.port2.asset_id|the cable or pad that was measured}), and its other end to the other end of the cable.",
+        "it": "Collega la porta 2 del VNA, con il cavetto di test, all'accessorio sulla porta 2 ({correction.port2.asset_id|il cavo o attenuatore che è stato misurato}) e il suo altro capo all'altro capo del cavo.",
+        "fr": "Connectez le port 2 du VNA, avec le câble de test, à l'accessoire du port 2 ({correction.port2.asset_id|le câble ou l'atténuateur qui a été mesuré}) et son autre extrémité à l'autre extrémité du câble.",
+        "es": "Conecte el puerto 2 del VNA, con el cable de prueba, al accesorio del puerto 2 ({correction.port2.asset_id|el cable o atenuador que se midió}) y su otro extremo al otro extremo del cable.",
+        "de": "Tor 2 des VNA mit dem Messkabel an das Zubehör an Tor 2 ({correction.port2.asset_id|das gemessene Kabel oder Dämpfungsglied}) anschließen und sein anderes Ende an das andere Ende des Kabels."
+      },
+      "when": [
+        "mode!=reflection",
+        "correction.port2"
+      ]
     },
     {
       "text": {
@@ -288,6 +469,15 @@
   ],
   "images": [
     {
+      "file": "cable_reflection_short_with_fixture",
+      "optional": true,
+      "when": [
+        "mode=reflection",
+        "termination=short",
+        "correction.port1"
+      ]
+    },
+    {
       "file": "cable_reflection_short",
       "optional": true,
       "when": [
@@ -296,9 +486,35 @@
       ]
     },
     {
+      "file": "cable_reflection_open_with_fixture",
+      "optional": true,
+      "when": [
+        "mode=reflection",
+        "correction.port1"
+      ]
+    },
+    {
       "file": "cable_reflection_open",
       "optional": true,
       "when": "mode=reflection"
+    },
+    {
+      "file": "cable_transmission_with_fixtures",
+      "optional": true,
+      "when": [
+        "correction.port1",
+        "correction.port2"
+      ]
+    },
+    {
+      "file": "cable_transmission_with_fixture_port1",
+      "optional": true,
+      "when": "correction.port1"
+    },
+    {
+      "file": "cable_transmission_with_fixture_port2",
+      "optional": true,
+      "when": "correction.port2"
     },
     {
       "file": "cable_transmission",

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Helvetica, Arial, sans-serif">
-<!-- drawn by scripts/draw_setups.py -->
+<!-- drawn by scripts/draw_setups.py, checksum c2d44b1666e7ca18 -->
 <rect width="1600" height="900" fill="#ffffff"/>
 <rect x="700" y="110" width="340" height="290" rx="14" fill="#e8f6eb" stroke="#1f7a38" stroke-width="6"/>
 <rect x="712" y="122" width="316" height="266" rx="8" fill="none" stroke="#1f7a38" stroke-width="3"/>
@@ -92,9 +92,11 @@
 <path d="M1064,730 L1064,512 L1118,512 L1118,305" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1f62b5" stroke-width="5"/>
 <circle cx="1118" cy="305" r="9" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>
 <circle cx="1064" cy="730" r="12" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>
+<path d="M930,670 L930,540 L636,540 L636,205" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#ffffff" stroke-width="15"/>
 <path d="M930,670 L930,540 L636,540 L636,205" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#cf3428" stroke-width="5" stroke-dasharray="12 8"/>
 <circle cx="636" cy="205" r="9" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>
 <circle cx="930" cy="670" r="12" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>
+<path d="M962,730 L962,562 L662,562 L662,305" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#ffffff" stroke-width="15"/>
 <path d="M962,730 L962,562 L662,562 L662,305" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#1f62b5" stroke-width="5" stroke-dasharray="12 8"/>
 <circle cx="662" cy="305" r="9" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>
 <circle cx="962" cy="730" r="12" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>

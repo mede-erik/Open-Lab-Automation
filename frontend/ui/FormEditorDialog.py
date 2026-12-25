@@ -21,6 +21,7 @@ its ``form.json`` in the language of the application; the ones of this window fr
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from PyQt6.QtCore import Qt
@@ -63,7 +64,7 @@ from ola.form_model import (
 from ola.assets import normalize_code
 from ola.duts import upgrade_params
 from ola.run_view import format_si, parse_si
-from ola.wiring import diagram_of_module, load_wiring
+from ola.wiring import FILE_NAME as WIRING_FILE, diagram_of_module
 from frontend.core.errorhandler import show_problem
 
 
@@ -199,7 +200,7 @@ class FormEditorDialog(QDialog):
         self.tabs = QTabWidget()
         self.tabs.addTab(scroll, self._t("form_tab_parameters"))
         folder = self.registry.get(self.type_id).path
-        if load_wiring(folder) is not None:
+        if (Path(folder) / WIRING_FILE).is_file():  # a wrong one: the tab says what is wrong
             self.wiring_tab = WiringTab(
                 lambda: diagram_of_module(
                     folder, self.model.params, self.model.role_bindings, self.lang

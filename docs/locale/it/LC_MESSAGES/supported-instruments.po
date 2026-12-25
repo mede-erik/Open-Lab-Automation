@@ -92,7 +92,7 @@ msgstr "Rigol DSA800 e RSA3000, Siglent SSA3000X Plus"
 
 msgid ""
 "No measurement uses the last three categories yet. The RF signal generators have a panel in the "
-"*Remote control* tab."
+"*Remote control of instruments* tab."
 msgstr ""
 "Nessuna misura usa ancora le ultime tre categorie. I generatori di segnali RF hanno un pannello "
 "nella scheda *Controllo remoto degli strumenti*."

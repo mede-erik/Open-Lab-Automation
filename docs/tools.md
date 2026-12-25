@@ -22,7 +22,7 @@ The former *Pulse Generator* tool is now a measurement: [Pulse on an electronic 
 - **Calibrate VNA...**: a guided calibration of a network analyzer, with a calibration kit. [Guide](vna-calls.md#calibration-kinds).
 - **Connections...**: the wiring diagram of the selected measurement. [Guide](wiring.md).
 
-Checking a run against a known-good unit (**golden sample**) is a tab of *Compare results* and a step of every measurement but the time log: [guide](golden.md).
+Checking a run against a known-good unit (**golden sample**) is a tab of *Compare results* and a step of every measurement but the time log and the pulse on a load: [guide](golden.md).
 
 ## From the terminal
 

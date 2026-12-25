@@ -125,7 +125,7 @@ has a phase. The maths is in [`ola/deembed.py`](../ola/deembed.py): the reflecti
 
 ## What the VNA must provide
 
-The two logical calls `set_sweep` and `read_sparameter` (S11 here), in [`vna-calls.md`](vna-calls.md).
+The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` (S11 here), in [`vna-calls.md`](vna-calls.md).
 `SimVna(termination="antenna")` is a simulated VNA with a resonant antenna on port 1, used by the tests.
 
 ## Things to know

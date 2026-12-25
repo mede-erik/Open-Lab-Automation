@@ -26,7 +26,10 @@ permissions:
 jobs:
   build:
     name: Build
-    if: github.event.repository.has_pages && github.ref == 'refs/heads/main'
+    # Run by hand it always goes on: if Pages is off the job "Publish" says so
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event.repository.has_pages || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

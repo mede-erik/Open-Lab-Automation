@@ -44,6 +44,7 @@ from ola.limits import parse_limits
 from ola.measurement import Measurement, MeasurementContext
 from ola.run_view import format_si
 from ola.deembed import check_correction
+from ola.fixtures import one_port_spec
 from ola.vna_common import (
     acquire,
     apply_correction,
@@ -197,7 +198,7 @@ class AntennaImpedance(Measurement):
         handle = ctx.instrument("vna")
         if p.get("confirm_setup", True):
             connect, key = "Connect the antenna to port 1 of the VNA.", "run_connect_antenna"
-            if (p.get("correction") or {}).get("cable"):
+            if one_port_spec(p.get("correction")):
                 connect = (
                     "The antenna is behind the cable that was measured: connect that cable to "
                     "port 1 of the VNA (calibrated at the end of the test lead, WITHOUT the "

@@ -209,14 +209,15 @@ class WiringPanel(QWidget):
         items = "".join(f"<li>{escape(note)}</li>" for note in self.diagram.notes)
         return f"<b>{escape(self.tr_.t('wir_notes'))}</b><ul>{items}</ul>"
 
-    def svg(self) -> Optional[str]:
-        """What is shown, the picture or the drawing, as SVG; None if it is not one (a photo, or
-        only a list). ``OSError`` if the file of the picture cannot be read."""
+    def svg(self) -> Optional[bytes]:
+        """What is shown, the picture or the drawing, as an SVG file; None if it is not one (a
+        photo, or only a list). A picture is given as it is, whatever its encoding. ``OSError`` if
+        its file cannot be read."""
         if self.picture is not None:
             if self.picture.svg is None:
                 return None
-            return Path(self.picture.path).read_text(encoding="utf-8")
-        return render_svg(self.drawing) if self.view is not None else None
+            return Path(self.picture.path).read_bytes()
+        return render_svg(self.drawing).encode("utf-8") if self.view is not None else None
 
 
 class WiringTab(QWidget):
@@ -325,7 +326,7 @@ class WiringDialog(QDialog):
         if not path:
             return False
         try:
-            Path(path).write_text(self.panel.svg() or "", encoding="utf-8")
+            Path(path).write_bytes(self.panel.svg() or b"")
         except OSError as exc:
             self._say(t("wir_failed", error=exc))
             return False

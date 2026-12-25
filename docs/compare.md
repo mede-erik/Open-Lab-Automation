@@ -60,6 +60,5 @@ and a golden sample kept there opened as the reference. See [`golden.md`](golden
 
 ## Not done yet
 
-A report that includes the comparison (see *Future features* in the README). Checking a run against a **golden sample** with a
-verdict is done, but not from this window yet: see [`golden.md`](golden.md). The loss of a cable against the date is in
+A report that includes the comparison (see *Future features* in the README). The loss of a cable against the date is in
 [`trend.md`](trend.md).

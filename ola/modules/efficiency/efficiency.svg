@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" font-family="Helvetica, Arial, sans-serif">
-<!-- drawn by scripts/draw_setups.py -->
+<!-- drawn by scripts/draw_setups.py, checksum 82414afe19c1ed9d -->
 <rect width="1600" height="960" fill="#ffffff"/>
 <rect x="720" y="24" width="300" height="230" rx="18" fill="#ffffff" stroke="#1f2a33" stroke-width="5" stroke-dasharray="16 10"/>
 <rect x="744" y="50" width="172" height="92" rx="8" fill="#10242f" stroke="#1f2a33" stroke-width="4"/>
@@ -105,7 +105,7 @@
 <path d="M374,866 L466,866" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffd34d" stroke-width="6"/>
 <rect x="540" y="778" width="160" height="134" rx="6" fill="#d3dae0" stroke="#7b8893" stroke-width="3"/>
 <circle cx="596" cy="808" r="12" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>
-<circle cx="644" cy="808" r="12" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>
+<circle cx="644" cy="808" r="12" fill="#1f2a33" stroke="#1f2a33" stroke-width="3"/>
 <text x="620" y="878.2" font-size="34" font-weight="bold" text-anchor="middle" fill="#1f2a33">IIN</text>
 <rect x="730" y="778" width="160" height="134" rx="6" fill="#d3dae0" stroke="#7b8893" stroke-width="3"/>
 <circle cx="786" cy="808" r="12" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>
@@ -120,9 +120,9 @@
 <circle cx="410" cy="415" r="9" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>
 <circle cx="596" cy="808" r="12" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>
 <path d="M644,808 L644,682 L530,682 L530,415" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#ffffff" stroke-width="15"/>
-<path d="M644,808 L644,682 L530,682 L530,415" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1f62b5" stroke-width="5"/>
-<circle cx="530" cy="415" r="9" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>
-<circle cx="644" cy="808" r="12" fill="#1f62b5" stroke="#1f2a33" stroke-width="3"/>
+<path d="M644,808 L644,682 L530,682 L530,415" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1f2a33" stroke-width="5"/>
+<circle cx="530" cy="415" r="9" fill="#1f2a33" stroke="#1f2a33" stroke-width="3"/>
+<circle cx="644" cy="808" r="12" fill="#1f2a33" stroke="#1f2a33" stroke-width="3"/>
 <path d="M786,808 L786,660 L636,660 L636,415" fill="none" stroke-linecap="butt" stroke-linejoin="round" stroke="#ffffff" stroke-width="15"/>
 <path d="M786,808 L786,660 L636,660 L636,415" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#cf3428" stroke-width="5"/>
 <circle cx="636" cy="415" r="9" fill="#cf3428" stroke="#1f2a33" stroke-width="3"/>

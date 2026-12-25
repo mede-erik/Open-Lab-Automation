@@ -225,6 +225,5 @@ off, and the **lines**: one text per row with the data of the card between brace
 
 ## Not done yet
 
-Reading a QR code with a camera (a USB scanner that types the code works). The trend of a cable's loss is in [trend.md](trend.md); an efficiency run
-names its converter under test as a name typed by hand (see [efficiency.md](efficiency.md)); the devices under
-test have their own archive, not this registry ([duts.md](duts.md)).
+Reading a QR code with a camera (a USB scanner that types the code works). The trend of a cable's loss is in [trend.md](trend.md); the devices under
+test, such as the converter of an efficiency measurement, have their own archive, not this registry ([duts.md](duts.md)).

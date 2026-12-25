@@ -151,4 +151,4 @@ tests use it: **a measurement that works on `SimVna` must work the same on a rea
 
 Measurements with a real VNA have not been made yet: all the RF measurements were tried on the simulation, and the calls they
 send were planned for the LiteVNA62, 64 and 67 of the library (a test does it with the library's real schema). `set_sweep_type`
-is in the library's PR Instruments_LIB#5 and not in `main` yet: the measurement already uses it, after `set_frequency_sweep`.
+is optional: it is sent after `set_frequency_sweep`, and a model that does not have it sweeps linearly.

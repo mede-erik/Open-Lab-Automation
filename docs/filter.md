@@ -89,11 +89,11 @@ What is between the plane of the calibration and the filter is in the result: a 
 or a `touchstone` file; `mode` `complex` or `magnitude`; `model` `matched` or `full`), so the result is of the filter alone and
 the raw measurement stays as `S21_raw`. How, and the two models, in [`deembedding.md`](deembedding.md).
 
-![The measured cables or pads go between the calibration planes and the filter; the one on port 2 is not always there](../ola/modules/filter/filter_with_fixtures.svg)
+![A measured cable or pad on each port, between the calibration plane and the filter](../ola/modules/filter/filter_with_fixtures.svg)
 
 ## What the VNA must provide
 
-The two logical calls `set_sweep` and `read_sparameter` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py`
+The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py`
 (`SimVna(filter_type="bandpass", ...)`) is a simulated VNA with a Butterworth filter between the ports, used by the
 tests; the figures the module finds are checked against the formulas of that filter.
 

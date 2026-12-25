@@ -121,11 +121,11 @@ msgstr "**Anschlüsse...**: der Anschlussplan der gewählten Messung. [Anleitung
 
 msgid ""
 "Checking a run against a known-good unit (**golden sample**) is a tab of *Compare results* and a "
-"step of every measurement but the time log: [guide](golden.md)."
+"step of every measurement but the time log and the pulse on a load: [guide](golden.md)."
 msgstr ""
 "Die Prüfung eines Laufs gegen ein Teil, das bekanntermaßen gut ist (**Referenzmuster**), ist eine"
 " Registerkarte von *Ergebnisse vergleichen* und ein Schritt jeder Messung außer der "
-"Zeitaufzeichnung: [Anleitung](golden.md)."
+"Zeitaufzeichnung und dem Puls an einer Last: [Anleitung](golden.md)."
 
 msgid "From the terminal"
 msgstr "Im Terminal"

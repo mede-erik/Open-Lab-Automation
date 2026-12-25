@@ -263,6 +263,7 @@ class CableCharacterization(Measurement):
         if mode == "transmission":
             connect = "Connect the cable under test between port 1 and port 2 of the VNA."
             key, args = "run_connect_cable", {}
+            correction = self.params.get("correction")
         else:
             far = self.params.get("termination", "open")
             connect = (
@@ -270,7 +271,11 @@ class CableCharacterization(Measurement):
                 f"on the other end."
             )
             key, args = "run_connect_cable_reflection", {"far": far}
-        ask_setup(ctx, connect, self.params["sweep"], connect_key=key, connect_args=args, mode=mode)
+            correction = {"port1": one_port_spec(self.params.get("correction"))}
+        ask_setup(
+            ctx, connect, self.params["sweep"], connect_key=key, connect_args=args,
+            correction=correction, mode=mode,
+        )  # fmt: skip
 
     def _report(self, ctx: MeasurementContext, freq: List[float], traces: Dict[str, List[complex]]):
         p = self.params

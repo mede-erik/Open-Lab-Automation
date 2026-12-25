@@ -5,7 +5,7 @@ simulated run and look at it:
 
 ```bash
 python3 scripts/make_demo_project.py /tmp/demo
-python frontend/launcher.py      # Project > Open > /tmp/demo/demo.json
+python frontend/launcher.py      # Project > Open project > /tmp/demo/demo.json
 ```
 
 In the *Measurements* tab select the run and press **Waveforms...**: steps, acquisitions and channels

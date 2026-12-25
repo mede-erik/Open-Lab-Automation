@@ -2,6 +2,7 @@
   "tlg_title": "Log nel tempo",
   "tlg_duration": "Durata (s):",
   "tlg_duration_hint": "vuoto: ogni sorgente finisce dopo i suoi campioni",
+  "tlg_tab_sources": "Sorgenti",
   "tlg_sources": "Sorgenti (una per strumento)",
   "tlg_add": "Aggiungi sorgente",
   "tlg_remove": "Elimina sorgente",

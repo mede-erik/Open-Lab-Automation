@@ -346,7 +346,7 @@ def sweep_order(p):
     steps_v, steps_i = [], []
     for i, volt in enumerate(volts):
         top = 130 - i * 32
-        steps_v += [(x, top), (x + 180, top)]
+        steps_v += [(x, top), (x + 180, top)]  # the supply too goes off in the cooldown
         p._line(x + 90, top - 8, volt, 14, True, "middle", COLOURS["orange"][1], FONT)
         for load in loads:
             level = 315 - load * 32
@@ -355,9 +355,9 @@ def sweep_order(p):
             x += 45
         if i < 2:
             p.rect(x, 60, 80, 270, "grey", 0, dashed=True, stroke=1)
-            p.text(x + 40, 180, "cooldown", 13, fill=SOFT, room=78)
+            p.text(x + 40, 205, "cooldown", 13, fill=SOFT, room=78)
             steps_i += [(x, 330), (x + 80, 330)]
-            steps_v.append((x + 80, top))
+            steps_v += [(x, 165), (x + 80, 165)]
             x += 80
     p.path(steps_i, "blue", arrow=False, stroke=2.2)
     p.path(steps_v, "orange", arrow=False, stroke=2.2)

@@ -80,8 +80,8 @@ project under a name, and **Open a golden sample...** opens one from there as th
 
 ## As a step of a measurement
 
-Every measurement but the time log can check itself at the end of the run: the VNA measurements (**cable**, **filter**,
-**amplifier**, **attenuator**, **return loss**, **antenna**, **time domain**), the **Bode plot**, and those that give a table of rows
+Every measurement but the time log and the pulse on a load can check itself at the end of the run: the VNA measurements (**cable**, **filter**,
+**amplifier**, **attenuator**, **return loss**, **antenna**, **time domain**, **component**, **crystal**), the **Bode plot**, and those that give a table of rows
 (**ripple**, **regulation**, **efficiency**, **S-parameters**). In their file
 
 ```json

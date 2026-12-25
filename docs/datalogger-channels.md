@@ -36,7 +36,7 @@ one:
 3. it asks to connect the terminals back in place.
 
 This is useful for a shunt of a few milliohms, where the offset of the wiring and the thermal
-voltages are a large part of the reading. The zero is not available in the *Remote control* tab,
+voltages are a large part of the reading. The zero is not available in the *Remote control of instruments* tab,
 only in measurements.
 
 ## Limits
