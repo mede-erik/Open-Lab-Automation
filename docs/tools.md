@@ -19,7 +19,7 @@ The former *Pulse Generator* tool is now a measurement: [Pulse on an electronic 
 ## In the project window
 
 - **Trend** (in the history of a cable): the loss against the date, with a verdict before the cable is out of use. [Guide](trend.md).
-- **Calibrate VNA...**: a guided calibration of a network analyzer, with a calibration kit. [Guide](vna-calls.md#calibration-kinds).
+- **Calibrate VNA...**: a guided calibration of a network analyzer, with a calibration kit. [Guide](vna.md#calibrate-before-you-measure).
 - **Connections...**: the wiring diagram of the selected measurement. [Guide](wiring.md).
 
 Checking a run against a known-good unit (**golden sample**) is a tab of *Compare results* and a step of every measurement but the time log and the pulse on a load: [guide](golden.md).

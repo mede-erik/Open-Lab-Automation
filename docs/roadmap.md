@@ -14,7 +14,7 @@ The goals of the first alpha are the issues of the milestone [First Alpha](https
 Done already:
 
 - the pulse generator is a measurement (`.pls`): [Pulse on an electronic load](pulse-load.md);
-- an oscilloscope waveform is acquired at some steps of the efficiency measurement: [Efficiency](efficiency.md);
+- an oscilloscope waveform is acquired at some steps of the efficiency measurement: [Efficiency](efficiency.md#the-waveforms-during-the-sweep);
 - a project can have several files of oscilloscope settings;
 - a project made with an older version is converted after the user confirms, with a backup of its file.
 

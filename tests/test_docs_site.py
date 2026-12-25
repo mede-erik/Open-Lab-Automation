@@ -30,20 +30,23 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def menu_entries():
-    """The pages named in the menus of docs/index.md, in order."""
+def menu_entries(page="index"):
+    """The pages named in the menus of a page, and in those of the pages it names, in order."""
     entries = []
-    for block in re.findall(r"```\{toctree\}\n(.*?)```", read(DOCS / "index.md"), re.S):
+    for block in re.findall(r"```\{toctree\}\n(.*?)```", read(DOCS / f"{page}.md"), re.S):
         for line in block.splitlines():
             if line.strip() and not line.startswith(":"):
                 titled = re.search(r"<([^>]+)>$", line)
-                entries.append(titled.group(1) if titled else line.strip())
+                name = titled.group(1) if titled else line.strip()
+                entries.append(name)
+                if (DOCS / f"{name}.md").is_file():
+                    entries += menu_entries(name)
     return entries
 
 
 def test_every_page_is_in_one_menu():
     entries = menu_entries()
-    assert len(entries) == len(set(entries)), "a page is in two menus of docs/index.md"
+    assert len(entries) == len(set(entries)), "a page is in two menus"
     assert set(entries) == (GUIDES - {"index"}) | {"api/index"}
 
 

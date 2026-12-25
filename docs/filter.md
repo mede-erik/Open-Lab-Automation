@@ -1,31 +1,100 @@
 # Filter (`.flt`)
 
-The frequency response of a filter, measured with a vector network analyzer (VNA): low-pass, high-pass, band-pass or
-band-stop. The VNA is calibrated by the user beforehand (at the ends of the test leads); the program does not touch
-the calibration, it asks once whether it is done and to connect the filter between port 1 and port 2.
+Tells how a filter passes and rejects the frequencies: its loss, its cut-off or its band edges, the bandwidth, the ripple, and a
+`PASS` / `FAIL` verdict against a mask. For low-pass, high-pass, band-pass and band-stop filters.
 
 ![How the instruments are connected](../ola/modules/filter/filter.svg)
 
-## What it measures
+## What you need
 
-S21, from which, relative to the **peak** of the response (or the highest point of the passband you give) and the
-level `edge_db` below it (3 dB by default):
+- A **network analyzer (VNA)** in the project, with two ports.
+- Two **test leads**, and a calibration kit with a **thru** for their connectors.
+- The filter, with connectors that fit the leads. If you need an adapter, see [below](#the-filter-is-behind-a-cable-an-adapter-or-a-pad).
+
+## How to measure
+
+1. **Calibrate the VNA** at the ends of the two test leads, over the same frequencies and with the same points that you will use.
+   You can do it on the analyzer or with *Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The
+   measurement does not touch the calibration.
+2. **Create the measurement**: *New measurement...*, type *Filter*.
+3. **Fill in the editor**: the *VNA*, the *Type* of the filter, *Start frequency*, *Stop frequency* and *Points*. The rest can stay
+   as it is.
+
+   ![The editor of a filter measurement](images/editor-filter.png)
+
+   The sweep decides what can be found: it must include the edges and some of the band that the filter rejects. For a narrow
+   filter use enough points: the step must be much smaller than the bandwidth.
+4. **Connect the filter** between port 1 and port 2. The tab *Connections* shows how.
+5. **Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and the filter connected.
+6. **Read the results** in the window of the run.
+
+## What you get
+
+![The window of a run: the response of a band-pass filter](images/run-filter.png)
+
+The figures are in the tab *Results*. The reference is the **peak** of the response, or the highest point of the passband if you give one:
 
 | Filter | What is found |
 |---|---|
-| low-pass | the **cut-off**: the first frequency above the peak where the gain falls to that level |
-| high-pass | the **cut-off**: the last frequency below the peak where the gain rises to it |
-| band-pass | the **lower and upper edge** around the peak, the **bandwidth**, the **centre** (geometric mean of the edges) and the **Q** (centre / bandwidth) |
+| low-pass | the **cut-off**: the first frequency above the peak where the gain falls 3 dB below it |
+| high-pass | the **cut-off**: the last frequency below the peak where the gain rises to that level |
+| band-pass | the **lower and upper edge**, the **bandwidth**, the **centre** (geometric mean of the edges) and the **Q** (centre / bandwidth) |
 | band-stop (notch) | the **depth** and the frequency of the notch, its edges, the bandwidth and the Q |
-
-For all of them: the **insertion loss** at the peak, the **gain** at chosen frequencies, the **ripple** in the passband
-(if you give one), the **group delay**, the **return loss** in the passband (with `also_s11`), and a **verdict** against a
-mask. If an edge is not inside the sweep (the response never falls that far) the log says *"could not find the
-cut-off: widen the sweep"* and that figure is left out; it is not made up.
+| all | the **insertion loss** at the peak; if you ask for them, the **gain** at some frequencies, the **ripple** in the passband, the **return loss** and the **verdict** |
 
 ![The response of a band-pass filter: insertion loss, edges, bandwidth and centre](images/filter.svg)
 
-## The file
+The tab *Curves* has the gain in dB, with the **mask dashed in red**; the phase, the Smith chart and the group delay can be
+chosen there. The curves are exported as CSV or as a Touchstone file (`.s2p`).
+
+A filter that fails its mask is a **result**, not an error: the run ends as *finished*, with `FAIL` and a warning in the log.
+
+## If something is not right
+
+| What you see | What to do |
+|---|---|
+| *could not find the cut-off: widen the sweep* | the response does not fall 3 dB inside the sweep: widen it. The figure is left out, it is not made up |
+| the insertion loss is too high | the calibration was made without the leads, or an adapter was added after it: calibrate again at the filter, or take the adapter out (below) |
+| a message about the calibration | see [Measuring with a VNA](vna.md#if-something-is-not-right) |
+
+## All the settings
+
+| In the editor | In the file | What it does |
+|---|---|---|
+| *Type* | `filter.type` | `lowpass`, `highpass`, `bandpass` or `bandstop` |
+| *Filter name* | `filter.label` | identifies the filter; it is saved with every run |
+| *Device under test (DUT archive)*, *Version of the DUT* | `filter.dut_id`, `filter.version` | the filter as a [DUT](duts.md) of the archive and its version |
+| *Edges at* | `edge_db` | how far below the peak the edges are (3 dB by default) |
+| *Passband from*, *Passband to* | `passband.from_hz`, `passband.to_hz` | where the ripple is measured and the reference level is taken |
+| *Also measure the return loss of the filter (S11)* | `also_s11` | the return loss in the passband too |
+| *Report the gain at* | `frequencies_of_interest` | the gain at these frequencies, inside the sweep |
+| *Mask on the gain (dB)* | `limits` | the mask of the verdict. The gain is negative: `min: -4` means *at least -4 dB* (the filter must pass), `max: -20` *at most -20 dB* (it must reject). Constants, lines and bands can be mixed |
+| *Group delay: points on each side* | `group_delay_aperture` | more points smooth the noise of a low-cost VNA and hide narrow details (1 by default) |
+| *Golden sample*, *Tolerances against the golden sample* | `golden` | check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-of-a-measurement)) |
+
+The sweep, the averages, the reference impedance and the questions are the same in every measurement with a VNA:
+[Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements). A frequency can be written as `868M` or `2.4 GHz`.
+
+## Special cases
+
+### The filter is behind a cable, an adapter or a pad
+
+What is between the plane of the calibration and the filter is in the result: a cable adds its loss to the insertion loss. If you
+have measured it, give it in the section *Take a cable or a pad out* of the editor (`correction` in the file): the result is of
+the filter alone, and the raw measurement stays as `S21_raw`. See [De-embedding](deembedding.md).
+
+![A measured cable or pad on each port, between the calibration plane and the filter](../ola/modules/filter/filter_with_fixtures.svg)
+
+### A VNA that drives port 1 only
+
+With such an analyzer (the LiteVNA) tick *VNA in one direction only* (`manual_reversal`): the program asks you to turn the filter
+round once, and reads `S22` and `S12` too. See [Measuring with a VNA](vna.md#a-vna-that-measures-in-one-direction-manual-reversal).
+
+## Technical details
+
+You do not need this to measure: it is for who writes the file by hand, or adds an instrument.
+
+### The file
 
 ```json filter.flt
 {
@@ -42,62 +111,18 @@ cut-off: widen the sweep"* and that figure is left out; it is not made up.
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `filter.type` | `lowpass`, `highpass`, `bandpass` or `bandstop` |
-| `filter.label` | identifies the filter; it is saved in the run |
-| `filter.dut_id`, `filter.version` | optional: the filter as a [DUT](duts.md) of the archive (`DUT-0001`) and its version (free text); the card of that day is saved in the header of the run |
-| `sweep` | `start_hz`, `stop_hz`, `points`, `scale` (`linear` or `log`); optional `if_bandwidth_hz`, `power_dbm` |
-| `edge_db` | how far below the peak the edges are (3 by default) |
-| `passband` | optional `from_hz` / `to_hz`: where the ripple is measured and the reference level is taken |
-| `frequencies_of_interest` | the gain is reported at these frequencies (inside the sweep) |
-| `limits` | a **mask on the gain in dB** ([`ola/limits.py`](../ola/limits.py)). The gain is negative: `min: -4` means *at least -4 dB* (the filter must pass), `max: -20` means *at most -20 dB* (the filter must reject). Constants, lines and bands can be mixed |
-| `also_s11` | also read S11 (return loss in the passband) |
-| `group_delay_aperture` | the group delay is the slope of the phase over this many points on each side (1 by default); more points smooth the noise of a low-cost VNA and hide narrow details |
-| `averages`, `confirm_setup` | sweeps averaged; `false` skips the question |
-| `golden` | optional: check the result against a **golden sample** of the project (a good unit of the same kind): `name` and `tolerances` ([`golden.md`](golden.md#as-a-step-of-a-measurement)) |
+### The tables of a run
 
-The sweep decides what can be found: it must include the edges and some of the stop band. For a narrow filter use
-enough points (a step much smaller than the bandwidth). The editor (*Edit* in the project window, from the module's
-`form.json`) shows every problem at its field and accepts numbers such as `868M` or `2.4 GHz`.
+`points` has one row with the figures above and the verdict with its margin in dB; `sweep` has a row for each frequency, with
+the gain in dB and the phase. The format of the mask is in [`ola/limits.py`](../ola/limits.py).
 
-The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
-
-**A VNA that drives port 1 only** (the LiteVNA): `manual_reversal: true` reads `S22` and `S12` by asking you to turn the
-device round once; see [`vna-calls.md`](vna-calls.md#a-vna-that-measures-in-one-direction-manual-reversal).
-
-![The editor of a filter measurement](images/editor-filter.png)
-
-## Results
-
-* **Curves** (*Curves* tab): `S21`, shown in dB with the **mask drawn dashed in red**, or as phase or on the Smith
-  chart; hidden at first and selectable: `group_delay_ns` and `S11`.
-* **Table `points`** (one row): the type and name of the filter, the insertion loss and where the peak is, the
-  cut-off or edges, bandwidth, centre, Q, notch depth, ripple, the gain at each frequency of interest, the
-  return loss, and the verdict `PASS` / `FAIL` with its margin in dB.
-* **Table `sweep`**: a row per frequency with the gain in dB and the phase, for the CSV export; the S-parameters go to
-  a Touchstone file from the *Curves* tab.
-
-A filter that fails its mask is a **result**: the run still ends as *finished*, with `FAIL` and a warning in the log.
-
-![The window of a run: the response of a band-pass filter](images/run-filter.png)
-
-## Through a cable, an adapter or a pad
-
-What is between the plane of the calibration and the filter is in the result: a cable adds its loss to the insertion loss. With
-`correction` the fixtures that were measured are taken out (`port1`, `port2`, each a registry code `asset_id`, a `run` file
-or a `touchstone` file; `mode` `complex` or `magnitude`; `model` `matched` or `full`), so the result is of the filter alone and
-the raw measurement stays as `S21_raw`. How, and the two models, in [`deembedding.md`](deembedding.md).
-
-![A measured cable or pad on each port, between the calibration plane and the filter](../ola/modules/filter/filter_with_fixtures.svg)
-
-## What the VNA must provide
+### What the VNA must provide
 
 The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py`
 (`SimVna(filter_type="bandpass", ...)`) is a simulated VNA with a Butterworth filter between the ports, used by the
 tests; the figures the module finds are checked against the formulas of that filter.
 
-## Not done yet
+### Not done yet
 
 Tried only with the simulated VNA. Not measured yet: the roll-off (dB per octave or decade), the shape factor
 (60 dB / 3 dB bandwidth) and the group-delay variation as figures of their own (the delay is available as a curve).

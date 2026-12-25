@@ -29,7 +29,7 @@ You choose a measurement and press *Start*. The measurement decides what to set 
 | make your first project | [Quick start](quick-start.md) |
 | know which measurement to use | [Measurements](measurements.md) |
 | measure a converter or a supply | [Efficiency](efficiency.md), [regulation](regulation.md), [ripple](ripple.md) |
-| measure with a network analyzer | [What the measurements ask of a VNA](vna-calls.md), [S-parameters](sparameters.md) |
+| measure with a network analyzer | [Measuring with a VNA](vna.md), [filter](filter.md), [cable](cable.md) |
 | use the tools (labels, DUTs, golden samples...) | [Tools](tools.md) |
 | set up a GPIB adapter or a datalogger | [GPIB adapters](gpib-adapters.md), [datalogger channels](datalogger-channels.md) |
 | understand an error code | [Error codes](error-codes.md) |
@@ -59,21 +59,13 @@ troubleshooting
 ```
 
 ```{toctree}
-:caption: Measurements
+:caption: Measurements: power
 :hidden:
 
-Overview <measurements>
-Connection diagrams <wiring>
-Waveform files <waveform-files>
-```
-
-```{toctree}
-:caption: Power measurements
-:hidden:
-
+Which measurement to use <measurements>
 efficiency
+efficiency-settings
 resistive-efficiency
-resistor-kits
 regulation
 ripple
 pulse-load
@@ -82,11 +74,10 @@ bode
 ```
 
 ```{toctree}
-:caption: RF measurements
+:caption: Measurements: RF
 :hidden:
 
-What is asked of a VNA <vna-calls>
-De-embedding <deembedding>
+Measuring with a VNA <vna>
 sparameters
 return-loss
 filter
@@ -97,19 +88,27 @@ Component impedance (.cmp) <component>
 crystal
 cable
 Time domain (.tdr) <tdr>
+De-embedding <deembedding>
 ```
 
 ```{toctree}
-:caption: Tools
+:caption: After the measurement
+:hidden:
+
+Comparing results <compare>
+Golden samples <golden>
+Waveform files <waveform-files>
+How a cable ages <trend>
+```
+
+```{toctree}
+:caption: Tools and archive
 :hidden:
 
 Overview <tools>
-Cables and devices <assets>
 Devices under test (DUT) <duts>
-Comparing results <compare>
-Golden samples <golden>
-How a cable ages <trend>
-benchmark
+Cables and devices <assets>
+resistor-kits
 ```
 
 ```{toctree}
@@ -118,7 +117,6 @@ benchmark
 
 Error codes <error-codes>
 glossary
-api/index
 ```
 
 ```{toctree}
@@ -126,18 +124,7 @@ api/index
 :hidden:
 
 developer-guide
-The engine <engine>
-instrument-calls
-measurement-modules
-Wiring diagram images <wiring-images>
-instrument-library
-Continuous integration <CI>
-simulated-bench
-Testing the GPIB adapters <gpib-testing>
-Latency test <latency-test>
-Trying the waveforms <waveform-test>
-documentation
-contributing
+api/index
 ```
 
 ```{toctree}
@@ -145,9 +132,6 @@ contributing
 :hidden:
 
 test-status
-project-status
 roadmap
-Design plan <plan>
-Proposal: instrument identity <proposals/instrument-identity>
-Proposal: shared archive <proposals/shared-archive>
+project-status
 ```

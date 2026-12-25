@@ -48,7 +48,7 @@ value of a third column if you want one (efficiency against `vin`, a line for ea
 version of a converter).
 
 A column with some empty values (a reading in overload) can still be drawn: the line goes on without those points. A **point in
-error** (an efficiency of 100 % or more, see [`efficiency.md`](efficiency.md)) is a red cross apart
+error** (an efficiency of 100 % or more, see [`efficiency.md`](efficiency.md#an-efficiency-of-100--or-more)) is a red cross apart
 from the lines; the mouse on it shows the run, the point, its efficiency and its coordinates.
 
 ## Golden sample

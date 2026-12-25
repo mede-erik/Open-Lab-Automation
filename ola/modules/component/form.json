@@ -234,11 +234,11 @@
             "de": "Punkte"
           },
           "help": {
-            "en": "Enough points to see the slope and any resonance of the attenuator.",
-            "it": "Abbastanza punti per vedere la pendenza e le eventuali risonanze dell'attenuatore.",
-            "fr": "Assez de points pour voir la pente et les éventuelles résonances de l'atténuateur.",
-            "es": "Suficientes puntos para ver la pendiente y las posibles resonancias del atenuador.",
-            "de": "Genug Punkte, um Steigung und eventuelle Resonanzen des Dämpfungsglieds zu sehen."
+            "en": "Enough points to see the slope and any resonance of the component.",
+            "it": "Abbastanza punti per vedere la pendenza e le eventuali risonanze del componente.",
+            "fr": "Assez de points pour voir la pente et les éventuelles résonances du composant.",
+            "es": "Suficientes puntos para ver la pendiente y las posibles resonancias del componente.",
+            "de": "Genug Punkte, um Steigung und eventuelle Resonanzen des Bauteils zu sehen."
           }
         },
         {

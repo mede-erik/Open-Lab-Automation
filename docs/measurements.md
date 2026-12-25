@@ -21,7 +21,7 @@ The pictures say **how to connect** each one: a click opens its guide, with the 
 
 ## RF, with a vector network analyzer
 
-First read [what the measurements ask of a VNA](vna-calls.md) (calibration, and the parameters every VNA measurement shares) and [de-embedding](deembedding.md).
+First read [Measuring with a VNA](vna.md) (calibration, and the parameters every VNA measurement shares) and [de-embedding](deembedding.md).
 
 | Measurement | File | What it does | How to connect it |
 |---|---|---|---|

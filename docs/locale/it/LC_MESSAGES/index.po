@@ -11,26 +11,14 @@ msgstr "Canali del datalogger"
 msgid "Getting started"
 msgstr "Per iniziare"
 
-msgid "Overview"
-msgstr "Panoramica"
+msgid "Which measurement to use"
+msgstr "Quale misura usare"
 
-msgid "Connection diagrams"
-msgstr "Schemi di collegamento"
+msgid "Measurements: power"
+msgstr "Misure: potenza"
 
-msgid "Waveform files"
-msgstr "File delle forme d'onda"
-
-msgid "Measurements"
-msgstr "Misure"
-
-msgid "Power measurements"
-msgstr "Misure di potenza"
-
-msgid "What is asked of a VNA"
-msgstr "Cosa si chiede a un VNA"
-
-msgid "De-embedding"
-msgstr "De-embedding"
+msgid "Measuring with a VNA"
+msgstr "Misurare con un VNA"
 
 msgid "Component impedance (.cmp)"
 msgstr "Impedenza di un componente (.cmp)"
@@ -38,14 +26,11 @@ msgstr "Impedenza di un componente (.cmp)"
 msgid "Time domain (.tdr)"
 msgstr "Dominio del tempo (.tdr)"
 
-msgid "RF measurements"
-msgstr "Misure RF"
+msgid "De-embedding"
+msgstr "De-embedding"
 
-msgid "Cables and devices"
-msgstr "Cavi e dispositivi"
-
-msgid "Devices under test (DUT)"
-msgstr "Dispositivi in prova (DUT)"
+msgid "Measurements: RF"
+msgstr "Misure: RF"
 
 msgid "Comparing results"
 msgstr "Confronto dei risultati"
@@ -53,11 +38,26 @@ msgstr "Confronto dei risultati"
 msgid "Golden samples"
 msgstr "Campioni di riferimento"
 
+msgid "Waveform files"
+msgstr "File delle forme d'onda"
+
 msgid "How a cable ages"
 msgstr "Come invecchia un cavo"
 
-msgid "Tools"
-msgstr "Strumenti del programma"
+msgid "After the measurement"
+msgstr "Dopo la misura"
+
+msgid "Overview"
+msgstr "Panoramica"
+
+msgid "Devices under test (DUT)"
+msgstr "Dispositivi in prova (DUT)"
+
+msgid "Cables and devices"
+msgstr "Cavi e dispositivi"
+
+msgid "Tools and archive"
+msgstr "Strumenti e archivio"
 
 msgid "Error codes"
 msgstr "Codici di errore"
@@ -65,35 +65,8 @@ msgstr "Codici di errore"
 msgid "Reference"
 msgstr "Riferimento"
 
-msgid "The engine"
-msgstr "Il motore"
-
-msgid "Wiring diagram images"
-msgstr "Immagini degli schemi di collegamento"
-
-msgid "Continuous integration"
-msgstr "Integrazione continua"
-
-msgid "Testing the GPIB adapters"
-msgstr "Prova degli adattatori GPIB"
-
-msgid "Latency test"
-msgstr "Prova di latenza"
-
-msgid "Trying the waveforms"
-msgstr "Provare le forme d'onda"
-
 msgid "Developers"
 msgstr "Sviluppatori"
-
-msgid "Design plan"
-msgstr "Piano di progetto"
-
-msgid "Proposal: instrument identity"
-msgstr "Proposta: identità degli strumenti"
-
-msgid "Proposal: shared archive"
-msgstr "Proposta: archivio condiviso"
 
 msgid "Project"
 msgstr "Progetto"
@@ -209,8 +182,8 @@ msgstr "[Efficienza](efficiency.md), [regolazione](regulation.md), [ripple](ripp
 msgid "measure with a network analyzer"
 msgstr "misurare con un analizzatore di reti"
 
-msgid "[What the measurements ask of a VNA](vna-calls.md), [S-parameters](sparameters.md)"
-msgstr "[Cosa chiedono le misure a un VNA](vna-calls.md), [parametri S](sparameters.md)"
+msgid "[Measuring with a VNA](vna.md), [filter](filter.md), [cable](cable.md)"
+msgstr "[Misurare con un VNA](vna.md), [filtro](filter.md), [cavo](cable.md)"
 
 msgid "use the tools (labels, DUTs, golden samples...)"
 msgstr "usare gli strumenti del programma (etichette, DUT, campioni di riferimento...)"

@@ -61,3 +61,23 @@ Packages are built by `.github/workflows/package.yml`: the `nightly` pre-release
 - `scripts/` command-line tools, `examples/` example projects, `tests/` the test suite, `packaging/` the package recipes.
 
 Next: [Engine](engine.md) (how a run works and how a call becomes bytes), [Writing a measurement module](measurement-modules.md), [What the measurements ask of a VNA](vna-calls.md), [Testing and CI](CI.md), the design proposals ([instrument identity](proposals/instrument-identity.md), [shared archive](proposals/shared-archive.md)).
+
+```{toctree}
+:hidden:
+
+The engine <engine>
+instrument-library
+instrument-calls
+What is asked of a VNA <vna-calls>
+measurement-modules
+Connection diagrams <wiring>
+Wiring diagram images <wiring-images>
+simulated-bench
+benchmark
+Testing the GPIB adapters <gpib-testing>
+Latency test <latency-test>
+Trying the waveforms <waveform-test>
+Continuous integration <CI>
+documentation
+contributing
+```

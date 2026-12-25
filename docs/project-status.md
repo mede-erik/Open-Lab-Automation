@@ -393,3 +393,11 @@ stay there. The README lists what has still to be tried on real hardware ("Softw
   value needs measuring again from time to time), a reading of the relays back, and derating of the power with temperature.
 - ⏳ Not done yet: trying the `connect` on real instruments (requires the library/handle branch to be merged),
   module and fields for the LiteVNA67 text serial (`until`/`lines`/`size`/`flush`, awaiting the device data), driver system for AD2/AD3, wheel pipeline and CI.
+
+```{toctree}
+:hidden:
+
+Design plan <plan>
+Proposal: instrument identity <proposals/instrument-identity>
+Proposal: shared archive <proposals/shared-archive>
+```

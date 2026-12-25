@@ -73,13 +73,22 @@ The reflection of the device behind the fixture is computed from the reflection 
 * **`mode: magnitude`** divides by the size of `RT` only: enough for the VSWR and the return loss when only the loss of the
   fixture is known; the antenna measurement, which needs the impedance, refuses it.
 
+When the program takes a cable out of a **return loss** or of an **antenna** measurement:
+
+* the curves and the figures are of the device alone; the measurement as it came stays as `return_loss_raw_db` (drawn together with
+  the corrected one), `vswr_raw` and `S11_raw`, and the sweep table has the `*_raw` columns;
+* the summary says `corrected`, `correction_source`, `correction_mode`, `cable_loss_one_way_db` and what it was before
+  (`raw_min_vswr`, `raw_max_vswr`, `raw_best_return_loss_db`);
+* with a poor connector, an adapter or a pad in the way use `model: full`, which takes their reflections out too: the matched model
+  is right for a good cable.
+
 The fixture may be a cable run (in transmission, in reflection or by its loss), an attenuator run, a `.s1p` (a cable with
 its far end `open` or `short`, `termination`) or a `.s2p` (`reversed` for a file written from the device side). An
 `asset_id` finds the newest finished **cable or attenuator** measurement of that code.
 
 ## Not with the manual reversal
 
-With `manual_reversal` (a VNA that drives port 1 only, [`vna-calls.md`](vna-calls.md#a-vna-that-measures-in-one-direction-manual-reversal))
+With `manual_reversal` (a VNA that drives port 1 only, [`vna-calls.md`](vna.md#a-vna-that-measures-in-one-direction-manual-reversal))
 the device is turned round but its fixtures stay on the ports, so `S22` and `S12` would be corrected with the wrong
 fixture. The editor refuses a `correction` together with `manual_reversal`.
 

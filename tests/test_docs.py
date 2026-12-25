@@ -180,9 +180,9 @@ def test_efficiency_guide_example_is_valid_and_has_the_documented_order():
     from ola.efficiency_spec import parse_params, validate_params
     from ola.sweep import iter_points
 
-    text = read(ROOT / "docs" / "efficiency.md")
+    text = read(ROOT / "docs" / "efficiency-settings.md")
     block = re.search(r"```json efficiency\.eff\n(.*?)```", text, re.S)
-    assert block, "example block not found in docs/efficiency.md"
+    assert block, "example block not found in docs/efficiency-settings.md"
     params = _json.loads(block.group(1))
     bound = ["psu1", "psu2", "daq1", "load1"]
     found = validate_params(params, bound)

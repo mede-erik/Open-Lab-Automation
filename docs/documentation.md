@@ -34,9 +34,11 @@ cannot be read. The API reference imports `ola/`: neither PyQt6 nor the instrume
 
 ## Writing
 
-* **A new guide**: a file in `docs/`, and its name in one of the menus (`toctree`) of `docs/index.md`.
+* **A new guide**: a file in `docs/`, and its name in one of the menus (`toctree`) of `docs/index.md`. The pages for who works on the
+  program are in the menu at the end of `docs/developer-guide.md`.
+* **The guide of a measurement** has the same sections as the others ([below](#the-guide-of-a-measurement)).
 * **A new module of `ola/`**: its name in `docs/api/index.rst`.
-* **Links**: write them for GitHub, relative to the file (`../ola/limits.py`, `vna-calls.md#common-parameters-of-the-vna-measurements`).
+* **Links**: write them for GitHub, relative to the file (`../ola/limits.py`, `vna.md#common-parameters-of-the-vna-measurements`).
   On the site a link to a module of `ola/` opens its page of the [API reference](api/index.rst), and a link to any other
   file of the repository opens the file on GitHub.
 * **Docstrings** are plain text: ` ``name`` ` for code, and an indented block after an empty line for an example or a table.
@@ -44,6 +46,23 @@ cannot be read. The API reference imports `ola/`: neither PyQt6 nor the instrume
 
 `tests/test_docs_site.py` checks the menus and the links without Sphinx; the CI job *Documentation* builds the
 site and keeps it as an artifact of the run (see [Continuous integration](CI.md)).
+
+## The guide of a measurement
+
+Who measures reads from the top and stops when the measurement works; who writes the file by hand or adds an instrument starts from the
+bottom. Every guide has the same sections, in this order ([the one of the filter](filter.md) is a good example):
+
+1. what the measurement tells, in two or three lines, and the picture of the set-up;
+2. **What you need**: the instruments, the accessories, what must be known before;
+3. **How to measure**: the numbered steps, from the calibration to the results, with the **names of the editor** in *italics* and its picture;
+4. **What you get**: the window of a run, and a table of the figures and what they say;
+5. **If something is not right**: what one sees (the message of the log, as it is written there) and what to do;
+6. **All the settings**: a table with the name in the editor, the name in the file and what it does;
+7. **Special cases**: one section each;
+8. **Technical details**: the file, how it is computed, the tables of a run, what the instruments must provide, what is not done yet.
+
+What every measurement with a VNA has in common is in [Measuring with a VNA](vna.md): a guide links it. `tests/test_docs_guides.py` checks the
+sections, and that every name in the table of the settings is one of the editor, in English and in Italian, and is in the file.
 
 ## Languages
 

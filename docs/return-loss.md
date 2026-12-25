@@ -1,26 +1,106 @@
 # Return loss / VSWR (`.rtl`)
 
-How well a device is matched to the line, measured with a vector network analyzer (VNA): an antenna, an adapter, an
-attenuator, the input of an amplifier. The VNA is calibrated by the user **at the port** the device connects to (a
-one-port calibration: open, short, load) before measuring; the program does not touch the calibration, it asks once
-whether it is done and to connect the device to port 1.
+Tells how well a device is matched to the line: its return loss, its VSWR, its impedance and the band where it can be used. For
+anything with one port: an antenna, a load, the input of an amplifier or of an attenuator.
 
 ![How the instruments are connected](../ola/modules/return_loss/return_loss.svg)
 
-## What it measures
+## What you need
 
-S11, from which:
+- A **network analyzer (VNA)** in the project. One port is enough.
+- A **test lead**, and a calibration kit with an **open, a short and a load**.
+- The device. If it can only be reached through a cable, see
+  [below](#through-a-cable-the-vswr-of-the-antenna-alone).
 
-* the **return loss** in dB: `-20 log10 |S11|`; bigger is a better match (a perfect match is infinite, 10 dB is a
-  common minimum, a total reflection is 0 dB);
-* the **VSWR**: `(1 + |S11|) / (1 - |S11|)`, from 1 (perfect) upwards; a total reflection is shown as 100;
-* the **impedance** `R + jX` at every frequency, and at the best match;
-* the **usable bands**: where the VSWR stays at or under a limit (2 by default). For an antenna this is its
-  bandwidth.
+## How to measure
+
+1. **Calibrate the VNA** with a one-port calibration at the end of the test lead, over the same frequencies and with the same
+   points that you will use. You can do it on the analyzer or with *Calibrate VNA...* in the *Measurements* tab
+   ([how](vna.md#calibrate-before-you-measure)). The measurement does not touch the calibration.
+2. **Create the measurement**: *New measurement...*, type *Return loss / VSWR*.
+3. **Fill in the editor**: the *VNA*, *Start frequency*, *Stop frequency* and *Points*. The rest can stay as it is.
+
+   ![The editor of a return loss measurement](images/editor-return-loss.png)
+4. **Connect the device** to port 1. The tab *Connections* shows how.
+5. **Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and the device connected.
+6. **Read the results** in the window of the run.
+
+## What you get
+
+![The window of a run: the return loss of an antenna against the frequency](images/run-return-loss.png)
+
+The figures are in the tab *Results*:
+
+| Figure | What it says |
+|---|---|
+| **return loss**, in dB | how much smaller the reflection is than the signal sent. Bigger is better: 10 dB is a common minimum, 0 dB is a total reflection |
+| **VSWR** | the same thing as a ratio, from 1 (perfect) upwards. A total reflection is shown as 100 |
+| **best and worst match** | the return loss and the VSWR there, and the frequency; at the best match, also the **impedance** `R + jX` |
+| **usable bands** | where the VSWR stays at or under the limit (2 by default): how many, the widest, and all of them as text. For an antenna this is its bandwidth |
+| **at the frequencies you ask for** | the return loss and the VSWR |
+| **verdict** | `PASS` or `FAIL` against your limit, with the margin in dB |
 
 ![The power that goes to the antenna and the part that comes back; the return loss and the VSWR of four cases](images/return-loss.svg)
 
-## The file
+The tab *Curves* has the return loss, with the **limit dashed in red**; the VSWR and the reflection `S11`, on the **Smith chart**
+too, can be chosen there. The curves are exported as CSV or as a Touchstone file (`.s1p`).
+
+A device that fails its limit is a **result**, not an error: the run ends as *finished*, with `FAIL` and a warning in the log.
+
+## If something is not right
+
+| What you see | What to do |
+|---|---|
+| *the VSWR is above 2 everywhere in the sweep* | the device is not matched in this range: there are no usable bands. Look at the best match, and widen the sweep if it is at one end |
+| an antenna looks better than you expect | it is measured through a cable: the loss of the cable hides the reflection ([below](#through-a-cable-the-vswr-of-the-antenna-alone)) |
+| the return loss of the open connector is not about 0 dB | the calibration is not good, or it was made at another place: make it again |
+| a message about the calibration | see [Measuring with a VNA](vna.md#if-something-is-not-right) |
+
+## All the settings
+
+| In the editor | In the file | What it does |
+|---|---|---|
+| *Device name* | `device.label` | identifies the device; it is saved with every run |
+| *Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run* | `device.dut_id`, `device.version`, `device.variant` | the device as a [DUT](duts.md) of the archive, its version and what you changed for this run |
+| *Usable where the VSWR is at most* | `vswr_max` | the limit of the usable bands (2 by default, above 1) |
+| *Report the return loss at* | `frequencies_of_interest` | the return loss and the VSWR at these frequencies, inside the sweep |
+| *Matching network at* | `match_frequencies_hz` | the two-component networks that match the device at these frequencies ([how](antenna.md#matching-the-antenna-l-networks)) |
+| *Limit on the return loss (dB)* | `limits` | the limit of the verdict, normally a minimum: `min: 10`. Constants, lines and bands can be mixed |
+| *Golden sample*, *Tolerances against the golden sample* | `golden` | check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-of-a-measurement)) |
+
+The sweep, the averages, the reference impedance and the questions are the same in every measurement with a VNA:
+[Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements). A frequency can be written as `868M` or `2.4 GHz`.
+
+## Special cases
+
+### Through a cable: the VSWR of the antenna alone
+
+An antenna measured at the end of a cable looks **better matched than it is**: the reflection goes down the cable and back, and the
+loss of the cable weakens it twice. Behind a cable of 3 dB, a return loss of 6 dB looks like 12 dB, and a VSWR of 3 like 1.6.
+
+If you have [measured the cable](cable.md), the program can take it out:
+
+1. Calibrate at the end of the **test lead, without the cable**.
+2. In the section *Correct for a cable* of the editor, give the code of the cable in the registry (*Cable from the registry*), or a
+   run file or a Touchstone file of it. With a code, the program takes the newest finished measurement of that cable.
+3. Connect the **same cable** that was measured, bent in the same way, and the device at its end.
+
+![The measured cable goes between the calibration plane and the device](../ola/modules/return_loss/return_loss_with_cable.svg)
+
+The return loss and the VSWR are then of the device alone. The measurement as it came stays as `return_loss_raw_db`, `vswr_raw`
+and `S11_raw`, and the summary gives the loss of the cable and the figures before the correction (`raw_min_vswr`). What the cable
+must be like, the two models and the messages are in [De-embedding](deembedding.md#one-port).
+
+### A device with two ports
+
+With a cable or a pad on both sides of the device use the measurement of the [filter](filter.md), of the
+[attenuator](attenuator.md) or of the [amplifier](amplifier.md): they take out a fixture on each port ([De-embedding](deembedding.md)).
+
+## Technical details
+
+You do not need this to measure: it is for who writes the file by hand, or adds an instrument.
+
+### The file
 
 ```json return_loss.rtl
 {
@@ -35,94 +115,30 @@ S11, from which:
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `sweep` | `start_hz`, `stop_hz`, `points`, `scale` (`linear` or `log`); optional `if_bandwidth_hz`, `power_dbm` |
-| `device.label` | identifies the device; it is saved in the run |
-| `device.dut_id`, `device.version` | optional: the device as a [DUT](duts.md) of the archive (`DUT-0001`) and its version (free text); the card of that day is saved in the header of the run |
-| `z0` | reference impedance of the VNA, 50 ohm by default |
-| `vswr_max` | the bands where the VSWR is at most this are reported (2 by default, must be above 1) |
-| `frequencies_of_interest` | return loss and VSWR are reported at these frequencies (inside the sweep) |
-| `limits` | pass / fail on the **return loss in dB**, normally a minimum: `{"min": 10}`, or per band as above ([`ola/limits.py`](../ola/limits.py)) |
-| `averages` | number of sweeps averaged |
-| `confirm_setup` | `false` skips the question (for scripts) |
-| `golden` | optional: check the result against a **golden sample** of the project (a good unit of the same kind): `name` and `tolerances` ([`golden.md`](golden.md#as-a-step-of-a-measurement)) |
-
-The editor (*Edit* in the project window) comes from the module's `form.json`: every problem is shown at its field and
-numbers can be typed as `868M` or `2.4 GHz`.
-
-The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
-
-**Matching network.** `match_frequencies_hz` reports, at each of those frequencies, the two-component L networks that
-match the measured impedance to `z0`, as in the antenna measurement:
-[`antenna.md`](antenna.md#matching-the-antenna-l-networks).
-
-## Results
-
-* **Curves** (*Curves* tab): `return_loss_db` (with the limit drawn dashed in red) and, hidden at first and selectable
-  in the list, `vswr` and the raw `S11` (what the **Smith chart** and the Touchstone `.s1p` export use).
-* **Table `points`** (one row): the device label, the best match (return loss, VSWR, frequency), the impedance
-  there, the worst match, the return loss and VSWR at each frequency of interest, the number of usable bands, the
-  widest band (from, to, width), all the bands as text, and the **verdict** `PASS` / `FAIL` with its margin in dB.
-* **Table `sweep`**: a row per frequency (return loss, VSWR, R, X), for the CSV export.
-
-A device that fails its limit is a **result**: the run still ends as *finished*, with `FAIL` and a warning in the log.
-If the VSWR is above the limit everywhere, the log says so (and there are no usable bands).
-
-![The window of a run: the return loss of an antenna against the frequency](images/run-return-loss.png)
-
-## Through a cable: the VSWR of the antenna alone
-
-An antenna measured at the end of a cable looks **better matched than it is**: the reflection goes down the cable and
-back and the loss of the cable weakens it twice (a cable of 3 dB loses 6 dB on the way, so a return loss of 6 dB looks
-like 12 dB, and a VSWR of 3 like 1.6). The correction takes the cable out, using the measurements you already made of it
-([`cable.md`](cable.md)):
+The correction for a cable names it with **one** of `asset_id`, `run` (a `.jsonl` file of a cable measurement) or `touchstone` (a
+`.s1p` or `.s2p` file):
 
 ```json
 "correction": {"cable": {"asset_id": "CBL-0042"}}
 ```
 
-![The measured cable goes between the calibration plane and the device](../ola/modules/return_loss/return_loss_with_cable.svg)
+### How it is computed
 
-The cable is named with **one** of:
+The return loss is `-20 log10 |S11|`, the VSWR `(1 + |S11|) / (1 - |S11|)`. The format of the limit is in
+[`ola/limits.py`](../ola/limits.py).
 
-| Field | The cable is... |
-|---|---|
-| `asset_id` | its code in the registry ([`assets.md`](assets.md)). The program takes the **newest finished measurement of that cable** in the runs folder of the project and keeps the file it used in the header of the run. If there is none the run does not start and says to measure the cable first |
-| `run` | a run file (`.jsonl`) of a cable measurement |
-| `touchstone` | a `.s2p` file (the cable in transmission) or a `.s1p` (the cable with an open or a short at the far end: say which with `termination`) |
+### The tables of a run
 
-`mode` is `complex` (with the phase of the cable) or `magnitude` (the loss alone); without it, `complex` if the cable
-has a phase. The maths is in [`ola/deembed.py`](../ola/deembed.py): the reflection of the antenna is
-`S11 measured / T^2`, where `T^2` is what the cable does to a signal that goes to the far end and comes back (the
-`S21` of the cable squared, or the `S11` of an open, or minus the `S11` of a short).
+`points` has one row with the figures above; `sweep` has a row for each frequency, with the return loss, the VSWR, `R` and `X`.
+With a cable taken out, `sweep` has the `*_raw` columns too.
 
-* **How to calibrate**: at the end of the **test lead, without the cable**. The cable is not part of the calibration: its
-  loss is what the correction takes out. Use the **same cable** that was measured, in the same position (bend it as it was).
-* **What you get**: the curves `return_loss_db` and `vswr` are of the device alone, and the measurement as it came stays as
-  `return_loss_raw_db` (drawn together with the corrected one), `vswr_raw` and `S11_raw`, so the two can be compared; the
-  sweep table has the `*_raw` columns; the summary says `corrected`, `correction_source`, `correction_mode`,
-  `cable_loss_one_way_db` and `raw_min_vswr`, `raw_max_vswr`, `raw_best_return_loss_db`.
-* **The cable must cover the sweep** (it can be measured wider, not narrower), and be measured with enough points for its
-  length (the phase must not turn by more than 140 degrees between two points: the cable data is flagged otherwise).
-* **Assumption** (`model: matched`, the default): the cable is **well matched**: its own reflections are not part of the
-  correction. For a good cable this is fine; with a poor connector, an adapter or a pad use `model: full` with a `.s2p` or an
-  attenuator run of it, which takes its reflections out too. The correction is the same de-embedding as the transmission
-  measurements: [`deembedding.md`](deembedding.md#one-port).
-* **When it does not fit**: where the corrected reflection would exceed 1 (more than a device can reflect: another cable, a
-  calibration at a different place) it is limited just under 1 and the log says how many points, as a warning.
+### What the VNA must provide
 
-The same idea for a device between **two** ports, with a fixture on port 1, port 2 or both (filter, attenuator), is in [`deembedding.md`](deembedding.md), with the full model for fixtures that are not matched.
+The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` (`S11` here), described in
+[`vna-calls.md`](vna-calls.md). `ola/sim_vna.py` (`SimVna(termination="antenna")`) is a simulated VNA with a resonant antenna on
+port 1, used by the tests (`termination="antenna_via_cable"` puts the same antenna at the end of the cable: a test checks that the
+correction recovers the VSWR of the antenna alone).
 
-## What the VNA must provide
+### Not done yet
 
-The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and `read_sparameters` (S11 here), described in [`vna-calls.md`](vna-calls.md).
-`ola/sim_vna.py` (`SimVna(termination="antenna")`) is a simulated VNA with a resonant antenna on port 1, used by the
-tests (`termination="antenna_via_cable"` puts the same antenna at the end of the cable: a test checks that the correction
-recovers the VSWR of the antenna alone).
-
-## Not done yet
-
-Tried only with the simulated VNA; no real instrument has been used yet (the measurement speaks the calls of the library's
-network analyzer category, [`vna-calls.md`](vna-calls.md), but has not been tried on a LiteVNA). The impedance and the Smith
-chart are in the [antenna](antenna.md) measurement.
+Tried only with the simulated VNA; no real instrument has been used yet, not even a LiteVNA.

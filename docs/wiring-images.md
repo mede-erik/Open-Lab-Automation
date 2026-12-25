@@ -42,7 +42,7 @@ placeholders and which are missing.
 
 ---
 
-# The 39 images
+## The 39 images
 
 ## 1. Cable, transmission
 

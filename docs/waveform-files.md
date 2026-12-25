@@ -6,7 +6,7 @@ in a folder of the run, and the run file keeps only an index. The measurement fi
 be deleted at will: the results stay and still open.
 
 This page is about the **format and the folder** ([`ola/wavefiles.py`](../ola/wavefiles.py), no Qt). The captures are taken by
-the efficiency measurements ([`efficiency.md`](efficiency.md), *Waveforms during the measurement*,
+the efficiency measurements ([`efficiency-settings.md`](efficiency-settings.md#waveforms-during-the-measurement),
 [`ola/scope_capture.py`](../ola/scope_capture.py)); `export_csv(file, csv)` writes a capture as a CSV file.
 
 ## Where
