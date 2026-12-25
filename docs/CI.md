@@ -33,7 +33,8 @@ Two workflows keep the queue of the self-hosted runner short:
 
 ## Documentation site
 
-The workflow `.github/workflows/docs.yml` publishes the site on GitHub Pages at every commit on `main`; it is
+The job *Documentation* builds the site in every language with `python scripts/build_docs.py`; every warning is an
+error. The workflow `.github/workflows/docs.yml` publishes the site on GitHub Pages at every commit on `main`; it is
 skipped until Pages is turned on in the settings of the repository. See
 [Building this documentation](documentation.md#publishing-it).
 

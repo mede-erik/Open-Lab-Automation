@@ -4,6 +4,8 @@ The frequency response of a filter, measured with a vector network analyzer (VNA
 band-stop. The VNA is calibrated by the user beforehand (at the ends of the test leads); the program does not touch
 the calibration, it asks once whether it is done and to connect the filter between port 1 and port 2.
 
+![How the instruments are connected](images/wiring-filter.svg)
+
 ## What it measures
 
 S21, from which, relative to the **peak** of the response (or the highest point of the passband you give) and the
@@ -20,6 +22,8 @@ For all of them: the **insertion loss** at the peak, the **gain** at chosen freq
 (if you give one), the **group delay**, the **return loss** in the passband (with `also_s11`), and a **verdict** against a
 mask. If an edge is not inside the sweep (the response never falls that far) the log says *"could not find the
 cut-off: widen the sweep"* and that figure is left out; it is not made up.
+
+![The response of a band-pass filter: insertion loss, edges, bandwidth and centre](images/filter.svg)
 
 ## The file
 
@@ -62,6 +66,8 @@ The fields that every VNA measurement has (`z0`, `require_calibration`, `average
 **A VNA that drives port 1 only** (the LiteVNA): `manual_reversal: true` reads `S22` and `S12` by asking you to turn the
 device round once; see [`vna-calls.md`](vna-calls.md#a-vna-that-measures-in-one-direction-manual-reversal).
 
+![The editor of a filter measurement](images/editor-filter.png)
+
 ## Results
 
 * **Curves** (*Curves* tab): `S21`, shown in dB with the **mask drawn dashed in red**, or as phase or on the Smith
@@ -73,6 +79,8 @@ device round once; see [`vna-calls.md`](vna-calls.md#a-vna-that-measures-in-one-
   a Touchstone file from the *Curves* tab.
 
 A filter that fails its mask is a **result**: the run still ends as *finished*, with `FAIL` and a warning in the log.
+
+![The window of a run: the response of a band-pass filter](images/run-filter.png)
 
 ## Through a cable, an adapter or a pad
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92.998mm" height="26.4mm" viewBox="0 0 92.998 26.4">
+<rect width="92.998" height="26.4" fill="white"/>
+<rect x="5" y="5" width="24.202" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="17.101" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">VNA</text>
+<text x="17.101" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">VNA1</text>
+<text x="27.702" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Puerto 1</text>
+<line x1="28.302" y1="18.9" x2="30.102" y2="18.9" stroke="black" stroke-width="0.15"/>
+<rect x="63.202" y="5" width="24.796" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="64.002" y="5.8" width="23.196" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="75.600" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Antena</text>
+<text x="64.702" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Conector</text>
+<line x1="62.302" y1="16.5" x2="64.102" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="29.202" y1="18.9" x2="46.202" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="46.202" y1="18.9" x2="46.202" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="46.202" y1="16.5" x2="63.202" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="54.702" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">cable de prueba</text>
+</svg>

@@ -6,6 +6,8 @@ for the response of a filter or an amplifier at audio and low radio frequencies,
 margin** and the **gain margin**), and the transfer function of anything that has an input and an output. (For radio
 frequencies the [filter](filter.md) measurement with a VNA does the same much faster.)
 
+![How the instruments are connected](images/wiring-bode.svg)
+
 ## How it measures
 
 At every frequency of the sweep:
@@ -85,6 +87,10 @@ all of it (180 for a loop measured with an inverting injection).
 A figure that is not found is not invented: if the gain never falls through 0 dB in the sweep there is no crossover and no phase
 margin (the log says to widen the sweep), and a limit on it **fails** with that reason. A limit that is not met is a **result**:
 the run still ends as *finished*, with `FAIL` and a warning in the log.
+
+![Where the phase margin and the gain margin are read on a Bode plot](images/bode-margins.svg)
+
+![The window of a run: the gain of a circuit against the frequency](images/run-bode.png)
 
 ## Connecting a loop gain
 

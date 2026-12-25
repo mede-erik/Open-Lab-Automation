@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="199.929mm" height="24mm" viewBox="0 0 199.929 24">
+<rect width="199.929" height="24" fill="white"/>
+<rect x="5" y="5" width="32.4298" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="21.215" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Input supply</text>
+<text x="35.930" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Output</text>
+<line x1="36.5298" y1="16.5" x2="38.3298" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="71.4298" y="5" width="52.1485" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="72.2298" y="5.8" width="50.5485" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="97.504" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Converter under test</text>
+<text x="72.930" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Input</text>
+<line x1="70.5298" y1="16.5" x2="72.3298" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="122.078" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Output</text>
+<line x1="122.678" y1="16.5" x2="124.478" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="157.578" y="5" width="37.3503" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="176.253" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Load resistors</text>
+<text x="159.078" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Input</text>
+<line x1="156.678" y1="16.5" x2="158.478" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="37.4298" y1="16.5" x2="54.4298" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="54.4298" y1="16.5" x2="71.4298" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="54.430" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">input (through a shunt)</text>
+<line x1="123.578" y1="16.5" x2="140.578" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="140.578" y1="16.5" x2="157.578" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="140.578" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">output</text>
+</svg>

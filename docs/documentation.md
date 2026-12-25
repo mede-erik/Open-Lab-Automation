@@ -10,10 +10,11 @@ Python 3.11 or newer. From the root of the repository:
 
 ```bash
 pip install -r docs/requirements.txt
-python -m sphinx -W --keep-going -j auto docs docs/_build/html
+python scripts/build_docs.py                   # every language
+python scripts/build_docs.py --languages en    # only English, while writing
 ```
 
-Then open `docs/_build/html/index.html`. `-W` makes every warning an error, as in the CI: a page that is in no
+Then open `docs/_build/html/index.html`. Every warning is an error, as in the CI: a page that is in no
 menu, a link to a page or to a heading that does not exist, an example that is not valid JSON, a docstring that
 cannot be read. The API reference imports `ola/`: neither PyQt6 nor the instrument library is needed.
 
@@ -26,6 +27,9 @@ cannot be read. The API reference imports `ola/`: neither PyQt6 nor the instrume
 | `docs/error-codes.md`, `docs/plan.md`, `docs/test-status.md` | pages that include `ERROR_CODES.md`, `PLAN.md` and a section of `README.md` |
 | `docs/api/index.rst` | the modules of `ola/`, by subject; `docs/api/generated/` is written by the build |
 | `docs/conf.py`, `docs/_ext/ola_docs.py`, `docs/_templates/` | the configuration, the extension for links and docstrings, the page of a module |
+| `docs/locale/<language>/` | the translations of the guides ([below](#languages)) |
+| `docs/images/` | the diagrams and the windows of the program ([below](#pictures)) |
+| `docs/_static/` | the style and the script of the site: the choice of the language, the pictures |
 | `docs/requirements.txt` | the packages of the build |
 
 ## Writing
@@ -40,6 +44,41 @@ cannot be read. The API reference imports `ola/`: neither PyQt6 nor the instrume
 
 `tests/test_docs_site.py` checks the menus and the links without Sphinx; the CI job *Documentation* builds the
 site and keeps it as an artifact of the run (see [Continuous integration](CI.md)).
+
+## Languages
+
+The guides are written in English; the site has the five languages of the program, chosen under the search box. The
+English pages are at the root of the site and the others in `it/`, `fr/`, `es/` and `de/`, with the same names.
+
+A translation is a file for each page, `docs/locale/<language>/LC_MESSAGES/<page>.po`, with every paragraph, title and
+cell of a table (`msgid`) and its translation (`msgstr`). It can be edited by hand or with a program such as Poedit or
+Weblate. What is not translated is shown in English, and a note at the top of the page says it. The menus are in
+`index.po`. The API reference is only in English.
+
+```bash
+python scripts/docs_translations.py                      # how much of each page is translated
+python scripts/docs_translations.py --add it efficiency  # a new page: its file, to fill in
+python scripts/docs_translations.py --update             # after a change of the English pages
+```
+
+* **After a change of a guide**, run `--update`: a paragraph that has changed loses its translation, and it is in
+  English until somebody translates it again.
+* **Keep the code and the links** as they are in the original (`tests/test_docs_images.py` checks it) and use the
+  names that the program shows in that language (`frontend/lang/`).
+
+## Pictures
+
+The pictures are made by two scripts, so that they can be made again when the program changes, and in every language:
+`name.svg` or `name.png` is the English one, `name.it.svg` the Italian one. A page names the English one and the site
+takes the one of its language, if it is there.
+
+| Pictures | Script | What it does |
+|---|---|---|
+| diagrams (`.svg`) | `python scripts/docs_diagrams.py` | draws them; the connections of the measurements come from their `wiring.json`. The words in the other languages are in `docs/images/texts.json`. A text that does not fit is an error |
+| windows of the program (`.png`) | `python scripts/docs_windows.py` | takes them from the real program on the [simulated bench](simulated-bench.md), in about a minute. It needs PyQt6, the instrument library and Pillow |
+
+`tests/test_docs_images.py` checks that the diagrams are up to date and that every picture is used. It cannot say if
+the picture of a window is old: take them again after a change of the window.
 
 ## Publishing it
 

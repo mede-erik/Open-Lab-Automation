@@ -18,6 +18,8 @@ and its impedance is `Z = 2 z0 (1 - S21) / S21` ([`ola/crystal.py`](../ola/cryst
 * with the **load capacitance** `CL` of the datasheet: `fL = fs (1 + Cm / (2 (C0 + CL)))`, the frequency in a
   parallel-resonant oscillator, and the **pulling** `dfL / dCL` in ppm per pF.
 
+![The equivalent circuit of a crystal: Rm, Lm and Cm in series, with C0 across them](images/crystal.svg)
+
 ## The file
 
 ```json crystal.xtl
@@ -51,6 +53,8 @@ and its impedance is `Z = 2 z0 (1 - S21) / S21` ([`ola/crystal.py`](../ola/cryst
 
 The series resonance found is where the reactance of the whole crystal is zero: `C0` moves it above the resonance of the
 motional arm alone by a fraction of a ppm (the tests check this on a simulated crystal of known values).
+
+![The window of a run: the series resonance of a crystal is the peak, the parallel one the dip](images/run-crystal.png)
 
 ## How to measure
 

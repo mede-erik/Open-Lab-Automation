@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="205.73mm" height="24mm" viewBox="0 0 205.73 24">
+<rect width="205.73" height="24" fill="white"/>
+<rect x="5" y="5" width="40.9489" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="25.474" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Eingangsnetzteil</text>
+<text x="44.449" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Ausgang</text>
+<line x1="45.0489" y1="16.5" x2="46.8489" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="79.9489" y="5" width="40.4348" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="80.7489" y="5.8" width="38.8348" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="100.166" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Wandler im Test</text>
+<text x="81.449" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Eingang</text>
+<line x1="79.0489" y1="16.5" x2="80.8489" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="118.884" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Ausgang</text>
+<line x1="119.484" y1="16.5" x2="121.284" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="154.384" y="5" width="46.3467" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="177.557" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Elektronische Last</text>
+<text x="155.884" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Eingang</text>
+<line x1="153.484" y1="16.5" x2="155.284" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="45.9489" y1="16.5" x2="62.9489" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="62.9489" y1="16.5" x2="79.9489" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="62.949" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Eingang (mit Shunt)</text>
+<line x1="120.384" y1="16.5" x2="137.384" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="137.384" y1="16.5" x2="154.384" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="137.384" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Ausgang</text>
+</svg>

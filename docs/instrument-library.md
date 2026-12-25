@@ -14,6 +14,8 @@ The instrument library is a separate repository, [`mede-erik/Instruments_LIB`](h
 
 **One logical call, one name, for every brand.** `set_voltage` is the same call for an OWON and for a Keysight supply; the library says which SCPI string each model needs. Software that uses the calls never has to know the brand.
 
+![The same logical call becomes different commands for four models of power supply](images/logical-call.svg)
+
 ## Adding a model
 
 1. Add the entry to `instruments_lib.json` (interfaces, capabilities, commands). New models are `"experimental": true` until someone has tried them on hardware.

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="300" fill="#ffffff"/>
+<rect x="20" y="100" width="200" height="100" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="120" y="136.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Appel logique</text>
+<text x="120" y="155.2" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">set_voltage(5)</text>
+<text x="120" y="174.1" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">ce que demande la mesure</text>
+<rect x="280" y="100" width="180" height="100" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="370" y="136.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Bibliothèque</text>
+<text x="370" y="156.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">d'instruments</text>
+<text x="370" y="173.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">une entrée par modèle</text>
+<polyline points="220.0,150.0 278.0,150.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="530" y="20" width="350" height="56" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="545" y="43.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">Keysight E36312A</text>
+<text x="545" y="63.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="start" fill="#1c2733">INST:SEL CH1 ; VOLT 5</text>
+<polyline points="460.0,150.0 495.0,150.0 495.0,48.0 528.0,48.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="530" y="88" width="350" height="56" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="545" y="111.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">OWON ODP3033</text>
+<text x="545" y="131.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="start" fill="#1c2733">INST:NSEL 1 ; VOLT 5</text>
+<polyline points="460.0,150.0 495.0,150.0 495.0,116.0 528.0,116.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="530" y="156" width="350" height="56" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="545" y="179.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">Rohde &amp; Schwarz HMP4040</text>
+<text x="545" y="199.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="start" fill="#1c2733">INST:SEL OUT1 ; VOLT 5</text>
+<polyline points="460.0,150.0 495.0,150.0 495.0,184.0 528.0,184.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="530" y="224" width="350" height="56" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="545" y="247.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">HP 6034A</text>
+<text x="545" y="267.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="start" fill="#1c2733">P5V ; G</text>
+<polyline points="460.0,150.0 495.0,150.0 495.0,252.0 528.0,252.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+</svg>

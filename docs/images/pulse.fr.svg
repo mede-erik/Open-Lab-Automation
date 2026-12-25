@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2b7a3d"/></marker><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c96a00"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<polyline points="80.0,60.0 80.0,260.0 840.0,260.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="840" y="280.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#566573">temps</text>
+<text x="76" y="50.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">courant</text>
+<polyline points="80.0,220.0 140.0,220.0 155.0,90.0 250.0,90.0 265.0,220.0 420.0,220.0 435.0,90.0 530.0,90.0 545.0,220.0 700.0,220.0 715.0,90.0 810.0,90.0 825.0,220.0 840.0,220.0" fill="none" stroke="#1f6fb5" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="155.0,72.0 250.0,72.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<text x="262" y="77.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13.5" text-anchor="start" fill="#c96a00">width_us</text>
+<polyline points="140.0,285.0 420.0,285.0" fill="none" stroke="#2b7a3d" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#green)" marker-start="url(#green)"/>
+<text x="280" y="308.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13.5" text-anchor="middle" fill="#2b7a3d">1 / frequency_hz</text>
+<polyline points="250.0,90.0 416.0,90.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="310.0,92.0 310.0,258.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<text x="320" y="160.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12.5" text-anchor="start" fill="#c96a00">amplitude_a</text>
+<polyline points="630.0,222.0 630.0,258.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<text x="620" y="245.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12.5" text-anchor="end" fill="#c96a00">base_level_a</text>
+</svg>

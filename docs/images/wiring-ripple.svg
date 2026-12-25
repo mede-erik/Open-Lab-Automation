@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118.59mm" height="26.4mm" viewBox="0 0 118.59 26.4">
+<rect width="118.59" height="26.4" fill="white"/>
+<rect x="5" y="5" width="43.4826" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="5.8" y="5.8" width="41.8826" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="26.741" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Supply under test</text>
+<text x="46.983" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Output (+ and -)</text>
+<line x1="47.5826" y1="16.5" x2="49.3826" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="82.4826" y="5" width="31.1079" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="98.037" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Oscilloscope</text>
+<text x="98.037" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">SCOPE1</text>
+<text x="83.983" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif">CH1</text>
+<line x1="81.5826" y1="18.9" x2="83.3826" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="48.4826" y1="16.5" x2="65.4826" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="65.4826" y1="16.5" x2="65.4826" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="65.4826" y1="18.9" x2="82.4826" y2="18.9" stroke="black" stroke-width="0.15"/>
+<text x="56.983" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">probe 1:1</text>
+</svg>

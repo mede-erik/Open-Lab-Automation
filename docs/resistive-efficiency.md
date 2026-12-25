@@ -7,6 +7,8 @@ card. Everything in [`efficiency.md`](efficiency.md) applies; this page is only 
 
 Two types of measurement exist (`.eff` and `.rfe`) so that a file says what it is, but both are opened with the same editor.
 
+![How the instruments are connected](images/wiring-resistive-efficiency.svg)
+
 ## The load parameter
 
 A parameter has a `load` instead of `set` / `value` / `sweep`. Its **values are the loads**: the sweep goes through the list,
@@ -124,6 +126,14 @@ or `ratio`, `vin_v`, `i_min`, `i_max`, `points`, `margin_pct`, `learn`, `learn_p
 
 On every reading the power in each resistor is computed from the output voltage; if one is above its rating the measurement
 stops with a message that names it. At the end, after an error or a stop, the outputs go off first and the relays open after.
+
+When a load is connected by hand, the run stops and asks for it with its schematic:
+
+![The question of the run: connect the load of 10 ohms, then go on](images/question.png)
+
+Each load is a row of the results, with the efficiency at that current:
+
+![The window of a run, with a row for each load and input voltage](images/run-resistive-efficiency.png)
 
 ## What the instruments must provide
 

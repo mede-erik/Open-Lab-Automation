@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204.408mm" height="31.4mm" viewBox="0 0 204.408 31.4">
+<rect width="204.408" height="31.4" fill="white"/>
+<rect x="5" y="5" width="53.2134" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="31.607" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Generatore di funzioni</text>
+<text x="31.607" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">GEN1</text>
+<text x="56.713" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Uscita</text>
+<line x1="57.3134" y1="18.9" x2="59.1134" y2="18.9" stroke="black" stroke-width="0.15"/>
+<rect x="92.2134" y="5" width="40.9122" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="93.0134" y="5.8" width="39.3122" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="112.669" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Circuito in prova</text>
+<text x="93.713" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Ingresso</text>
+<line x1="91.3134" y1="16.5" x2="93.1134" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="131.626" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Uscita</text>
+<line x1="132.226" y1="16.5" x2="134.026" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="167.126" y="5" width="32.283" height="21.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="183.267" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Oscilloscopio</text>
+<text x="183.267" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">SCOPE1</text>
+<text x="168.626" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif">CH2</text>
+<line x1="166.226" y1="18.9" x2="168.026" y2="18.9" stroke="black" stroke-width="0.15"/>
+<text x="168.626" y="24.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif">CH1</text>
+<line x1="166.226" y1="23.9" x2="168.026" y2="23.9" stroke="black" stroke-width="0.15"/>
+<line x1="58.2134" y1="18.9" x2="75.2134" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="75.2134" y1="18.9" x2="75.2134" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="75.2134" y1="16.5" x2="92.2134" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="83.713" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">sinusoide</text>
+<line x1="133.126" y1="16.5" x2="150.126" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="150.126" y1="16.5" x2="150.126" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="150.126" y1="18.9" x2="167.126" y2="18.9" stroke="black" stroke-width="0.15"/>
+<text x="158.626" y="17.700" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">uscita</text>
+<line x1="58.2134" y1="18.9" x2="112.669" y2="18.9" stroke="black" stroke-width="0.15" stroke-dasharray="1 1"/>
+<line x1="112.669" y1="18.9" x2="112.669" y2="23.9" stroke="black" stroke-width="0.15" stroke-dasharray="1 1"/>
+<line x1="112.669" y1="23.9" x2="167.126" y2="23.9" stroke="black" stroke-width="0.15" stroke-dasharray="1 1"/>
+<text x="85.441" y="17.700" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">ingresso</text>
+</svg>

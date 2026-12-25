@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88.435mm" height="26.4mm" viewBox="0 0 88.435 26.4">
+<rect width="88.435" height="26.4" fill="white"/>
+<rect x="5" y="5" width="18.775" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="14.387" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">VNA</text>
+<text x="14.387" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">VNA1</text>
+<text x="22.275" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Tor 1</text>
+<line x1="22.875" y1="18.9" x2="24.675" y2="18.9" stroke="black" stroke-width="0.15"/>
+<rect x="57.775" y="5" width="25.66" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="58.575" y="5.8" width="24.06" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="70.605" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Prüfling</text>
+<text x="59.275" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Anschluss</text>
+<line x1="56.875" y1="16.5" x2="58.675" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="23.775" y1="18.9" x2="40.775" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="40.775" y1="18.9" x2="40.775" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="40.775" y1="16.5" x2="57.775" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="49.275" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Messkabel</text>
+</svg>

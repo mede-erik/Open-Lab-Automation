@@ -6,6 +6,8 @@ The impedance of an antenna (or of any one-port) against frequency, measured wit
 done and to connect the antenna to port 1. It is the companion of [`return-loss.md`](return-loss.md): the same S11,
 read as an impedance.
 
+![How the instruments are connected](images/wiring-antenna.svg)
+
 ## What it gives
 
 * the **impedance** `R + jX` at every frequency (also as the curves `resistance_ohm` and `reactance_ohm`), and the
@@ -58,6 +60,8 @@ The fields that every VNA measurement has (`z0`, `require_calibration`, `average
 
 If the antenna does not resonate inside the sweep, the log says so; if the VSWR is above the limit everywhere, it
 says that too.
+
+![The window of a run: the impedance of an antenna on the Smith chart](images/run-antenna.png)
 
 ## Matching the antenna: L networks
 

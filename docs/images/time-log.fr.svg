@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="270" fill="#ffffff"/>
+<text x="20" y="61.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="15" text-anchor="start" fill="#1c2733" font-weight="600">daq</text>
+<text x="20" y="79.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">températures</text>
+<polyline points="230.0,60.0 860.0,60.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="230.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<circle cx="330.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<circle cx="430.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<circle cx="530.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<circle cx="630.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<circle cx="730.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<circle cx="830.0" cy="60.0" r="5.5" fill="#1f6fb5"/>
+<text x="20" y="121.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="15" text-anchor="start" fill="#1c2733" font-weight="600">psu</text>
+<text x="20" y="139.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">tension et courant</text>
+<polyline points="230.0,120.0 860.0,120.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="230.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="280.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="330.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="380.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="430.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="480.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="530.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="580.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="630.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="680.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="730.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="780.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<circle cx="830.0" cy="120.0" r="5.5" fill="#c96a00"/>
+<text x="20" y="181.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="15" text-anchor="start" fill="#1c2733" font-weight="600">dmm</text>
+<text x="20" y="199.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">tension de sortie</text>
+<polyline points="230.0,180.0 860.0,180.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<circle cx="230.0" cy="180.0" r="5.5" fill="#2b7a3d"/>
+<circle cx="530.0" cy="180.0" r="5.5" fill="#2b7a3d"/>
+<circle cx="830.0" cy="180.0" r="5.5" fill="#2b7a3d"/>
+<text x="230" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">0 min</text>
+<polyline points="230.0,205.0 230.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<text x="330" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">10 min</text>
+<polyline points="330.0,205.0 330.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<text x="430" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">20 min</text>
+<polyline points="430.0,205.0 430.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<text x="530" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">30 min</text>
+<polyline points="530.0,205.0 530.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<text x="630" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">40 min</text>
+<polyline points="630.0,205.0 630.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<text x="730" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">50 min</text>
+<polyline points="730.0,205.0 730.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<text x="830" y="235.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">60 min</text>
+<polyline points="830.0,205.0 830.0,215.0" fill="none" stroke="#8a99a8" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="230.0,210.0 865.0,210.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<text x="230" y="24.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" fill="#1c2733" font-weight="600">Chaque source lit son instrument à son propre intervalle</text>
+</svg>

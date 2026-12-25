@@ -1,5 +1,7 @@
 # Quick start
 
+![The six steps of a first measurement: project, instruments, new measurement, connections, start, results](images/first-measurement.svg)
+
 1. **Create or open a project** (*Project* menu). A project is a folder with a `<project>.json` file and the files of its measurements.
 2. **Add the instruments**. Use the three-level selector *type → series → model*. A bench supply or load without remote control is added as a **manual instrument** (one channel per instrument).
 3. **Configure the instruments**: channels, limits, timeout, serial settings, and for network analyzers the ports and the usual sweep. Dataloggers take their modules from the *Configure datalogger slots* button.
@@ -8,6 +10,18 @@
 6. **Read the results**. Each run is saved in `runs/` of the project as it happens. Export to CSV, or to Touchstone for RF data. *Tools > Compare results* puts runs side by side.
 
 The *Remote control* tab drives a single instrument by hand with the same logical calls, and applies the project's oscilloscope settings (`.was` file).
+
+This is the *Measurements* tab, with the measurements of a project above and the runs of the selected one below:
+
+![The main window, with the measurements of a project and the runs of the selected one](images/main-window.png)
+
+A new measurement is chosen from a list that says what each type does:
+
+![The window that creates a measurement: its type, what it does, its name](images/new-measurement.png)
+
+The run window, at the end of an efficiency measurement:
+
+![The window of a run, with the table of the results](images/run-table.png)
 
 ## Try it without hardware
 

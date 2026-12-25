@@ -30,6 +30,8 @@ the tests work without hardware (`ola/sim.py`).
 
 ## Life of a run
 
+![The phases of a run: checks, setup, run, and always teardown at the end](images/run-phases.svg)
+
 ```
 Runner(measurement, {role: handle}, stop_event=...)
   start()                          checks, then starts the thread

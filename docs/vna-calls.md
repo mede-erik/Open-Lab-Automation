@@ -54,6 +54,8 @@ What an analyzer can do depends on its hardware: a forward-only VNA (the LiteVNA
 kinds. The kinds, the series that have them and the commands are in `Instruments_LIB/docs/vna-calibration-types.md`.
 They were written from the manuals and have not been tried on an instrument.
 
+![The window that calibrates a network analyzer](images/calibration.png)
+
 ## A VNA that measures in one direction: manual reversal
 
 A VNA with a source on port 1 only (the LiteVNA) measures `S11` and `S21`; `S22` and `S12` are the same measurements with

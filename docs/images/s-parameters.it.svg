@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6fb5"/></marker><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c96a00"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<rect x="30" y="100" width="130" height="130" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="95" y="161.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Porta 1</text>
+<text x="95" y="179.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">dell'analizzatore</text>
+<rect x="740" y="100" width="130" height="130" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="805" y="161.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Porta 2</text>
+<text x="805" y="179.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">dell'analizzatore</text>
+<rect x="360" y="85" width="180" height="160" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="450" y="160.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" fill="#1c2733" font-weight="600">Dispositivo</text>
+<text x="450" y="180.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#566573">in prova</text>
+<polyline points="160.0,125.0 358.0,125.0" fill="none" stroke="#1f6fb5" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#blue)"/>
+<polyline points="345.0,125.0 300.0,60.0 180.0,60.0" fill="none" stroke="#1f6fb5" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#blue)"/>
+<polyline points="540.0,125.0 738.0,125.0" fill="none" stroke="#1f6fb5" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#blue)"/>
+<polyline points="740.0,205.0 542.0,205.0" fill="none" stroke="#c96a00" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#orange)"/>
+<polyline points="555.0,205.0 600.0,270.0 720.0,270.0" fill="none" stroke="#c96a00" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#orange)"/>
+<polyline points="360.0,205.0 162.0,205.0" fill="none" stroke="#c96a00" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#orange)"/>
+<text x="230" y="40.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1f6fb5" font-weight="600">S11: torna indietro alla porta 1</text>
+<text x="645" y="60.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1f6fb5" font-weight="600">S21: attraversa, da 1 a 2</text>
+<text x="255" y="290.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#c96a00" font-weight="600">S12: attraversa, da 2 a 1</text>
+<text x="660" y="300.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#c96a00" font-weight="600">S22: torna indietro alla porta 2</text>
+</svg>

@@ -4,6 +4,8 @@ How much the output voltage of a converter or a regulator changes when the **inp
 and when the **load current** changes (load regulation). A supply feeds the input, an electronic load draws the current,
 and the output voltage is read by a **multimeter or a channel of a datalogger**.
 
+![How the instruments are connected](images/wiring-regulation.svg)
+
 ## What it measures
 
 * **Line regulation** (`line_test`): the input voltage is swept at a fixed load current and the output is read at every
@@ -20,6 +22,8 @@ and the output voltage is read by a **multimeter or a channel of a datalogger**.
   `FAIL` and a warning in the log.
 
 At least one of the two tests is needed; both can be in one run (the line test first).
+
+![Line regulation: the output voltage against the input voltage; load regulation: the output voltage against the load current](images/regulation.svg)
 
 ## The file
 
@@ -103,6 +107,8 @@ If the converter gives **no output** at any step (below 5 % of `device.nominal_v
 kept, the regulation is left empty and the log asks whether the converter is on and connected. It never passes the limits: the
 verdict is `FAIL` if the output is below `vout_min_v`, otherwise there is none. If the output goes away only at some points (the
 converter stops, or the supply reaches its current limit) the log says how many and which is the first.
+
+![The window of a run: the output voltage against the input voltage](images/run-regulation.png)
 
 ## What the instruments must provide
 

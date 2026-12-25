@@ -4,6 +4,8 @@ The ripple and the noise on the output of a supply (a rail of a converter, a lin
 measured with an oscilloscope. The scope channel is put across the output, **AC coupled** and limited to **20 MHz**, the
 usual way to quote ripple and noise, and the whole acquisition memory is read and analysed.
 
+![How the instruments are connected](images/wiring-ripple.svg)
+
 ## What it measures
 
 From the volts at the probe tip:
@@ -18,6 +20,8 @@ From the volts at the probe tip:
 * with `conditions` (a list of load currents and an electronic load) one row for each current: **ripple against load**;
 * a **verdict** against `limits` (`max_pp_v`, `max_rms_v`). Too much ripple is a **result**, the run still ends as
   *finished*, with `FAIL` and a warning in the log.
+
+![The ripple of an output: its peak-to-peak value, its period and the spikes of the switching](images/ripple.svg)
 
 ## The file
 
@@ -72,6 +76,8 @@ cut), only a few different levels are in the record (the resolution of the oscil
 a record shorter than the screen (the oscilloscope was read too early), fewer than 5 periods of the ripple in it, or a sample rate below 5 times the ripple frequency. The edge of the screen is
 found with the scale and the offset that the oscilloscope says it uses, so the check works also without `volts_per_div` in the
 file; if the oscilloscope does not tell them and the file has no `volts_per_div`, the log says that the check was not made.
+
+![The window of a run: the waveform of the ripple](images/run-ripple.png)
 
 ## What the oscilloscope must provide
 

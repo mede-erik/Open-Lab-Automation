@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="83.359mm" height="31.4mm" viewBox="0 0 83.359 31.4">
+<rect width="83.359" height="31.4" fill="white"/>
+<rect x="5" y="5" width="18.775" height="21.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="14.387" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">VNA</text>
+<text x="14.387" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">VNA1</text>
+<text x="22.275" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Tor 1</text>
+<line x1="22.875" y1="18.9" x2="24.675" y2="18.9" stroke="black" stroke-width="0.15"/>
+<text x="22.275" y="24.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Tor 2</text>
+<line x1="22.875" y1="23.9" x2="24.675" y2="23.9" stroke="black" stroke-width="0.15"/>
+<rect x="57.775" y="5" width="20.584" height="19" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="58.575" y="5.8" width="18.984" height="17.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="68.067" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">RG58</text>
+<text x="59.275" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Ende A</text>
+<line x1="56.875" y1="16.5" x2="58.675" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="59.275" y="22.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Ende B</text>
+<line x1="56.875" y1="21.5" x2="58.675" y2="21.5" stroke="black" stroke-width="0.15"/>
+<line x1="23.775" y1="18.9" x2="40.775" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="40.775" y1="18.9" x2="40.775" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="40.775" y1="16.5" x2="57.775" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="49.275" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Messkabel</text>
+<line x1="23.775" y1="23.9" x2="40.775" y2="23.9" stroke="black" stroke-width="0.15"/>
+<line x1="40.775" y1="23.9" x2="40.775" y2="21.5" stroke="black" stroke-width="0.15"/>
+<line x1="40.775" y1="21.5" x2="57.775" y2="21.5" stroke="black" stroke-width="0.15"/>
+<text x="49.275" y="20.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">Messkabel</text>
+</svg>

@@ -17,7 +17,7 @@ QT_QPA_PLATFORM=offscreen pytest
 python scripts/check_translations.py
 flake8 ola tests scripts
 python scripts/add_copyright_headers.py --check
-python -m sphinx -W --keep-going -j auto docs docs/_build/html   # pip install -r docs/requirements.txt
+python scripts/build_docs.py   # pip install -r docs/requirements.txt
 ```
 
 - Keep the change to what the issue or feature needs.

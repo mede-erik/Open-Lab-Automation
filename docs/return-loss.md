@@ -5,6 +5,8 @@ attenuator, the input of an amplifier. The VNA is calibrated by the user **at th
 one-port calibration: open, short, load) before measuring; the program does not touch the calibration, it asks once
 whether it is done and to connect the device to port 1.
 
+![How the instruments are connected](images/wiring-return-loss.svg)
+
 ## What it measures
 
 S11, from which:
@@ -15,6 +17,8 @@ S11, from which:
 * the **impedance** `R + jX` at every frequency, and at the best match;
 * the **usable bands**: where the VSWR stays at or under a limit (2 by default). For an antenna this is its
   bandwidth.
+
+![The power that goes to the antenna and the part that comes back; the return loss and the VSWR of four cases](images/return-loss.svg)
 
 ## The file
 
@@ -64,6 +68,8 @@ match the measured impedance to `z0`, as in the antenna measurement:
 
 A device that fails its limit is a **result**: the run still ends as *finished*, with `FAIL` and a warning in the log.
 If the VSWR is above the limit everywhere, the log says so (and there are no usable bands).
+
+![The window of a run: the return loss of an antenna against the frequency](images/run-return-loss.png)
 
 ## Through a cable: the VSWR of the antenna alone
 

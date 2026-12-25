@@ -11,6 +11,16 @@ does not depend on one brand.
 > from the manuals and have not been tried on a real instrument. What still has to be run on real hardware
 > is in [Software test status](test-status.md).
 
+## How it works
+
+![The measurement asks for a logical call, the instrument library gives the commands of the model, the connection sends them to the instruments; the readings go to the results file, the tables and the plots](images/how-it-works.svg)
+
+You choose a measurement and press *Start*. The measurement decides what to set and what to read; the library knows how each model says it. The results are written while the run is going, so nothing is lost if it stops.
+
+![The main window, with the measurements of a project and the runs of the selected one](images/main-window.png)
+
+![The window of a run: the efficiency of a converter against the load current](images/run-efficiency.png)
+
 ## Start here
 
 | If you want to... | Read |

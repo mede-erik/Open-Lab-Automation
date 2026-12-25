@@ -2,6 +2,8 @@
 
 ## Layers
 
+![The layers of the program: the windows, the core helpers, the engine, the transport and the instruments](images/layers.svg)
+
 | Layer | Location | Depends on Qt? | Role |
 |---|---|---|---|
 | GUI | `frontend/ui/`, `frontend/launcher.py`, `frontend/main.py` | yes | One file per window or dialog. Layout and signal wiring only. |

@@ -8,6 +8,8 @@ alone** and its loss is not charged to the device.
 Every VNA measurement that can be behind a fixture uses the **same de-embedding** ([`ola/fixtures.py`](../ola/fixtures.py)),
 with the same parameters and the same two models. There are two situations:
 
+![The plane of the measurement: at the end of the test leads after the calibration, at the device after the de-embedding](images/reference-plane.svg)
+
 | The device is... | Measurement | The fixture is named in | See |
 |---|---|---|---|
 | behind a cable, an adapter or a pad on **one port** (a reflection: an antenna, an input; a cable measured in reflection) | return loss, antenna, cable in reflection | `correction.port1` (or `correction.cable`, the name used before, still read) | [one port](#one-port) |

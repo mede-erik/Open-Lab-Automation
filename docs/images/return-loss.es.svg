@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290">
+<defs><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6fb5"/></marker><marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b83232"/></marker></defs>
+<rect width="900" height="290" fill="#ffffff"/>
+<rect x="30" y="90" width="140" height="100" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="100" y="136.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Analizador</text>
+<text x="100" y="154.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">puerto 1</text>
+<rect x="730" y="90" width="140" height="100" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="800" y="135.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Antena o</text>
+<text x="800" y="155.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">entrada</text>
+<polyline points="170.0,118.0 690.0,118.0" fill="none" stroke="#1f6fb5" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="680.0,118.0 728.0,118.0" fill="none" stroke="#1f6fb5" stroke-width="2" stroke-linejoin="round" marker-end="url(#blue)"/>
+<polyline points="730.0,165.0 172.0,165.0" fill="none" stroke="#b83232" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#red)"/>
+<text x="450" y="100.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1f6fb5" font-weight="600">el 100 % de la potencia va a la antena</text>
+<text x="450" y="188.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#b83232" font-weight="600">el 1 % vuelve: pérdida de retorno 20 dB, VSWR 1.22</text>
+<text x="450" y="40.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Cuanto mayor es la pérdida de retorno, mejor es la adaptación</text>
+<text x="270" y="245.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#1c2733">6 dB · 25 %</text>
+<text x="270" y="265.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">VSWR 3.0</text>
+<text x="395" y="245.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#1c2733">10 dB · 10 %</text>
+<text x="395" y="265.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">VSWR 1.9</text>
+<text x="520" y="245.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#1c2733">14 dB · 4 %</text>
+<text x="520" y="265.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">VSWR 1.5</text>
+<text x="645" y="245.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#1c2733" font-weight="600">20 dB · 1 %</text>
+<text x="645" y="265.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">VSWR 1.22</text>
+</svg>

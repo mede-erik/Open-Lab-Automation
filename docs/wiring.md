@@ -8,6 +8,8 @@ anything. The window has a tick, **Show this before each measurement**, that tur
 remembered); the **Connections...** button of the project window shows it at any time, and **Save SVG...** writes the
 diagram as a file.
 
+![The connections of an efficiency measurement: the diagram, and the list of what goes where](images/wiring-window.png)
+
 What is drawn follows the parameters of the measurement file: the amplifier shows its input attenuator only if
 `input_attenuation_db` is set, the cable shows port 2 or an open / short end depending on its mode, the ripple
 measurement shows the electronic load only if it has `conditions`, the channel and the probe ratio come from the file.

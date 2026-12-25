@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<rect x="20" y="40" width="190" height="100" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="115" y="76.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Fiche</text>
+<text x="115" y="95.2" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">CBL-0042</text>
+<text x="115" y="114.1" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">type, longueur, notes</text>
+<rect x="260" y="40" width="170" height="100" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="345" y="77.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Étiquette</text>
+<text x="345" y="95.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">collée au câble, avec un</text>
+<text x="345" y="112.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">code QR</text>
+<rect x="480" y="40" width="180" height="100" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="570" y="77.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Mesure</text>
+<text x="570" y="95.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">vous scannez ou</text>
+<text x="570" y="112.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">choisissez le code</text>
+<rect x="710" y="40" width="170" height="100" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="795" y="66.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Fichier de</text>
+<text x="795" y="86.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">résultats</text>
+<text x="795" y="105.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">runs/*.jsonl</text>
+<text x="795" y="123.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">il garde le code</text>
+<polyline points="210.0,90.0 258.0,90.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="430.0,90.0 478.0,90.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="660.0,90.0 708.0,90.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="480" y="205" width="400" height="90" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="680" y="237.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Historique</text>
+<text x="680" y="255.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">chaque mesure de ce câble ou dispositif, et son évolution</text>
+<text x="680" y="272.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">dans le temps</text>
+<polyline points="795.0,140.0 795.0,203.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="20" y="205" width="190" height="90" rx="8" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="115" y="229.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Câbles et dispositifs</text>
+<text x="115" y="246.8" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12" text-anchor="middle" fill="#1c2733">CBL- ADP- ATT-</text>
+<text x="115" y="264.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#566573">ce qui est sur le trajet du</text>
+<text x="115" y="280.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#566573">signal</text>
+<rect x="260" y="205" width="170" height="90" rx="8" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="345" y="228.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Dispositifs sous</text>
+<text x="345" y="246.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">test</text>
+<text x="345" y="264.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12" text-anchor="middle" fill="#1c2733">DUT-0001</text>
+<text x="345" y="281.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#566573">ce qui est testé</text>
+</svg>

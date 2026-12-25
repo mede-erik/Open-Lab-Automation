@@ -1,0 +1,201 @@
+# Italiano: docs/measurements.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Measurements"
+msgstr "Misure"
+
+msgid ""
+"Every measurement is a **module** in `ola/modules/`, saved as a file whose extension gives its "
+"type. Each can be run with simulated instruments to try it without hardware. None has been run on"
+" real hardware yet unless [Software test status](test-status.md) says so."
+msgstr ""
+"Ogni misura è un **modulo** in `ola/modules/`, salvata in un file la cui estensione indica il "
+"tipo. Ognuna si può eseguire con strumenti simulati, per provarla senza hardware. Nessuna è "
+"ancora stata eseguita su hardware reale, se non lo dice [Stato delle prove del software](test-"
+"status.md)."
+
+msgid "*New measurement* in the project window lists them, with what each one does:"
+msgstr "*Nuova misura* nella finestra del progetto le elenca, con quello che fa ognuna:"
+
+msgid ""
+"![The window that creates a measurement: its type, what it does, its name](images/new-"
+"measurement.png)"
+msgstr "![La finestra che crea una misura: il tipo, che cosa fa, il nome](images/new-measurement.png)"
+
+msgid "The window that creates a measurement: its type, what it does, its name"
+msgstr "La finestra che crea una misura: il tipo, che cosa fa, il nome"
+
+msgid "Power"
+msgstr "Potenza"
+
+msgid "Measurement"
+msgstr "Misura"
+
+msgid "File"
+msgstr "File"
+
+msgid "What it does"
+msgstr "Che cosa fa"
+
+msgid "[Efficiency](efficiency.md)"
+msgstr "[Efficienza](efficiency.md)"
+
+msgid ""
+"Sweeps parameters of a converter, reads input and output power, computes the efficiency with safe"
+" formulas (never `eval`). Can capture oscilloscope waveforms at some steps."
+msgstr ""
+"Varia i parametri di un convertitore, legge la potenza di ingresso e di uscita, calcola "
+"l'efficienza con formule sicure (mai `eval`). Può catturare le forme d'onda dell'oscilloscopio ad"
+" alcuni passi."
+
+msgid "[Efficiency, resistive load](resistive-efficiency.md)"
+msgstr "[Efficienza, carico resistivo](resistive-efficiency.md)"
+
+msgid "The same with real power resistors as the load, picked from a [kit](resistor-kits.md)."
+msgstr "La stessa con vere resistenze di potenza come carico, prese da un [kit](resistor-kits.md)."
+
+msgid "[Line and load regulation](regulation.md)"
+msgstr "[Regolazione di linea e di carico](regulation.md)"
+
+msgid "Output against input voltage and against load current; output resistance in mΩ."
+msgstr ""
+"L'uscita in funzione della tensione di ingresso e della corrente di carico; resistenza di uscita "
+"in mΩ."
+
+msgid "[Ripple and noise](ripple.md)"
+msgstr "[Ripple e rumore](ripple.md)"
+
+msgid ""
+"Peak-to-peak, rms, ripple frequency and harmonics with an oscilloscope; optionally against load "
+"current."
+msgstr ""
+"Picco-picco, valore efficace, frequenza del ripple e armoniche con un oscilloscopio; volendo, in "
+"funzione della corrente di carico."
+
+msgid "[Pulse on an electronic load](pulse-load.md)"
+msgstr "[Impulso su un carico elettronico](pulse-load.md)"
+
+msgid ""
+"Current pulses on an electronic load, with the power limits checked before anything is switched "
+"on."
+msgstr ""
+"Impulsi di corrente su un carico elettronico, con i limiti di potenza controllati prima di "
+"accendere qualunque cosa."
+
+msgid "[Time log](time-log.md)"
+msgstr "[Registrazione nel tempo](time-log.md)"
+
+msgid "One or more values at a fixed interval (temperature, voltage over a night)."
+msgstr "Uno o più valori a intervalli fissi (una temperatura, una tensione durante la notte)."
+
+msgid "RF, with a vector network analyzer"
+msgstr "RF, con un analizzatore di reti vettoriale"
+
+msgid ""
+"First read [what the measurements ask of a VNA](vna-calls.md) (calibration, and the parameters "
+"every VNA measurement shares) and [de-embedding](deembedding.md)."
+msgstr ""
+"Prima leggi [cosa chiedono le misure a un VNA](vna-calls.md) (la calibrazione, e i parametri "
+"comuni a tutte le misure con un VNA) e [de-embedding](deembedding.md)."
+
+msgid "[S-parameters](sparameters.md)"
+msgstr "[Parametri S](sparameters.md)"
+
+msgid "Raw S-parameters as complex curves, Touchstone export."
+msgstr "I parametri S grezzi come curve complesse, esportazione Touchstone."
+
+msgid "[Return loss / VSWR](return-loss.md)"
+msgstr "[Perdita di ritorno / VSWR](return-loss.md)"
+
+msgid "S11: return loss, VSWR, impedance, bandwidth of a match."
+msgstr "S11: perdita di ritorno, VSWR, impedenza, banda di un adattamento."
+
+msgid "[Filter](filter.md)"
+msgstr "[Filtro](filter.md)"
+
+msgid "Insertion loss, edges, Q, ripple, group delay, pass/fail mask."
+msgstr "Perdita di inserzione, bordi, Q, ondulazione, ritardo di gruppo, maschera di accettazione."
+
+msgid "[RF amplifier](amplifier.md)"
+msgstr "[Amplificatore RF](amplifier.md)"
+
+msgid "Gain, match, isolation, stability (K, μ), 1 dB compression point."
+msgstr "Guadagno, adattamento, isolamento, stabilità (K, μ), punto di compressione a 1 dB."
+
+msgid "[Attenuator](attenuator.md)"
+msgstr "[Attenuatore](attenuator.md)"
+
+msgid "Attenuation against frequency, flatness, pass/fail."
+msgstr "Attenuazione in funzione della frequenza, planarità, accettazione."
+
+msgid "[Antenna impedance](antenna.md)"
+msgstr "[Impedenza di un'antenna](antenna.md)"
+
+msgid "R + jX, Smith chart, resonances, matching network."
+msgstr "R + jX, carta di Smith, risonanze, rete di adattamento."
+
+msgid "[Component impedance](component.md)"
+msgstr "[Impedenza di un componente](component.md)"
+
+msgid "Inductors, capacitors and resistors: value, Q, self-resonance."
+msgstr "Induttori, condensatori e resistenze: valore, Q, autorisonanza."
+
+msgid "[Quartz crystal](crystal.md)"
+msgstr "[Quarzo](crystal.md)"
+
+msgid "The equivalent circuit of a crystal and its resonances."
+msgstr "Il circuito equivalente di un quarzo e le sue risonanze."
+
+msgid "[Cable characterization](cable.md)"
+msgstr "[Caratterizzazione di un cavo](cable.md)"
+
+msgid "Loss per metre, group delay, velocity factor, pass/fail."
+msgstr "Perdita al metro, ritardo di gruppo, fattore di velocità, accettazione."
+
+msgid "[Time domain (TDR)](tdr.md)"
+msgstr "[Dominio del tempo (TDR)](tdr.md)"
+
+msgid "Where along a cable a fault is, length and velocity factor."
+msgstr "Dove si trova un guasto lungo un cavo, lunghezza e fattore di velocità."
+
+msgid "Frequency response, with a generator and an oscilloscope"
+msgstr "Risposta in frequenza, con un generatore e un oscilloscopio"
+
+msgid "[Bode plot](bode.md)"
+msgstr "[Diagramma di Bode](bode.md)"
+
+msgid "Gain and phase against frequency; bandwidth, phase margin, gain margin."
+msgstr "Guadagno e fase in funzione della frequenza; banda, margine di fase, margine di guadagno."
+
+msgid "Shared by the measurements"
+msgstr "In comune tra le misure"
+
+msgid "[Wiring diagrams](wiring.md): how to connect the instruments, shown before every run."
+msgstr "[Schemi di collegamento](wiring.md): come collegare gli strumenti, mostrati prima di ogni misura."
+
+msgid "[Waveforms](waveform-files.md): the oscilloscope captures of a converter measurement."
+msgstr "[Forme d'onda](waveform-files.md): le catture dell'oscilloscopio in una misura su un convertitore."
+
+msgid "[Comparing results](compare.md): runs side by side, and the golden sample check."
+msgstr ""
+"[Confronto dei risultati](compare.md): le esecuzioni una accanto all'altra, e il confronto con il"
+" campione di riferimento."
+
+msgid "[Cables and devices](assets.md), [devices under test](duts.md): the codes saved with every run."
+msgstr ""
+"[Cavi e dispositivi](assets.md), [dispositivi in prova](duts.md): i codici salvati con ogni "
+"esecuzione."
+
+msgid "[Benchmark mode](benchmark.md): where the time goes during a run."
+msgstr "[Modalità benchmark](benchmark.md): dove va il tempo durante una misura."
+
+msgid "Writing your own"
+msgstr "Scriverne una"
+
+msgid ""
+"Measurements can be added without changing the GUI: see [Writing a measurement module"
+"](measurement-modules.md)."
+msgstr ""
+"Si possono aggiungere misure senza cambiare l'interfaccia: vedi [Scrivere un modulo di misura"
+"](measurement-modules.md)."

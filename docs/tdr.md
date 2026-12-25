@@ -5,6 +5,10 @@ impedance along the line (a damaged spot, a bad connector, a section of another 
 **peak at a distance** from the plane of the calibration. It is the measurement for finding where a coax is damaged, how long a cable
 is, and what its velocity factor is, without cutting it.
 
+![How the instruments are connected](images/wiring-tdr.svg)
+
+![A damaged spot and the open end of a cable are two peaks, each at its distance](images/tdr.svg)
+
 ## How it works
 
 A reflection of coefficient `rho` at the delay `tau` appears in S11 as `rho * exp(-j 2 pi f tau)`: a ripple of period `1 / tau`. The
@@ -86,6 +90,8 @@ The fields that every VNA measurement has (`z0`, `require_calibration`, `average
 The loss of the cable **weakens the far reflections** (the round trip is twice its loss): a reflection of 1 at the end of a long, lossy
 cable reads much less, and the same fault reads smaller the farther it is. If nothing is above `min_reflection` the log says the line is
 matched, or the end is too far or too weak (lower the threshold).
+
+![The window of a run: a small peak where the cable is damaged, a large one at its end](images/run-tdr.png)
 
 ### The verdict
 

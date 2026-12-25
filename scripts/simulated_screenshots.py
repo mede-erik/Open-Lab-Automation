@@ -157,6 +157,8 @@ def bench(scenarios):
     lab.add("DMM1", "MTR_Agilent_34401A", source=converter.vout)
     scope.signals[1] = converter.ripple
     lab.rack.enable_channels()
+    for number, channel in enumerate(lab.rack.entry("PSU1")["channels"], start=1):
+        channel["channel_id"] = f"CH{number}"  # as the program writes it
     for channel in lab.rack.entry("PSU1")["channels"][1:]:  # the program gives those of CH1
         channel.update(max_voltage=25.0, max_current=1.0)
     lab.rack.entry("PSU1")["channels"][2]["enabled"] = False
@@ -368,6 +370,8 @@ class Studio:
 class Tour:
     """Goes through the windows of the program."""
 
+    window_size, run_size = (1440, 900), (1100, 720)
+
     def __init__(self, studio: Studio, language: str, theme: str, only=()):
         import simulated_campaign as scenarios
 
@@ -412,7 +416,7 @@ class Tour:
 
         self.window = MainWindow()
         self.window.showNormal()
-        self.window.resize(1440, 900)
+        self.window.resize(*self.window_size)
         self.tab = self.window.project_tab
         studio.pump(0.3)
 
@@ -492,7 +496,7 @@ class Tour:
                 self._follow(kind, self.tab.run_windows[-1])
 
     def _follow(self, kind, window):
-        window.resize(1100, 720)
+        window.resize(*self.run_size)
         asked = 0
         end = time.monotonic() + 90
         done = ("finished", "failed", "stopped")

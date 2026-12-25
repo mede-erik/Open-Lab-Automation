@@ -4,6 +4,8 @@ How much an attenuator attenuates **as a function of frequency**, measured with 
 is calibrated by the user beforehand (thru, at the ends of the test leads); the program does not touch the calibration, it
 asks once whether it is done and to connect the attenuator between port 1 and port 2.
 
+![How the instruments are connected](images/wiring-attenuator.svg)
+
 The attenuation is `-20 log10 |S21|` and is a **positive** number: a 10 dB attenuator reads 10 (unlike the gain of a
 filter, which is negative). It is the measurement for a fixed attenuator, a pad or one setting of a step attenuator.
 
@@ -67,6 +69,8 @@ device round once; see [`vna-calls.md`](vna-calls.md#a-vna-that-measures-in-one-
   flatness, the slope, the deviations, the attenuation at each frequency of interest, the worst return loss of each
   port, the setting, and the verdict `PASS` / `FAIL` with its margin in dB.
 * **Table `sweep`**: a row per frequency with the attenuation, the phase and the two return losses, for the CSV export.
+
+![The window of a run: the attenuation, between the two limits in red](images/run-attenuator.png)
 
 ## Through a cable, an adapter or a pad
 

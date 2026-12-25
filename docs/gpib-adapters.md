@@ -5,6 +5,8 @@ their driver works, find the instruments on the bus and use them in a project. I
 model: several adapters can be configured together (for example a Keysight 82357B on `GPIB0` and a
 Prologix on a serial port), each with its own name.
 
+![The computer, the GPIB adapter and the instruments on the bus, each with its own address](images/gpib.svg)
+
 | Model | Family | Instrument address in the project |
 |---|---|---|
 | Keysight 82357B, Agilent/Keysight 82357A | VISA board | `GPIB<board>::<address>::INSTR` |
@@ -92,6 +94,8 @@ group. The GPIB-ETHERNET needs its IP address (Prologix NetFinder).
    as listeners are tried first. *Interface Clear* resets the bus; *All to local* releases REN
    (VISA adapters only).
 5. **Console**: write, query or read at an address, to try a command by hand.
+
+![The window of the GPIB adapters](images/gpib-adapters.png)
 
 ## In a project
 

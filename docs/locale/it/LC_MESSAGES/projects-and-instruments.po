@@ -1,0 +1,246 @@
+# Italiano: docs/projects-and-instruments.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Projects and instruments"
+msgstr "Progetti e strumenti"
+
+msgid "Project format (version 2)"
+msgstr "Formato del progetto (versione 2)"
+
+msgid ""
+"`<project>.json` has `\"format_version\": 2` and a `measurements` list. Each entry has an `id`, a"
+" `type`, a `name` and a `file`. Every measurement lives in **its own file**, and the extension "
+"identifies its type:"
+msgstr ""
+"`<project>.json` contiene `\"format_version\": 2` e un elenco `measurements`. Ogni voce ha un "
+"`id`, un `type`, un `name` e un `file`. Ogni misura sta nel **suo file**, e l'estensione ne "
+"indica il tipo:"
+
+msgid "Extension"
+msgstr "Estensione"
+
+msgid "Measurement"
+msgstr "Misura"
+
+msgid "efficiency sweep"
+msgstr "sweep di efficienza"
+
+msgid "efficiency with a resistive load"
+msgstr "efficienza con un carico resistivo"
+
+msgid "line and load regulation"
+msgstr "regolazione di linea e di carico"
+
+msgid "ripple and noise"
+msgstr "ripple e rumore"
+
+msgid "current pulse on an electronic load"
+msgstr "impulso di corrente su un carico elettronico"
+
+msgid "time log"
+msgstr "registrazione nel tempo"
+
+msgid "S-parameters"
+msgstr "parametri S"
+
+msgid "return loss / VSWR"
+msgstr "perdita di ritorno / VSWR"
+
+msgid "filter"
+msgstr "filtro"
+
+msgid "RF amplifier"
+msgstr "amplificatore RF"
+
+msgid "attenuator"
+msgstr "attenuatore"
+
+msgid "antenna impedance"
+msgstr "impedenza di un'antenna"
+
+msgid "component impedance (inductor, capacitor, resistor)"
+msgstr "impedenza di un componente (induttore, condensatore, resistenza)"
+
+msgid "quartz crystal"
+msgstr "quarzo"
+
+msgid "cable characterization"
+msgstr "caratterizzazione di un cavo"
+
+msgid "time domain (fault location)"
+msgstr "dominio del tempo (posizione di un guasto)"
+
+msgid "Bode plot"
+msgstr "diagramma di Bode"
+
+msgid ""
+"The results of each run are written in the `runs/` folder of the project, as JSON Lines, while "
+"the measurement runs. The calibrations of a network analyzer are kept in `calibrations/`."
+msgstr ""
+"I risultati di ogni esecuzione si scrivono nella cartella `runs/` del progetto, in formato JSON "
+"Lines, mentre la misura è in corso. Le calibrazioni di un analizzatore di reti sono in "
+"`calibrations/`."
+
+msgid "![The files in the folder of a project](images/project-folder.svg)"
+msgstr "![I file nella cartella di un progetto](images/project-folder.svg)"
+
+msgid "The files in the folder of a project"
+msgstr "I file nella cartella di un progetto"
+
+msgid "Definition files"
+msgstr "File di definizione"
+
+msgid "File"
+msgstr "File"
+
+msgid "What it holds"
+msgstr "Che cosa contiene"
+
+msgid ""
+"the instruments of the project: name, library model, VISA address (or *manual*), channels, "
+"limits, timeout and, when they differ from the library, serial settings"
+msgstr ""
+"gli strumenti del progetto: nome, modello della libreria, indirizzo VISA (o *manuale*), canali, "
+"limiti, timeout e, quando sono diverse dalla libreria, le impostazioni seriali"
+
+msgid "the oscilloscope settings (channels, time base, trigger), applied by the *Remote control* tab"
+msgstr ""
+"le impostazioni dell'oscilloscopio (canali, base dei tempi, trigger), applicate dalla scheda "
+"*Controllo remoto degli strumenti*"
+
+msgid ""
+"The instrument file editor checks every entry and shows a warning on the instrument that has a "
+"problem: a name used twice, a model that is not in the library, a limit above what the model can "
+"do, a sweep outside the model's range. A file that cannot be read is never overwritten."
+msgstr ""
+"L'editor del file degli strumenti controlla ogni voce e mostra un avviso sullo strumento che ha "
+"un problema: un nome usato due volte, un modello che non è nella libreria, un limite sopra quello"
+" che il modello può fare, uno sweep fuori dal campo del modello. Un file che non si riesce a "
+"leggere non viene mai sovrascritto."
+
+msgid ""
+"![The editor of the instruments: the list on the left, the address and the channels with their "
+"limits on the right](images/instruments.png)"
+msgstr ""
+"![L'editor degli strumenti: l'elenco a sinistra, l'indirizzo e i canali con i loro limiti a "
+"destra](images/instruments.png)"
+
+msgid ""
+"The editor of the instruments: the list on the left, the address and the channels with their "
+"limits on the right"
+msgstr "L'editor degli strumenti: l'elenco a sinistra, l'indirizzo e i canali con i loro limiti a destra"
+
+msgid "Renaming and using someone else's project"
+msgstr "Rinominare, e usare il progetto di qualcun altro"
+
+msgid ""
+"Renaming an instrument updates every measurement that uses it, and nothing else "
+"(`role_bindings`). Old run files keep the name they had that day."
+msgstr ""
+"Rinominare uno strumento aggiorna tutte le misure che lo usano, e nient'altro (`role_bindings`). "
+"I file delle vecchie esecuzioni tengono il nome che aveva quel giorno."
+
+msgid ""
+"Opening a project made by someone else, with instruments you do not have, offers the **role "
+"mapping** window: each role is bound to one of your instruments, and a warning says what your "
+"instrument can do less than the one used."
+msgstr ""
+"Aprendo un progetto fatto da qualcun altro, con strumenti che non hai, si apre la finestra di "
+"**assegnazione dei ruoli**: ogni ruolo si lega a uno dei tuoi strumenti, e un avviso dice che "
+"cosa il tuo strumento può fare in meno di quello usato."
+
+msgid "A calibration belongs to one apparatus (its serial number). It is never used with another VNA."
+msgstr ""
+"Una calibrazione appartiene a un solo apparecchio (al suo numero di serie). Non viene mai usata "
+"con un altro VNA."
+
+msgid "Instrument identity"
+msgstr "Identità degli strumenti"
+
+msgid ""
+"Each run keeps, for every instrument, its name, model, **serial number** and firmware (read with "
+"`*IDN?`, never typed), and the calibration applied. A saved measurement therefore stays linked to"
+" the apparatus that made it."
+msgstr ""
+"Ogni esecuzione conserva, per ogni strumento, il nome, il modello, il **numero di serie** e il "
+"firmware (letti con `*IDN?`, mai scritti a mano), e la calibrazione applicata. Una misura salvata"
+" resta così legata all'apparecchio che l'ha fatta."
+
+msgid "Manual instruments"
+msgstr "Strumenti manuali"
+
+msgid ""
+"A manual instrument has no remote control. When a value must be set, a pop-up asks the operator "
+"to do it by hand; *Cancel* stops the measurement. A manual instrument is always one channel."
+msgstr ""
+"Uno strumento manuale non ha controllo remoto. Quando va impostato un valore, una finestra chiede"
+" all'operatore di farlo a mano; *Annulla* ferma la misura. Uno strumento manuale ha sempre un "
+"solo canale."
+
+msgid "Devices under test and the registry"
+msgstr "Dispositivi in prova e registro"
+
+msgid ""
+"A **DUT** (the thing being tested: an antenna, a filter, a converter) is kept apart from the "
+"**components** in the signal path (cables, attenuators, adapters). Both have a code and a card; "
+"see [Tools](tools.md) and the guides [Devices under test (DUT): the archive](duts.md) and [Cables"
+" and devices: codes, cards and labels](assets.md). A DUT is optional: a measurement can be made "
+"without naming one."
+msgstr ""
+"Un **DUT** (la cosa che si prova: un'antenna, un filtro, un convertitore) è tenuto separato dai "
+"**componenti** sul percorso del segnale (cavi, attenuatori, adattatori). Tutti e due hanno un "
+"codice e una scheda; vedi [Strumenti del programma](tools.md) e le guide [Dispositivi in prova "
+"(DUT): l'archivio](duts.md) e [Cavi e dispositivi: codici, schede ed etichette](assets.md). Un "
+"DUT è facoltativo: si può fare una misura senza indicarne uno."
+
+msgid "Connection"
+msgstr "Connessione"
+
+msgid "Connections stay open between runs. The address can be:"
+msgstr "Le connessioni restano aperte tra un'esecuzione e l'altra. L'indirizzo può essere:"
+
+msgid "LAN / LXI: `TCPIP0::<ip>::inst0::INSTR` (raw socket or VXI-11)"
+msgstr "LAN / LXI: `TCPIP0::<ip>::inst0::INSTR` (socket diretto o VXI-11)"
+
+msgid "USB-TMC: `USB0::...::INSTR` through pyvisa"
+msgstr "USB-TMC: `USB0::...::INSTR` tramite pyvisa"
+
+msgid ""
+"GPIB: `GPIB0::<address>::INSTR`, or a Prologix-compatible adapter "
+"(`PROLOGIX::<port>::<address>::INSTR`)"
+msgstr ""
+"GPIB: `GPIB0::<address>::INSTR`, o un adattatore compatibile Prologix "
+"(`PROLOGIX::<port>::<address>::INSTR`)"
+
+msgid "Serial (RS-232): `ASRL<port>::INSTR`, with the settings of the library"
+msgstr "Seriale (RS-232): `ASRL<port>::INSTR`, con le impostazioni della libreria"
+
+msgid "Analog Discovery: `DWF` (the first device) or `DWF::<serial number>`"
+msgstr "Analog Discovery: `DWF` (il primo dispositivo) o `DWF::<serial number>`"
+
+msgid ""
+"The adapters are in [GPIB adapters](gpib-adapters.md), the settings of each datalogger channel in"
+" [Datalogger channels](datalogger-channels.md). Errors at connection time carry a `TRN-` or "
+"`VISA-` code; see [Error codes](error-codes.md). Guide: [The engine: how a measurement "
+"runs](engine.md#connecting-the-instruments)."
+msgstr ""
+"Gli adattatori sono in [Adattatori GPIB](gpib-adapters.md), le impostazioni di ogni canale di un "
+"datalogger in [Canali del datalogger](datalogger-channels.md). Gli errori di connessione hanno un"
+" codice `TRN-` o `VISA-`; vedi [Codici di errore](error-codes.md). Guida: [Il motore: come gira "
+"una misura](engine.md#connecting-the-instruments)."
+
+msgid "Once connected, an instrument can be driven by hand in the *Remote control* tab:"
+msgstr ""
+"Una volta connesso, uno strumento si può comandare a mano dalla scheda *Controllo remoto degli "
+"strumenti*:"
+
+msgid ""
+"![The Remote control tab: a power supply with two channels on, and their readings](images/remote-"
+"control.png)"
+msgstr ""
+"![La scheda del controllo remoto: un alimentatore con due canali accesi, e le loro "
+"letture](images/remote-control.png)"
+
+msgid "The Remote control tab: a power supply with two channels on, and their readings"
+msgstr "La scheda del controllo remoto: un alimentatore con due canali accesi, e le loro letture"

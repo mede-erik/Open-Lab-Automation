@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202.215mm" height="52.8mm" viewBox="0 0 202.215 52.8">
+<rect width="202.215" height="52.8" fill="white"/>
+<rect x="5" y="5" width="32.6869" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="21.343" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Alimentation</text>
+<text x="21.343" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">PSU1</text>
+<text x="36.187" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Sortie</text>
+<line x1="36.7869" y1="18.9" x2="38.5869" y2="18.9" stroke="black" stroke-width="0.15"/>
+<rect x="71.6869" y="5" width="31.411" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="72.4869" y="5.8" width="29.811" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="87.392" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Buck 5 V</text>
+<text x="73.187" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Entrée</text>
+<line x1="70.7869" y1="16.5" x2="72.5869" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="101.598" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Sortie</text>
+<line x1="102.198" y1="16.5" x2="103.998" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="137.098" y="5" width="60.1167" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="167.156" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Charge électronique</text>
+<text x="167.156" y="13.200" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">LOAD1</text>
+<text x="138.598" y="19.900" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Entrée</text>
+<line x1="136.198" y1="18.9" x2="137.998" y2="18.9" stroke="black" stroke-width="0.15"/>
+<rect x="137.098" y="31.4" width="60.1167" height="16.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="167.156" y="36.400" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Voltmètre / enregistreur</text>
+<text x="167.156" y="39.600" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">DAQ1</text>
+<text x="138.598" y="46.300" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Vout</text>
+<line x1="136.198" y1="45.3" x2="137.998" y2="45.3" stroke="black" stroke-width="0.15"/>
+<line x1="37.6869" y1="18.9" x2="54.6869" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="54.6869" y1="18.9" x2="54.6869" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="54.6869" y1="16.5" x2="71.6869" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="63.187" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">entrée</text>
+<line x1="103.098" y1="16.5" x2="120.098" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="120.098" y1="16.5" x2="120.098" y2="18.9" stroke="black" stroke-width="0.15"/>
+<line x1="120.098" y1="18.9" x2="137.098" y2="18.9" stroke="black" stroke-width="0.15"/>
+<text x="128.598" y="17.700" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">charge</text>
+<line x1="103.098" y1="16.5" x2="120.098" y2="16.5" stroke="black" stroke-width="0.15" stroke-dasharray="1 1"/>
+<line x1="120.098" y1="16.5" x2="120.098" y2="45.3" stroke="black" stroke-width="0.15" stroke-dasharray="1 1"/>
+<line x1="120.098" y1="45.3" x2="137.098" y2="45.3" stroke="black" stroke-width="0.15" stroke-dasharray="1 1"/>
+<text x="128.598" y="44.100" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">mesure</text>
+</svg>

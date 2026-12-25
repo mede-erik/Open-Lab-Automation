@@ -4,6 +4,8 @@ One or more sweeps of a vector network analyzer (VNA), recorded as **complex cur
 looked at, compared or saved as a Touchstone file. It is the simplest of the VNA measurements and the one to use when none of the
 others (return loss, filter, amplifier, antenna, cable, time domain) is the question you are asking.
 
+![The four S-parameters of a device with two ports: what comes back to each port and what goes through](images/s-parameters.svg)
+
 ## What it measures
 
 For every sweep, each requested S-parameter (`S11`, `S21`, `S12`, `S22`) is a complex trace over frequency, and one row of the
@@ -66,6 +68,8 @@ interval with a single sweep is only a warning. A new file starts from 1 MHz to 
    filter drift with temperature, for example).
 
 The results can be exported as CSV, and as **Touchstone** (`.s1p` or `.s2p`) for the RF programs.
+
+![The window of a run: the four S-parameters of a filter](images/run-sparameters.png)
 
 ## What the VNA must provide
 

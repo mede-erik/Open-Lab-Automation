@@ -1,0 +1,265 @@
+# Español: docs/index.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "GPIB adapters"
+msgstr "Adaptadores GPIB"
+
+msgid "Datalogger channels"
+msgstr "Canales del datalogger"
+
+msgid "Getting started"
+msgstr "Primeros pasos"
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Connection diagrams"
+msgstr "Esquemas de conexión"
+
+msgid "Waveform files"
+msgstr "Archivos de formas de onda"
+
+msgid "Measurements"
+msgstr "Mediciones"
+
+msgid "Power measurements"
+msgstr "Mediciones de potencia"
+
+msgid "What is asked of a VNA"
+msgstr "Qué se pide a un VNA"
+
+msgid "De-embedding"
+msgstr "De-embedding"
+
+msgid "Component impedance (.cmp)"
+msgstr "Impedancia de un componente (.cmp)"
+
+msgid "Time domain (.tdr)"
+msgstr "Dominio del tiempo (.tdr)"
+
+msgid "RF measurements"
+msgstr "Mediciones de RF"
+
+msgid "Cables and devices"
+msgstr "Cables y dispositivos"
+
+msgid "Devices under test (DUT)"
+msgstr "Dispositivos bajo prueba (DUT)"
+
+msgid "Comparing results"
+msgstr "Comparación de resultados"
+
+msgid "Golden samples"
+msgstr "Muestras de referencia"
+
+msgid "How a cable ages"
+msgstr "Cómo envejece un cable"
+
+msgid "Tools"
+msgstr "Herramientas"
+
+msgid "Error codes"
+msgstr "Códigos de error"
+
+msgid "Reference"
+msgstr "Referencia"
+
+msgid "The engine"
+msgstr "El motor"
+
+msgid "Wiring diagram images"
+msgstr "Imágenes de los esquemas de conexión"
+
+msgid "Continuous integration"
+msgstr "Integración continua"
+
+msgid "Testing the GPIB adapters"
+msgstr "Prueba de los adaptadores GPIB"
+
+msgid "Latency test"
+msgstr "Prueba de latencia"
+
+msgid "Trying the waveforms"
+msgstr "Probar las formas de onda"
+
+msgid "Developers"
+msgstr "Desarrolladores"
+
+msgid "Design plan"
+msgstr "Plan de diseño"
+
+msgid "Proposal: instrument identity"
+msgstr "Propuesta: identidad de los instrumentos"
+
+msgid "Proposal: shared archive"
+msgstr "Propuesta: archivo compartido"
+
+msgid "Project"
+msgstr "Proyecto"
+
+msgid "Open Lab Automation"
+msgstr "Open Lab Automation"
+
+msgid ""
+"**Open Lab Automation (OLA)** is an open-source suite for automated electrical measurements, made"
+" for hobbyists, makers and lab enthusiasts. A PyQt6 window configures the instruments and the "
+"projects; the instruments are driven with **logical calls** (`set_voltage`, `read_scan`, ...) "
+"that the [instrument library](instrument-library.md) translates into the commands of each model, "
+"so the software does not depend on one brand."
+msgstr ""
+"**Open Lab Automation (OLA)** es un programa de código abierto para mediciones eléctricas "
+"automáticas, hecho para aficionados, makers y entusiastas del laboratorio. Una ventana PyQt6 "
+"configura los instrumentos y los proyectos; los instrumentos se manejan con **llamadas lógicas** "
+"(`set_voltage`, `read_scan`, ...) que la [biblioteca de instrumentos](instrument-library.md) "
+"traduce a los comandos de cada modelo, así que el programa no depende de una marca."
+
+msgid ""
+"The software is under active development. Most instrument models are *experimental*: they were "
+"written from the manuals and have not been tried on a real instrument. What still has to be run "
+"on real hardware is in [Software test status](test-status.md)."
+msgstr ""
+"El programa está en pleno desarrollo. La mayoría de los modelos de instrumentos son "
+"*experimentales*: se escribieron a partir de los manuales y no se han probado en un instrumento "
+"real. Lo que falta por probar en hardware real está en [Estado de las pruebas del software](test-"
+"status.md)."
+
+msgid "How it works"
+msgstr "Cómo funciona"
+
+msgid ""
+"![The measurement asks for a logical call, the instrument library gives the commands of the "
+"model, the connection sends them to the instruments; the readings go to the results file, the "
+"tables and the plots](images/how-it-works.svg)"
+msgstr ""
+"![La medición pide una llamada lógica, la biblioteca de instrumentos da los comandos del modelo, "
+"la conexión los envía a los instrumentos; las lecturas van al archivo de resultados, a las tablas"
+" y a los gráficos](images/how-it-works.svg)"
+
+msgid ""
+"The measurement asks for a logical call, the instrument library gives the commands of the model, "
+"the connection sends them to the instruments; the readings go to the results file, the tables and"
+" the plots"
+msgstr ""
+"La medición pide una llamada lógica, la biblioteca de instrumentos da los comandos del modelo, la"
+" conexión los envía a los instrumentos; las lecturas van al archivo de resultados, a las tablas y"
+" a los gráficos"
+
+msgid ""
+"You choose a measurement and press *Start*. The measurement decides what to set and what to read;"
+" the library knows how each model says it. The results are written while the run is going, so "
+"nothing is lost if it stops."
+msgstr ""
+"Eliges una medición y pulsas *Iniciar*. La medición decide qué ajustar y qué leer; la biblioteca "
+"sabe cómo se dice en cada modelo. Los resultados se escriben durante la medición, así que no se "
+"pierde nada si se detiene."
+
+msgid ""
+"![The main window, with the measurements of a project and the runs of the selected one](images"
+"/main-window.png)"
+msgstr ""
+"![La ventana principal, con las mediciones de un proyecto y las ejecuciones de la "
+"seleccionada](images/main-window.png)"
+
+msgid "The main window, with the measurements of a project and the runs of the selected one"
+msgstr "La ventana principal, con las mediciones de un proyecto y las ejecuciones de la seleccionada"
+
+msgid ""
+"![The window of a run: the efficiency of a converter against the load current](images/run-"
+"efficiency.png)"
+msgstr ""
+"![La ventana de una ejecución: la eficiencia de un convertidor en función de la corriente de "
+"carga](images/run-efficiency.png)"
+
+msgid "The window of a run: the efficiency of a converter against the load current"
+msgstr "La ventana de una ejecución: la eficiencia de un convertidor en función de la corriente de carga"
+
+msgid "Start here"
+msgstr "Por dónde empezar"
+
+msgid "If you want to..."
+msgstr "Si quieres..."
+
+msgid "Read"
+msgstr "Lee"
+
+msgid "install it"
+msgstr "instalarlo"
+
+msgid "[Installation](installation.md)"
+msgstr "[Instalación](installation.md)"
+
+msgid "make your first project"
+msgstr "hacer tu primer proyecto"
+
+msgid "[Quick start](quick-start.md)"
+msgstr "[Guía rápida](quick-start.md)"
+
+msgid "know which measurement to use"
+msgstr "saber qué medición usar"
+
+msgid "[Measurements](measurements.md)"
+msgstr "[Mediciones](measurements.md)"
+
+msgid "measure a converter or a supply"
+msgstr "medir un convertidor o una fuente"
+
+msgid "[Efficiency](efficiency.md), [regulation](regulation.md), [ripple](ripple.md)"
+msgstr "[Eficiencia](efficiency.md), [regulación](regulation.md), [rizado](ripple.md)"
+
+msgid "measure with a network analyzer"
+msgstr "medir con un analizador de redes"
+
+msgid "[What the measurements ask of a VNA](vna-calls.md), [S-parameters](sparameters.md)"
+msgstr "[Qué piden las mediciones a un VNA](vna-calls.md), [parámetros S](sparameters.md)"
+
+msgid "use the tools (labels, DUTs, golden samples...)"
+msgstr "usar las herramientas (etiquetas, DUT, muestras de referencia...)"
+
+msgid "[Tools](tools.md)"
+msgstr "[Herramientas](tools.md)"
+
+msgid "set up a GPIB adapter or a datalogger"
+msgstr "configurar un adaptador GPIB o un datalogger"
+
+msgid "[GPIB adapters](gpib-adapters.md), [datalogger channels](datalogger-channels.md)"
+msgstr "[Adaptadores GPIB](gpib-adapters.md), [canales del datalogger](datalogger-channels.md)"
+
+msgid "understand an error code"
+msgstr "entender un código de error"
+
+msgid "[Error codes](error-codes.md)"
+msgstr "[Códigos de error](error-codes.md)"
+
+msgid "fix a connection problem"
+msgstr "resolver un problema de conexión"
+
+msgid "[Troubleshooting](troubleshooting.md)"
+msgstr "[Solución de problemas](troubleshooting.md)"
+
+msgid "add a measurement of your own"
+msgstr "añadir una medición tuya"
+
+msgid "[Writing a measurement module](measurement-modules.md)"
+msgstr "[Escribir un módulo de medición](measurement-modules.md)"
+
+msgid "use the engine from a script"
+msgstr "usar el motor desde un script"
+
+msgid "[Engine](engine.md), [API reference](api/index.rst)"
+msgstr "[Motor](engine.md), [referencia de la API](api/index.rst)"
+
+msgid "Disclaimer"
+msgstr "Aviso"
+
+msgid ""
+"This software is provided for hobbyist and non-professional use only, \"as is\", without any "
+"warranty. It is not intended for professional, industrial or safety-critical use. Use it at your "
+"own risk."
+msgstr ""
+"Este software se ofrece solo para uso aficionado y no profesional, «tal cual», sin ninguna "
+"garantía. No está pensado para un uso profesional, industrial o crítico para la seguridad. Úsalo "
+"bajo tu responsabilidad."
+
+msgid "The licence is the GNU General Public License v3."
+msgstr "La licencia es la GNU General Public License v3."

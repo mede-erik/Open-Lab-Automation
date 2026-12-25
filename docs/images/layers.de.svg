@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="470" fill="#ffffff"/>
+<rect x="20" y="20" width="560" height="66" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="40" y="47.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" fill="#1c2733" font-weight="600">Oberfläche</text>
+<text x="560" y="47.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12.5" text-anchor="end" fill="#566573">frontend/ui/</text>
+<text x="40" y="70.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" text-anchor="start" fill="#566573">Fenster und Dialoge, PyQt6</text>
+<rect x="20" y="110" width="560" height="66" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="40" y="137.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" fill="#1c2733" font-weight="600">Basisfunktionen</text>
+<text x="560" y="137.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12.5" text-anchor="end" fill="#566573">frontend/core/</text>
+<text x="40" y="160.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" text-anchor="start" fill="#566573">Validierung, Fehler, Übersetzungen, Protokoll</text>
+<polyline points="300.0,86.0 300.0,108.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="20" y="200" width="560" height="66" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="40" y="227.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" fill="#1c2733" font-weight="600">Engine</text>
+<text x="560" y="227.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12.5" text-anchor="end" fill="#566573">ola/</text>
+<text x="40" y="250.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" text-anchor="start" fill="#566573">Messungen, Ablauf, Aufrufplanung, Archive: ohne Qt</text>
+<polyline points="300.0,176.0 300.0,198.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="20" y="290" width="560" height="66" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="40" y="317.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" fill="#1c2733" font-weight="600">Transport</text>
+<text x="560" y="317.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="12.5" text-anchor="end" fill="#566573">native/, ola/transport.py, ola/_visa.py</text>
+<text x="40" y="340.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" text-anchor="start" fill="#566573">TCP, seriell, VISA, GPIB-Adapter</text>
+<polyline points="300.0,266.0 300.0,288.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="20" y="380" width="560" height="66" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="40" y="407.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" fill="#1c2733" font-weight="600">Geräte</text>
+<text x="40" y="430.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" text-anchor="start" fill="#566573">echte oder simulierte</text>
+<polyline points="300.0,356.0 300.0,378.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="650" y="205" width="230" height="100" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="765" y="222.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Instrumenten-</text>
+<text x="765" y="242.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">bibliothek</text>
+<text x="765" y="261.2" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">Instruments_LIB/</text>
+<text x="765" y="280.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Modelle und Befehle: nur Daten,</text>
+<text x="765" y="297.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">eigenes Repository</text>
+<polyline points="650.0,255.0 582.0,255.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="650" y="20" width="230" height="100" rx="8" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="765" y="47.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Skripte und Tests</text>
+<text x="765" y="66.4" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">scripts/, tests/</text>
+<text x="765" y="85.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">sie nutzen die Engine ohne</text>
+<text x="765" y="102.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Fenster</text>
+<polyline points="650.0,70.0 615.0,70.0 615.0,233.0 582.0,233.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+</svg>

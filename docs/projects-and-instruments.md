@@ -26,6 +26,8 @@
 
 The results of each run are written in the `runs/` folder of the project, as JSON Lines, while the measurement runs. The calibrations of a network analyzer are kept in `calibrations/`.
 
+![The files in the folder of a project](images/project-folder.svg)
+
 ## Definition files
 
 | File | What it holds |
@@ -34,6 +36,8 @@ The results of each run are written in the `runs/` folder of the project, as JSO
 | `.was` | the oscilloscope settings (channels, time base, trigger), applied by the *Remote control* tab |
 
 The instrument file editor checks every entry and shows a warning on the instrument that has a problem: a name used twice, a model that is not in the library, a limit above what the model can do, a sweep outside the model's range. A file that cannot be read is never overwritten.
+
+![The editor of the instruments: the list on the left, the address and the channels with their limits on the right](images/instruments.png)
 
 ## Renaming and using someone else's project
 
@@ -64,3 +68,7 @@ Connections stay open between runs. The address can be:
 - Analog Discovery: `DWF` (the first device) or `DWF::<serial number>`
 
 The adapters are in [GPIB adapters](gpib-adapters.md), the settings of each datalogger channel in [Datalogger channels](datalogger-channels.md). Errors at connection time carry a `TRN-` or `VISA-` code; see [Error codes](../ERROR_CODES.md). Guide: [The engine: how a measurement runs](engine.md#connecting-the-instruments).
+
+Once connected, an instrument can be driven by hand in the *Remote control* tab:
+
+![The Remote control tab: a power supply with two channels on, and their readings](images/remote-control.png)

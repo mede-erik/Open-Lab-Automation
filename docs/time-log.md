@@ -4,6 +4,8 @@ Reads one or more values from the instruments at a fixed interval and records th
 the output voltage of a supply over a night, the current of a battery. It is the module for anything that has no sweep, only a
 value that changes.
 
+![Three sources, each reading its instrument at its own interval](images/time-log.svg)
+
 ## How it works
 
 The log has one or more **sources**, one for each instrument. Each source reads its instrument at its own **interval**: a
@@ -94,6 +96,8 @@ first, with *All* and *None* buttons) and only the ticked ones are logged. Their
 copied from the instrument file when the log is saved, so open and save the editor again after changing them. A channel that the file no
 longer has stays in the list, marked, until it is unticked. The duration is at the top. **Save** asks the
 time-log module whether the file is valid, and shows the problems instead of saving if it is not.
+
+![The editor of a time log: the sources on the left, the readings of the selected one on the right](images/editor-time-log.png)
 
 ### The earlier format
 

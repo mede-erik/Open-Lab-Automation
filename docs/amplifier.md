@@ -5,6 +5,8 @@ An RF amplifier measured with a vector network analyzer (VNA) with two ports: **
 attenuators that will be in the test**; the program does not touch the calibration, it asks once whether it is done,
 how to connect the amplifier, and reminds of the two power limits (below).
 
+![How the instruments are connected](images/wiring-amplifier.svg)
+
 ## Protect the amplifier and the VNA
 
 A VNA source can overdrive an amplifier, and an amplifier can overdrive a VNA port. The measurement helps:
@@ -57,6 +59,8 @@ the gain has fallen `compression_db` (1 by default) below it. Reported: the inpu
 power is at the amplifier input (the source power minus `input_attenuation_db`). If the gain never falls that far the log
 says *"compression not reached: raise stop_dbm"*. Start low enough to be in the linear range: if the gain already
 falls at the lowest powers the log says so.
+
+![The 1 dB compression point: the output power is 1 dB below the line of a constant gain](images/compression.svg)
 
 
 ## The file
@@ -118,6 +122,8 @@ With neither, such a VNA cannot run the measurement (the check of the instrument
 
 A gain below the mask, or an amplifier that can oscillate, is a **result**: the run ends as *finished*, with
 `FAIL` / `unconditionally_stable: no` and a warning in the log.
+
+![The window of a run: the gain of an amplifier against the frequency](images/run-amplifier.png)
 
 ## What the VNA must provide
 

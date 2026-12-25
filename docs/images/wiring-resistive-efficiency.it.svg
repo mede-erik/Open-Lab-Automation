@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="235.694mm" height="24mm" viewBox="0 0 235.694 24">
+<rect width="235.694" height="24" fill="white"/>
+<rect x="5" y="5" width="57.3627" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="33.681" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Alimentatore d'ingresso</text>
+<text x="60.863" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Uscita</text>
+<line x1="61.4627" y1="16.5" x2="63.2627" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="96.3627" y="5" width="52.0383" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<rect x="97.1627" y="5.8" width="50.4383" height="12.4" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="122.382" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Convertitore in prova</text>
+<text x="97.863" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Ingresso</text>
+<line x1="95.4627" y1="16.5" x2="97.2627" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="146.901" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif" text-anchor="end">Uscita</text>
+<line x1="147.501" y1="16.5" x2="149.301" y2="16.5" stroke="black" stroke-width="0.15"/>
+<rect x="182.401" y="5" width="48.2929" height="14" fill="none" stroke="black" stroke-width="0.2"/>
+<text x="206.547" y="10.000" font-size="3.400" font-family="Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">Resistenze di carico</text>
+<text x="183.901" y="17.500" font-size="2.700" font-family="Helvetica, Arial, sans-serif">Ingresso</text>
+<line x1="181.501" y1="16.5" x2="183.301" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="62.3627" y1="16.5" x2="79.3627" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="79.3627" y1="16.5" x2="96.3627" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="79.363" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">ingresso (con shunt)</text>
+<line x1="148.401" y1="16.5" x2="165.401" y2="16.5" stroke="black" stroke-width="0.15"/>
+<line x1="165.401" y1="16.5" x2="182.401" y2="16.5" stroke="black" stroke-width="0.15"/>
+<text x="165.401" y="15.300" font-size="2.400" font-family="Helvetica, Arial, sans-serif" text-anchor="middle">uscita</text>
+</svg>

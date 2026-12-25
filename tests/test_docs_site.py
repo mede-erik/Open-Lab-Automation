@@ -76,6 +76,8 @@ def test_every_link_goes_to_a_page_or_to_a_file(source, page):
             generated = re.fullmatch(r"api/generated/(ola\.[\w.]+)\.rst", path)
             if generated:
                 found = (ROOT / (generated.group(1).replace(".", "/") + ".py")).is_file()
+            elif path.startswith("images/"):
+                found = (DOCS / path).is_file()
             else:
                 name = posixpath.splitext(path)[0]
                 found = name in GUIDES | {"api/index"}
@@ -141,3 +143,37 @@ def test_examples_in_docstrings_are_code_blocks():
     assert ola_docs.literal_blocks(bullets) == bullets
     marked = ["Example::", "", "    x = 1"]
     assert ola_docs.literal_blocks(marked) == marked
+
+
+def test_the_links_to_the_other_languages():
+    links = {
+        link["code"]: link for link in ola_docs.language_links("proposals/shared-archive", "it")
+    }
+    assert list(links) == list(ola_docs.LANGUAGES)
+    assert links["en"]["url"] == "../../proposals/shared-archive.html"
+    assert links["de"]["url"] == "../../de/proposals/shared-archive.html"
+    assert [code for code, link in links.items() if link["current"]] == ["it"]
+    english = {link["code"]: link["url"] for link in ola_docs.language_links("filter", "en")}
+    assert english["en"] == "filter.html" and english["it"] == "it/filter.html"
+
+
+@pytest.mark.parametrize(
+    "message, there_is",
+    [
+        ("The file", True),
+        ("`set_voltage(5)`", False),
+        ("| 1.5 % |", False),
+        ("[`a`](file.md)", False),
+    ],
+)
+def test_what_there_is_to_translate(message, there_is):
+    assert ola_docs.has_words(message) is there_is
+
+
+def test_the_note_of_a_page_that_is_not_translated():
+    known = {"One": "Uno", "Two": ""}
+    note = ola_docs.translation_note
+    assert note([("One", False), ("`code`", False)], known) == -1
+    assert note([("Uno", False), ("Three", True)], known) == -1, "a picture is there translated"
+    assert note([("One", False), ("Two", False)], known) == 1
+    assert note([("Two", False)], known) == 0

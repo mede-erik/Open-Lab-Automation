@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
+<defs></defs>
+<rect width="900" height="340" fill="#ffffff"/>
+<polyline points="130.0,60.0 130.0,290.0 830.0,290.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="830" y="310.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#566573">Datum</text>
+<text x="126" y="50.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">Dämpfung (dB)</text>
+<polyline points="130.0,110.0 830.0,110.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="140" y="100.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#b83232" font-weight="600">Grenze</text>
+<polyline points="150.0,252.0 590.0,160.1" fill="none" stroke="#1f6fb5" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="590.0,160.1 830.0,110.0" fill="none" stroke="#1f6fb5" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="150.0" cy="255.0" r="6" fill="#1f6fb5"/>
+<circle cx="240.0" cy="229.2" r="6" fill="#1f6fb5"/>
+<circle cx="320.0" cy="221.5" r="6" fill="#1f6fb5"/>
+<circle cx="420.0" cy="192.6" r="6" fill="#1f6fb5"/>
+<circle cx="500.0" cy="182.9" r="6" fill="#1f6fb5"/>
+<circle cx="590.0" cy="157.1" r="6" fill="#1f6fb5"/>
+<text x="330" y="262.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#1f6fb5">die Messungen desselben Kabels</text>
+<circle cx="830.0" cy="110.0" r="6" fill="#c96a00"/>
+<text x="825" y="200.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#c96a00" font-weight="600">an diesem Datum ist es so weit: eine</text>
+<text x="825" y="216.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#c96a00" font-weight="600">Warnung, bevor das Kabel unbrauchbar</text>
+<text x="825" y="233.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#c96a00" font-weight="600">ist</text>
+</svg>

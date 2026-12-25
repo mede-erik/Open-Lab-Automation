@@ -2,6 +2,10 @@
 
 Every measurement is a **module** in `ola/modules/`, saved as a file whose extension gives its type. Each can be run with simulated instruments to try it without hardware. None has been run on real hardware yet unless [Software test status](../README.md#software-test-status) says so.
 
+*New measurement* in the project window lists them, with what each one does:
+
+![The window that creates a measurement: its type, what it does, its name](images/new-measurement.png)
+
 ## Power
 
 | Measurement | File | What it does |

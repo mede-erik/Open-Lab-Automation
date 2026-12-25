@@ -7,6 +7,8 @@ efficiency. The engine runs it ([engine.md](engine.md)); the file is the `params
 with the extension `.eff` (the old `.eff` format is not read). If the load is made of resistors instead of
 an instrument, use the same file as `.rfe`: see [`resistive-efficiency.md`](resistive-efficiency.md).
 
+![How the instruments are connected](images/wiring-efficiency.svg)
+
 ## How a measurement runs
 
 ```
@@ -140,6 +142,8 @@ cooldown after the last sweep: the measurement ends. A stop during the cooldown 
 The validation warns when the pieces do not fit: outputs marked for the cooldown but `cooldown_s` 0, a
 `cooldown_s` with no output marked (the converter keeps running while the program waits), or only one sweep
 (there is no second sweep, so the cooldown is never used).
+
+![The first parameter of the list changes at every point, the second at the end of each sweep, with a cooldown between two sweeps](images/sweep-order.svg)
 
 ### Power order
 
@@ -322,6 +326,8 @@ selected one: the set call, the value or sweep, the readings, the check, the lim
 a preview of the file. A file with errors can be saved after a confirmation. The texts are in
 `frontend/lang/modules/efficiency/<lang>.json`; a test checks that every language has the same keys.
 
+![The editor of an efficiency file](images/editor-efficiency.png)
+
 ## Waveforms during the measurement
 
 The measurement can take the waveforms of one or more **oscilloscopes** during the sweep, after the readings of a step (the converter
@@ -376,6 +382,12 @@ Two tables, written while the measurement runs ([engine.md](engine.md#files)):
   and the readings.
 
 `ola.runs.export_points_csv(run, csv)` exports `points`; add `table="samples"` for the other one.
+
+In the window of the run the results are a table, which grows point by point, and a plot, whose axes you choose:
+
+![The window of a run, with the table of the results](images/run-table.png)
+
+![The window of a run: the efficiency of a converter against the load current](images/run-efficiency.png)
 
 ## The converter under test
 

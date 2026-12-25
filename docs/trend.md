@@ -5,6 +5,8 @@ again. Its **loss** normally stays the same for a long time and then grows, as a
 cable is bent once too often. This follows it: a figure of the measurements against the date, a straight line through them and a
 verdict that is given **before** the cable is out of use.
 
+![The loss of a cable against the date: the line says when it will reach the limit](images/trend.svg)
+
 The logic is in [`ola/trend.py`](../ola/trend.py) (no Qt); [`scripts/cable_trend.py`](../scripts/cable_trend.py) runs it from a
 terminal.
 

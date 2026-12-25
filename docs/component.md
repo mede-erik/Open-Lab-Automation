@@ -20,6 +20,8 @@ The two transmission methods need only `S11` and `S21`: they work with a VNA tha
 LiteVNA). If many points fall outside the range of the chosen method (a reflection close to total, a series transmission
 close to zero, a shunt one close to one) the log names the method that suits the component better.
 
+![The three ways to connect a component: to ground at port 1, between the two ports, from the line to ground](images/component-methods.svg)
+
 ## The file
 
 ```json component.cmp
@@ -61,6 +63,8 @@ close to zero, a shunt one close to one) the log names the method that suits the
 
 The value is the **effective** one at each frequency: a capacitor's lead inductance makes it look larger as the frequency
 rises, an inductor's winding capacitance does the same to it. Check the nominal value well below the self-resonance.
+
+![The window of a run: the impedance of an inductor, up to its self-resonance](images/run-component.png)
 
 ## How to measure
 

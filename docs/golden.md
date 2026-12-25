@@ -4,6 +4,8 @@ A **golden sample** is a run of a unit that is known to be good: the cable that 
 filter that passed the acceptance test. A new run is checked against it and the answer is a verdict, `PASS` or `FAIL`, with the
 reasons. It is the question *"is this one like the good one?"* where a limit asks *"is this one under a number?"*.
 
+![A run that leaves the tolerance around the golden sample: the verdict is FAIL](images/golden.svg)
+
 The logic is in [`ola/golden.py`](../ola/golden.py) (no Qt); [`scripts/golden_check.py`](../scripts/golden_check.py) runs it
 from a terminal. The comparison window ([`compare.md`](compare.md)) shows the same two runs side by side.
 

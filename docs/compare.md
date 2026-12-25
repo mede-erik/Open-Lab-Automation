@@ -5,6 +5,8 @@ amplifier on two days. Open it from the **Tools** menu (it starts in the `runs/`
 the project window with **Compare...** on the runs of the selected measurement. From the command line:
 `python -m frontend.ui.CompareDialog run1.jsonl run2.jsonl`.
 
+![Two cables compared: their S21 on the same plot](images/compare.png)
+
 The logic is in [`ola/compare.py`](../ola/compare.py) (no Qt, tested on real run files); the window is
 `frontend/ui/CompareDialog.py`.
 

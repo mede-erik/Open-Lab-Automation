@@ -1,0 +1,174 @@
+# Italiano: docs/tools.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Tools"
+msgstr "Strumenti del programma"
+
+msgid ""
+"The *Tools* menu of the main window, the windows of the project, and the command-line tools of "
+"the repository."
+msgstr ""
+"Il menu *Strumenti* della finestra principale, le finestre del progetto e gli strumenti a riga di"
+" comando del repository."
+
+msgid "The *Tools* menu"
+msgstr "Il menu *Strumenti*"
+
+msgid "Tool"
+msgstr "Strumento"
+
+msgid "What it is for"
+msgstr "A che cosa serve"
+
+msgid "Guide"
+msgstr "Guida"
+
+msgid "**Instrument library manager**"
+msgstr "**Gestisci libreria strumenti**"
+
+msgid "Browse the library and add instruments."
+msgstr "Sfoglia la libreria e aggiunge strumenti."
+
+msgid "[Instrument library](instrument-library.md)"
+msgstr "[Libreria strumenti](instrument-library.md)"
+
+msgid "**Hex / Dec / Bin converter**"
+msgstr "**Convertitore Hex / Dec / Bin**"
+
+msgid "Number base conversion."
+msgstr "Conversione tra basi numeriche."
+
+msgid "**Compare results**"
+msgstr "**Confronta risultati**"
+
+msgid "Overlay saved runs, or show the difference from a reference run."
+msgstr "Sovrappone le esecuzioni salvate, o mostra la differenza da una di riferimento."
+
+msgid "[Comparing results](compare.md)"
+msgstr "[Confronto dei risultati](compare.md)"
+
+msgid "**Cables and devices**"
+msgstr "**Cavi e dispositivi**"
+
+msgid ""
+"The registry of components: a code (`CBL-0042`) and a card for each cable, adapter and "
+"attenuator, and printable **labels** with a QR code."
+msgstr ""
+"Il registro dei componenti: un codice (`CBL-0042`) e una scheda per ogni cavo, adattatore e "
+"attenuatore, ed **etichette** da stampare con un codice QR."
+
+msgid "[Cables and devices](assets.md)"
+msgstr "[Cavi e dispositivi](assets.md)"
+
+msgid "**Devices under test**"
+msgstr "**DUT**"
+
+msgid "The archive of what is tested (antennas, filters, converters), with versions."
+msgstr "L'archivio di quello che si prova (antenne, filtri, convertitori), con le versioni."
+
+msgid "[DUT archive](duts.md)"
+msgstr "[Archivio dei DUT](duts.md)"
+
+msgid "**Resistor kits**"
+msgstr "**Kit di resistenze**"
+
+msgid ""
+"The power resistors of a bench, kept once and used by the efficiency measurement with a resistive"
+" load."
+msgstr ""
+"Le resistenze di potenza di un banco, scritte una volta sola e usate dalla misura di efficienza "
+"con un carico resistivo."
+
+msgid "[Kits of resistors](resistor-kits.md)"
+msgstr "[Kit di resistenze](resistor-kits.md)"
+
+msgid "**GPIB adapters**"
+msgstr "**Adattatori GPIB**"
+
+msgid "Set up adapters, check their driver, scan the bus, IFC / REN, a console."
+msgstr "Configura gli adattatori, controlla il loro driver, scandisce il bus, IFC / REN, una console."
+
+msgid "[GPIB adapters](gpib-adapters.md)"
+msgstr "[Adattatori GPIB](gpib-adapters.md)"
+
+msgid ""
+"The former *Pulse Generator* tool is now a measurement: [Pulse on an electronic load](pulse-"
+"load.md) (`.pls`)."
+msgstr ""
+"Il vecchio strumento *Generatore di impulsi* ora è una misura: [Impulso su un carico elettronico"
+"](pulse-load.md) (`.pls`)."
+
+msgid "In the project window"
+msgstr "Nella finestra del progetto"
+
+msgid ""
+"**Trend** (in the history of a cable): the loss against the date, with a verdict before the cable"
+" is out of use. [Guide](trend.md)."
+msgstr ""
+"**Andamento** (nella storia di un cavo): la perdita in funzione della data, con un verdetto prima"
+" che il cavo sia fuori uso. [Guida](trend.md)."
+
+msgid ""
+"**Calibrate VNA...**: a guided calibration of a network analyzer, with a calibration kit. [Guide"
+"](vna-calls.md#calibration-kinds)."
+msgstr ""
+"**Calibra VNA...**: una calibrazione guidata di un analizzatore di reti, con un kit di "
+"calibrazione. [Guida](vna-calls.md#calibration-kinds)."
+
+msgid "**Connections...**: the wiring diagram of the selected measurement. [Guide](wiring.md)."
+msgstr "**Collegamenti...**: lo schema di collegamento della misura selezionata. [Guida](wiring.md)."
+
+msgid ""
+"Checking a run against a known-good unit (**golden sample**) is a tab of *Compare results* and a "
+"step of every measurement but the time log: [guide](golden.md)."
+msgstr ""
+"Il confronto di un'esecuzione con un'unità che si sa buona (**campione di riferimento**) è una "
+"scheda di *Confronta risultati* e un passo di tutte le misure tranne la registrazione nel tempo: "
+"[guida](golden.md)."
+
+msgid "From the terminal"
+msgstr "Dal terminale"
+
+msgid "Command"
+msgstr "Comando"
+
+msgid "Purpose"
+msgstr "Scopo"
+
+msgid ""
+"Interactive shell: run any logical call, read back values, transfer waveforms, check the RS-232 "
+"settings."
+msgstr ""
+"Shell interattiva: esegue qualunque chiamata logica, rilegge i valori, trasferisce le forme "
+"d'onda, controlla le impostazioni RS-232."
+
+msgid "Print the commands a call would send. Works without hardware."
+msgstr "Stampa i comandi che una chiamata invierebbe. Funziona senza hardware."
+
+msgid "Print the commands of an oscilloscope settings file."
+msgstr "Stampa i comandi di un file di impostazioni dell'oscilloscopio."
+
+msgid "Check a run against a golden sample; the exit code gives the verdict."
+msgstr "Confronta un'esecuzione con un campione di riferimento; il codice di uscita dà il verdetto."
+
+msgid "Cable ageing from the saved runs."
+msgstr "L'invecchiamento di un cavo dalle esecuzioni salvate."
+
+msgid "Make a demo project with a finished simulated run."
+msgstr "Crea un progetto dimostrativo con un'esecuzione simulata già finita."
+
+msgid "Hardware benchmark on a lab instrument ([benchmark mode](benchmark.md))."
+msgstr "Benchmark dell'hardware su uno strumento di laboratorio ([modalità benchmark](benchmark.md))."
+
+msgid "Check that all five languages have the same keys."
+msgstr "Controlla che le cinque lingue abbiano le stesse chiavi."
+
+msgid "Add (or check) the copyright header of source files."
+msgstr "Aggiunge (o controlla) l'intestazione di copyright dei file sorgente."
+
+msgid "Compare two runs in the window."
+msgstr "Confronta due esecuzioni nella finestra."
+
+msgid "Open the registry of cables and devices."
+msgstr "Apre il registro dei cavi e dei dispositivi."

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="415" viewBox="0 0 900 415">
+<defs><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6fb5"/></marker><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="415" fill="#ffffff"/>
+<rect x="20" y="30" width="190" height="90" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="115" y="53.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">The window</text>
+<text x="115" y="71.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">you choose the</text>
+<text x="115" y="89.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">measurement and press</text>
+<text x="115" y="106.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Start</text>
+<rect x="250" y="30" width="190" height="90" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="345" y="62.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Measurement</text>
+<text x="345" y="80.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">it decides what to set</text>
+<text x="345" y="97.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">and what to read</text>
+<rect x="480" y="30" width="190" height="90" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="575" y="61.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Logical call</text>
+<text x="575" y="80.2" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">set_voltage(5)</text>
+<text x="575" y="99.1" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">the same for every brand</text>
+<rect x="480" y="170" width="190" height="104" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="575" y="209.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Instrument library</text>
+<text x="575" y="227.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">it knows the commands</text>
+<text x="575" y="244.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">of each model</text>
+<rect x="250" y="170" width="190" height="104" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="345" y="209.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Connection</text>
+<text x="345" y="227.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">LAN, USB, GPIB, serial</text>
+<text x="345" y="244.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">port</text>
+<rect x="20" y="170" width="190" height="104" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="115" y="209.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Instruments</text>
+<text x="115" y="227.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">supply, load, oscilloscope,</text>
+<text x="115" y="244.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">network analyzer...</text>
+<polyline points="210.0,75.0 248.0,75.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="440.0,75.0 478.0,75.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="575.0,120.0 575.0,168.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="480.0,222.0 442.0,222.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="250.0,222.0 212.0,222.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<text x="690" y="200.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">for example, for one model:</text>
+<text x="690" y="240.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13.5" text-anchor="start" fill="#1c2733">INST:SEL CH1</text>
+<text x="690" y="260.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13.5" text-anchor="start" fill="#1c2733">VOLT 5</text>
+<rect x="250" y="310" width="190" height="90" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="345" y="332.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Results file</text>
+<text x="345" y="351.4" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">runs/*.jsonl</text>
+<text x="345" y="370.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">written while the run is</text>
+<text x="345" y="387.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">going</text>
+<rect x="480" y="310" width="190" height="90" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="575" y="342.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Tables and plots</text>
+<text x="575" y="360.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">CSV and Touchstone</text>
+<text x="575" y="377.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">export</text>
+<polyline points="115.0,274.0 115.0,355.0 248.0,355.0" fill="none" stroke="#1f6fb5" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#blue)"/>
+<text x="125" y="345.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">the readings</text>
+<polyline points="440.0,355.0 478.0,355.0" fill="none" stroke="#1f6fb5" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#blue)"/>
+</svg>

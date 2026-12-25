@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<rect x="20" y="30" width="250" height="115" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="145" y="83.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Projekt</text>
+<text x="145" y="102.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">ein Ordner mit allem darin</text>
+<circle cx="24.0" cy="34.0" r="13" fill="#1f6fb5"/>
+<text x="24" y="39.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="600">1</text>
+<polyline points="270.0,87.0 318.0,87.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="320" y="30" width="250" height="115" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="445" y="83.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Geräte</text>
+<text x="445" y="102.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">Modell, Adresse, Grenzen</text>
+<circle cx="324.0" cy="34.0" r="13" fill="#1f6fb5"/>
+<text x="324" y="39.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="600">2</text>
+<polyline points="570.0,87.0 618.0,87.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="620" y="30" width="250" height="115" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="745" y="83.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Neue Messung</text>
+<text x="745" y="102.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">Typ wählen und Felder ausfüllen</text>
+<circle cx="624.0" cy="34.0" r="13" fill="#1f6fb5"/>
+<text x="624" y="39.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="600">3</text>
+<rect x="20" y="185" width="250" height="115" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="145" y="229.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Anschlüsse</text>
+<text x="145" y="248.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">das Programm zeigt, wohin</text>
+<text x="145" y="266.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">jedes Kabel gehört</text>
+<circle cx="24.0" cy="189.0" r="13" fill="#1f6fb5"/>
+<text x="24" y="194.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="600">4</text>
+<polyline points="270.0,242.0 318.0,242.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="320" y="185" width="250" height="115" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="445" y="229.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Starten</text>
+<text x="445" y="248.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">Fortschritt, Tabelle und</text>
+<text x="445" y="266.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">Diagramme live</text>
+<circle cx="324.0" cy="189.0" r="13" fill="#2b7a3d"/>
+<text x="324" y="194.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="600">5</text>
+<polyline points="570.0,242.0 618.0,242.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="620" y="185" width="250" height="115" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="745" y="229.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Ergebnisse</text>
+<text x="745" y="248.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">im Projekt gespeichert:</text>
+<text x="745" y="266.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#566573">vergleichen, exportieren</text>
+<circle cx="624.0" cy="189.0" r="13" fill="#2b7a3d"/>
+<text x="624" y="194.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="600">6</text>
+<polyline points="745.0,145.0 745.0,165.0 145.0,165.0 145.0,183.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+</svg>

@@ -4,6 +4,8 @@ The loss of an RF cable against frequency, measured with a vector network analyz
 calibrated by the user beforehand, at the ends of the test leads, as for any VNA measurement; the program does not
 touch the calibration. It asks once, before measuring, whether the VNA is calibrated and how to connect the cable.
 
+![How the instruments are connected](images/wiring-cable.svg)
+
 ## What it measures
 
 | Mode | Connection | Parameter | Loss of the cable |
@@ -78,6 +80,8 @@ in reflection. See [`deembedding.md`](deembedding.md#in-the-amplifier-and-the-ca
 * The S-parameters go to a Touchstone file (`.s1p` / `.s2p`) from the *Curves* tab.
 
 A cable that fails its limit is a **result**: the run still ends as *finished*, with `FAIL` and a warning in the log.
+
+![The window of a run: the loss of a cable against the frequency](images/run-cable.png)
 
 ## What the VNA must provide
 

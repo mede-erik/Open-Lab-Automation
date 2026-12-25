@@ -1,0 +1,139 @@
+# Français: docs/supported-instruments.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Supported instruments"
+msgstr "Instruments pris en charge"
+
+msgid ""
+"The instruments are described in the [instrument library](instrument-library.md). The table lists"
+" its series (December 2026); the README of the library has the list of the models and says which "
+"ones have been tested."
+msgstr ""
+"Les instruments sont décrits dans la [bibliothèque d'instruments](instrument-library.md). Le "
+"tableau donne ses séries (décembre 2026) ; le README de la bibliothèque a la liste des modèles et"
+" dit lesquels ont été essayés."
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Series"
+msgstr "Séries"
+
+msgid "Power supplies"
+msgstr "Alimentations"
+
+msgid "OWON ODP, Keysight E36300, TDK-Lambda GEN, Rohde & Schwarz HMP, HP E3631A, HP 6030 (6034A)"
+msgstr "OWON ODP, Keysight E36300, TDK-Lambda GEN, Rohde & Schwarz HMP, HP E3631A, HP 6030 (6034A)"
+
+msgid "Electronic loads"
+msgstr "Charges électroniques"
+
+msgid "Chroma 6330A, Keysight EL4900, Siglent SDL1000X-E"
+msgstr "Chroma 6330A, Keysight EL4900, Siglent SDL1000X-E"
+
+msgid "Oscilloscopes"
+msgstr "Oscilloscopes"
+
+msgid ""
+"Tektronix 5 Series MSO, Rigol DS1000Z / MSO1000Z, DHO800 / DHO900 and MSO5000, Siglent SDS HD, GW"
+" Instek GDS-1000B, Digilent Analog Discovery 2 (driver)"
+msgstr ""
+"Tektronix 5 Series MSO, Rigol DS1000Z / MSO1000Z, DHO800 / DHO900 et MSO5000, Siglent SDS HD, GW "
+"Instek GDS-1000B, Digilent Analog Discovery 2 (pilote)"
+
+msgid "Dataloggers"
+msgstr "Dataloggers"
+
+msgid "Agilent 34970A, Keysight 34972A, Keysight DAQ970A / DAQ973A"
+msgstr "Agilent 34970A, Keysight 34972A, Keysight DAQ970A / DAQ973A"
+
+msgid "Switch units"
+msgstr "Unités de commutation"
+
+msgid "Agilent 3499A"
+msgstr "Agilent 3499A"
+
+msgid "Function generators"
+msgstr "Générateurs de fonctions"
+
+msgid "Rigol DG1022 / DG1022A and DG1000Z, Agilent 33120A, Digilent Analog Discovery 2 (driver)"
+msgstr "Rigol DG1022 / DG1022A et DG1000Z, Agilent 33120A, Digilent Analog Discovery 2 (pilote)"
+
+msgid "Multimeters"
+msgstr "Multimètres"
+
+msgid "HP 3478A, Agilent 34401A"
+msgstr "HP 3478A, Agilent 34401A"
+
+msgid "Network analyzers"
+msgstr "Analyseurs de réseau"
+
+msgid "Zenko LiteVNA (driver), Siglent SNA, Rohde & Schwarz ZNB / ZNL / ZNLE, ZVA / ZVB / ZVT / ZVL"
+msgstr "Zenko LiteVNA (pilote), Siglent SNA, Rohde & Schwarz ZNB / ZNL / ZNLE, ZVA / ZVB / ZVT / ZVL"
+
+msgid "Logic analyzers"
+msgstr "Analyseurs logiques"
+
+msgid "WeAct Logic Analyzer V2 (driver), Digilent Analog Discovery 2 digital inputs (driver)"
+msgstr "WeAct Logic Analyzer V2 (pilote), entrées numériques du Digilent Analog Discovery 2 (pilote)"
+
+msgid "RF signal generators"
+msgstr "Générateurs de signaux RF"
+
+msgid "Keysight EXG and MXG"
+msgstr "Keysight EXG et MXG"
+
+msgid "Spectrum analyzers"
+msgstr "Analyseurs de spectre"
+
+msgid "Rigol DSA800 and RSA3000, Siglent SSA3000X Plus"
+msgstr "Rigol DSA800 et RSA3000, Siglent SSA3000X Plus"
+
+msgid ""
+"No measurement uses the last three categories yet. The RF signal generators have a panel in the "
+"*Remote control* tab."
+msgstr ""
+"Aucune mesure n'utilise encore les trois dernières catégories. Les générateurs de signaux RF ont "
+"un panneau dans l'onglet *Contrôle à distance des instruments*."
+
+msgid "What \"tested\" means"
+msgstr "Ce que veut dire « essayé »"
+
+msgid ""
+"A model is **experimental** until its commands have been run on a real instrument. The library's "
+"README says exactly which models are not experimental and how each was tested; the rule for "
+"changing the flag is in its `TESTING.md`. The README of the application says which instruments "
+"the software itself was tried with: the Agilent 34970A over RS-232 and the Siglent SDS824X HD "
+"over LAN (readings, settings, 8- and 16-bit waveforms, whole-memory transfers, `.was` files)."
+msgstr ""
+"Un modèle est **expérimental** tant que ses commandes n'ont pas été exécutées sur un vrai "
+"instrument. Le README de la bibliothèque dit exactement quels modèles ne sont pas expérimentaux "
+"et comment chacun a été essayé ; la règle pour changer cette indication est dans son "
+"`TESTING.md`. Le README du programme dit avec quels instruments le logiciel lui-même a été essayé"
+" : l'Agilent 34970A en RS-232 et le Siglent SDS824X HD en LAN (lectures, réglages, formes d'onde "
+"à 8 et 16 bits, transfert de toute la mémoire, fichiers `.was`)."
+
+msgid ""
+"The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on other "
+"instruments are welcome: see [Contributing](contributing.md)."
+msgstr ""
+"L'Analog Discovery 2 a besoin du runtime Digilent WaveForms. Les comptes rendus d'essais sur "
+"d'autres instruments sont les bienvenus : voir [Contribuer](contributing.md)."
+
+msgid "Adapters"
+msgstr "Adaptateurs"
+
+msgid ""
+"GPIB: Keysight 82357A / 82357B, NI GPIB-USB-HS, Measurement Computing USB-488, any VISA `GPIB<n>`"
+" board, Prologix GPIB-USB / GPIB-ETHERNET, AR488. See [GPIB adapters](gpib-adapters.md). Only the"
+" Keysight 82357B has been tried, on Windows (bus scan and console)."
+msgstr ""
+"GPIB : Keysight 82357A / 82357B, NI GPIB-USB-HS, Measurement Computing USB-488, toute carte VISA "
+"`GPIB<n>`, Prologix GPIB-USB / GPIB-ETHERNET, AR488. Voir [Adaptateurs GPIB](gpib-adapters.md). "
+"Seul le Keysight 82357B a été essayé, sous Windows (recherche sur le bus et console)."
+
+msgid "LiteVNA: a serial-port VNA with its own binary protocol (driver in `ola/drivers/litevna.py`)."
+msgstr ""
+"LiteVNA : un VNA sur port série avec son propre protocole binaire (pilote dans "
+"`ola/drivers/litevna.py`)."

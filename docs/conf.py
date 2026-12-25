@@ -5,7 +5,8 @@
 """Configuration of the documentation site (Sphinx); see ``docs/documentation.md``.
 
 pip install -r docs/requirements.txt
-python -m sphinx -W --keep-going -j auto docs docs/_build/html
+python scripts/build_docs.py                                      # the site, in every language
+python -m sphinx -W --keep-going -j auto docs docs/_build/html    # only the English pages
 """
 
 import sys
@@ -44,6 +45,11 @@ suppress_warnings = [
     "ref.python",  # the annotation "type" (the builtin) and the attributes called "type"
 ]
 
+# ----- languages (scripts/build_docs.py builds each one with -D language=<code>) -----
+language = next(iter(ola_docs.LANGUAGES))
+locale_dirs = ["locale"]
+gettext_compact = False  # a catalog for each page
+
 # ----- API reference -----
 autosummary_generate = True
 autodoc_member_order = "bysource"
@@ -53,6 +59,19 @@ autodoc_typehints_format = "short"
 html_theme = "furo"
 html_title = f"{project} {release}"
 html_logo = html_favicon = "../frontend/assets/icons/icona.png"
+html_static_path = ["_static"]
+html_css_files = ["ola.css"]
+html_js_files = ["ola.js"]
+html_sidebars = {
+    "**": [
+        "sidebar/brand.html",
+        "sidebar/search.html",
+        "sidebar/language.html",  # ours: docs/_templates/
+        "sidebar/scroll-start.html",
+        "sidebar/navigation.html",
+        "sidebar/scroll-end.html",
+    ]
+}
 html_theme_options = {
     "source_repository": ola_docs.GITHUB,
     "source_branch": "main",

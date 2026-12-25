@@ -5,6 +5,8 @@ A current pulse on an electronic load, as a measurement of the project: the load
 records them. It replaces the *Pulse Generator* tool of the *Tools* menu, which is gone: the pulse is created from *New
 measurement*, its parameters are saved in a file, and it runs from the project window like the other measurements.
 
+![How the instruments are connected](images/wiring-pulse-load.svg)
+
 ## What it does
 
 1. **Checks before anything is switched on.** The parameters must be valid (the width must fit in the period). The peak
@@ -50,6 +52,8 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 
 The role is `load` (category electronic load); the instrument is chosen in the editor.
 
+![The shape of the pulse, with the names of its parameters](images/pulse.svg)
+
 ## The editor
 
 *Edit* in the project window opens the form of the module with the **preview** of the pulse (the trapezoid, two periods)
@@ -63,6 +67,8 @@ you type, using the model of the load chosen in the file:
 
 Nothing is checked until a load is chosen or when the library gives no limit. The same checks run again when the pulse
 starts, with the voltage read from the load.
+
+![The editor of a pulse, with its preview](images/editor-pulse-load.png)
 
 ## What is not done
 

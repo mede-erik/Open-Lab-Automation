@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker><marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b83232"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<rect x="20" y="40" width="180" height="110" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="110" y="82.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Prüfungen</text>
+<text x="110" y="100.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Grenzen, Geräte,</text>
+<text x="110" y="117.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Parameter</text>
+<rect x="250" y="40" width="180" height="110" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="340" y="72.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Vorbereitung</text>
+<text x="340" y="91.4" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">setup</text>
+<text x="340" y="110.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Geräte einstellen,</text>
+<text x="340" y="127.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Ausgänge ein</text>
+<rect x="480" y="40" width="180" height="110" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="570" y="72.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Messung</text>
+<text x="570" y="91.4" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">run</text>
+<text x="570" y="110.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">stellen, warten, lesen:</text>
+<text x="570" y="127.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">Punkt für Punkt</text>
+<rect x="710" y="40" width="170" height="110" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="795" y="72.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Immer am Ende</text>
+<text x="795" y="91.4" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">teardown</text>
+<text x="795" y="110.3" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">die Ausgänge werden</text>
+<text x="795" y="127.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">ausgeschaltet</text>
+<polyline points="200.0,95.0 248.0,95.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="430.0,95.0 478.0,95.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<polyline points="660.0,95.0 708.0,95.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)"/>
+<rect x="20" y="220" width="180" height="80" rx="8" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="110" y="248.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Kein Start</text>
+<text x="110" y="264.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#566573">nichts wurde an die</text>
+<text x="110" y="281.1" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#566573">Geräte gesendet</text>
+<polyline points="110.0,150.0 110.0,218.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#red)"/>
+<text x="122" y="190.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#b83232">ein Problem</text>
+<polyline points="340.0,150.0 340.0,195.0 795.0,195.0 795.0,152.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#red)"/>
+<polyline points="570.0,150.0 570.0,195.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="567" y="218.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#b83232">Stopp oder Fehler: Die gemessenen Punkte bleiben erhalten</text>
+</svg>
