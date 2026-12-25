@@ -1,4 +1,5 @@
 {
+  "form_tab_parameters": "Parámetros",
   "form_field": "Campo",
   "form_problem": "Problema",
   "form_problems": "Problemas: {errors} error(es), {warnings} aviso(s) - doble clic para ir al campo",

@@ -74,10 +74,13 @@ from frontend.ui.LoadPanel import LoadPanel
 from ola.scope_capture import DEFAULT_POINTS, capture_steps
 from ola.wavefiles import SAMPLE_BYTES
 from frontend.ui.VariantTable import VariantTable
+from frontend.ui.WiringDialog import WiringTab
 from ola.efficiency_editor import EditorError, EfficiencyEditor
 from ola.assets import normalize_code
 from ola.efficiency_spec import CallChecker
 from ola.project import MeasurementFile
+from ola.registry import BUILTIN_DIR
+from ola.wiring import diagram_of_module
 from frontend.core.errorhandler import show_problem
 
 SWEEP_MODES = ("none", "fixed", "list", "points", "step", "log")
@@ -116,6 +119,7 @@ class EfficiencyEditorDialog(QDialog):
         instrument (optional). ``checker``: the library check of calls and values (optional).
         ``duts``: the archive of the devices under test (``ola.duts.DutRegistry``), or None."""
         super().__init__(parent)
+        self._translator = translator
         self.tr_ = CatalogTranslator("efficiency", translator)
         self._variant_t = CatalogTranslator("variants", translator).t
         self._t = self.tr_.t
@@ -189,6 +193,8 @@ class EfficiencyEditorDialog(QDialog):
         self.preview = QPlainTextEdit()
         self.preview.setReadOnly(True)
         self.tabs.addTab(self.preview, self._t("eff_tab_file"))
+        self.wiring_tab = WiringTab(self._wiring, self._translator)
+        self.tabs.insertTab(self.tabs.count() - 1, self.wiring_tab, self.wiring_tab.title)
 
         self.problem_tree = QTreeWidget()
         self.problem_tree.setHeaderLabels(
@@ -225,6 +231,12 @@ class EfficiencyEditorDialog(QDialog):
         buttons.addWidget(self.save_btn)
         buttons.addWidget(self.close_btn)
         root.addLayout(buttons)
+
+    def _wiring(self) -> Any:
+        """The connections for the parameters as they are now in the window."""
+        file = self.editor.to_measurement_file()
+        folder = BUILTIN_DIR / file.type
+        return diagram_of_module(folder, file.params, file.role_bindings, self.tr_.lang)
 
     def _note(self, key: str) -> QLabel:
         """A sentence of help: it wraps, so it never makes its panel wider than the window."""

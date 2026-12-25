@@ -9,7 +9,8 @@ the names of the instruments of the project under it, else the diagram drawn by
 ``ola.wiring.layout``), the numbered list of what to connect, and the notes ("calibrate first",
 "keep the antenna away from metal"). Before a measurement starts it is a question (*Start* /
 *Cancel*, and a tick to stop showing it); from the project window it is simply shown. *Save SVG*
-writes the picture or the diagram as a file. Strings: ``frontend/lang/modules/wiring``. To look at one without a project:
+writes the picture or the diagram as a file. ``WiringTab`` shows the same in a tab of the editors.
+Strings: ``frontend/lang/modules/wiring``. To look at one without a project:
 ``python -m frontend.ui.WiringDialog <module id> [measurement file] [language]``.
 """
 
@@ -17,7 +18,7 @@ from __future__ import annotations
 
 from html import escape
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from PyQt6.QtCore import QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter
@@ -26,9 +27,11 @@ from PyQt6.QtWidgets import (
     QCheckBox,
     QDialog,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -122,17 +125,16 @@ class ImageView(QWidget):
         painter.end()
 
 
-class WiringDialog(QDialog):
-    """The diagram window. ``confirm=True``: *Start* accepts, *Cancel* rejects (``show_before``
-    tells whether the tick to keep showing it is still on)."""
+class WiringPanel(QWidget):
+    """What the diagram says: the picture (or the drawing of the program), the instruments, the
+    numbered steps and the notes, one under the other. ``beside=True``: the texts are on the right
+    of the picture and scroll alone, so the picture is whole where there is little height."""
 
     def __init__(
         self,
         diagram: Diagram,
         translator=None,
-        name: str = "",
-        confirm: bool = False,
-        show_before: bool = True,
+        beside: bool = False,
         parent: Optional[QWidget] = None,
     ):
         super().__init__(parent)
@@ -140,66 +142,55 @@ class WiringDialog(QDialog):
         t = self.tr_.t
         self.diagram = diagram
         self.drawing = layout(diagram)
-        self.setWindowTitle(t("wir_title", name=name))
-        root = QVBoxLayout(self)
-        intro = QLabel(t("wir_intro_run" if confirm else "wir_intro_view"))
-        intro.setWordWrap(True)
-        root.addWidget(intro)
         self.picture: Optional[ImageView] = None
         self.view: Optional[WiringView] = None
-        self.status = QLabel()
         problems = [self.tr_.engine(text) for text in diagram.warnings]
         if diagram.image is not None:
-            self.picture = ImageView(str(diagram.image))
-            if not self.picture.ok:
+            picture = ImageView(str(diagram.image), self)
+            if picture.ok:
+                self.picture = picture
+            else:
+                picture.hide()
                 problems.append(t("wir_image_failed", path=diagram.image))
-                self.picture = None
-        self.instruments = QLabel(self._instruments_html(), self)
-        self.instruments.setTextFormat(Qt.TextFormat.RichText)
-        self.instruments.setWordWrap(True)
+        if self.picture is None and diagram.nodes:
+            self.view = WiringView(self.drawing, self)
+        self.instruments = self._label(self._instruments_html())
         self.instruments.setVisible(self.picture is not None and bool(self.instruments.text()))
-        if self.picture is not None:
-            root.addWidget(self.picture, 1)
-            root.addWidget(self.instruments)
-        elif diagram.nodes:
-            self.view = WiringView(self.drawing)
-            root.addWidget(self.view)  # no stretch: the drawing is as tall as it needs
-        self.connections = QLabel(self._connections_html())
-        self.connections.setTextFormat(Qt.TextFormat.RichText)
-        self.connections.setWordWrap(True)
+        self.connections = self._label(self._connections_html())
         self.connections.setVisible(bool(diagram.steps or diagram.links))
-        root.addWidget(self.connections)
-        self.notes = QLabel(self._notes_html())
-        self.notes.setTextFormat(Qt.TextFormat.RichText)
-        self.notes.setWordWrap(True)
+        self.notes = self._label(self._notes_html())
         self.notes.setVisible(bool(diagram.notes))
-        root.addWidget(self.notes)
-        self.status.setText(" ".join(problems))
-        root.addWidget(self.status)
-        if self.picture is None:  # a picture takes the room that is left
-            root.addStretch(1)
-        self.show_before = QCheckBox(t("wir_show_before"))
-        self.show_before.setChecked(show_before)
-        self.show_before.setVisible(confirm)
-        root.addWidget(self.show_before)
-        row = QHBoxLayout()
-        self.save_btn = QPushButton(t("wir_save_svg"))
-        self.save_btn.clicked.connect(self.save_svg)
-        svg = self.picture is not None and self.picture.svg is not None
-        self.save_btn.setVisible(self.view is not None or svg)
-        row.addWidget(self.save_btn)
-        row.addStretch(1)
-        self.start_btn = QPushButton(t("wir_start"))
-        self.start_btn.setDefault(True)
-        self.start_btn.setVisible(confirm)
-        self.start_btn.clicked.connect(self.accept)
-        self.cancel_btn = QPushButton(t("wir_cancel" if confirm else "wir_close"))
-        self.cancel_btn.clicked.connect(self.reject)
-        row.addWidget(self.start_btn)
-        row.addWidget(self.cancel_btn)
-        root.addLayout(row)
-        size = QSize(900, 780) if self.picture is not None else QSize(760, 520)
-        self.resize(size.boundedTo(self.screen().availableSize() * 0.92))
+        self.status = QLabel(" ".join(problems))
+        self.status.setWordWrap(True)
+        self.status.setVisible(bool(problems))
+        shown = self.picture or self.view
+        root = QHBoxLayout(self) if beside else QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        texts = root
+        if shown is not None:
+            # a picture takes the room there is; the drawing is as tall as it needs
+            root.addWidget(shown, 3 if beside else int(shown is self.picture))
+        if beside:
+            if shown is not None:
+                shown.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+            page = QWidget()
+            texts = QVBoxLayout(page)
+            area = QScrollArea()
+            area.setWidgetResizable(True)
+            area.setFrameShape(QFrame.Shape.NoFrame)
+            area.setWidget(page)
+            root.addWidget(area, 2)
+        for label in (self.instruments, self.connections, self.notes, self.status):
+            texts.addWidget(label)
+        if beside or self.picture is None:
+            texts.addStretch(1)
+
+    @staticmethod
+    def _label(html: str) -> QLabel:
+        label = QLabel(html)
+        label.setTextFormat(Qt.TextFormat.RichText)
+        label.setWordWrap(True)
+        return label
 
     def _instruments_html(self) -> str:
         """The instruments of the project, by role: a picture does not name them."""
@@ -218,6 +209,113 @@ class WiringDialog(QDialog):
         items = "".join(f"<li>{escape(note)}</li>" for note in self.diagram.notes)
         return f"<b>{escape(self.tr_.t('wir_notes'))}</b><ul>{items}</ul>"
 
+    def svg(self) -> Optional[str]:
+        """What is shown, the picture or the drawing, as SVG; None if it is not one (a photo, or
+        only a list). ``OSError`` if the file of the picture cannot be read."""
+        if self.picture is not None:
+            if self.picture.svg is None:
+                return None
+            return Path(self.picture.path).read_text(encoding="utf-8")
+        return render_svg(self.drawing) if self.view is not None else None
+
+
+class WiringTab(QWidget):
+    """The connections in a tab of an editor, for the parameters as they are now in it.
+
+    ``source()`` gives the ``Diagram`` (or None); it is asked every time the tab is shown."""
+
+    def __init__(
+        self,
+        source: Callable[[], Optional[Diagram]],
+        translator=None,
+        parent: Optional[QWidget] = None,
+    ):
+        super().__init__(parent)
+        self.source, self.translator = source, translator
+        self.tr_ = CatalogTranslator("wiring", translator)
+        self.title = self.tr_.t("wir_connections")
+        self.panel: Optional[WiringPanel] = None
+        self.message = QLabel(self)  # why there is nothing to show
+        self.message.setWordWrap(True)
+        QVBoxLayout(self).addWidget(self.message)
+
+    def refresh(self) -> None:
+        """Show the connections of the present parameters."""
+        if self.panel is not None:
+            self.layout().removeWidget(self.panel)
+            self.panel.hide()
+            self.panel.deleteLater()
+            self.panel = None
+        text = ""
+        try:
+            diagram = self.source()
+        except Exception as exc:  # parameters half written: the editor says what is wrong
+            text = self.tr_.t("wir_error", error=self.tr_.engine(exc))
+        else:
+            if diagram is None:
+                text = self.tr_.t("wir_none")
+            else:
+                self.panel = WiringPanel(diagram, self.translator, beside=True)
+                self.layout().addWidget(self.panel, 1)
+        self.message.setText(text)
+        self.message.setVisible(bool(text))
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt name)
+        """The tab was opened: the parameters may have changed since the last time."""
+        self.refresh()
+        super().showEvent(event)
+
+
+class WiringDialog(QDialog):
+    """The diagram window. ``confirm=True``: *Start* accepts, *Cancel* rejects (``show_before``
+    tells whether the tick to keep showing it is still on)."""
+
+    def __init__(
+        self,
+        diagram: Diagram,
+        translator=None,
+        name: str = "",
+        confirm: bool = False,
+        show_before: bool = True,
+        parent: Optional[QWidget] = None,
+    ):
+        super().__init__(parent)
+        self.tr_ = CatalogTranslator("wiring", translator)
+        t = self.tr_.t
+        self.diagram = diagram
+        self.setWindowTitle(t("wir_title", name=name))
+        root = QVBoxLayout(self)
+        intro = QLabel(t("wir_intro_run" if confirm else "wir_intro_view"))
+        intro.setWordWrap(True)
+        root.addWidget(intro)
+        self.panel = panel = WiringPanel(diagram, translator)
+        root.addWidget(panel, 1)
+        self.drawing, self.picture, self.view = panel.drawing, panel.picture, panel.view
+        self.instruments, self.connections = panel.instruments, panel.connections
+        self.notes, self.status = panel.notes, panel.status
+        self.show_before = QCheckBox(t("wir_show_before"))
+        self.show_before.setChecked(show_before)
+        self.show_before.setVisible(confirm)
+        root.addWidget(self.show_before)
+        row = QHBoxLayout()
+        self.save_btn = QPushButton(t("wir_save_svg"))
+        self.save_btn.clicked.connect(lambda _checked: self.save_svg())
+        svg = self.picture is not None and self.picture.svg is not None
+        self.save_btn.setVisible(self.view is not None or svg)
+        row.addWidget(self.save_btn)
+        row.addStretch(1)
+        self.start_btn = QPushButton(t("wir_start"))
+        self.start_btn.setDefault(True)
+        self.start_btn.setVisible(confirm)
+        self.start_btn.clicked.connect(self.accept)
+        self.cancel_btn = QPushButton(t("wir_cancel" if confirm else "wir_close"))
+        self.cancel_btn.clicked.connect(self.reject)
+        row.addWidget(self.start_btn)
+        row.addWidget(self.cancel_btn)
+        root.addLayout(row)
+        size = QSize(900, 780) if self.picture is not None else QSize(760, 520)
+        self.resize(size.boundedTo(self.screen().availableSize() * 0.92))
+
     def save_svg(self, path: Optional[str] = None) -> bool:
         """Write what is shown, the picture or the diagram, as an SVG file (asks for the file if
         ``path`` is not given)."""
@@ -227,16 +325,16 @@ class WiringDialog(QDialog):
         if not path:
             return False
         try:
-            if self.picture is not None and self.picture.svg is not None:
-                text = Path(self.picture.path).read_text(encoding="utf-8")
-            else:
-                text = render_svg(self.drawing)
-            Path(path).write_text(text, encoding="utf-8")
+            Path(path).write_text(self.panel.svg() or "", encoding="utf-8")
         except OSError as exc:
-            self.status.setText(t("wir_failed", error=exc))
+            self._say(t("wir_failed", error=exc))
             return False
-        self.status.setText(t("wir_saved", path=path))
+        self._say(t("wir_saved", path=path))
         return True
+
+    def _say(self, text: str) -> None:
+        self.status.setText(text)
+        self.status.setVisible(True)
 
 
 def main(argv=None) -> int:
@@ -248,7 +346,7 @@ def main(argv=None) -> int:
     from PyQt6.QtWidgets import QApplication
 
     from ola.registry import default_registry
-    from ola.wiring import diagram_for, load_wiring
+    from ola.wiring import diagram_of_module
 
     args = list(sys.argv[1:] if argv is None else argv)
     if not args:
@@ -261,20 +359,18 @@ def main(argv=None) -> int:
     except MeasurementError as exc:
         print(exc)
         return 1
-    wiring = load_wiring(info.path)
-    if wiring is None:
-        print(f"the module {args[0]} has no wiring.json")
-        return 1
-    params, names = {}, {}
+    params, bindings = {}, {}
     if len(args) > 1 and args[1] not in ("en", "it", "fr", "es", "de"):
         with open(args[1], encoding="utf-8") as handle:
             data = json.load(handle)
         params = data.get("params", data)
-        names = {k: ([v] if isinstance(v, str) else list(v)) for k, v in
-                 (data.get("role_bindings") or {}).items()}  # fmt: skip
+        bindings = data.get("role_bindings") or {}
     lang = args[-1] if args[-1] in ("en", "it", "fr", "es", "de") else "en"
+    diagram = diagram_of_module(info.path, params, bindings, lang)
+    if diagram is None:
+        print(f"the module {args[0]} has no connections to show")
+        return 1
     app = QApplication.instance() or QApplication(sys.argv)
-    diagram = diagram_for(wiring, params, names, lang, info.path)
     dialog = WiringDialog(diagram, None, info.name_in(lang))
     dialog.show()
     return app.exec()

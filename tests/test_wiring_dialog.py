@@ -81,6 +81,75 @@ def test_save_svg(app, registry, tmp_path):
     assert "Could not save" in d.status.text()
 
 
+# ---- in the editors ----------------------------------------------------------------------------
+def shown(editor):
+    """The panel of the tab of the connections of an editor, opened now."""
+    editor.show()
+    editor.tabs.setCurrentIndex(0)
+    editor.tabs.setCurrentWidget(editor.wiring_tab)
+    return editor.wiring_tab.panel
+
+
+@pytest.mark.parametrize("kind", ["efficiency", "resistive_efficiency"])
+def test_the_editor_of_the_efficiency_has_a_tab_with_the_connections(app, tmp_path, kind):
+    from frontend.ui.EfficiencyEditorDialog import EfficiencyEditorDialog
+    from ola.efficiency_editor import EfficiencyEditor
+
+    path = tmp_path / "x.eff"
+    params = EfficiencyEditor.template(["PSU1", "LOAD1"], kind == "resistive_efficiency")
+    MeasurementFile(type=kind, role_bindings={}, params=params).save(path)
+    editor = EfficiencyEditorDialog(str(path), None, ["PSU1", "LOAD1"])
+    titles = [editor.tabs.tabText(i) for i in range(editor.tabs.count())]
+    assert titles[-2:] == ["Connections", "File preview"]
+    panel = shown(editor)
+    assert panel.picture.path.endswith(f"{kind}.svg") and "PSU1" in panel.connections.text()
+    editor.dirty = False
+    editor.close()
+
+
+def test_the_tab_follows_the_fields_of_the_editor(app, registry, tmp_path):
+    from frontend.ui.FormEditorDialog import FormEditorDialog
+
+    path = tmp_path / "x.amp"
+    MeasurementFile(type="amplifier", role_bindings={"vna": ["VNA1"]}, params={}).save(path)
+    editor = FormEditorDialog(str(path), registry, "amplifier", None, ["VNA1", "VNA2"])
+    panel = shown(editor)
+    assert panel.picture.path.endswith("amplifier.svg") and "VNA1" in panel.instruments.text()
+    editor.rows["input_attenuation_db"].widget.setText("10")
+    editor.rows["vna"].widget.setCurrentText("VNA2")
+    panel = shown(editor)
+    assert panel.picture.path.endswith("amplifier_with_attenuator.svg")
+    assert "VNA2" in panel.instruments.text()
+    editor.navigate("sweep.start_hz")  # a double click on a problem: back to the fields
+    assert editor.tabs.currentIndex() == 0
+    editor.dirty = False
+    editor.close()
+
+
+def test_every_editor_with_a_form_has_the_tab(app, registry, tmp_path):
+    from frontend.ui.FormEditorDialog import FormEditorDialog
+    from ola.form_model import load_form_spec
+
+    kinds = [info.id for info in registry.list() if load_form_spec(info) is not None]
+    assert len(kinds) >= 14
+    for kind in kinds:
+        info = registry.get(kind)
+        editor = FormEditorDialog(str(tmp_path / f"new{info.extension}"), registry, kind)
+        assert shown(editor).picture is not None, kind
+        editor.dirty = False
+        editor.close()
+
+
+def test_the_tab_says_when_there_is_nothing_to_show(app):
+    def broken():
+        raise wiring.WiringError("link a.b -> c.d: no such node or port")
+
+    for source, text in ((lambda: None, "no connection diagram"), (broken, "a.b -> c.d")):
+        tab = dialog_module.WiringTab(source)
+        tab.refresh()
+        assert tab.panel is None and text in tab.message.text()
+
+
 def test_the_strings_exist_in_every_language_with_the_same_fields():
     import re
 

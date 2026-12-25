@@ -26,6 +26,15 @@ msgstr "![La finestra che crea una misura: il tipo, che cosa fa, il nome](images
 msgid "The window that creates a measurement: its type, what it does, its name"
 msgstr "La finestra che crea una misura: il tipo, che cosa fa, il nome"
 
+msgid ""
+"The pictures say **how to connect** each one: a click opens its guide, with the variants. The "
+"program shows them too, in the tab *Connections* of the window where the measurement is edited "
+"and before it starts ([Wiring diagrams](wiring.md))."
+msgstr ""
+"Le figure dicono **come collegare** ogni misura: un clic apre la sua guida, con le varianti. Le "
+"mostra anche il programma, nella scheda *Collegamenti* della finestra in cui si modifica la "
+"misura e prima dell'avvio ([Schemi di collegamento](wiring.md))."
+
 msgid "Power"
 msgstr "Potenza"
 
@@ -38,6 +47,9 @@ msgstr "File"
 msgid "What it does"
 msgstr "Che cosa fa"
 
+msgid "How to connect it"
+msgstr "Come si collega"
+
 msgid "[Efficiency](efficiency.md)"
 msgstr "[Efficienza](efficiency.md)"
 
@@ -49,11 +61,27 @@ msgstr ""
 "l'efficienza con formule sicure (mai `eval`). Può catturare le forme d'onda dell'oscilloscopio ad"
 " alcuni passi."
 
+msgid "[![Efficiency](../ola/modules/efficiency/efficiency.svg)](efficiency.md)"
+msgstr "[![Efficienza](../ola/modules/efficiency/efficiency.svg)](efficiency.md)"
+
+msgid "Efficiency"
+msgstr "Efficienza"
+
 msgid "[Efficiency, resistive load](resistive-efficiency.md)"
 msgstr "[Efficienza, carico resistivo](resistive-efficiency.md)"
 
 msgid "The same with real power resistors as the load, picked from a [kit](resistor-kits.md)."
 msgstr "La stessa con vere resistenze di potenza come carico, prese da un [kit](resistor-kits.md)."
+
+msgid ""
+"[![Efficiency, resistive load](../ola/modules/resistive_efficiency/resistive_efficiency.svg"
+")](resistive-efficiency.md)"
+msgstr ""
+"[![Efficienza, carico resistivo](../ola/modules/resistive_efficiency/resistive_efficiency.svg"
+")](resistive-efficiency.md)"
+
+msgid "Efficiency, resistive load"
+msgstr "Efficienza, carico resistivo"
 
 msgid "[Line and load regulation](regulation.md)"
 msgstr "[Regolazione di linea e di carico](regulation.md)"
@@ -62,6 +90,12 @@ msgid "Output against input voltage and against load current; output resistance 
 msgstr ""
 "L'uscita in funzione della tensione di ingresso e della corrente di carico; resistenza di uscita "
 "in mΩ."
+
+msgid "[![Line and load regulation](../ola/modules/regulation/regulation.svg)](regulation.md)"
+msgstr "[![Regolazione di linea e di carico](../ola/modules/regulation/regulation.svg)](regulation.md)"
+
+msgid "Line and load regulation"
+msgstr "Regolazione di linea e di carico"
 
 msgid "[Ripple and noise](ripple.md)"
 msgstr "[Ripple e rumore](ripple.md)"
@@ -73,6 +107,12 @@ msgstr ""
 "Picco-picco, valore efficace, frequenza del ripple e armoniche con un oscilloscopio; volendo, in "
 "funzione della corrente di carico."
 
+msgid "[![Ripple and noise](../ola/modules/ripple/ripple.svg)](ripple.md)"
+msgstr "[![Ripple e rumore](../ola/modules/ripple/ripple.svg)](ripple.md)"
+
+msgid "Ripple and noise"
+msgstr "Ripple e rumore"
+
 msgid "[Pulse on an electronic load](pulse-load.md)"
 msgstr "[Impulso su un carico elettronico](pulse-load.md)"
 
@@ -83,11 +123,20 @@ msgstr ""
 "Impulsi di corrente su un carico elettronico, con i limiti di potenza controllati prima di "
 "accendere qualunque cosa."
 
+msgid "[![Pulse on an electronic load](../ola/modules/pulse_load/pulse_load.svg)](pulse-load.md)"
+msgstr "[![Impulso su un carico elettronico](../ola/modules/pulse_load/pulse_load.svg)](pulse-load.md)"
+
+msgid "Pulse on an electronic load"
+msgstr "Impulso su un carico elettronico"
+
 msgid "[Time log](time-log.md)"
 msgstr "[Registrazione nel tempo](time-log.md)"
 
 msgid "One or more values at a fixed interval (temperature, voltage over a night)."
 msgstr "Uno o più valori a intervalli fissi (una temperatura, una tensione durante la notte)."
+
+msgid "The numbered list: it depends on the file"
+msgstr "L'elenco numerato: dipende dal file"
 
 msgid "RF, with a vector network analyzer"
 msgstr "RF, con un analizzatore di reti vettoriale"
@@ -105,11 +154,23 @@ msgstr "[Parametri S](sparameters.md)"
 msgid "Raw S-parameters as complex curves, Touchstone export."
 msgstr "I parametri S grezzi come curve complesse, esportazione Touchstone."
 
+msgid "[![S-parameters](../ola/modules/sparameters/sparameters.svg)](sparameters.md)"
+msgstr "[![Parametri S](../ola/modules/sparameters/sparameters.svg)](sparameters.md)"
+
+msgid "S-parameters"
+msgstr "Parametri S"
+
 msgid "[Return loss / VSWR](return-loss.md)"
 msgstr "[Perdita di ritorno / VSWR](return-loss.md)"
 
 msgid "S11: return loss, VSWR, impedance, bandwidth of a match."
 msgstr "S11: perdita di ritorno, VSWR, impedenza, banda di un adattamento."
+
+msgid "[![Return loss / VSWR](../ola/modules/return_loss/return_loss.svg)](return-loss.md)"
+msgstr "[![Perdita di ritorno / VSWR](../ola/modules/return_loss/return_loss.svg)](return-loss.md)"
+
+msgid "Return loss / VSWR"
+msgstr "Perdita di ritorno / VSWR"
 
 msgid "[Filter](filter.md)"
 msgstr "[Filtro](filter.md)"
@@ -117,11 +178,23 @@ msgstr "[Filtro](filter.md)"
 msgid "Insertion loss, edges, Q, ripple, group delay, pass/fail mask."
 msgstr "Perdita di inserzione, bordi, Q, ondulazione, ritardo di gruppo, maschera di accettazione."
 
+msgid "[![Filter](../ola/modules/filter/filter.svg)](filter.md)"
+msgstr "[![Filtro](../ola/modules/filter/filter.svg)](filter.md)"
+
+msgid "Filter"
+msgstr "Filtro"
+
 msgid "[RF amplifier](amplifier.md)"
 msgstr "[Amplificatore RF](amplifier.md)"
 
 msgid "Gain, match, isolation, stability (K, μ), 1 dB compression point."
 msgstr "Guadagno, adattamento, isolamento, stabilità (K, μ), punto di compressione a 1 dB."
+
+msgid "[![RF amplifier](../ola/modules/amplifier/amplifier.svg)](amplifier.md)"
+msgstr "[![Amplificatore RF](../ola/modules/amplifier/amplifier.svg)](amplifier.md)"
+
+msgid "RF amplifier"
+msgstr "Amplificatore RF"
 
 msgid "[Attenuator](attenuator.md)"
 msgstr "[Attenuatore](attenuator.md)"
@@ -129,11 +202,23 @@ msgstr "[Attenuatore](attenuator.md)"
 msgid "Attenuation against frequency, flatness, pass/fail."
 msgstr "Attenuazione in funzione della frequenza, planarità, accettazione."
 
+msgid "[![Attenuator](../ola/modules/attenuator/attenuator.svg)](attenuator.md)"
+msgstr "[![Attenuatore](../ola/modules/attenuator/attenuator.svg)](attenuator.md)"
+
+msgid "Attenuator"
+msgstr "Attenuatore"
+
 msgid "[Antenna impedance](antenna.md)"
 msgstr "[Impedenza di un'antenna](antenna.md)"
 
 msgid "R + jX, Smith chart, resonances, matching network."
 msgstr "R + jX, grafico di Smith, risonanze, rete di adattamento."
+
+msgid "[![Antenna impedance](../ola/modules/antenna/antenna.svg)](antenna.md)"
+msgstr "[![Impedenza di un'antenna](../ola/modules/antenna/antenna.svg)](antenna.md)"
+
+msgid "Antenna impedance"
+msgstr "Impedenza di un'antenna"
 
 msgid "[Component impedance](component.md)"
 msgstr "[Impedenza di un componente](component.md)"
@@ -141,11 +226,23 @@ msgstr "[Impedenza di un componente](component.md)"
 msgid "Inductors, capacitors and resistors: value, Q, self-resonance."
 msgstr "Induttori, condensatori e resistenze: valore, Q, autorisonanza."
 
+msgid "[![Component impedance](../ola/modules/component/component_series.svg)](component.md)"
+msgstr "[![Impedenza di un componente](../ola/modules/component/component_series.svg)](component.md)"
+
+msgid "Component impedance"
+msgstr "Impedenza di un componente"
+
 msgid "[Quartz crystal](crystal.md)"
 msgstr "[Quarzo](crystal.md)"
 
 msgid "The equivalent circuit of a crystal and its resonances."
 msgstr "Il circuito equivalente di un quarzo e le sue risonanze."
+
+msgid "[![Quartz crystal](../ola/modules/crystal/crystal.svg)](crystal.md)"
+msgstr "[![Quarzo](../ola/modules/crystal/crystal.svg)](crystal.md)"
+
+msgid "Quartz crystal"
+msgstr "Quarzo"
 
 msgid "[Cable characterization](cable.md)"
 msgstr "[Caratterizzazione di un cavo](cable.md)"
@@ -153,11 +250,23 @@ msgstr "[Caratterizzazione di un cavo](cable.md)"
 msgid "Loss per metre, group delay, velocity factor, pass/fail."
 msgstr "Perdita al metro, ritardo di gruppo, fattore di velocità, accettazione."
 
+msgid "[![Cable characterization](../ola/modules/cable/cable_transmission.svg)](cable.md)"
+msgstr "[![Caratterizzazione di un cavo](../ola/modules/cable/cable_transmission.svg)](cable.md)"
+
+msgid "Cable characterization"
+msgstr "Caratterizzazione di un cavo"
+
 msgid "[Time domain (TDR)](tdr.md)"
 msgstr "[Dominio del tempo (TDR)](tdr.md)"
 
 msgid "Where along a cable a fault is, length and velocity factor."
 msgstr "Dove si trova un guasto lungo un cavo, lunghezza e fattore di velocità."
+
+msgid "[![Time domain (TDR)](../ola/modules/tdr/tdr.svg)](tdr.md)"
+msgstr "[![Dominio del tempo (TDR)](../ola/modules/tdr/tdr.svg)](tdr.md)"
+
+msgid "Time domain (TDR)"
+msgstr "Dominio del tempo (TDR)"
 
 msgid "Frequency response, with a generator and an oscilloscope"
 msgstr "Risposta in frequenza, con un generatore e un oscilloscopio"
@@ -167,6 +276,12 @@ msgstr "[Diagramma di Bode](bode.md)"
 
 msgid "Gain and phase against frequency; bandwidth, phase margin, gain margin."
 msgstr "Guadagno e fase in funzione della frequenza; banda, margine di fase, margine di guadagno."
+
+msgid "[![Bode plot](../ola/modules/bode/bode.svg)](bode.md)"
+msgstr "[![Diagramma di Bode](../ola/modules/bode/bode.svg)](bode.md)"
+
+msgid "Bode plot"
+msgstr "Diagramma di Bode"
 
 msgid "Shared by the measurements"
 msgstr "In comune tra le misure"

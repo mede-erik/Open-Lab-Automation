@@ -39,3 +39,5 @@ article img {
   border-radius: 0.4rem;
 }
 article a.ola-picture { display: block; cursor: zoom-in; border: 0; text-decoration: none; }
+/* A picture in a table: small, but not a stamp */
+article td img { min-width: 13rem; }

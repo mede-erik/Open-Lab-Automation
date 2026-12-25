@@ -464,6 +464,7 @@ class Tour:
                     if tabs.isVisible():
                         tabs.setCurrentIndex(number)
                         self.studio.shot(dialog, f"{name}_tab{number}")
+                tabs.setCurrentIndex(0)
             for area in dialog.findChildren(self.studio.widgets.QScrollArea):
                 bar = area.verticalScrollBar()
                 if area.isVisible() and bar.maximum() > 0:

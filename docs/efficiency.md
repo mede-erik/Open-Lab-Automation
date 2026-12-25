@@ -322,8 +322,9 @@ instruments of the project). It is split in two so that it can be tested without
 
 Tabs: *Parameters* (the ordered list, with up / down: the first is set first and is the fastest sweep; for the
 selected one: the set call, the value or sweep, the readings, the check, the limits, the output switching),
-*Timing*, *Formulas* (double-click a name to insert it), *Power-on order* (and the extra start / end calls) and
-a preview of the file. A file with errors can be saved after a confirmation. The texts are in
+*Timing*, *Formulas* (double-click a name to insert it), *Power-on order* (and the extra start / end calls),
+*Connections* (the picture of the set-up and what goes where, for the parameters as they are now: see
+[`wiring.md`](wiring.md)) and a preview of the file. A file with errors can be saved after a confirmation. The texts are in
 `frontend/lang/modules/efficiency/<lang>.json`; a test checks that every language has the same keys.
 
 ![The editor of an efficiency file](images/editor-efficiency.png)

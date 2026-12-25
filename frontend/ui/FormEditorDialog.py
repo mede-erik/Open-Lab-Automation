@@ -42,6 +42,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSplitter,
+    QTabWidget,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -51,6 +52,7 @@ from PyQt6.QtWidgets import (
 from frontend.ui.efficiency_widgets import mark_widget, text_color
 from frontend.ui.module_translator import CatalogTranslator
 from frontend.ui.VariantTable import VariantTable
+from frontend.ui.WiringDialog import WiringTab
 from ola.form_model import (
     FormField,
     FormModel,
@@ -61,6 +63,7 @@ from ola.form_model import (
 from ola.assets import normalize_code
 from ola.duts import upgrade_params
 from ola.run_view import format_si, parse_si
+from ola.wiring import diagram_of_module, load_wiring
 from frontend.core.errorhandler import show_problem
 
 
@@ -109,6 +112,7 @@ class FormEditorDialog(QDialog):
         duts: Any = None,
     ):
         super().__init__(parent)
+        self._translator = translator
         self.tr_ = CatalogTranslator("form", translator)
         self._variant_t = CatalogTranslator("variants", translator).t
         self._t = self.tr_.t
@@ -192,6 +196,17 @@ class FormEditorDialog(QDialog):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidget(page)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(scroll, self._t("form_tab_parameters"))
+        folder = self.registry.get(self.type_id).path
+        if load_wiring(folder) is not None:
+            self.wiring_tab = WiringTab(
+                lambda: diagram_of_module(
+                    folder, self.model.params, self.model.role_bindings, self.lang
+                ),
+                self._translator,
+            )
+            self.tabs.addTab(self.wiring_tab, self.wiring_tab.title)
 
         self.problem_title = QLabel()
         self.problem_tree = QTreeWidget()
@@ -210,7 +225,7 @@ class FormEditorDialog(QDialog):
         bottom_layout.addWidget(self.problem_tree)
         bottom.setMinimumHeight(150)
         splitter = QSplitter(Qt.Orientation.Vertical)
-        splitter.addWidget(scroll)
+        splitter.addWidget(self.tabs)
         splitter.addWidget(bottom)
         splitter.setStretchFactor(0, 4)
         splitter.setStretchFactor(1, 1)
@@ -530,6 +545,7 @@ class FormEditorDialog(QDialog):
             return
         for key, row in self.rows.items():
             if path == key or path.startswith(key + "."):
+                self.tabs.setCurrentIndex(0)  # the fields
                 row.widget.setFocus()
                 return
 

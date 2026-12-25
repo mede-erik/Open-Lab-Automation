@@ -45,6 +45,7 @@ WINDOWS = {
     "wiring-window": "wiring_efficiency",
     "question": "run_resistive_efficiency_question1",
     "editor-efficiency": "editor_efficiency",
+    "editor-connections": "editor_efficiency_tab4",
     "editor-filter": "editor_filter",
     "editor-pulse-load": "editor_pulse_load",
     "editor-time-log": "editor_time_log",
@@ -159,8 +160,9 @@ class Tour(screenshots.Tour):
 
     def editors(self):
         """The editors that the docs show."""
-        self.refs, every = {k: r for k, r in self.refs.items() if f"editor_{k}"
-                            in self.studio.wanted}, self.refs  # fmt: skip
+        wanted = {name.split("_tab")[0] for name in self.studio.wanted}
+        every = self.refs
+        self.refs = {kind: ref for kind, ref in every.items() if f"editor_{kind}" in wanted}
         super().editors()
         self.refs = every
 

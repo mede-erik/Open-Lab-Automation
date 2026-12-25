@@ -23,6 +23,15 @@ msgstr ""
 " la mostra in qualunque momento, e **Salva SVG...** scrive la figura in un file."
 
 msgid ""
+"The window where a measurement is edited has the same in its tab **Connections**, for the "
+"parameters as they are at that moment: with an attenuator in the field of the amplifier, the "
+"picture has the attenuator."
+msgstr ""
+"La finestra in cui si modifica una misura mostra le stesse cose nella scheda **Collegamenti**, "
+"per i parametri come sono in quel momento: con un attenuatore nel campo dell'amplificatore, la "
+"figura ha l'attenuatore."
+
+msgid ""
 "![The connections of an efficiency measurement: the picture, and the list of what goes "
 "where](images/wiring-window.png)"
 msgstr ""
@@ -31,6 +40,12 @@ msgstr ""
 
 msgid "The connections of an efficiency measurement: the picture, and the list of what goes where"
 msgstr "I collegamenti di una misura di efficienza: la figura, e l'elenco di che cosa va dove"
+
+msgid "![The tab Connections in the editor of an efficiency measurement](images/editor-connections.png)"
+msgstr "![La scheda Collegamenti nell'editor di una misura di efficienza](images/editor-connections.png)"
+
+msgid "The tab Connections in the editor of an efficiency measurement"
+msgstr "La scheda Collegamenti nell'editor di una misura di efficienza"
 
 msgid ""
 "The picture follows the parameters of the measurement file: the amplifier shows its input "

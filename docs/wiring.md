@@ -7,7 +7,12 @@ on, *Cancel* does not start anything. The window has a tick, **Show this before 
 (the choice is remembered); the **Connections...** button of the project window shows it at any time, and **Save SVG...**
 writes the picture as a file.
 
+The window where a measurement is edited has the same in its tab **Connections**, for the parameters as they are at that
+moment: with an attenuator in the field of the amplifier, the picture has the attenuator.
+
 ![The connections of an efficiency measurement: the picture, and the list of what goes where](images/wiring-window.png)
+
+![The tab Connections in the editor of an efficiency measurement](images/editor-connections.png)
 
 The picture follows the parameters of the measurement file: the amplifier shows its input attenuator only if
 `input_attenuation_db` is set, the cable shows port 2 or an open / short end depending on its mode, the ripple

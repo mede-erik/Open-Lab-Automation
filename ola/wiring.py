@@ -253,6 +253,26 @@ def diagram_for(
     return diagram
 
 
+def diagram_of_module(
+    directory: Any,
+    params: Optional[Mapping[str, Any]] = None,
+    role_bindings: Optional[Mapping[str, Any]] = None,
+    lang: str = FALLBACK_LANG,
+) -> Optional[Diagram]:
+    """The diagram of the module in the folder ``directory`` for the parameters and the
+    ``role_bindings`` (role -> name or names) of a measurement file; None if the module has no
+    ``wiring.json`` or it has nothing to show. ``WiringError`` if the file is wrong."""
+    wiring = load_wiring(directory)
+    if wiring is None:
+        return None
+    names = {
+        role: [bound] if isinstance(bound, str) else [str(name) for name in bound]
+        for role, bound in (role_bindings or {}).items()
+    }
+    diagram = diagram_for(wiring, params, names, lang, directory)
+    return None if diagram.empty else diagram
+
+
 def contexts(foreach: Any, params: Mapping[str, Any]) -> List[Dict[str, Any]]:
     """The parameter sets a ``foreach`` step is repeated for: ``[["variables", "v"], ["v.reads",
     "r"]]`` gives one for every reading of every variable, with ``v`` and ``r`` set (``r.key`` is
@@ -435,5 +455,5 @@ def _route(drawing: Drawing, a: Tuple[float, float, str], b: Tuple[float, float,
 
 __all__ = [
     "Diagram", "Link", "Node", "Port", "WiringError", "connection_lines", "diagram_for",
-    "is_on", "is_placeholder", "layout", "load_wiring", "lookup", "text_of",
+    "diagram_of_module", "is_on", "is_placeholder", "layout", "load_wiring", "lookup", "text_of",
 ]  # fmt: skip
