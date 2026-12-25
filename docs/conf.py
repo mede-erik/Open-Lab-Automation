@@ -49,6 +49,9 @@ suppress_warnings = [
 language = next(iter(ola_docs.LANGUAGES))
 locale_dirs = ["locale"]
 gettext_compact = False  # a catalog for each page
+# Typographic quotes only in English: in the translations an apostrophe before bold text or at the
+# end of a word (l'**uscita**, un po') would become a closing quote
+smartquotes_excludes = {"languages": list(ola_docs.LANGUAGES)[1:], "builders": ["man", "text"]}
 
 # ----- API reference -----
 autosummary_generate = True
