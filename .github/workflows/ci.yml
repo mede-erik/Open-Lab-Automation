@@ -96,9 +96,12 @@ jobs:
       # Engine, library integrity, frontend core, scripts and GUI smoke tests.
       # --timeout stops a test that hangs (a modal dialog, a socket) instead of the runner.
       # "campaign" is the long part of the simulated bench: the job "Simulated bench" runs it.
+      # --capture=sys and --no-qt-log leave in the log what the C library and Qt write by
+      # themselves: when the process aborts, that line is the only one that says why (pytest and
+      # pytest-qt would lose it). tests/test_crash_log.py checks it.
       - name: Run test suite
         run: >
-          python -m pytest -ra --timeout=120 -m "not campaign"
+          python -m pytest -ra --capture=sys --no-qt-log --timeout=120 -m "not campaign"
           --junitxml=test-results/junit-${{ matrix.python-version }}.xml
           --cov=ola --cov=frontend --cov=scripts
           --cov-report=term --cov-report=xml:test-results/coverage-${{ matrix.python-version }}.xml
@@ -199,7 +202,7 @@ jobs:
 
       # The same Python suite, now with the native transport (serial/pty tests included)
       - name: Python tests with the native transport
-        run: python -m pytest tests -ra --timeout=120 -m "not campaign"
+        run: python -m pytest tests -ra --capture=sys --no-qt-log --timeout=120 -m "not campaign"
 
   library-main:
     # Early warning: the application against the newest library on Instruments_LIB main
@@ -224,4 +227,4 @@ jobs:
           python-version: "3.12"
 
       - name: Run test suite
-        run: python -m pytest tests -ra --timeout=120 -m "not campaign"
+        run: python -m pytest tests -ra --capture=sys --no-qt-log --timeout=120 -m "not campaign"

@@ -51,6 +51,7 @@ from ola.project import LEGACY_KEYS, Project
 from ola.assets import default_path as default_assets_path
 from frontend.ui.efficiency_widgets import text_color
 from frontend.ui.module_translator import CatalogTranslator
+from frontend.ui.theme_utils import changing_the_look
 from frontend.core.LoadInstruments import LoadInstruments, get_library_path
 from frontend.core.logger import Logger
 from frontend.core.errorhandler import ErrorHandler
@@ -524,7 +525,8 @@ class MainWindow(QMainWindow):
                     app.setProperty('ola_dark_theme', theme_filename.startswith('dark'))
                     # On the application, not on this window: the windows with no parent (a run,
                     # a pop-up) have the theme too
-                    app.setStyleSheet(stylesheet)
+                    with changing_the_look():
+                        app.setStyleSheet(stylesheet)
                     if hasattr(self, 'log_panel'):  # the log colours follow the theme
                         self.log_panel.apply_theme(theme_filename.startswith('dark'))
                     logger.info(f"Theme '{theme_filename}' applied ({len(stylesheet)} chars)")
@@ -541,7 +543,8 @@ class MainWindow(QMainWindow):
         the texts are on a dark background."""
         app = QApplication.instance()
         app.setProperty('ola_dark_theme', None)
-        app.setStyleSheet("")
+        with changing_the_look():
+            app.setStyleSheet("")
     
     def update_translations(self):
         """

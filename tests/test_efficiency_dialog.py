@@ -230,19 +230,23 @@ def test_text_colours_follow_the_theme(app):
     from PyQt6.QtGui import QColor, QPalette
 
     from frontend.ui.efficiency_widgets import text_color
+    from frontend.ui.theme_utils import changing_the_look
 
     old = app.palette()
     try:
         dark = QPalette(old)
         dark.setColor(QPalette.ColorRole.Window, QColor("#222222"))
-        app.setPalette(dark)
+        with changing_the_look():
+            app.setPalette(dark)
         bright = text_color("ok")
         light = QPalette(old)
         light.setColor(QPalette.ColorRole.Window, QColor("#f0f0f0"))
-        app.setPalette(light)
+        with changing_the_look():
+            app.setPalette(light)
         assert bright != text_color("ok")
     finally:
-        app.setPalette(old)
+        with changing_the_look():
+            app.setPalette(old)
 
 
 def test_errors_are_listed_before_warnings(dialog):
