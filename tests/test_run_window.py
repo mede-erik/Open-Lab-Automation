@@ -24,6 +24,7 @@ from frontend.ui import RunWindow as run_module  # noqa: E402
 from frontend.ui.efficiency_widgets import text_color  # noqa: E402
 from frontend.ui.plot_widget import LinePlot  # noqa: E402
 from frontend.ui.RunWindow import QuestionDialog, RunWindow  # noqa: E402
+from frontend.ui.theme_utils import changing_the_look  # noqa: E402
 from frontend.ui.trace_plot import TracePlot  # noqa: E402
 from ola.demo_lab import INSTRUMENTS, DemoHandle, DemoLab, demo_params  # noqa: E402
 from ola.registry import default_registry  # noqa: E402
@@ -983,7 +984,8 @@ def test_a_change_of_theme_changes_the_colours_already_on_the_window(app, window
     runner = FedRunner()
     runner.replay = False
     app.setProperty("ola_dark_theme", True)
-    app.setStyleSheet("QWidget { color: #f0f0f0; background-color: #232629; }")
+    with changing_the_look():
+        app.setStyleSheet("QWidget { color: #f0f0f0; background-color: #232629; }")
     w = window(windows, runner)
     w.show()
     bad = {"vin": 12, "efficiency": 120.0, "point_error": "efficiency 120 % >= 100 %"}
@@ -1000,7 +1002,8 @@ def test_a_change_of_theme_changes_the_colours_already_on_the_window(app, window
 
     assert colours() == [1, 1, True]
     app.setProperty("ola_dark_theme", False)
-    app.setStyleSheet("QWidget { color: #202020; background-color: #ffffff; }")
+    with changing_the_look():
+        app.setStyleSheet("QWidget { color: #202020; background-color: #ffffff; }")
     assert colours() == [0, 0, False]
     assert text_color("ok", w) in w.state_label.text()
     assert w.log_view.toPlainText().count("careful") == 1
@@ -1119,7 +1122,8 @@ def test_every_row_of_the_results_is_readable(app, windows, theme, system):
     before = app.palette()
     palette = QPalette(before)
     palette.setColor(QPalette.ColorRole.AlternateBase, QColor(system))
-    app.setPalette(palette)
+    with changing_the_look():
+        app.setPalette(palette)
     try:
         MainWindow.load_theme_file(SimpleNamespace(), f"{theme}_theme.qss")
         runner = FedRunner()
@@ -1138,7 +1142,8 @@ def test_every_row_of_the_results_is_readable(app, windows, theme, system):
             ratios.append(max(contrast_ratio(c, behind) for c in found))
         assert min(ratios) >= 4.5, ratios
     finally:
-        app.setPalette(before)
+        with changing_the_look():
+            app.setPalette(before)
 
 
 # ---- a plot with many points --------------------------------------------------------------------

@@ -94,6 +94,19 @@ OLA_LIBRARY=/path/to/instruments_lib.json pytest tests/test_library_integrity.py
 On Linux the Qt tests need the system libraries `libegl1 libgl1 libxkbcommon0 libdbus-1-3
 libfontconfig1 libxcb-cursor0` (installed by the CI).
 
+## When the process dies
+
+A crash inside Qt or the C library ends the whole run: no test fails, the log ends with
+`Fatal Python error` and the Python lines that were running. The jobs run pytest with
+`--capture=sys --no-qt-log`, so what the C library or Qt wrote before (`malloc(): ...`, `QThread:
+Destroyed while thread is still running`) is in the log too, just above: without the two options
+pytest and pytest-qt lose it. `tests/test_crash_log.py` checks it.
+
+One cause is known and cured: the garbage collector of Python destroyed closed windows while Qt was
+changing the theme of the application. Every `setStyleSheet` or `setPalette` of the **application**
+goes inside `changing_the_look()` (`frontend/ui/theme_utils.py`), in the tests too;
+`tests/test_theme_change.py` checks it.
+
 ## Moving the jobs to a self-hosted runner
 
 1. Register the runner (*Settings → Actions → Runners → New self-hosted runner*), Linux x64,

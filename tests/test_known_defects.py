@@ -131,6 +131,7 @@ def user(monkeypatch, tmp_path):
 def dark_window(app, user):
     """The main window with the dark theme; the look of the application is put back after."""
     from frontend.ui.main_window import MainWindow
+    from frontend.ui.theme_utils import changing_the_look
 
     look, declared = app.styleSheet(), app.property("ola_dark_theme")
     window = MainWindow()
@@ -140,7 +141,8 @@ def dark_window(app, user):
     if timer is not None:
         timer.stop()
     window.close()
-    app.setStyleSheet(look)
+    with changing_the_look():
+        app.setStyleSheet(look)
     app.setProperty("ola_dark_theme", declared)
 
 

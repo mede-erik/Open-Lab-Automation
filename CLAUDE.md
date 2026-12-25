@@ -88,6 +88,7 @@ The engine (`ola/`) writes its errors, the log of a run and the results in Engli
 * **English only** for documentation and code comments. The UI languages are the locale files; the translations of the
   documentation are in `docs/locale/`, never in the guides.
 * **Copyright header** on every new source file (`.py`, `.c`, `.h`, `.rs`, `.sh`, `.bat`, `.qss`): run `python scripts/add_copyright_headers.py FILE...`. `tests/test_copyright_headers.py` fails otherwise.
+* **Theme of the application**: `setStyleSheet` / `setPalette` of the `QApplication` go inside `changing_the_look()` (`frontend/ui/theme_utils.py`), also in the tests, or the program can crash (see `docs/CI.md`).
 * **Known defects**: a defect with an open issue is in a list that the tests check (`KNOWN` in `scripts/simulated_campaign.py` and `scripts/simulated_screenshots.py`, `@open_defect` in `tests/test_known_defects.py`). Whoever solves it moves it to `SOLVED` / `@solved` in the same change, or the tests fail; see `docs/simulated-bench.md`.
 * **Tests** for new code; the docs are kept in sync by tests (`tests/test_docs.py`): public items of `ola/` need a docstring, every `ola/` file and module must be in the README engine table, relative links must work.
 * **Documentation site**: a new guide goes in a menu of `docs/index.md` (or of `docs/developer-guide.md`), a new module of `ola/` in `docs/api/index.rst` (`tests/test_docs_site.py` checks both). The guide of a measurement
