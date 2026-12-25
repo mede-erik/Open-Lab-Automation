@@ -34,7 +34,7 @@ From the four S-parameters, read in one sweep (the amplifier is not reciprocal, 
 | **band** | the gain curve | the **edges** where the gain is `edge_db` (3) below its peak, and the bandwidth; if an edge is outside the sweep the log says so |
 | **input / output return loss** | `S11` / `S22` | the worst value in the band |
 | **reverse isolation** | `-S12` in dB | the smallest (worst) value in the band |
-| **stability** | all four | the Rollett factor **K**, `|delta|` and the factor **mu** (see below), at every frequency |
+| **stability** | all four | the Rollett factor **K**, `\|delta\|` and the factor **mu** (see below), at every frequency |
 | **compression point** | a power sweep | optional, see below |
 | **verdict** | `limits` | a mask on the gain in dB |
 

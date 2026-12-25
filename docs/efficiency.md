@@ -331,7 +331,7 @@ a preview of the file. A file with errors can be saved after a confirmation. The
 ## Waveforms during the measurement
 
 The measurement can take the waveforms of one or more **oscilloscopes** during the sweep, after the readings of a step (the converter
-is at its steady state). It is for the converter measurements, `.eff` and `.rfe`; the VNA measurements have no such role. In the file::
+is at its steady state). It is for the converter measurements, `.eff` and `.rfe`; the VNA measurements have no such role. In the file:
 
 ```json
 "scope_capture": {"instruments": ["osc1", "osc2"], "every": 2,

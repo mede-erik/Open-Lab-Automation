@@ -46,7 +46,7 @@ close to zero, a shunt one close to one) the log names the method that suits the
 | `method` | `reflection`, `series` (the default) or `shunt` |
 | `kind` | `auto` (found from the reactance below the first resonance), `inductor`, `capacitor` or `resistor` |
 | `nominal` | optional: `value` (H, F or ohm; the editor takes `100n`, `4.7p`), `tolerance_pct` (10 by default) and `frequency_hz` where it is checked. It needs a `kind` other than `auto` |
-| `frequencies_of_interest` | `|Z|`, `R`, `X`, the value and `Q` are reported there |
+| `frequencies_of_interest` | `\|Z\|`, `R`, `X`, the value and `Q` are reported there |
 | `z0` | the reference impedance of the VNA (50 ohm by default) |
 | `golden`, `averages`, `require_calibration`, `confirm_setup` | as in the other VNA measurements ([`vna-calls.md`](vna-calls.md#common-parameters-of-the-vna-measurements)) |
 

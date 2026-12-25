@@ -133,7 +133,7 @@ msgid "[Antenna impedance](antenna.md)"
 msgstr "[Impedenza di un'antenna](antenna.md)"
 
 msgid "R + jX, Smith chart, resonances, matching network."
-msgstr "R + jX, carta di Smith, risonanze, rete di adattamento."
+msgstr "R + jX, grafico di Smith, risonanze, rete di adattamento."
 
 msgid "[Component impedance](component.md)"
 msgstr "[Impedenza di un componente](component.md)"
