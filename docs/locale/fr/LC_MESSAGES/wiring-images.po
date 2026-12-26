@@ -139,7 +139,7 @@ msgid "The 39 images"
 msgstr "Les 39 images"
 
 msgid "1. Cable, transmission"
-msgstr "1. Câble, transmission"
+msgstr "1\\. Câble, transmission"
 
 msgid "![Cable, transmission](../ola/modules/cable/cable_transmission.svg)"
 msgstr "![Câble, transmission](../ola/modules/cable/cable_transmission.svg)"
@@ -175,7 +175,7 @@ msgstr ""
 "d'étalonnage sont au bout des cordons de mesure."
 
 msgid "2. Cable, reflection with open end"
-msgstr "2. Câble, réflexion avec extrémité ouverte"
+msgstr "2\\. Câble, réflexion avec extrémité ouverte"
 
 msgid "![Cable, reflection with open end](../ola/modules/cable/cable_reflection_open.svg)"
 msgstr "![Câble, réflexion avec extrémité ouverte](../ola/modules/cable/cable_reflection_open.svg)"
@@ -200,7 +200,7 @@ msgid "**Details**: **P2** has its cap: nothing goes on it."
 msgstr "**Détails** : **P2** a son bouchon : rien ne s'y branche."
 
 msgid "3. Cable, reflection with short-circuited end"
-msgstr "3. Câble, réflexion avec extrémité en court-circuit"
+msgstr "3\\. Câble, réflexion avec extrémité en court-circuit"
 
 msgid "![Cable, reflection with short-circuited end](../ola/modules/cable/cable_reflection_short.svg)"
 msgstr ""
@@ -225,7 +225,7 @@ msgid "**Details**: only the far end changes from image 2."
 msgstr "**Détails** : seule l'autre extrémité change par rapport à l'image 2."
 
 msgid "4. Return loss"
-msgstr "4. Perte de retour"
+msgstr "4\\. Perte de retour"
 
 msgid "![Return loss](../ola/modules/return_loss/return_loss.svg)"
 msgstr "![Perte de retour](../ola/modules/return_loss/return_loss.svg)"
@@ -253,7 +253,7 @@ msgid "**Details**: **P2** is not used; the calibration plane is at the end of t
 msgstr "**Détails** : **P2** ne sert pas ; le plan d'étalonnage est au bout du cordon de mesure."
 
 msgid "5. Antenna"
-msgstr "5. Antenne"
+msgstr "5\\. Antenne"
 
 msgid "![Antenna](../ola/modules/antenna/antenna.svg)"
 msgstr "![Antenne](../ola/modules/antenna/antenna.svg)"
@@ -283,7 +283,7 @@ msgstr ""
 "(les deux panneaux)."
 
 msgid "6. Filter"
-msgstr "6. Filtre"
+msgstr "6\\. Filtre"
 
 msgid "![Filter](../ola/modules/filter/filter.svg)"
 msgstr "![Filtre](../ola/modules/filter/filter.svg)"
@@ -315,7 +315,7 @@ msgstr ""
 " de filtre."
 
 msgid "7. Attenuator"
-msgstr "7. Atténuateur"
+msgstr "7\\. Atténuateur"
 
 msgid "![Attenuator](../ola/modules/attenuator/attenuator.svg)"
 msgstr "![Atténuateur](../ola/modules/attenuator/attenuator.svg)"
@@ -339,7 +339,7 @@ msgid "**Details**: **IN** goes to P1 and **OUT** to P2."
 msgstr "**Détails** : **IN** va à P1 et **OUT** à P2."
 
 msgid "8. Amplifier, direct connection"
-msgstr "8. Amplificateur, connexion directe"
+msgstr "8\\. Amplificateur, connexion directe"
 
 msgid "![Amplifier, direct connection](../ola/modules/amplifier/amplifier.svg)"
 msgstr "![Amplificateur, connexion directe](../ola/modules/amplifier/amplifier.svg)"
@@ -371,7 +371,7 @@ msgstr ""
 "puissance maximale du port 2."
 
 msgid "9. Amplifier with an input attenuator"
-msgstr "9. Amplificateur avec un atténuateur d'entrée"
+msgstr "9\\. Amplificateur avec un atténuateur d'entrée"
 
 msgid "![Amplifier with an input attenuator](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
 msgstr ""
@@ -402,7 +402,7 @@ msgid "**Details**: the attenuator is **inside the calibration**: the calibratio
 msgstr "**Détails** : l'atténuateur est **dans l'étalonnage** : le plan d'étalonnage est après lui."
 
 msgid "10. Ripple and noise, probe only"
-msgstr "10. Ondulation et bruit, sonde seule"
+msgstr "10\\. Ondulation et bruit, sonde seule"
 
 msgid "![Ripple and noise, probe only](../ola/modules/ripple/ripple.svg)"
 msgstr "![Ondulation et bruit, sonde seule](../ola/modules/ripple/ripple.svg)"
@@ -438,7 +438,7 @@ msgstr ""
 " juste à côté (un long fil de masse montre de faux pics) ; la limite de **20 MHz** est active."
 
 msgid "11. Ripple and noise, with load"
-msgstr "11. Ondulation et bruit, avec charge"
+msgstr "11\\. Ondulation et bruit, avec charge"
 
 msgid "![Ripple and noise, with load](../ola/modules/ripple/ripple_with_load.svg)"
 msgstr "![Ondulation et bruit, avec charge](../ola/modules/ripple/ripple_with_load.svg)"
@@ -467,7 +467,7 @@ msgid "**Details**: the probe stays **on the capacitor**, not on the load."
 msgstr "**Détails** : la sonde reste **sur le condensateur**, pas sur la charge."
 
 msgid "12. Efficiency"
-msgstr "12. Rendement"
+msgstr "12\\. Rendement"
 
 msgid "![Efficiency](../ola/modules/efficiency/efficiency.svg)"
 msgstr "![Rendement](../ola/modules/efficiency/efficiency.svg)"
@@ -509,7 +509,7 @@ msgstr ""
 "est en tirets, parce qu'elle n'est pas toujours là."
 
 msgid "13. Line and load regulation"
-msgstr "13. Régulation de ligne et de charge"
+msgstr "13\\. Régulation de ligne et de charge"
 
 msgid "![Line and load regulation](../ola/modules/regulation/regulation.svg)"
 msgstr "![Régulation de ligne et de charge](../ola/modules/regulation/regulation.svg)"
@@ -548,7 +548,7 @@ msgstr ""
 " est lue aussi."
 
 msgid "14. Return loss, device behind a measured cable"
-msgstr "14. Perte de retour, dispositif derrière un câble mesuré"
+msgstr "14\\. Perte de retour, dispositif derrière un câble mesuré"
 
 msgid ""
 "![Return loss, device behind a measured "
@@ -581,7 +581,7 @@ msgid "**Details**: the calibration plane is **before the cable**: the cable is 
 msgstr "**Détails** : le plan d'étalonnage est **avant le câble** : le câble n'est pas dans l'étalonnage."
 
 msgid "15. Antenna behind a measured cable"
-msgstr "15. Antenne derrière un câble mesuré"
+msgstr "15\\. Antenne derrière un câble mesuré"
 
 msgid "![Antenna behind a measured cable](../ola/modules/antenna/antenna_with_cable.svg)"
 msgstr "![Antenne derrière un câble mesuré](../ola/modules/antenna/antenna_with_cable.svg)"
@@ -606,7 +606,7 @@ msgid "**Details**: the calibration plane is **before the cable**."
 msgstr "**Détails** : le plan d'étalonnage est **avant le câble**."
 
 msgid "16. Filter with accessories (cables or attenuators) on both ports"
-msgstr "16. Filtre avec accessoires (câbles ou atténuateurs) sur les deux ports"
+msgstr "16\\. Filtre avec accessoires (câbles ou atténuateurs) sur les deux ports"
 
 msgid ""
 "![Filter with accessories (cables or attenuators) on both "
@@ -635,7 +635,7 @@ msgid "**Details**: the calibration planes are **before the accessories**."
 msgstr "**Détails** : les plans d'étalonnage sont **avant les accessoires**."
 
 msgid "17. Attenuator with accessories on both ports"
-msgstr "17. Atténuateur avec accessoires sur les deux ports"
+msgstr "17\\. Atténuateur avec accessoires sur les deux ports"
 
 msgid ""
 "![Attenuator with accessories on both "
@@ -657,7 +657,7 @@ msgid "**What it shows**: the same as image 16, with the attenuator in the middl
 msgstr "**Ce qu'elle montre** : comme l'image 16, avec l'atténuateur au milieu."
 
 msgid "18. Bode plot"
-msgstr "18. Diagramme de Bode"
+msgstr "18\\. Diagramme de Bode"
 
 msgid "![Bode plot](../ola/modules/bode/bode.svg)"
 msgstr "![diagramme de Bode](../ola/modules/bode/bode.svg)"
@@ -693,7 +693,7 @@ msgstr ""
 "sondes sont sur la masse du circuit."
 
 msgid "19. Time domain (TDR): where a fault is along a cable"
-msgstr "19. Domaine temporel (TDR) : où se trouve un défaut le long d'un câble"
+msgstr "19\\. Domaine temporel (TDR) : où se trouve un défaut le long d'un câble"
 
 msgid "![Time domain (TDR): where a fault is along a cable](../ola/modules/tdr/tdr.svg)"
 msgstr "![Domaine temporel (TDR) : où se trouve un défaut le long d'un câble](../ola/modules/tdr/tdr.svg)"
@@ -721,7 +721,7 @@ msgid "**Details**: the distance **d** is measured from the calibration plane."
 msgstr "**Détails** : la distance **d** est mesurée depuis le plan d'étalonnage."
 
 msgid "20. S-parameters"
-msgstr "20. Paramètres S"
+msgstr "20\\. Paramètres S"
 
 msgid "![S-parameters](../ola/modules/sparameters/sparameters.svg)"
 msgstr "![paramètres S](../ola/modules/sparameters/sparameters.svg)"
@@ -745,7 +745,7 @@ msgid "**Details**: the lead of **P2** is dashed: it is needed only for **S21**,
 msgstr "**Détails** : le cordon de **P2** est en tirets : il ne sert que pour **S21**, **S12** et **S22**."
 
 msgid "21. Component in series"
-msgstr "21. Composant en série"
+msgstr "21\\. Composant en série"
 
 msgid "![Component in series](../ola/modules/component/component_series.svg)"
 msgstr "![Composant en série](../ola/modules/component/component_series.svg)"
@@ -779,7 +779,7 @@ msgstr ""
 "inductance."
 
 msgid "22. Component in shunt"
-msgstr "22. Composant en parallèle"
+msgstr "22\\. Composant en parallèle"
 
 msgid "![Component in shunt](../ola/modules/component/component_shunt.svg)"
 msgstr "![Composant en parallèle](../ola/modules/component/component_shunt.svg)"
@@ -808,7 +808,7 @@ msgstr ""
 " leur inductance est mesurée aussi."
 
 msgid "23. Component in reflection"
-msgstr "23. Composant en réflexion"
+msgstr "23\\. Composant en réflexion"
 
 msgid "![Component in reflection](../ola/modules/component/component_reflection.svg)"
 msgstr "![Composant en réflexion](../ola/modules/component/component_reflection.svg)"
@@ -829,7 +829,7 @@ msgid "**Details**: the calibration plane is at the pad of the component; **P2**
 msgstr "**Détails** : le plan d'étalonnage est à la pastille du composant ; **P2** ne sert pas."
 
 msgid "24. Quartz crystal"
-msgstr "24. Quartz"
+msgstr "24\\. Quartz"
 
 msgid "![Quartz crystal](../ola/modules/crystal/crystal.svg)"
 msgstr "![Quartz](../ola/modules/crystal/crystal.svg)"
@@ -853,7 +853,7 @@ msgid "**Details**: the calibration planes are at the pads of the crystal; short
 msgstr "**Détails** : les plans d'étalonnage sont aux pastilles du quartz ; pattes courtes."
 
 msgid "25. Efficiency with resistors as the load"
-msgstr "25. Rendement avec des résistances comme charge"
+msgstr "25\\. Rendement avec des résistances comme charge"
 
 msgid ""
 "![Efficiency with resistors as the "
@@ -885,7 +885,7 @@ msgid "**Details**: the arrow: the program asks for the next one, with the suppl
 msgstr "**Détails** : la flèche : le programme demande la suivante, alimentation coupée."
 
 msgid "26. Pulse on an electronic load"
-msgstr "26. Impulsion sur une charge électronique"
+msgstr "26\\. Impulsion sur une charge électronique"
 
 msgid "![Pulse on an electronic load](../ola/modules/pulse_load/pulse_load.svg)"
 msgstr "![Impulsion sur une charge électronique](../ola/modules/pulse_load/pulse_load.svg)"
@@ -913,7 +913,7 @@ msgid "**Details**: the shape of the current is over the cables and on the displ
 msgstr "**Détails** : la forme du courant est au-dessus des câbles et sur l'afficheur de la charge."
 
 msgid "27. Bode plot of a loop gain"
-msgstr "27. Diagramme de Bode d'un gain de boucle"
+msgstr "27\\. Diagramme de Bode d'un gain de boucle"
 
 msgid "![Bode plot of a loop gain](../ola/modules/bode/bode_loop.svg)"
 msgstr "![Diagramme de Bode d'un gain de boucle](../ola/modules/bode/bode_loop.svg)"
@@ -946,7 +946,7 @@ msgstr ""
 " le générateur n'est jamais directement sur la boucle, parce que son blindage est à la masse."
 
 msgid "28. Filter with an accessory on port 1"
-msgstr "28. Filtre avec un accessoire sur le port 1"
+msgstr "28\\. Filtre avec un accessoire sur le port 1"
 
 msgid "![Filter with an accessory on port 1](../ola/modules/filter/filter_with_fixture_port1.svg)"
 msgstr "![Filtre avec un accessoire sur le port 1](../ola/modules/filter/filter_with_fixture_port1.svg)"
@@ -971,7 +971,7 @@ msgstr ""
 "dispositif."
 
 msgid "29. Filter with an accessory on port 2"
-msgstr "29. Filtre avec un accessoire sur le port 2"
+msgstr "29\\. Filtre avec un accessoire sur le port 2"
 
 msgid "![Filter with an accessory on port 2](../ola/modules/filter/filter_with_fixture_port2.svg)"
 msgstr "![Filtre avec un accessoire sur le port 2](../ola/modules/filter/filter_with_fixture_port2.svg)"
@@ -996,7 +996,7 @@ msgstr ""
 "dispositif."
 
 msgid "30. Attenuator with an accessory on port 1"
-msgstr "30. Atténuateur avec un accessoire sur le port 1"
+msgstr "30\\. Atténuateur avec un accessoire sur le port 1"
 
 msgid ""
 "![Attenuator with an accessory on port "
@@ -1018,7 +1018,7 @@ msgid "**What it shows**: the same as image 17, with the accessory on **P1** onl
 msgstr "**Ce qu'elle montre** : comme l'image 17, avec l'accessoire sur **P1** seulement."
 
 msgid "31. Attenuator with an accessory on port 2"
-msgstr "31. Atténuateur avec un accessoire sur le port 2"
+msgstr "31\\. Atténuateur avec un accessoire sur le port 2"
 
 msgid ""
 "![Attenuator with an accessory on port "
@@ -1040,7 +1040,7 @@ msgid "**What it shows**: the same as image 17, with the accessory on **P2** onl
 msgstr "**Ce qu'elle montre** : comme l'image 17, avec l'accessoire sur **P2** seulement."
 
 msgid "32. Amplifier with accessories on both ports"
-msgstr "32. Amplificateur avec accessoires sur les deux ports"
+msgstr "32\\. Amplificateur avec accessoires sur les deux ports"
 
 msgid "![Amplifier with accessories on both ports](../ola/modules/amplifier/amplifier_with_fixtures.svg)"
 msgstr ""
@@ -1072,7 +1072,7 @@ msgstr ""
 "Omettre celui de **P1** peut saturer l'amplificateur."
 
 msgid "33. Amplifier with an accessory on port 1"
-msgstr "33. Amplificateur avec un accessoire sur le port 1"
+msgstr "33\\. Amplificateur avec un accessoire sur le port 1"
 
 msgid ""
 "![Amplifier with an accessory on port "
@@ -1094,7 +1094,7 @@ msgid "**What it shows**: the same as image 32, with the accessory on **P1** onl
 msgstr "**Ce qu'elle montre** : comme l'image 32, avec l'accessoire sur **P1** seulement."
 
 msgid "34. Amplifier with an accessory on port 2"
-msgstr "34. Amplificateur avec un accessoire sur le port 2"
+msgstr "34\\. Amplificateur avec un accessoire sur le port 2"
 
 msgid ""
 "![Amplifier with an accessory on port "
@@ -1116,7 +1116,7 @@ msgid "**What it shows**: the same as image 32, with the accessory on **P2** onl
 msgstr "**Ce qu'elle montre** : comme l'image 32, avec l'accessoire sur **P2** seulement."
 
 msgid "35. Cable, transmission, with accessories on both ports"
-msgstr "35. Câble, transmission, avec accessoires sur les deux ports"
+msgstr "35\\. Câble, transmission, avec accessoires sur les deux ports"
 
 msgid ""
 "![Cable, transmission, with accessories on both "
@@ -1149,7 +1149,7 @@ msgid "**Details**: the calibration planes are **before the accessories**: the c
 msgstr "**Détails** : les plans d'étalonnage sont **avant les accessoires** : la correction les retire."
 
 msgid "36. Cable, transmission, with an accessory on port 1"
-msgstr "36. Câble, transmission, avec un accessoire sur le port 1"
+msgstr "36\\. Câble, transmission, avec un accessoire sur le port 1"
 
 msgid ""
 "![Cable, transmission, with an accessory on port "
@@ -1176,7 +1176,7 @@ msgid ""
 msgstr "**Détails** : le plan d'étalonnage de **P1** est avant l'accessoire, celui de **P2** est au câble."
 
 msgid "37. Cable, transmission, with an accessory on port 2"
-msgstr "37. Câble, transmission, avec un accessoire sur le port 2"
+msgstr "37\\. Câble, transmission, avec un accessoire sur le port 2"
 
 msgid ""
 "![Cable, transmission, with an accessory on port "
@@ -1203,7 +1203,7 @@ msgid ""
 msgstr "**Détails** : le plan d'étalonnage de **P2** est avant l'accessoire, celui de **P1** est au câble."
 
 msgid "38. Cable, reflection with open end, with an accessory"
-msgstr "38. Câble, réflexion avec extrémité ouverte, avec un accessoire"
+msgstr "38\\. Câble, réflexion avec extrémité ouverte, avec un accessoire"
 
 msgid ""
 "![Cable, reflection with open end, with an "
@@ -1234,7 +1234,7 @@ msgid "**Details**: the calibration plane is **before the accessory**."
 msgstr "**Détails** : le plan d'étalonnage est **avant l'accessoire**."
 
 msgid "39. Cable, reflection with short-circuited end, with an accessory"
-msgstr "39. Câble, réflexion avec extrémité en court-circuit, avec un accessoire"
+msgstr "39\\. Câble, réflexion avec extrémité en court-circuit, avec un accessoire"
 
 msgid ""
 "![Cable, reflection with short-circuited end, with an "

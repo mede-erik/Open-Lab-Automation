@@ -231,6 +231,9 @@ msgstr "La pregunta: medir otra vez el punto, saltarlo, detener"
 msgid "The points in error as red crosses in the plot and in the comparison"
 msgstr "Los puntos con error como cruces rojas en el gráfico y en la comparación"
 
+msgid "Nobody answers for 10 minutes: load and supply off, on again with the answer"
+msgstr "Nadie responde durante 10 minutos: carga y fuente apagadas, encendidas otra vez con la respuesta"
+
 msgid ""
 "A meter in overload (input beyond the range, open thermocouple): empty value and warning in "
 "efficiency, regulation, pulse on a load and time log; `OL` in the *Remote control* tab"
@@ -291,6 +294,13 @@ msgid ""
 msgstr ""
 "una calibración obligatoria (`require_calibration`) detiene la ejecución cuando el VNA dice que "
 "los datos no están corregidos"
+
+msgid ""
+"a frequency that the VNA does not take stops the run and says the band measured (R&S ZVx: the "
+"library has no limits)"
+msgstr ""
+"una frecuencia que el VNA no acepta detiene la ejecución y dice la banda medida (R&S ZVx: la "
+"biblioteca no tiene límites)"
 
 msgid ""
 "S-parameters (`.spm`) with the common sweep block, averaging and the set-up question; a file of "

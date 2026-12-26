@@ -353,6 +353,12 @@ msgstr "*Refroidissement entre balayages (s)*"
 msgid "[below](#let-the-converter-cool-down)"
 msgstr "[plus bas](#let-the-converter-cool-down)"
 
+msgid "*Switch the outputs off if nobody answers for (min)*"
+msgstr "*Éteindre les sorties si personne ne répond pendant (min)*"
+
+msgid "[below](#when-nobody-answers); empty is 10 minutes, 0 is never"
+msgstr "[plus bas](#when-nobody-answers) ; vide vaut 10 minutes, 0 vaut jamais"
+
 msgid "*Waveforms*"
 msgstr "*Formes d'onde*"
 
@@ -405,6 +411,22 @@ msgid ""
 msgstr ""
 "Ce qui est vérifié, et comment une formule est reconnue comme un rendement, est dans [les "
 "réglages](efficiency-settings.md#an-efficiency-of-100--or-more)."
+
+msgid "When nobody answers"
+msgstr "Quand personne ne répond"
+
+msgid ""
+"A question can appear when nobody is in the laboratory, with the converter on. After 10 minutes "
+"without an answer the program switches the **outputs off**, the load first, and keeps the "
+"question open: with the answer it switches them on again and goes on from that point. The time is"
+" in the tab *Timing*. An output that is *always on* is not touched ([more](efficiency-settings.md"
+"#when-nobody-answers))."
+msgstr ""
+"Une question peut apparaître quand personne n'est au laboratoire, avec le convertisseur allumé. "
+"Après 10 minutes sans réponse, le programme **éteint les sorties**, la charge d'abord, et garde "
+"la question ouverte : avec la réponse, il les rallume et continue depuis ce point. Le temps est "
+"dans l'onglet *Temporisation*. Une sortie *toujours allumée* n'est pas touchée ([plus"
+"](efficiency-settings.md#when-nobody-answers))."
 
 msgid "Let the converter cool down"
 msgstr "Laisser refroidir le convertisseur"
@@ -480,10 +502,3 @@ msgstr "Pas encore fait"
 
 msgid "The measurement has been tested against simulated instruments only, not on real hardware."
 msgstr "La mesure n'a été essayée qu'avec des instruments simulés, pas sur du matériel réel."
-
-msgid ""
-"A limit to the time a question can wait: with nobody to answer, the converter stays on. Whether a"
-" measurement should stop by itself after some time is still to be decided."
-msgstr ""
-"Une limite au temps qu'une question peut attendre : si personne ne répond, le convertisseur reste"
-" allumé. Il reste à décider si une mesure doit s'arrêter toute seule après un certain temps."

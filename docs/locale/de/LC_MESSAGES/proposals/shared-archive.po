@@ -74,7 +74,7 @@ msgid "Users and permissions: left for later (§7)."
 msgstr "Benutzer und Rechte: auf später verschoben (§7)."
 
 msgid "1. What already helps"
-msgstr "1. Was schon hilft"
+msgstr "1\\. Was schon hilft"
 
 msgid "Existing piece"
 msgstr "Vorhandenes Teil"
@@ -127,7 +127,7 @@ msgstr ""
 "verwendet."
 
 msgid "2. What is missing"
-msgstr "2. Was fehlt"
+msgstr "2\\. Was fehlt"
 
 msgid "A place and a notion of \"archive\" (settings, list of projects)."
 msgstr "Ein Ort und ein Begriff von „Archiv“ (Einstellungen, Liste der Projekte)."
@@ -162,7 +162,7 @@ msgstr ""
 "einem Netzwerk nicht)."
 
 msgid "3. Versions: what \"publish\" does"
-msgstr "3. Versionen: was „Veröffentlichen“ tut"
+msgstr "3\\. Versionen: was „Veröffentlichen“ tut"
 
 msgid "Two kinds of content:"
 msgstr "Zwei Arten von Inhalt:"
@@ -264,7 +264,7 @@ msgstr ""
 " einem bekannt guten Aufbau misst (§7)."
 
 msgid "4. Layout of the archive (shared folder)"
-msgstr "4. Aufbau des Archivs (gemeinsamer Ordner)"
+msgstr "4\\. Aufbau des Archivs (gemeinsamer Ordner)"
 
 msgid ""
 "**The files stay the source of truth**; any index can be rebuilt from them. A plain folder can be"
@@ -295,7 +295,7 @@ msgid "All writes: temporary file + `os.replace` (atomic on the same share)."
 msgstr "Jedes Schreiben: temporäre Datei + `os.replace` (atomar auf derselben Freigabe)."
 
 msgid "5. Phases"
-msgstr "5. Phasen"
+msgstr "5\\. Phasen"
 
 msgid "**Foundations** (§6) in local mode. Done."
 msgstr "**Grundlagen** (§6) in der lokalen Betriebsart. Erledigt."
@@ -330,7 +330,7 @@ msgid "Later and only if needed: server or git backend, permissions, release mar
 msgstr "Später und nur bei Bedarf: Server- oder Git-Backend, Rechte, Freigabemarken."
 
 msgid "6. Foundations (done, in local mode)"
-msgstr "6. Grundlagen (erledigt, in der lokalen Betriebsart)"
+msgstr "6\\. Grundlagen (erledigt, in der lokalen Betriebsart)"
 
 msgid "Implemented in the first step, tested in `tests/test_archive_preparation.py`:"
 msgstr "Im ersten Schritt umgesetzt, getestet in `tests/test_archive_preparation.py`:"
@@ -403,7 +403,7 @@ msgstr ""
 "berücksichtigen. Zusammen mit dem Register im Archiv zu machen."
 
 msgid "7. Open points"
-msgstr "7. Offene Punkte"
+msgstr "7\\. Offene Punkte"
 
 msgid ""
 "**Registry merge: \"Upload my cables\" (deferred: built with the archive, not before).** The "

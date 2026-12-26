@@ -76,7 +76,7 @@ msgid "Users and permissions: left for later (§7)."
 msgstr "Utilisateurs et permissions : laissés pour plus tard (§7)."
 
 msgid "1. What already helps"
-msgstr "1. Ce qui aide déjà"
+msgstr "1\\. Ce qui aide déjà"
 
 msgid "Existing piece"
 msgstr "Élément existant"
@@ -133,7 +133,7 @@ msgstr ""
 "jamais utilisé."
 
 msgid "2. What is missing"
-msgstr "2. Ce qui manque"
+msgstr "2\\. Ce qui manque"
 
 msgid "A place and a notion of \"archive\" (settings, list of projects)."
 msgstr "Un endroit et une notion d'« archive » (réglages, liste des projets)."
@@ -170,7 +170,7 @@ msgstr ""
 " un réseau)."
 
 msgid "3. Versions: what \"publish\" does"
-msgstr "3. Versions : ce que fait « publier »"
+msgstr "3\\. Versions : ce que fait « publier »"
 
 msgid "Two kinds of content:"
 msgstr "Deux sortes de contenu :"
@@ -272,7 +272,7 @@ msgstr ""
 "un montage reconnu bon (§7)."
 
 msgid "4. Layout of the archive (shared folder)"
-msgstr "4. Organisation de l'archive (dossier partagé)"
+msgstr "4\\. Organisation de l'archive (dossier partagé)"
 
 msgid ""
 "**The files stay the source of truth**; any index can be rebuilt from them. A plain folder can be"
@@ -303,7 +303,7 @@ msgid "All writes: temporary file + `os.replace` (atomic on the same share)."
 msgstr "Toutes les écritures : fichier temporaire + `os.replace` (atomique sur le même partage)."
 
 msgid "5. Phases"
-msgstr "5. Phases"
+msgstr "5\\. Phases"
 
 msgid "**Foundations** (§6) in local mode. Done."
 msgstr "**Fondations** (§6) en mode local. Faites."
@@ -340,7 +340,7 @@ msgstr ""
 "publication."
 
 msgid "6. Foundations (done, in local mode)"
-msgstr "6. Fondations (faites, en mode local)"
+msgstr "6\\. Fondations (faites, en mode local)"
 
 msgid "Implemented in the first step, tested in `tests/test_archive_preparation.py`:"
 msgstr "Réalisées dans la première étape, testées dans `tests/test_archive_preparation.py` :"
@@ -414,7 +414,7 @@ msgstr ""
 "À faire avec le registre dans l'archive."
 
 msgid "7. Open points"
-msgstr "7. Points ouverts"
+msgstr "7\\. Points ouverts"
 
 msgid ""
 "**Registry merge: \"Upload my cables\" (deferred: built with the archive, not before).** The "

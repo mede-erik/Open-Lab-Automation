@@ -34,6 +34,7 @@ CATALOGS = sorted((DOCS / "locale").rglob("*.po"))
 IMAGE = re.compile(r"!\[([^\]]*)\]\(images/([^)]+)\)")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 CODE = re.compile(r"(`+)(.+?)\1")
+LIST = re.compile(r"\d+\. ")
 
 
 def used():
@@ -124,13 +125,22 @@ def test_the_languages_are_those_of_the_program():
     assert set(NOTES) == set(OTHERS)
 
 
-@pytest.mark.parametrize("path", CATALOGS, ids=lambda p: f"{p.parts[-3]}-{p.stem}")
+@pytest.mark.parametrize("path", CATALOGS, ids=lambda p: str(p.relative_to(DOCS / "locale")))
 def test_a_translation_keeps_the_code_and_the_links(path):
-    language = path.relative_to(DOCS / "locale").parts[0]
-    assert language in OTHERS and (DOCS / f"{path.stem}.md").is_file()
+    language, _, *page = path.relative_to(DOCS / "locale").with_suffix(".md").parts
+    assert language in OTHERS and DOCS.joinpath(*page).is_file()
     for message, text in catalog(path).items():
         if not text:
             continue
         for what in (LINK, CODE):
             assert Counter(what.findall(text)) == Counter(what.findall(message)), message
         assert text.count("**") == message.count("**"), message
+
+
+@pytest.mark.parametrize("language", OTHERS)
+def test_a_translated_title_does_not_begin_like_a_list(language):
+    """Sphinx reads ``1. Title`` as a list and shows the title in English: it wants ``1\\. Title``."""
+    paths = (DOCS / "locale" / language).rglob("*.po")
+    texts = {path.stem: list(catalog(path).values()) for path in paths}
+    wrong = [(page, text) for page, all_ in texts.items() for text in all_ if LIST.match(text)]
+    assert not wrong
