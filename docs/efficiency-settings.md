@@ -217,7 +217,8 @@ missing value), that value is stored empty and the measurement goes on.
 ## At every point
 
 `timing`: `settle_s` (wait after setting), `samples` (how many readings), `interval_s` (time between them),
-and `cooldown_s` (rest between sweeps, see above; default 0).
+`cooldown_s` (rest between sweeps, see above; default 0) and `answer_timeout_min` (how long a question can wait with
+the outputs on, see [below](#when-nobody-answers); default 10 minutes, 0 = no limit).
 The point is the **average of each reading**; the formulas are computed on the averages. "Five readings
 every 10 s" is `samples: 5, interval_s: 10`; "one reading after 8 s" is `settle_s: 8, samples: 1`. Every
 single reading is also stored, so you can see the converter warming up.
@@ -249,8 +250,8 @@ A point in error:
 * has an error `[MEAS-011]` in the log, with the readings and their instruments, for every time it was measured;
 * does not pass the check against a golden sample, and is not used if the golden sample itself has one.
 
-While the question waits the outputs stay **on**, as they were at that point, for as long as nobody answers. A script with
-no user (`unattended`) skips the point.
+While the question waits the outputs stay **on**, as they were at that point, for 10 minutes at most: see
+[When nobody answers](#when-nobody-answers). A script with no user (`unattended`) skips the point.
 
 **The other points are not proved good**: they come from the same instruments. An ammeter that reads 50 mA too little
 gives 107 % at a light load, which is an error, and 95 % instead of 90 % at a heavier one, which nobody can tell from
@@ -287,6 +288,32 @@ A reading in overload cannot be compared, so it is treated like one that is off 
 The question reaches the interface as a `question` event (with the numbers in `data`, so a dialog can format
 and translate it); the interface answers with `runner.answer(id, choice)`. In scripts without a user,
 `Runner(..., unattended="skip")` answers by itself. The question and the answer are written in the run file.
+
+## When nobody answers
+
+A question that comes with the converter on (an efficiency of 100 % or more, a value that is not the one that was set, the
+loads planned again after the learning) can appear when nobody is in the laboratory. After `answer_timeout_min` minutes
+without an answer (10 if the file does not say it; *Timing* tab of the editor):
+
+1. the outputs are **switched off** in the reverse power order: the load first, then the supply. The outputs marked
+   `always_on` are not touched;
+2. the measurement **does not end**: the question stays open, with a line that says that the outputs are off, and the log
+   has a warning;
+3. with the answer the measurement goes on **from that point**: every parameter is set again, the outputs are switched on
+   again in the power order and the measurement waits `settle_s`. *Skip* on a value that is not the one that was set takes
+   all the readings of that point again, so that none of them is from before the switch-off. *Abort* leaves the outputs off
+   and ends the measurement.
+
+`"answer_timeout_min": 0` means never: the outputs stay on for as long as nobody answers.
+
+* The converter had time to **cool down**: if its temperature matters, give a `settle_s` that is long enough.
+* Only the **outputs of the parameters** with both an `on` and an `off` call are switched off: the others could not be
+  switched on again. An output that is switched on and off by the `startup` and `shutdown` calls stays **on**: move it to the
+  `output` of its parameter.
+* If an output cannot be switched off, the others are switched off all the same and the measurement ends with the error.
+* A skipped point has no waveforms if the outputs were switched off.
+* The question asked before the start (outputs that are already on) has no limit: the measurement has not touched anything
+  yet. The one that asks to connect a load comes with the converter already off.
 
 ## Checking the file while it is being written
 

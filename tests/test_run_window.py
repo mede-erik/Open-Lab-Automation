@@ -168,6 +168,37 @@ def test_an_impossible_efficiency_opens_a_popup_and_the_skipped_point_is_a_red_c
     assert text[0] == "#1: efficiency 125 % >= 100 %" and "Efficiency = 125" in text[1]
 
 
+@pytest.mark.parametrize("lang,words", [("it", "uscite spente (vin)"), ("de", "(vin)")])
+def test_the_popup_says_that_the_outputs_were_switched_off(app, windows, monkeypatch, lang, words):
+    monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 1.25)
+    p = demo_params(interval_s=0.0)
+    p["variables"][0]["output"] = {
+        "on": {"instrument": "psu1", "call": "output_on"},
+        "off": {"instrument": "psu1", "call": "output_off"},
+    }
+    p["startup"], p["shutdown"] = [], []
+    p["timing"]["answer_timeout_min"] = 0.01
+    lab = DemoLab()
+    module = default_registry(user_dir="/nonexistent").create("efficiency", p)
+    runner = Runner(module, {"instruments": [DemoHandle(n, lab) for n in INSTRUMENTS]})
+    w = window(windows, runner, translator=Translator(default_lang=lang), auto_start=True)
+    assert pump(app, lambda: w._dialog is not None)
+    popup = w._dialog
+    assert popup.idle_label is None
+    assert pump(app, lambda: popup.idle_label is not None and popup.idle_label.isVisible())
+    assert w._dialog is popup  # the same question, still open
+    text = popup.idle_label.text()
+    assert text == w._t("run_q_idle", minutes="0.01", names="vin") and words in text
+    for label in popup.findChildren(QLabel):  # no text is cut
+        assert label.height() >= label.heightForWidth(label.width()), label.text()
+    monkeypatch.setattr("ola.demo_lab.EFFICIENCY", 0.9)
+    popup.buttons["remeasure"].click()
+    assert pump(app, lambda: w.model.finished)
+    assert w.model.state == "finished" and w.model.points_in_error == 0
+    log = w.log_view.toPlainText()
+    assert "nobody answered" not in log and "0.01 min" in log  # in the language of the window
+
+
 def cross_plot(app, crosses, series=(("a", [1, 2, 3], [90, 91, 92]),)):
     plot = LinePlot()
     plot.resize(500, 300)

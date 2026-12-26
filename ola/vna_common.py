@@ -408,6 +408,35 @@ def points_note(sweep: Mapping[str, Any], freq: Sequence[float]) -> Optional[str
     )
 
 
+def range_note(sweep: Mapping[str, Any], freq: Sequence[float]) -> Optional[str]:
+    """What to tell the user if the sweep that was read does not go from the start to the stop
+    frequency asked, else None. An analyzer that refuses a frequency (its range depends on the
+    model and on its options, and the library does not give it for all) says nothing and keeps the
+    one it had. Allowed: half a step, and the rounding of the step to 1 Hz (LiteVNA)."""
+    if not freq:
+        return None
+    asked = sweep_frequencies(sweep)
+    rounding = (len(asked) - 1) / 2 + 1
+    for want, near, got in ((asked[0], asked[1], freq[0]), (asked[-1], asked[-2], freq[-1])):
+        if abs(got - want) > max(abs(want - near) / 2, rounding, abs(want) * 1e-6):
+            break
+    else:
+        return None
+    return (
+        f"the VNA measured from {format_si(freq[0], 'Hz')} to {format_si(freq[-1], 'Hz')}, not "
+        f"from {format_si(asked[0], 'Hz')} to {format_si(asked[-1], 'Hz')}: it does not take "
+        "these frequencies, change the sweep"
+    )
+
+
+def _check_range(sweep: Mapping[str, Any], freq: Sequence[float]) -> None:
+    """``MeasurementError`` if the band measured is not the one asked: a limit would be judged on
+    a part of its band only."""
+    wrong = range_note(sweep, freq)
+    if wrong:
+        raise MeasurementError(wrong)
+
+
 def _library_sweep(
     handle: Any, parameters: Sequence[str], nominal: Sequence[float]
 ) -> Tuple[List[float], Dict[str, List[complex]], bool]:
@@ -471,6 +500,7 @@ def acquire(
     them one by one (``read_sparameter``). What the instrument cannot do (see ``sweep_notes``) is
     reported in the log (``notes=False`` for a sweep that is repeated many times), and so are a
     result that the instrument says is not calibrated and a sweep with fewer points than asked.
+    A sweep that does not cover the band asked is a ``MeasurementError`` (see ``range_note``).
 
     ``require_corrected`` names parameters that must be corrected by the calibration: if the
     instrument says it did not correct one of them, ``MeasurementError`` is raised on the first
@@ -503,6 +533,7 @@ def acquire(
         ctx.checkpoint()
         if library:
             freq, got, calibrated, uncorrected = _library_read(handle, parameters, nominal)
+            _check_range(sweep, freq)
             if status is not None and sweep_no == 1:
                 status["calibrated"], status["uncorrected"] = calibrated, list(uncorrected)
             if require_calibration and not calibrated:
@@ -544,6 +575,7 @@ def acquire(
                     handle.call("read_sparameter", parameter=name), nominal, name
                 )
                 reads.append((name, values))
+            _check_range(sweep, freq)
         short = points_note(sweep, freq) if sweep_no == 1 and notes else None
         if short:
             ctx.log(short, "warning")

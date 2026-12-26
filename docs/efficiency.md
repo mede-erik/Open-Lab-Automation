@@ -84,6 +84,7 @@ This table says what each tab is for. The fields of the file, one by one, are in
 | *Settling time before reading (s)* | `timing.settle_s` | the wait at every point |
 | *Readings to average*, *Interval between readings (s)* | `timing.samples`, `timing.interval_s` | five readings every 10 s are 5 and 10 |
 | *Cooldown between sweeps (s)* | `timing.cooldown_s` | [below](#let-the-converter-cool-down) |
+| *Switch the outputs off if nobody answers for (min)* | `timing.answer_timeout_min` | [below](#when-nobody-answers); empty is 10 minutes, 0 is never |
 | *Waveforms* | `scope_capture` | [below](#the-waveforms-during-the-sweep) |
 | *Formulas* | `derived` | the results; plain arithmetic ([which functions](efficiency-settings.md#names-in-formulas)) |
 | *Power-on order* | `power_order` | the outputs are switched on in this order and off in the reverse one |
@@ -98,6 +99,12 @@ readings it comes from: *Measure again*, *Skip the point* or *Abort*. A point th
 plot. **The other points are not proved good**: they come from the same instruments. Find the cause, then measure again.
 
 What is checked, and how a formula is recognised as an efficiency, is in [the settings](efficiency-settings.md#an-efficiency-of-100--or-more).
+
+### When nobody answers
+
+A question can appear when nobody is in the laboratory, with the converter on. After 10 minutes without an answer the program switches the **outputs off**, the load first, and
+keeps the question open: with the answer it switches them on again and goes on from that point. The time is in the tab *Timing*. An output that is *always on* is not touched
+([more](efficiency-settings.md#when-nobody-answers)).
 
 ### Let the converter cool down
 
@@ -125,6 +132,3 @@ You do not need this to measure: it is for who writes the file by hand, or adds 
 ### Not done yet
 
 The measurement has been tested against simulated instruments only, not on real hardware.
-
-A limit to the time a question can wait: with nobody to answer, the converter stays on. Whether a measurement should stop by
-itself after some time is still to be decided.

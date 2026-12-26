@@ -74,6 +74,7 @@
   "run_q_efficiency": "Efficienza {value} (≥ 100 %)\nPunto {point}: {where}",
   "run_q_efficiency_one": "Efficienza {value} (≥ 100 %)\nPunto {point}",
   "run_q_efficiency_found": "Misurato {n} volte: {values}",
+  "run_q_idle": "Nessuna risposta per {minutes} min: uscite spente ({names}). Si riaccendono se la misura continua.",
   "run_choice_remeasure": "Rimisura",
   "run_choice_skip_point": "Salta il punto",
   "run_q_zero_title": "Azzera il canale",

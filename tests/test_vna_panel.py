@@ -81,6 +81,18 @@ def test_a_sweep_with_fewer_points_than_asked_is_told_at_every_sweep(monkeypatch
         assert any("measured 21 points, not the 51 asked" in n for n in notes)
 
 
+def test_a_band_that_is_not_the_one_asked_is_told_at_every_sweep(monkeypatch):
+    vna, plain = lite(), SimVna._set_sweep
+    monkeypatch.setattr(
+        SimVna, "_set_sweep", lambda self, a, b, *rest: plain(self, a, min(b, 3e9), *rest)
+    )
+    sweep = vc.sweep_settings(1e6, 8e9, 51)
+    for configure in (True, False):  # the second one is a repeated sweep of the panel
+        freq, _, notes = vc.run_one_sweep(vna, sweep, ["S11"], configure=configure)
+        assert freq[-1] == 3e9  # the curve is still drawn, with the frequencies measured
+        assert any("from 1 MHz to 3 GHz, not from 1 MHz to 8 GHz" in n for n in notes)
+
+
 def test_curves_in_db_and_as_impedance():
     freq = [1e6, 2e6]
     data = {"S11": [0j, 0.5 + 0j], "S21": [1 + 0j, 0.1 + 0j]}

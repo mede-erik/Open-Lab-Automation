@@ -226,6 +226,38 @@ def test_the_trigger_is_forced_when_it_does_not_arrive(registry, tmp_path):
     assert any("forced" in m for lvl, m in logs if lvl == "warning")
 
 
+def test_no_waveform_of_a_point_whose_outputs_were_switched_off(registry, tmp_path):
+    """A question left without an answer: there is nothing to see at the output of the converter."""
+    p = params(every=1)
+    p["variables"][0]["sweep"] = {"values": [9, 12]}
+    p["variables"][1]["sweep"] = {"values": [1.0]}
+    p["variables"][3]["reads"]["daq"]["scale"] = 5  # the efficiency is above 100 %
+    p["variables"][0]["output"] = {
+        "on": {"instrument": "psu1", "call": "output_on"},
+        "off": {"instrument": "psu1", "call": "output_off"},
+    }
+    p["startup"], p["shutdown"] = [], []
+    p["timing"]["answer_timeout_min"] = 0.002
+    lab, scope = DemoLab(), SimScope(name="osc1", default_depth=2000)
+    measurement = registry.create("efficiency", p)
+    measurement.set_run_path(tmp_path / "runs" / "eff_run.jsonl")
+    handles = {"instruments": [DemoHandle(n, lab) for n in INSTRUMENTS], "scope": [scope]}
+    runner = Runner(measurement, handles)
+    runner.start()
+    answered = 0
+    while not runner.join(0.005):
+        for question in runner.pending_questions:
+            if answered or "idle" in question:  # the second point is answered at once
+                answered += 1
+                runner.answer(question["id"], "skip_point")
+    assert runner.state is RunState.FINISHED, runner.error
+    events = runner.drain()
+    waves = [e.data["values"] for e in events if e.kind == "point" and e.data["table"] == "waves"]
+    assert answered == 2 and {w["step"] for w in waves} == {1}  # (from 0)
+    logs = [e.data["message"] for e in events if e.kind == "log"]
+    assert "point 1: no waveforms, the outputs are switched off" in logs
+
+
 def test_a_trigger_that_arrived_is_not_forced(registry, tmp_path):
     class Quick(SimScope):
         def supports(self, name):

@@ -111,7 +111,8 @@ def test_every_question_key_exists_in_all_languages():
             "run_q_bode_loop", "run_q_bode_loop_nosw", "run_fixture_port1", "run_fixture_port2",
             "run_fixture_both",
             "run_q_reg_setup_load", "run_q_ripple_setup", "run_q_ripple_setup_load",
-            "run_q_zero_main_short", "run_q_zero_main_back", "run_q_zero_main_back_offset"]
+            "run_q_zero_main_short", "run_q_zero_main_back", "run_q_zero_main_back_offset",
+            "run_q_idle"]
     for lang in ("en", "it", "fr", "es", "de"):
         catalog = json.load(open(os.path.join(REPO, "frontend", "lang", "modules", "run",
                                               f"{lang}.json"), encoding="utf-8"))

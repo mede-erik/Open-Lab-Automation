@@ -91,6 +91,8 @@
   "eff_interval": "Intervallo tra le letture (s)",
   "eff_cooldown": "Raffreddamento tra gli sweep (s)",
   "eff_cooldown_help": "Il raffreddamento si attende solo quando lo sweep più interno ricomincia, mai dopo l'ultimo punto.",
+  "eff_answer_timeout": "Spegni le uscite se nessuno risponde per (min)",
+  "eff_answer_timeout_help": "Se la misura fa una domanda e nessuno risponde, spegne le uscite e aspetta. Vuoto: 10 minuti; 0: mai.",
   "eff_formulas_help": "Risultati calcolati sulla media delle letture. Doppio clic su un nome a destra per inserirlo.",
   "eff_f_name": "Nome",
   "eff_f_formula": "Formula",

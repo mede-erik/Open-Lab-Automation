@@ -176,6 +176,8 @@ class MeasurementContext:
         choices: Sequence[str],
         default: Optional[str] = None,
         data: Optional[Mapping[str, Any]] = None,
+        idle_s: float = 0.0,
+        on_idle: Optional[Callable[[], Optional[Mapping[str, Any]]]] = None,
     ) -> str:
         """Stop the measurement and ask the user to choose (for example *retry*, *abort*, *skip*).
 
@@ -184,7 +186,12 @@ class MeasurementContext:
         the chosen option, one of ``choices``. A stop request while waiting raises ``Stopped``. If
         the runner was created with ``unattended=...`` the answer is given at once, without a user.
         ``data`` carries the numbers behind the question so an interface can format and translate
-        it; ``text`` is a complete English sentence for logs and simple interfaces."""
+        it; ``text`` is a complete English sentence for logs and simple interfaces.
+
+        ``on_idle`` is called once, in the thread of the measurement, if nobody has answered for
+        ``idle_s`` seconds (0: never): it makes the instruments safe while the question stays open.
+        What it returns (``text_key``, ``text_args``) is added to the pending question as ``idle``,
+        for the interface to show; an exception ends the measurement."""
         if self._ask is None:
             raise MeasurementError("this context has no way to ask the user")
         options = list(choices)
@@ -198,6 +205,8 @@ class MeasurementContext:
             default = options[0]
         if default not in options:
             raise MeasurementError(f"the default {default!r} is not one of the choices")
+        if on_idle is not None and idle_s > 0:
+            return self._ask(text, options, default, dict(data or {}), idle_s, on_idle)
         return self._ask(text, options, default, dict(data or {}))
 
     # ----- control ----------------------------------------------------------------------

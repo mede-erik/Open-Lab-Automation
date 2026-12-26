@@ -20,7 +20,8 @@ The parameters (the ``params`` of an ``.eff`` file), in short::
                  "sweep": axis (one of them, if it is set), "reads": {label: how to read it},
                  "verify": check against a reading, "limits": {"min", "max"},
                  "output": {"on", "off", "mode"}: how its output is switched (see below)}
-    timing      {"settle_s", "samples", "interval_s"}: what to do at every point
+    timing      {"settle_s", "samples", "interval_s"}: what to do at every point; "cooldown_s"
+                and "answer_timeout_min" (see below)
     derived     name -> formula over the names below
     startup / shutdown   extra calls made once, after the outputs are on / before they go off
 
@@ -42,6 +43,11 @@ time the innermost sweep (the first swept parameter of the list) has done its wh
 outer parameter advances, the outputs marked ``off_during_cooldown`` are switched off, the
 measurement waits ``cooldown_s`` and everything is switched on again. Between the points of the
 innermost sweep nothing is switched off. There is no cooldown after the last sweep.
+
+A **question** waits for the operator with the outputs on. If nobody answers for
+``timing.answer_timeout_min`` minutes (10 if it is not given, 0: never) the outputs of the power
+order are switched off, in the reverse order; the question stays open, and with the answer they are
+switched on again and the measurement goes on from there.
 
 The **power order** (``power_order``, a list of parameter names) is the order in which the outputs
 are switched on; they go off in the reverse order. Outputs marked ``always_on`` are not in this
@@ -86,6 +92,7 @@ TOP_KEYS = (
     "device",
     "scope_capture",
 )
+ANSWER_TIMEOUT_MIN = 10.0  # minutes a question waits with the outputs on, if the file has none
 OUTPUT_MODES = ("keep_on", "off_during_cooldown", "always_on")
 MAX_SAMPLES = 10_000
 LOAD_MODES = ("manual", "mux")
@@ -209,12 +216,14 @@ class Variable:
 class Timing:
     """What happens at every point: wait ``settle_s`` after setting, then ``samples`` readings
     ``interval_s`` apart; the point is their average. ``cooldown_s`` is the rest between two
-    sweeps of the innermost parameter (0: none)."""
+    sweeps of the innermost parameter (0: none). ``answer_timeout_min`` is how long, in minutes, a
+    question can wait before the outputs are switched off (0: they stay on)."""
 
     settle_s: float = 0.0
     samples: int = 1
     interval_s: float = 0.0
     cooldown_s: float = 0.0
+    answer_timeout_min: float = ANSWER_TIMEOUT_MIN
 
 
 @dataclass(frozen=True)
@@ -706,16 +715,23 @@ class _Checker:
                 "timing", 'must be an object like {"settle_s": 8, "samples": 5, "interval_s": 10}'
             )
             return Timing()
-        self.unknown_keys(raw, ("settle_s", "samples", "interval_s", "cooldown_s"), "timing")
+        self.unknown_keys(
+            raw, ("settle_s", "samples", "interval_s", "cooldown_s", "answer_timeout_min"), "timing"
+        )
         settle = self.number(raw, "settle_s", "timing", default=0.0, minimum=0.0)
         samples = self.number(
             raw, "samples", "timing", default=1, minimum=1, maximum=MAX_SAMPLES, integer=True
         )
         interval = self.number(raw, "interval_s", "timing", default=0.0, minimum=0.0)
         cooldown = self.number(raw, "cooldown_s", "timing", default=0.0, minimum=0.0)
+        answer = self.number(
+            raw, "answer_timeout_min", "timing", default=ANSWER_TIMEOUT_MIN, minimum=0.0
+        )
         if samples == 1 and interval:
             self.warn("timing.interval_s", "with a single sample the interval is not used")
-        return Timing(settle or 0.0, samples or 1, interval or 0.0, cooldown or 0.0)
+        return Timing(
+            settle or 0.0, samples or 1, interval or 0.0, cooldown or 0.0, answer or 0.0
+        )
 
     def limits(
         self,
@@ -897,6 +913,16 @@ class _Checker:
                 "timing.cooldown_s",
                 "the cooldown happens between two sweeps, and there is only one (or none): "
                 "it is never used",
+            )
+
+    def answer_warning(self, raw: Any, timing: Timing, managed: List[Variable]) -> None:
+        """Say so when the file asks for the switch-off without an answer, and nothing can be."""
+        asked = isinstance(raw, dict) and "answer_timeout_min" in raw
+        if asked and timing.answer_timeout_min > 0 and not any(v.output.off for v in managed):
+            self.warn(
+                "timing.answer_timeout_min",
+                "no output has both the 'on' and the 'off' call: nothing is switched off when "
+                "nobody answers",
             )
 
     def derived(self, raw: Any, variables: Mapping[str, Variable]) -> Dict[str, Formula]:
@@ -1193,6 +1219,7 @@ def _analyse(
     _check_scope_capture(c, params.get("scope_capture"), variables, derived)
     c.cooldown_warnings(variables, axes, timing)
     power_order = c.power_order(params.get("power_order"), variables)
+    c.answer_warning(params.get("timing"), timing, [variables[name] for name in power_order])
     if not any(p.severity == "error" for p in c.problems):
         spec = EfficiencySpec(variables, axes, derived, timing, startup, shutdown, power_order)
         return spec, c.problems

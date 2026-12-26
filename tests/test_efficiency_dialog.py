@@ -102,6 +102,19 @@ def test_editing_a_field_changes_the_model_and_validates(dialog):
     assert "border" in edit.styleSheet()
 
 
+def test_the_time_of_a_question_without_an_answer(dialog):
+    edit = next(f.widget for f in dialog._fields if f.path(None) == "timing.answer_timeout_min")
+    assert edit.text() == "" and edit.placeholderText() == "10"  # not in the file: 10 minutes
+    edit.setText("0")
+    assert dialog.editor.get("timing.answer_timeout_min") == 0
+    edit.setText("2.5")
+    assert dialog.editor.get("timing.answer_timeout_min") == 2.5 and not dialog.editor.has_errors()
+    edit.setText("-1")
+    assert dialog.editor.has_errors()
+    edit.setText("")
+    assert "answer_timeout_min" not in dialog.editor.params["timing"]
+
+
 def test_a_value_outside_the_limits_is_marked(dialog):
     dialog.param_list.setCurrentRow(1)  # vin has limits 5..20
     dialog.sweep_rows["values"][1].setText("9, 12, 25")

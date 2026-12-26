@@ -74,6 +74,7 @@
   "run_q_efficiency": "Rendement {value} (≥ 100 %)\nPoint {point} : {where}",
   "run_q_efficiency_one": "Rendement {value} (≥ 100 %)\nPoint {point}",
   "run_q_efficiency_found": "Mesuré {n} fois : {values}",
+  "run_q_idle": "Aucune réponse pendant {minutes} min : sorties éteintes ({names}). Elles se rallument si la mesure continue.",
   "run_choice_remeasure": "Mesurer à nouveau",
   "run_choice_skip_point": "Sauter le point",
   "run_q_zero_title": "Mettre le canal à zéro",
