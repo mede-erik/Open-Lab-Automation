@@ -1,0 +1,96 @@
+# Español: docs/roadmap.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Roadmap"
+msgstr "Hoja de ruta"
+
+msgid ""
+"This page lists what is planned. For what works today, see [Measurements](measurements.md) and "
+"[Supported instruments](supported-instruments.md); for what is not yet tried on real hardware, "
+"[Software test status](test-status.md). The detailed design, decisions and open points are in the"
+" [design plan](plan.md)."
+msgstr ""
+"Esta página lista lo que está previsto. Para lo que funciona hoy, ver "
+"[Mediciones](measurements.md) e [Instrumentos compatibles](supported-instruments.md); para lo que"
+" aún no se ha probado con hardware real, [Estado de las pruebas del software](test-status.md). El"
+" diseño detallado, las decisiones y los puntos abiertos están en el [plan de diseño](plan.md)."
+
+msgid "First Alpha"
+msgstr "Primera alfa"
+
+msgid ""
+"The goals of the first alpha are the issues of the milestone [First Alpha](https://github.com"
+"/mede-erik/Open-Lab-Automation/milestone/1). In short:"
+msgstr ""
+"Los objetivos de la primera alfa son las incidencias del hito [First Alpha](https://github.com"
+"/mede-erik/Open-Lab-Automation/milestone/1). En resumen:"
+
+msgid ""
+"**Hardware validation**: one model per category tried end to end on real hardware, and the real "
+"GPIB adapter tested on Windows and Linux."
+msgstr ""
+"**Validación con hardware**: un modelo por categoría probado de principio a fin con hardware "
+"real, y el adaptador GPIB real probado en Windows y Linux."
+
+msgid "**Project format**: the oscilloscope settings file becomes a definition file of the project."
+msgstr ""
+"**Formato del proyecto**: el archivo de ajustes del osciloscopio pasa a ser un archivo de "
+"definición del proyecto."
+
+msgid "**Documentation**: this site, and the documentation of the library."
+msgstr "**Documentación**: este sitio, y la documentación de la biblioteca."
+
+msgid "**Tests**: more coverage of the remote control tab and the pulse generator."
+msgstr "**Pruebas**: más cobertura de la pestaña de control remoto y del generador de pulsos."
+
+msgid "Done already:"
+msgstr "Ya hecho:"
+
+msgid "the pulse generator is a measurement (`.pls`): [Pulse on an electronic load](pulse-load.md);"
+msgstr "el generador de pulsos es una medición (`.pls`): [Pulso en una carga electrónica](pulse-load.md);"
+
+msgid ""
+"an oscilloscope waveform is acquired at some steps of the efficiency measurement: "
+"[Efficiency](efficiency.md#the-waveforms-during-the-sweep);"
+msgstr ""
+"una forma de onda del osciloscopio se adquiere en algunos pasos de la medición de eficiencia: "
+"[Eficiencia](efficiency.md#the-waveforms-during-the-sweep);"
+
+msgid "a project can have several files of oscilloscope settings;"
+msgstr "un proyecto puede tener varios archivos de ajustes del osciloscopio;"
+
+msgid ""
+"a project made with an older version is converted after the user confirms, with a backup of its "
+"file."
+msgstr ""
+"un proyecto hecho con una versión anterior se convierte después de que el usuario lo confirme, "
+"con una copia de seguridad de su archivo."
+
+msgid "Later"
+msgstr "Más adelante"
+
+msgid ""
+"**Measurement report**: an HTML report that can be saved as PDF, built from a template the user "
+"can edit. For now the results are exported as CSV (and Touchstone for RF traces)."
+msgstr ""
+"**Informe de medición**: un informe HTML que se puede guardar como PDF, hecho a partir de una "
+"plantilla que el usuario puede editar. Por ahora los resultados se exportan como CSV (y "
+"Touchstone para las curvas de RF)."
+
+msgid ""
+"**Measurement templates**: ready-made measurement files to choose from *New measurement*, for the"
+" measurements that are a variation of an existing module."
+msgstr ""
+"**Plantillas de medición**: archivos de medición ya hechos para elegir en *Nueva medición*, para "
+"las mediciones que son una variación de un módulo existente."
+
+msgid "**More measurement modules**: load transient, battery discharge."
+msgstr "**Más módulos de medición**: transitorio de carga, descarga de batería."
+
+msgid ""
+"**A frozen module API** (`api_version` 1) before modules written by others are promised "
+"compatibility."
+msgstr ""
+"**Una API de módulos congelada** (`api_version` 1) antes de prometer compatibilidad a los módulos"
+" escritos por otros."

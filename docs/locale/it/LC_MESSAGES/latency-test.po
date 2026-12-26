@@ -1,0 +1,488 @@
+# Italiano: docs/latency-test.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Latency test of an instrument"
+msgstr "Prova di latenza di uno strumento"
+
+msgid ""
+"How to measure, on your own instrument, how long it takes to answer and how much of that time is "
+"the software. The script is `benchmarks/bench_hardware.py`; it needs no project and no window. "
+"What the report contains in detail is in [`benchmark.md`](benchmark.md)."
+msgstr ""
+"Come misurare, sul proprio strumento, quanto ci mette a rispondere e quanto di quel tempo è del "
+"software. Lo script è `benchmarks/bench_hardware.py`; non servono né un progetto né una finestra."
+" Che cosa contiene il rapporto, in dettaglio, è in [`benchmark.md`](benchmark.md)."
+
+msgid ""
+"It runs only **queries**: nothing is set, switched on or calibrated. Two exceptions to know "
+"about: some queries (`read_waveform`, `measure_...`) change the settings they read with, see "
+"[*Queries that change something*](#queries-that-change-something), and a serial instrument is put"
+" in remote mode during the test."
+msgstr ""
+"Esegue solo **interrogazioni**: non si imposta, non si accende e non si calibra nulla. Due "
+"eccezioni da conoscere: alcune interrogazioni (`read_waveform`, `measure_...`) cambiano le "
+"impostazioni con cui leggono, vedi [*Interrogazioni che cambiano qualcosa*](#queries-that-change-"
+"something), e uno strumento seriale durante la prova si mette in modo remoto."
+
+msgid "In four steps"
+msgstr "In quattro passi"
+
+msgid ""
+"Run everything from the main folder of the repository, with the [dependencies "
+"installed](https://github.com/mede-erik/Open-Lab-Automation/blob/main/README.md) and the "
+"instrument library present (`git submodule update --init`). On Windows the commands are the same;"
+" they are on one line so that they can be pasted in any shell."
+msgstr ""
+"Esegui tutto dalla cartella principale del repository, con le [dipendenze "
+"installate](https://github.com/mede-erik/Open-Lab-Automation/blob/main/README.md) e la libreria "
+"strumenti presente (`git submodule update --init`). Su Windows i comandi sono gli stessi; stanno "
+"su una riga sola così si possono incollare in qualsiasi shell."
+
+msgid "**Find the model** (its id in the library) and the connections it has:"
+msgstr "**Trova il modello** (il suo id nella libreria) e le connessioni che ha:"
+
+msgid "**See which queries it has** and the arguments they take (`[optional]`):"
+msgstr "**Guarda quali interrogazioni ha** e gli argomenti che vogliono (`[optional]`):"
+
+msgid ""
+"**Close the other programs** that use the instrument (vendor software, this application), then "
+"run the test with the address of your connection. Without `--calls` a small set is used: "
+"identification, error queue, voltage, current and output state, those the model has."
+msgstr ""
+"**Chiudi gli altri programmi** che usano lo strumento (software del produttore, questa "
+"applicazione), poi esegui la prova con l'indirizzo della tua connessione. Senza `--calls` se ne "
+"usa un piccolo insieme: identificazione, coda degli errori, tensione, corrente e stato "
+"dell'uscita, quelle che il modello ha."
+
+msgid "**Change something** (cable, address, transport, software version) and compare:"
+msgstr "**Cambia qualcosa** (cavo, indirizzo, trasporto, versione del software) e confronta:"
+
+msgid "The address"
+msgstr "L'indirizzo"
+
+msgid "Connection"
+msgstr "Connessione"
+
+msgid "Address"
+msgstr "Indirizzo"
+
+msgid "Notes"
+msgstr "Note"
+
+msgid "LAN, VXI-11"
+msgstr "LAN, VXI-11"
+
+msgid "The usual one for LXI instruments"
+msgstr "Quello solito degli strumenti LXI"
+
+msgid "LAN, raw socket"
+msgstr "LAN, socket diretto"
+
+msgid "The port is in the manual: often 5025, 5555 on many Rigol"
+msgstr "La porta è nel manuale: spesso 5025, 5555 su molti Rigol"
+
+msgid "USB (USB-TMC)"
+msgstr "USB (USB-TMC)"
+
+msgid "Copy yours from the list of resources, below"
+msgstr "Copia il tuo dall'elenco delle risorse, qui sotto"
+
+msgid "GPIB, VISA adapter"
+msgstr "GPIB, adattatore VISA"
+
+msgid "`GPIB0` is the adapter, `22` the address set on the instrument"
+msgstr "`GPIB0` è l'adattatore, `22` l'indirizzo impostato sullo strumento"
+
+msgid "GPIB, Prologix or AR488 on USB"
+msgstr "GPIB, Prologix o AR488 su USB"
+
+msgid "On Windows `PROLOGIX::COM5::22::INSTR`"
+msgstr "Su Windows `PROLOGIX::COM5::22::INSTR`"
+
+msgid "GPIB, Prologix on LAN"
+msgstr "GPIB, Prologix su LAN"
+
+msgid "Serial, Linux"
+msgstr "Seriale, Linux"
+
+msgid "Serial, Windows"
+msgstr "Seriale, Windows"
+
+msgid "`3` is COM3"
+msgstr "`3` è COM3"
+
+msgid "Digilent Analog Discovery"
+msgstr "Digilent Analog Discovery"
+
+msgid "`DWF::<serial number>` with more than one"
+msgstr "`DWF::<serial number>` se ce n'è più di uno"
+
+msgid "The resources VISA can see:"
+msgstr "Le risorse che VISA vede:"
+
+msgid ""
+"LAN instruments often are not in that list and work all the same: use the IP address shown by the"
+" instrument."
+msgstr ""
+"Gli strumenti in LAN spesso non sono in quell'elenco e funzionano lo stesso: usa l'indirizzo IP "
+"mostrato dallo strumento."
+
+msgid "Examples"
+msgstr "Esempi"
+
+msgid ""
+"The models are in the library; replace the address with yours. **Tried** means that the command "
+"was run on the real instrument, the others follow the library and have not been run yet."
+msgstr ""
+"I modelli sono nella libreria; sostituisci l'indirizzo con il tuo. **Provato** vuol dire che il "
+"comando è stato eseguito sullo strumento vero, gli altri seguono la libreria e non sono ancora "
+"stati eseguiti."
+
+msgid "LAN"
+msgstr "LAN"
+
+msgid "Siglent SDS824X HD, settings and an 8-bit waveform of 10 000 points of channel 1 (**tried**):"
+msgstr ""
+"Siglent SDS824X HD, impostazioni e una forma d'onda a 8 bit di 10 000 punti del canale 1 "
+"(**provato**):"
+
+msgid "The same instrument through the raw socket, compared with VXI-11:"
+msgstr "Lo stesso strumento con il socket diretto, confrontato con VXI-11:"
+
+msgid "Owon ODP3033 power supply, voltage and current of output 1:"
+msgstr "Alimentatore Owon ODP3033, tensione e corrente dell'uscita 1:"
+
+msgid "USB"
+msgstr "USB"
+
+msgid "Rigol DS1104Z Plus oscilloscope (USB-TMC):"
+msgstr "Oscilloscopio Rigol DS1104Z Plus (USB-TMC):"
+
+msgid ""
+"Analog Discovery 2, through the WaveForms runtime (**tried**). It has no text commands, so there "
+"is no question to send straight to the link (`--raw \"\"`):"
+msgstr ""
+"Analog Discovery 2, con il runtime di WaveForms (**provato**). Non ha comandi di testo, quindi "
+"non c'è una domanda da mandare direttamente al collegamento (`--raw \"\"`):"
+
+msgid "GPIB"
+msgstr "GPIB"
+
+msgid "The adapter must already work: see [`gpib-adapters.md`](gpib-adapters.md)."
+msgstr "L'adattatore deve già funzionare: vedi [`gpib-adapters.md`](gpib-adapters.md)."
+
+msgid ""
+"Agilent 34401A multimeter. `read_measurement` triggers a reading with the present settings, so it"
+" lasts as long as the conversion; the timeout is longer for that:"
+msgstr ""
+"Multimetro Agilent 34401A. `read_measurement` avvia una lettura con le impostazioni presenti, "
+"quindi dura quanto la conversione; per questo il timeout è più lungo:"
+
+msgid "The same through a Prologix adapter:"
+msgstr "Lo stesso con un adattatore Prologix:"
+
+msgid "HP 3478A, older than SCPI: it does not know `*IDN?`, so `--raw \"\"`:"
+msgstr "HP 3478A, più vecchio di SCPI: non conosce `*IDN?`, quindi `--raw \"\"`:"
+
+msgid "Serial (RS-232)"
+msgstr "Seriale (RS-232)"
+
+msgid ""
+"Before starting: the right cable (many instruments want a **null-modem** one), RS-232 selected on"
+" the instrument, and the same baud rate, parity and flow control on both sides. The script uses "
+"the settings of the library; `--serial NAME=VALUE` changes one (`baud`, `data_bits`, `parity`, "
+"`stop_bits`, `flow_control`). The instrument is put in remote mode first and back in local mode "
+"at the end, if the library has those calls."
+msgstr ""
+"Prima di cominciare: il cavo giusto (molti strumenti ne vogliono uno **null-modem**), RS-232 "
+"selezionata sullo strumento, e lo stesso baud rate, la stessa parità e lo stesso controllo di "
+"flusso dalle due parti. Lo script usa le impostazioni della libreria; `--serial NAME=VALUE` ne "
+"cambia una (`baud`, `data_bits`, `parity`, `stop_bits`, `flow_control`). Lo strumento si mette "
+"prima in modo remoto e alla fine torna in locale, se la libreria ha quelle chiamate."
+
+msgid ""
+"Agilent 34970A at the factory settings (57600 baud, 8N, XON/XOFF), channel 1 of slot 100 "
+"(**tried**):"
+msgstr ""
+"Agilent 34970A con le impostazioni di fabbrica (57600 baud, 8N, XON/XOFF), canale 1 dello slot "
+"100 (**provato**):"
+
+msgid "HP E3631A power supply on COM3 of Windows, set to 4800 baud instead of 9600:"
+msgstr "Alimentatore HP E3631A sulla COM3 di Windows, impostato a 4800 baud invece di 9600:"
+
+msgid ""
+"LiteVNA 67, S11 and S21 over 201 points (**tried**, with 101, 255 and 401 points). It is a "
+"virtual serial port over USB (often `/dev/ttyACM0`) with a binary protocol: the baud rate does "
+"not count and no text is sent to it. `--sweep` sets the sweep; then, as in a measurement, each "
+"reading is a new sweep (`run_sweep`, then `read_sparameters`). The source is on during the test: "
+"connect nothing that its power could damage."
+msgstr ""
+"LiteVNA 67, S11 e S21 su 201 punti (**provato**, con 101, 255 e 401 punti). È una porta seriale "
+"virtuale su USB (spesso `/dev/ttyACM0`) con un protocollo binario: il baud rate non conta e non "
+"gli si invia testo. `--sweep` imposta lo sweep; poi, come in una misura, ogni lettura è un nuovo "
+"sweep (`run_sweep`, poi `read_sparameters`). Durante la prova la sorgente è accesa: non collegare"
+" nulla che la sua potenza possa danneggiare."
+
+msgid ""
+"On a real serial port the line itself takes most of the time: about `10 / baud` seconds per "
+"character, both ways. At 57600 baud that is 0.17 ms, so 40 characters of question and answer take"
+" 7 ms; at 9600 baud they take 42 ms. No software can go below that."
+msgstr ""
+"Su una vera porta seriale quasi tutto il tempo è della linea stessa: circa `10 / baud` secondi "
+"per carattere, nei due sensi. A 57600 baud sono 0.17 ms, quindi 40 caratteri tra domanda e "
+"risposta ci mettono 7 ms; a 9600 baud 42 ms. Nessun software può andare sotto."
+
+msgid "Queries that change something"
+msgstr "Interrogazioni che cambiano qualcosa"
+
+msgid ""
+"`read_waveform` of an oscilloscope sets the channel, the resolution and the points of the "
+"*transfer*; scales, timebase and trigger stay as they are."
+msgstr ""
+"`read_waveform` di un oscilloscopio imposta il canale, la risoluzione e i punti del "
+"*trasferimento*; scale, base dei tempi e trigger restano come sono."
+
+msgid ""
+"`measure_...` of a multimeter or datalogger configures the function and the range it measures. On"
+" a datalogger it also **replaces the scan list and clears the stored readings**."
+msgstr ""
+"`measure_...` di un multimetro o di un datalogger configura la funzione e la portata che misura. "
+"Su un datalogger inoltre **sostituisce la scan list e cancella le letture in memoria**."
+
+msgid "`error_query` takes the oldest error out of the queue of the instrument."
+msgstr "`error_query` toglie l'errore più vecchio dalla coda dello strumento."
+
+msgid "A real measurement of the 34970A, if its scan list and its memory are not needed (**tried**):"
+msgstr "Una vera misura del 34970A, se la sua scan list e la sua memoria non servono (**provato**):"
+
+msgid "Choosing the integration time"
+msgstr "Scegliere il tempo di integrazione"
+
+msgid ""
+"`measure_...` puts the integration time of the channel back to the default of the instrument (1 "
+"power line cycle on the 34970A). `--nplc` sets the one you want: the channel is configured once "
+"and then read from the scan list, which is what the program does with a channel that has an "
+"integration time in the project ([`datalogger-channels.md`](datalogger-channels.md)). The row to "
+"read is `dut.read_scan`:"
+msgstr ""
+"`measure_...` riporta il tempo di integrazione del canale a quello predefinito dello strumento (1"
+" ciclo di rete sul 34970A). `--nplc` imposta quello che vuoi: il canale si configura una volta e "
+"poi si legge dalla scan list, che è quello che fa il programma con un canale che nel progetto ha "
+"un tempo di integrazione ([`datalogger-channels.md`](datalogger-channels.md)). La riga da leggere"
+" è `dut.read_scan`:"
+
+msgid "Measured on a 34970A over RS-232 (10 V range, one channel, 20 readings, 50 Hz mains):"
+msgstr "Misurato su un 34970A via RS-232 (portata 10 V, un canale, 20 letture, rete a 50 Hz):"
+
+msgid "Reading"
+msgstr "La lettura"
+
+msgid "Mean time"
+msgstr "Tempo medio"
+
+msgid "`measure_dc_voltage` (configures every time, 1 cycle)"
+msgstr "`measure_dc_voltage` (configura ogni volta, 1 ciclo)"
+
+msgid "160 ms"
+msgstr "160 ms"
+
+msgid "45 ms"
+msgstr "45 ms"
+
+msgid "83 ms"
+msgstr "83 ms"
+
+msgid "438 ms"
+msgstr "438 ms"
+
+msgid ""
+"About 43 ms do not depend on the integration time; the rest is about twice the integration time "
+"from 1 cycle up, which fits the automatic zero of the instrument (a second conversion at every "
+"reading)."
+msgstr ""
+"Circa 43 ms non dipendono dal tempo di integrazione; il resto è circa il doppio del tempo di "
+"integrazione da 1 ciclo in su, e questo corrisponde all'azzeramento automatico dello strumento "
+"(una seconda conversione a ogni lettura)."
+
+msgid ""
+"The 34970A takes 0.02, 0.2, 1, 2, 10, 20, 100 and 200 cycles. With 100 or 200 cycles use fewer "
+"repetitions (`--repeat 5`) and a longer timeout (`--timeout-ms 30000`). Like `measure_...`, it "
+"replaces the scan list and clears the stored readings, and the channel keeps the configuration "
+"afterwards."
+msgstr ""
+"Il 34970A accetta 0.02, 0.2, 1, 2, 10, 20, 100 e 200 cicli. Con 100 o 200 cicli usa meno "
+"ripetizioni (`--repeat 5`) e un timeout più lungo (`--timeout-ms 30000`). Come `measure_...`, "
+"sostituisce la scan list e cancella le letture in memoria, e dopo il canale tiene la "
+"configurazione."
+
+msgid ""
+"`self_test`, `reset`, calibration and clear calls, and those that empty the memory of the "
+"readings (`read_scan`, `remove_readings`), are always refused."
+msgstr ""
+"`self_test`, `reset`, le chiamate di calibrazione e di cancellazione, e quelle che svuotano la "
+"memoria delle letture (`read_scan`, `remove_readings`), si rifiutano sempre."
+
+msgid "Reading the result"
+msgstr "Leggere il risultato"
+
+msgid "The first table is the answer. On the Siglent SDS824X HD over LAN:"
+msgstr "La prima tabella è la risposta. Sul Siglent SDS824X HD in LAN:"
+
+msgid ""
+"**total**: mean time of the call in ms, as a measurement sees it. **instrument**: the part spent "
+"sending the command and waiting for the answer, link included. **software**: the rest."
+msgstr ""
+"**total**: il tempo medio della chiamata in ms, come lo vede una misura. **instrument**: la parte"
+" passata a inviare il comando e ad aspettare la risposta, collegamento compreso. **software**: il"
+" resto."
+
+msgid ""
+"A high **instrument** is the instrument or the link: try another connection, a shorter "
+"integration time, fewer points. A high **software** is ours: open an issue with the `.json` file."
+msgstr ""
+"Un **instrument** alto è lo strumento o il collegamento: prova un'altra connessione, un tempo di "
+"integrazione più corto, meno punti. Un **software** alto è nostro: apri una segnalazione con il "
+"file `.json`."
+
+msgid ""
+"A high **%sw** alone is not a problem when the total is tiny, as with a query the driver answers "
+"from memory."
+msgstr ""
+"Un **%sw** alto da solo non è un problema quando il totale è minuscolo, come con "
+"un'interrogazione a cui il driver risponde a memoria."
+
+msgid ""
+"**Straight to the link** is the same question without the program around it: the best the link "
+"can do."
+msgstr ""
+"**Straight to the link** è la stessa domanda senza il programma attorno: il meglio che il "
+"collegamento può fare."
+
+msgid ""
+"In a comparison look at the **median**: one slow answer moves the mean. Differences of some "
+"percent in the instrument part are normal from one run to the next."
+msgstr ""
+"In un confronto guarda la **mediana**: una sola risposta lenta sposta la media. Differenze di "
+"qualche percento nella parte dello strumento sono normali da un'esecuzione all'altra."
+
+msgid ""
+"What was measured so far (medians, 50 repetitions, Python transport; the files are in "
+"`benchmarks/results/`, `_dopo` is after the planner stopped copying the commands at every call):"
+msgstr ""
+"Quello che si è misurato finora (mediane, 50 ripetizioni, trasporto Python; i file sono in "
+"`benchmarks/results/`, `_dopo` è dopo che il pianificatore ha smesso di copiare i comandi a ogni "
+"chiamata):"
+
+msgid "Instrument"
+msgstr "Strumento"
+
+msgid "Short query"
+msgstr "Interrogazione breve"
+
+msgid "Siglent SDS824X HD, LAN (VXI-11)"
+msgstr "Siglent SDS824X HD, LAN (VXI-11)"
+
+msgid "1.2 ms (`*IDN?` 0.4 ms)"
+msgstr "1.2 ms (`*IDN?` 0.4 ms)"
+
+msgid "waveform of 10 000 points: 25.5 ms"
+msgstr "forma d'onda di 10 000 punti: 25.5 ms"
+
+msgid "Analog Discovery 2, USB"
+msgstr "Analog Discovery 2, USB"
+
+msgid "0.10 ms (trigger status)"
+msgstr "0.10 ms (stato del trigger)"
+
+msgid "0.013 ms for what does not touch the device"
+msgstr "0.013 ms per quello che non tocca il dispositivo"
+
+msgid "Agilent 34970A, RS-232 at 57600 baud"
+msgstr "Agilent 34970A, RS-232 a 57600 baud"
+
+msgid "8.4 to 25.5 ms (`*IDN?` 16 ms)"
+msgstr "da 8.4 a 25.5 ms (`*IDN?` 16 ms)"
+
+msgid "DC voltage measurement, 10 V range: 160 ms. Software: 0.06 to 0.14 ms"
+msgstr "misura di tensione continua, portata 10 V: 160 ms. Software: da 0.06 a 0.14 ms"
+
+msgid "LiteVNA 67, USB"
+msgstr "LiteVNA 67, USB"
+
+msgid "0.5 ms (identification)"
+msgstr "0.5 ms (identificazione)"
+
+msgid ""
+"a sweep of 101, 255, 401 points: 0.29, 0.72, 1.13 s, about 2.8 ms per point (0.73, 1.44, 2.15 s "
+"before the driver asked only for the records it needs)"
+msgstr ""
+"uno sweep di 101, 255, 401 punti: 0.29, 0.72, 1.13 s, circa 2.8 ms per punto (0.73, 1.44, 2.15 s "
+"prima che il driver chiedesse solo i record che gli servono)"
+
+msgid "When it does not work"
+msgstr "Quando non funziona"
+
+msgid "What you see"
+msgstr "Che cosa vedi"
+
+msgid "What to check"
+msgstr "Che cosa controllare"
+
+msgid "Every call is `skipped` with a timeout"
+msgstr "Ogni chiamata è `skipped` con un timeout"
+
+msgid ""
+"Address, cable, interface selected on the instrument. On serial: null-modem cable, baud rate, "
+"flow control"
+msgstr ""
+"Indirizzo, cavo, interfaccia selezionata sullo strumento. Sulla seriale: cavo null-modem, baud "
+"rate, controllo di flusso"
+
+msgid "The query has a required argument: add it"
+msgstr "L'interrogazione ha un argomento obbligatorio: aggiungilo"
+
+msgid "A call is `skipped` for a missing argument"
+msgstr "Una chiamata è `skipped` per un argomento mancante"
+
+msgid "Some models need `channel_number` although it is optional in general: add `--arg channel_number=1`"
+msgstr ""
+"Alcuni modelli hanno bisogno di `channel_number` anche se in generale è facoltativo: aggiungi "
+"`--arg channel_number=1`"
+
+msgid "See the queries of the model with `--list`"
+msgstr "Guarda le interrogazioni del modello con `--list`"
+
+msgid "The raw query is not answered"
+msgstr "L'interrogazione diretta non ha risposta"
+
+msgid "The instrument does not know `*IDN?`: use `--raw \"\"`"
+msgstr "Lo strumento non conosce `*IDN?`: usa `--raw \"\"`"
+
+msgid "Resource busy, permission denied"
+msgstr "Risorsa occupata, permesso negato"
+
+msgid ""
+"Another program has it open. On Linux the user must be in the group of the serial ports "
+"(`dialout` or `uucp`)"
+msgstr ""
+"Un altro programma la tiene aperta. Su Linux l'utente deve essere nel gruppo delle porte seriali "
+"(`dialout` o `uucp`)"
+
+msgid "No device found with `DWF`"
+msgstr "Nessun dispositivo trovato con `DWF`"
+
+msgid "The WaveForms runtime must be installed and the WaveForms application closed"
+msgstr "Il runtime di WaveForms deve essere installato e l'applicazione WaveForms chiusa"
+
+msgid "Only the slow calls time out"
+msgstr "Vanno in timeout solo le chiamate lente"
+
+msgid ""
+"To share a result, send the `--json` file with the model and the kind of connection. It has the "
+"times, the command names, the Python version and the operating system; not the address nor the "
+"serial number."
+msgstr ""
+"Per condividere un risultato manda il file di `--json` con il modello e il tipo di connessione. "
+"Contiene i tempi, i nomi dei comandi, la versione di Python e il sistema operativo; non "
+"l'indirizzo né il numero di serie."

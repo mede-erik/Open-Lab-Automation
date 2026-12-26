@@ -1,0 +1,94 @@
+# Italiano: docs/contributing.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Contributing"
+msgstr "Contribuire"
+
+msgid "Contributions are welcome: issues, feature requests, pull requests."
+msgstr "I contributi sono benvenuti: segnalazioni, richieste di funzioni, pull request."
+
+msgid "Good first contributions"
+msgstr "Buoni primi contributi"
+
+msgid ""
+"**Test an instrument** of the library on real hardware and report it (see the library's "
+"`TESTING.md`). Most models are still experimental."
+msgstr ""
+"**Provare uno strumento** della libreria dal vero e riferire (vedi `TESTING.md` della libreria). "
+"Quasi tutti i modelli sono ancora sperimentali."
+
+msgid "**Add a model** to the instrument library (the library repository has its own contribution notes)."
+msgstr ""
+"**Aggiungere un modello** alla libreria strumenti (il repository della libreria ha le sue note "
+"per chi contribuisce)."
+
+msgid "**Improve a translation** in `frontend/lang/*.json`, checked by `scripts/check_translations.py`."
+msgstr ""
+"**Migliorare una traduzione** in `frontend/lang/*.json`, controllata da "
+"`scripts/check_translations.py`."
+
+msgid "**Write a measurement module** ([guide](measurement-modules.md))."
+msgstr "**Scrivere un modulo di misura** ([guida](measurement-modules.md))."
+
+msgid ""
+"**Improve the documentation**: the `docs/` folder of the repository is the reference; [how to "
+"build it](documentation.md)."
+msgstr ""
+"**Migliorare la documentazione**: la cartella `docs/` del repository è il riferimento; [come si "
+"costruisce](documentation.md)."
+
+msgid "Before you open a pull request"
+msgstr "Prima di aprire una pull request"
+
+msgid "Keep the change to what the issue or feature needs."
+msgstr "Limita la modifica a quello che serve alla segnalazione o alla funzione."
+
+msgid "Base the pull request on `main`; do not stack it on the branch of another pull request."
+msgstr "Basa la pull request su `main`; non metterla sopra il ramo di un'altra pull request."
+
+msgid "A new user-visible string needs a key in all five language files."
+msgstr "Un nuovo testo che l'utente vede ha bisogno di una chiave in tutti e cinque i file di lingua."
+
+msgid "A new source file needs the copyright header."
+msgstr "Un nuovo file sorgente ha bisogno dell'intestazione di copyright."
+
+msgid "A new module or a changed behaviour needs its guide updated in `docs/`."
+msgstr "Un modulo nuovo o un comportamento cambiato ha bisogno della sua guida aggiornata in `docs/`."
+
+msgid "An error needs its code documented in `ERROR_CODES.md`."
+msgstr "Un errore ha bisogno del suo codice documentato in `ERROR_CODES.md`."
+
+msgid "A new feature goes unchecked into *Software test status* of the README."
+msgstr "Una funzione nuova va, non spuntata, in *Software test status* del README."
+
+msgid "Issue labels"
+msgstr "Etichette delle segnalazioni"
+
+msgid ""
+"Issues are sorted with labels: `area: engine`, `area: gui`, `area: other` for the part of the "
+"software; `os: windows` and `os: linux` for a system-specific problem; `type: documentation` for "
+"a proposed change to the documentation; `internal-planning` for the maintainers' planning issues."
+msgstr ""
+"Le segnalazioni si ordinano con le etichette: `area: engine`, `area: gui`, `area: other` per la "
+"parte del programma; `os: windows` e `os: linux` per un problema di un solo sistema; `type: "
+"documentation` per una proposta di modifica alla documentazione; `internal-planning` per le "
+"segnalazioni di pianificazione di chi mantiene il progetto."
+
+msgid "Reporting a problem"
+msgstr "Segnalare un problema"
+
+msgid ""
+"Include the error code shown in the message (for example `[TRN-003]`), your operating system, the"
+" instrument model and the interface (LAN, USB, GPIB, serial). For an instrument problem, the "
+"output of `scripts/instrument_shell.py` is the most useful thing to attach."
+msgstr ""
+"Indica il codice di errore mostrato nel messaggio (per esempio `[TRN-003]`), il sistema "
+"operativo, il modello dello strumento e l'interfaccia (LAN, USB, GPIB, seriale). Per un problema "
+"con uno strumento, la cosa più utile da allegare è l'uscita di `scripts/instrument_shell.py`."
+
+msgid "Licence"
+msgstr "Licenza"
+
+msgid "OLA is under the GNU General Public License v3. Contributions are released under the same licence."
+msgstr "OLA è sotto la GNU General Public License v3. I contributi si pubblicano con la stessa licenza."

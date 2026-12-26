@@ -1,0 +1,201 @@
+# Italiano: docs/gpib-testing.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Testing the GPIB adapters on real hardware"
+msgstr "Provare gli adattatori GPIB su strumenti veri"
+
+msgid ""
+"How to check the GPIB adapter tool (*Tools > GPIB adapters*) with a real adapter and a real "
+"instrument, and what to send back when something does not work. The set-up and the Linux "
+"procedure are in [`gpib-adapters.md`](gpib-adapters.md); this page is only the test."
+msgstr ""
+"Come controllare lo strumento degli adattatori GPIB (*Strumenti > Adattatori GPIB*) con un "
+"adattatore e uno strumento veri, e che cosa mandare quando qualcosa non va. L'installazione e la "
+"procedura per Linux sono in [`gpib-adapters.md`](gpib-adapters.md); questa pagina è solo la "
+"prova."
+
+msgid "Status"
+msgstr "Stato"
+
+msgid "Platform"
+msgstr "Sistema"
+
+msgid "Adapter"
+msgstr "Adattatore"
+
+msgid "Windows"
+msgstr "Windows"
+
+msgid "Keysight 82357B (Keysight IO Libraries)"
+msgstr "Keysight 82357B (Keysight IO Libraries)"
+
+msgid ""
+"**Works**: bus scan and console tested with a Keysight 34970A (datalogger). Measurement in a "
+"project still to be tested."
+msgstr ""
+"**Funziona**: scansione del bus e console provate con un Keysight 34970A (datalogger). La misura "
+"in un progetto è ancora da provare."
+
+msgid "Linux"
+msgstr "Linux"
+
+msgid "Keysight 82357B (linux-gpib)"
+msgstr "Keysight 82357B (linux-gpib)"
+
+msgid ""
+"**Not verified.** The tester hit driver problems on his own Linux set-up, which are not in the "
+"program. The steps below are ready for the next attempt."
+msgstr ""
+"**Non verificato.** Chi ha provato ha avuto problemi di driver sul proprio Linux, che non "
+"dipendono dal programma. I passi qui sotto sono pronti per il prossimo tentativo."
+
+msgid ""
+"Only the results written here are known. Everything else in the tool was tested with the "
+"simulated VISA library, the simulated Prologix and the simulated Linux system of the test suite."
+msgstr ""
+"Si conoscono solo i risultati scritti qui. Tutto il resto è stato provato con la libreria VISA "
+"simulata, il Prologix simulato e il sistema Linux simulato dei test."
+
+msgid "Before you start"
+msgstr "Prima di cominciare"
+
+msgid "One GPIB instrument with a known address, powered on, and a GPIB cable."
+msgstr "Uno strumento GPIB acceso di cui conosci l'indirizzo, e un cavo GPIB."
+
+msgid "Note the **model** of the instrument: the test results are recorded per model."
+msgstr "Segna il **modello** dello strumento: i risultati delle prove si registrano per modello."
+
+msgid ""
+"Write down the answer to `*IDN?` of the instrument from its front panel or manual, so you can "
+"check the scan."
+msgstr ""
+"Scrivi la risposta dello strumento a `*IDN?`, dal pannello frontale o dal manuale, per poter "
+"controllare la scansione."
+
+msgid "Windows checklist"
+msgstr "Lista di controllo per Windows"
+
+msgid "Install **Keysight IO Libraries Suite** and plug the 82357B in."
+msgstr "Installa la **Keysight IO Libraries Suite** e collega l'82357B."
+
+msgid ""
+"Open **Keysight Connection Expert**. The adapter must be listed as an interface, normally "
+"`GPIB0`. Note its number."
+msgstr ""
+"Apri **Keysight Connection Expert**. L'adattatore deve essere elencato come interfaccia, di norma"
+" `GPIB0`. Segna il suo numero."
+
+msgid ""
+"In the program: *Tools > GPIB adapters*, tab **Adapter**. Model *Keysight 82357B USB/GPIB*, board"
+" number = the one from Connection Expert, library *Default*. Press **Save**."
+msgstr ""
+"Nel programma: *Strumenti > Adattatori GPIB*, scheda **Adattatore**. Modello *Keysight 82357B "
+"USB/GPIB*, numero di scheda = quello di Connection Expert, libreria *Predefinita*. Premi "
+"**Salva**."
+
+msgid ""
+"Tab **Driver check** → **Check driver and adapter**. Every line must be ✔ (Keysight VISA in use, "
+"board found). The USB line may say that USB devices cannot be listed: that is normal without "
+"`pyusb`."
+msgstr ""
+"Scheda **Verifica driver** → **Verifica driver e adattatore**. Ogni riga deve essere ✔ (Keysight "
+"VISA in uso, scheda trovata). La riga dell'USB può dire che i dispositivi USB non si possono "
+"elencare: è normale senza `pyusb`."
+
+msgid ""
+"Tab **Bus** → **Scan the bus**. Each instrument that answers must appear with its address "
+"(`GPIB0::n::INSTR`) and its identification. Compare the identification with the front panel."
+msgstr ""
+"Scheda **Bus** → **Scansiona il bus**. Ogni strumento che risponde deve comparire con il suo "
+"indirizzo (`GPIB0::n::INSTR`) e la sua identificazione. Confrontala con il pannello frontale."
+
+msgid ""
+"Tab **Console**: select the instrument, send `*IDN?` with **Query**. Also check **Interface "
+"Clear** and **All to local**: the front panel of the instrument must come back to local."
+msgstr ""
+"Scheda **Console**: seleziona lo strumento, invia `*IDN?` con **Interroga**. Prova anche "
+"**Interface Clear** e **Tutti in locale**: il pannello frontale dello strumento deve tornare in "
+"locale."
+
+msgid ""
+"**In a project** (not yet tested): open the address editor of an instrument, connection type "
+"**GPIB**, press **Pick from the GPIB bus...**, choose the instrument, then run a measurement with"
+" that instrument."
+msgstr ""
+"**In un progetto** (non ancora provato): apri l'editor dell'indirizzo di uno strumento, tipo di "
+"connessione **GPIB**, premi **Scegli dal bus GPIB...**, scegli lo strumento, poi esegui una "
+"misura con quello strumento."
+
+msgid "Record: instrument model, which steps passed, and the step that failed (if any)."
+msgstr "Annota: il modello dello strumento, i passi riusciti e il passo fallito (se c'è)."
+
+msgid "Linux checklist (when the set-up works)"
+msgstr "Lista di controllo per Linux (quando l'installazione funziona)"
+
+msgid ""
+"Do this only after the set-up has been completed; see the *Linux set-up* section of [`gpib-"
+"adapters.md`](gpib-adapters.md)."
+msgstr ""
+"Solo dopo aver completato l'installazione; vedi la sezione *Installazione Linux* di [`gpib-"
+"adapters.md`](gpib-adapters.md)."
+
+msgid "Unplug the adapter, plug it in again, then check the firmware:"
+msgstr "Scollega l'adattatore, ricollegalo, poi controlla il firmware:"
+
+msgid "Check the device node and the driver:"
+msgstr "Controlla il file del dispositivo e il driver:"
+
+msgid ""
+"Log out and back in (membership of the `gpib` group). Then, in the program: tab **Linux set-up** "
+"→ **Check the steps**. Every step must be ✔, except the optional warnings."
+msgstr ""
+"Esci dalla sessione e rientra (per il gruppo `gpib`). Poi, nel programma: scheda **Installazione "
+"Linux** → **Verifica i passi**. Ogni passo deve essere ✔, tranne gli avvisi facoltativi."
+
+msgid "Independent check, without the program (linux-gpib tools):"
+msgstr "Controllo indipendente, senza il programma (strumenti di linux-gpib):"
+
+msgid ""
+"If the instrument answers in `ibterm` but not in the program, the problem is in the program: "
+"report it."
+msgstr "Se lo strumento risponde in `ibterm` ma non nel programma, il problema è nel programma: segnalalo."
+
+msgid "Then repeat the Windows steps 3–7 with the library **pyvisa-py (@py)**."
+msgstr "Poi ripeti i passi 3–7 di Windows con la libreria **pyvisa-py (@py)**."
+
+msgid "When a test fails: what to send"
+msgstr "Quando una prova fallisce: che cosa mandare"
+
+msgid "Open an issue (or send it to the maintainer) with:"
+msgstr "Apri una segnalazione (o manda a chi mantiene il progetto) con:"
+
+msgid "the **instrument model** and the **adapter model** (and its firmware state, `lsusb` line);"
+msgstr ""
+"il **modello dello strumento** e il **modello dell'adattatore** (e lo stato del suo firmware, la "
+"riga di `lsusb`);"
+
+msgid ""
+"the step that failed, and the **exact message** shown by the program (copy from the tab, "
+"including the `[GPIB-xxx]` code if there is one);"
+msgstr ""
+"il passo che è fallito e il **messaggio esatto** mostrato dal programma (copialo dalla scheda, "
+"con il codice `[GPIB-xxx]` se c'è);"
+
+msgid "on Windows: the screen of **Keysight Connection Expert**;"
+msgstr "su Windows: la schermata di **Keysight Connection Expert**;"
+
+msgid ""
+"on Linux: the output of the commands above (`lsusb`, `ls -l /dev/gpib0`, `dmesg`, `cat "
+"/etc/gpib.conf`, `uname -r`), and the log of the **Linux set-up** tab."
+msgstr ""
+"su Linux: l'uscita dei comandi qui sopra (`lsusb`, `ls -l /dev/gpib0`, `dmesg`, `cat "
+"/etc/gpib.conf`, `uname -r`) e il registro della scheda **Installazione Linux**."
+
+msgid ""
+"Timeouts are shown as `TRN-003` (see [`ERROR_CODES.md`](error-codes.md)). Keep the instrument "
+"model next to every result, as in the [test status of the README](test-status.md)."
+msgstr ""
+"I timeout si mostrano come `TRN-003` (vedi [`ERROR_CODES.md`](error-codes.md)). Tieni il modello "
+"dello strumento accanto a ogni risultato, come nello [stato delle prove del README](test-"
+"status.md)."
