@@ -139,7 +139,7 @@ def test_a_translation_keeps_the_code_and_the_links(path):
 
 @pytest.mark.parametrize("language", OTHERS)
 def test_a_translated_title_does_not_begin_like_a_list(language):
-    """Sphinx reads ``1. Title`` as a list and shows the title in English: it wants ``1\\. Title``."""
+    """Sphinx reads ``1. Title`` as a list and shows it in English: it wants ``1\\. Title``."""
     paths = (DOCS / "locale" / language).rglob("*.po")
     texts = {path.stem: list(catalog(path).values()) for path in paths}
     wrong = [(page, text) for page, all_ in texts.items() for text in all_ if LIST.match(text)]
