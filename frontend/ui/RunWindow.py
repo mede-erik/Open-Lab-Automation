@@ -168,6 +168,9 @@ class QuestionDialog(QDialog):
             self.buttons[choice] = button
             row.addWidget(button)
         layout.addLayout(row)
+        self._t = t
+        self.idle_label: Optional[QLabel] = None  # what was done because nobody answered
+        self.show_idle(question.get("idle"))
         # the window is as tall as its text: the wrapped sentences need the layout to know their
         # height first, or they were cut
         layout.activate()
@@ -296,6 +299,23 @@ class QuestionDialog(QDialog):
         renderer.render(painter)
         painter.end()
         return QPixmap.fromImage(image)
+
+    def show_idle(self, note: Optional[Dict[str, Any]]) -> None:
+        """Nobody answered for too long: say what the measurement did meanwhile (the outputs
+        switched off). The question stays open."""
+        text = own_text(note or {}, self._t)
+        if not text or self.idle_label is not None:
+            return
+        self.idle_label = QLabel(text)
+        self.idle_label.setWordWrap(True)
+        self.idle_label.setMinimumWidth(460)
+        self.idle_label.setStyleSheet(f"font-weight: bold; color: {text_color('warning', self)};")
+        layout = self.layout()
+        layout.insertWidget(layout.count() - 1, self.idle_label)  # above the buttons
+        self.idle_label.show()  # (a hidden label has no height for the layout)
+        layout.activate()
+        if self.isVisible():  # as tall as its text, or the readings above would be cut
+            self.resize(self.width(), max(self.height(), layout.totalHeightForWidth(self.width())))
 
     def _choose(self, choice: str) -> None:
         self.chosen = choice
@@ -1030,11 +1050,12 @@ class RunWindow(QWidget):
         """Show the oldest open question in a pop-up; close the pop-up if it is no longer open."""
         questions = self.runner.pending_questions
         if self._dialog is not None:
-            if self._dialog.question["id"] not in {q["id"] for q in questions}:
-                self._dialog.close_now()
-                self._dialog = None
-            else:
+            shown = [q for q in questions if q["id"] == self._dialog.question["id"]]
+            if shown:
+                self._dialog.show_idle(shown[0].get("idle"))
                 return
+            self._dialog.close_now()
+            self._dialog = None
         if not questions:
             return
         dialog = QuestionDialog(questions[0], self.tr_, self)

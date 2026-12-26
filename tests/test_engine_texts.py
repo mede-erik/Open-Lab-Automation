@@ -34,7 +34,8 @@ FILES_NOT_SHOWN = {
     "wiring.py": "an error in wiring.json: for who writes the module",
 }
 CALLS_NOT_SHOWN = (
-    "ctx.ask", "ask_setup", "ctx.progress",  # translated by their key (test_question_texts)
+    # translated by their key (test_question_texts)
+    "ctx.ask", "self._ask_powered", "ask_setup", "ctx.progress",
     "ctx.emit_trace",  # the titles of the axes (test_run_titles)
     "log.", "logger.", "LOG.", "warnings.warn",  # the log of the program is in English
     # the names of functions and of fields, inside the message of a driver

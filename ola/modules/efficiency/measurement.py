@@ -36,6 +36,10 @@ An efficiency of 100 % or more is impossible (``ola/efficiency_check.py``): the 
 at that point, whether to measure it again (as many times as wanted), to skip it, or to stop. A
 point that is skipped is saved with its values, marked ``point_error``.
 
+These questions wait with the outputs on. If nobody answers for ``answer_timeout_min`` the outputs
+are switched off (load first, as at the end) and the question stays open; with the answer they are
+set and switched on again, and the measurement goes on from that point (see ``_ask_powered``).
+
 At the end, and after any error or stop, the ``shutdown`` calls are made and the outputs are
 switched off in the reverse ``power_order`` -- except those marked ``always_on``, which this
 measurement never switches off (for example an auxiliary supply that keeps a microcontroller
@@ -220,15 +224,51 @@ class Efficiency(Measurement):
             "text_key": "run_q_efficiency" if where else "run_q_efficiency_one",
             "text_args": {"point": index + 1, "where": where, "value": found[-1]},
         }  # fmt: skip
-        choice = ctx.ask(
+        choice = self._ask_powered(
+            ctx,
             f"{point}: {errors}",
             ["remeasure", "skip_point", "abort"],
-            default="skip_point",  # also with nobody to answer: the point is saved, and marked
-            data=data,
+            "skip_point",  # also for a script with no user: the point is saved, and marked
+            data,
         )
         if choice == "skip_point":
             ctx.log(f"{point}: skipped, it is saved as a point in error", "warning")
         return choice
+
+    def _ask_powered(self, ctx, text, choices, default, data):
+        """``ctx.ask`` for a question that comes with the outputs on. If nobody answers for
+        ``timing.answer_timeout_min`` they are switched off, as at the end of the measurement, and
+        the question stays open. They are then in ``self._down``: the sweep sets their parameters
+        and switches them on again when it goes on. An output with no ``on`` call is left as it is
+        (it could not be switched on again)."""
+        minutes = self._spec.timing.answer_timeout_min
+        managed = [self._spec.variables[name] for name in self._spec.power_order]
+        outputs = [v for v in managed if v.output.off]
+
+        def switch_off():
+            self._down = outputs
+            first_error = None
+            for var in reversed(outputs):
+                self._last.pop(var.name, None)  # set again before it is switched on again
+                try:
+                    self._outputs_off([var])
+                except Exception as exc:  # keep going: the others must be switched off too
+                    first_error = first_error or exc
+            if first_error is not None:  # the run ends: the teardown tries again
+                raise first_error
+            names = ", ".join(v.name for v in outputs)
+            ctx.log(
+                f"nobody answered for {minutes:g} min: outputs switched off ({names}), the "
+                "question stays open",
+                "warning",
+            )
+            args = {"minutes": f"{minutes:g}", "names": names}
+            return {"text_key": "run_q_idle", "text_args": args}
+
+        return ctx.ask(
+            text, choices, default=default, data=data,
+            idle_s=minutes * 60, on_idle=switch_off if outputs else None,
+        )  # fmt: skip
 
     # ----- the measurement ------------------------------------------------------------------
     def run(self, ctx: MeasurementContext) -> None:
@@ -270,7 +310,8 @@ class Efficiency(Measurement):
             ctx.checkpoint()
             if index and spec.cooldown_count() and index % sweep_length == 0:
                 self._cooldown(ctx, cooled, last, index // sweep_length, total)
-                self._down = list(cooled)
+                off = {v.name for v in cooled + self._down}  # also those of a question
+                self._down = [v for v in managed if v.name in off]
             targets = {v.name: point.get(v.name, v.value) for v in setters}
             changed = []
             for var in load_vars:
@@ -293,7 +334,7 @@ class Efficiency(Measurement):
                     self._started = True
                 elif self._down:
                     self._outputs_on(self._down)
-                    self._down = []
+                self._down = []  # every output is on
                 ctx.sleep(spec.timing.settle_s)
                 result = self._sample_point(ctx, index, attempt, targets, samples)
                 if result is not None:
@@ -319,7 +360,11 @@ class Efficiency(Measurement):
             if self._capture is not None and points == "points":
                 env = {**row, **self.derived(row)} if self._capture.when else row
                 why = self._capture.due(index, env)
-                if why:  # every N steps, or a quantity of the step beyond a limit
+                if why and self._down:  # a question left without an answer
+                    ctx.log(
+                        f"point {index + 1}: no waveforms, the outputs are switched off", "warning"
+                    )
+                elif why:  # every N steps, or a quantity of the step beyond a limit
                     self._capture.capture(ctx, index, targets, why)
             ctx.progress(index + 1, total, f"{label}point {index + 1} of {total}",
                          "run_p_learning" if label else "run_p_point",
@@ -407,13 +452,14 @@ class Efficiency(Measurement):
             table.insert(0, {"target_a": 0.0, "combination": "open", "vout_v": volts[0]})
         for row in table:
             ctx.emit_point(row, "plan")
-        answer = ctx.ask(
+        answer = self._ask_powered(
+            ctx,
             "The loads, planned again from the voltage the converter gave:\n"
             + "\n".join(lines)
             + "\nContinue with the measurement?",
             ["continue", "abort"],
-            default="abort",
-            data={"kind": "plan", "rows": table},
+            "abort",
+            {"kind": "plan", "rows": table},
         )
         if answer == "abort":
             raise Stopped()
@@ -701,7 +747,8 @@ class Efficiency(Measurement):
         return reading
 
     def _sample_point(self, ctx, index, attempt, targets, table="samples"):
-        """Take the samples of one point. Returns ``(means, skipped)``, or ``None`` to retry."""
+        """Take the samples of one point. Returns ``(means, skipped)``, or ``None`` to take them
+        again (retry, or the outputs were switched off while the question waited)."""
         timing = self._spec.timing
         samples, skipped = [], set()
         first = time.monotonic()
@@ -714,8 +761,9 @@ class Efficiency(Measurement):
                 {"point": index, "attempt": attempt, "sample": k, **targets, **reading},
                 table=table,
             )
-            if self._verify(ctx, index, k, targets, reading, skipped) == "retry":
-                return None
+            answer = self._verify(ctx, index, k, targets, reading, skipped)
+            if answer == "retry" or self._down:  # (switched off while it waited: all the readings
+                return None  # of the point again, so that they are taken in the same conditions)
             if k < timing.samples - 1:
                 ctx.sleep(max(0.0, first + (k + 1) * timing.interval_s - time.monotonic()))
         means = {key: mean([s[key] for s in samples]) for key in samples[0]}
@@ -772,11 +820,13 @@ class Efficiency(Measurement):
                 ctx.log(text, "warning")
                 skipped.add(var.name)
                 continue
-            choice = ctx.ask(text, ["retry", "abort", "skip"], default="abort", data=data)
+            choice = self._ask_powered(ctx, text, ["retry", "abort", "skip"], "abort", data)
             if choice == "retry":
                 return "retry"
             if choice == "abort":
                 raise Stopped()
             skipped.add(var.name)  # skip: carry on; ask again only if the setpoint changes
             self._accepted[var.name] = set_value
+            if self._down:  # the readings are taken again: the other parameters are checked then
+                return None
         return None

@@ -170,9 +170,10 @@ class Runner:
     @property
     def pending_questions(self) -> List[Dict[str, Any]]:
         """The questions waiting for an answer (``id``, ``text``, ``choices``, ``default``,
-        ``data``), oldest first. An interface that missed the ``question`` event can poll this. A
-        question is not here any more as soon as it is answered, also if the measurement has not
-        gone on yet: an interface must not ask it a second time."""
+        ``data`` and, when nobody answered for too long, ``idle``: what was done), oldest first. An
+        interface that missed the ``question`` event can poll this. A question is not here any more
+        as soon as it is answered, also if the measurement has not gone on yet: an interface must
+        not ask it a second time."""
         with self._lock:
             return [dict(q["question"]) for q in self._pending.values() if q["choice"] is None]
 
@@ -320,8 +321,17 @@ class Runner:
             self.error.setdefault("also", []).append(info)
         self._publish(Event("error", info))
 
-    def _ask(self, text: str, choices: List[str], default: str, data: Dict[str, Any]) -> str:
-        """Publish a question and wait for ``answer()`` (called from the measurement thread)."""
+    def _ask(
+        self,
+        text: str,
+        choices: List[str],
+        default: str,
+        data: Dict[str, Any],
+        idle_s: float = 0.0,
+        on_idle: Optional[Callable[[], Optional[Mapping[str, Any]]]] = None,
+    ) -> str:
+        """Publish a question and wait for ``answer()`` (called from the measurement thread).
+        ``on_idle`` is called once after ``idle_s`` without an answer (see ``ctx.ask``)."""
         qid = uuid.uuid4().hex[:8]
         question = {"id": qid, "text": text, "choices": choices, "default": default, "data": data}
         self._publish(Event("question", dict(question)))
@@ -334,11 +344,17 @@ class Runner:
             self._pending[qid] = entry
             if self._state is RunState.RUNNING:
                 self._set_state(RunState.WAITING)
+        asked = time.monotonic()
         try:
             with _bench.span("wait", "question"):
                 while not entry["event"].wait(0.05):
                     if self._stop.is_set():
                         raise Stopped()
+                    if on_idle is not None and time.monotonic() - asked >= idle_s:
+                        call, on_idle = on_idle, None  # once
+                        note = call()
+                        with self._lock:
+                            entry["question"] = {**question, "idle": dict(note or {})}
         finally:
             with self._lock:
                 self._pending.pop(qid, None)

@@ -91,6 +91,8 @@
   "eff_interval": "Intervalle entre lectures (s)",
   "eff_cooldown": "Refroidissement entre balayages (s)",
   "eff_cooldown_help": "Le refroidissement n'est attendu que lorsque le balayage le plus interne recommence, jamais après le dernier point.",
+  "eff_answer_timeout": "Éteindre les sorties si personne ne répond pendant (min)",
+  "eff_answer_timeout_help": "Si la mesure pose une question et que personne ne répond, elle éteint les sorties et attend. Vide : 10 minutes ; 0 : jamais.",
   "eff_formulas_help": "Résultats calculés sur la moyenne des lectures. Double-cliquez sur un nom à droite pour l'insérer.",
   "eff_f_name": "Nom",
   "eff_f_formula": "Formule",

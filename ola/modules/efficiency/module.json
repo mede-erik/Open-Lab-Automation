@@ -28,7 +28,7 @@
     "variables": {"type": "list", "required": true,
                   "description": "Ordered list of parameters; the first one changes first (innermost sweep)"},
     "timing": {"type": "object", "required": false,
-               "description": "settle_s after setting, then 'samples' readings 'interval_s' apart, averaged"},
+               "description": "settle_s after setting, then 'samples' readings 'interval_s' apart, averaged; 'answer_timeout_min': minutes a question waits before the outputs are switched off (default 10, 0: never)"},
     "derived": {"type": "object", "required": false, "description": "name -> formula"},
     "scope_capture": {"type": "object", "required": false,
                       "description": "waveforms during the measurement: instruments (the oscilloscopes, role scope), every (a capture every N steps, 1 = every step) and/or when (conditions on a quantity of the step), and optionally max, channels, bits (8 or 16) and wait_s; the acquisitions are the scope settings files of the project that are on, one after another"},

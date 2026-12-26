@@ -472,6 +472,30 @@ def efficiency_disturbed(lab):
     lab.all_off()
 
 
+@scenario("efficiency", "nobody answers: load and supply off, then on again with the answer")
+def efficiency_unanswered(lab):
+    c = converter_lab(lab)
+    sources, psu, load = (lab.rack.devices[n] for n in ("DAQ1", "PSU1", "LOAD1"))
+    good, off = sources.sources[102], []
+    sources.sources[102] = lambda: good() * 0.5  # the input current, until the operator answers
+
+    def answer(_question):
+        end = time.monotonic() + 10
+        while (psu.outputs[1].on or load.input_on) and time.monotonic() < end:
+            time.sleep(0.01)
+        off.append(not psu.outputs[1].on and not load.input_on)
+        sources.sources[102] = good
+        return "remeasure"
+
+    params = efficiency_params(answer_timeout_min=0.005)
+    result = lab.run("efficiency", params, INSTRUMENTS, answer)
+    lab.expect(off == [True], f"load and supply were not switched off: {off}")
+    lab.expect(result.logged("outputs switched off (vin, iout)", "warning"),
+               "the log does not say that the outputs were switched off")  # fmt: skip
+    check_efficiency(lab, c, result, 9)
+    lab.all_off()
+
+
 @scenario("efficiency", "the supply is in current limit")
 def efficiency_limit(lab):
     converter_lab(lab, limit_a=0.5)

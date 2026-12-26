@@ -463,6 +463,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 - [ ] An efficiency of 100 % or more (`.eff` and `.rfe`)
   - [ ] The question: measure the point again, skip it, stop
   - [ ] The points in error as red crosses in the plot and in the comparison
+  - [ ] Nobody answers for 10 minutes: load and supply off, on again with the answer
 - [ ] A meter in overload (input beyond the range, open thermocouple): empty value and warning in efficiency, regulation, pulse on a load and time log; `OL` in the *Remote control* tab
 - [ ] Line and load regulation (multimeter, datalogger)
 - [ ] Ripple and noise

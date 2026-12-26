@@ -91,6 +91,8 @@
   "eff_interval": "Interval between readings (s)",
   "eff_cooldown": "Cooldown between sweeps (s)",
   "eff_cooldown_help": "The cooldown is only waited when the innermost sweep starts again, never after the last point.",
+  "eff_answer_timeout": "Switch the outputs off if nobody answers for (min)",
+  "eff_answer_timeout_help": "If the measurement asks a question and nobody answers, it switches the outputs off and waits. Empty: 10 minutes; 0: never.",
   "eff_formulas_help": "Results computed from the mean of the readings. Double-click a name on the right to insert it.",
   "eff_f_name": "Name",
   "eff_f_formula": "Formula",

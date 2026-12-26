@@ -76,7 +76,7 @@ from ola.wavefiles import SAMPLE_BYTES
 from frontend.ui.VariantTable import VariantTable
 from ola.efficiency_editor import EditorError, EfficiencyEditor
 from ola.assets import normalize_code
-from ola.efficiency_spec import CallChecker
+from ola.efficiency_spec import ANSWER_TIMEOUT_MIN, CallChecker
 from ola.project import MeasurementFile
 from frontend.core.errorhandler import show_problem
 
@@ -507,8 +507,15 @@ class EfficiencyEditorDialog(QDialog):
             self._t("eff_cooldown"),
             self._line("timing.cooldown_s", "number", scoped=False, tip="s"),
         )
+        form.addRow(
+            self._t("eff_answer_timeout"),
+            self._line(
+                "timing.answer_timeout_min", "number", scoped=False, tip=f"{ANSWER_TIMEOUT_MIN:g}"
+            ),
+        )
         layout.addLayout(form)
         layout.addWidget(self._note("eff_cooldown_help"))
+        layout.addWidget(self._note("eff_answer_timeout_help"))
         self.timing_summary = QLabel()
         self.timing_summary.setWordWrap(True)
         self.timing_summary.setWordWrap(True)
