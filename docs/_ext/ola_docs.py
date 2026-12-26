@@ -239,16 +239,24 @@ def has_words(message: str) -> bool:
     return bool(_WORD.search(text))
 
 
+def only_in_english(page: str) -> bool:
+    """If Sphinx makes a page only for the English site: the index of the Python modules and their
+    source code come from the docstrings, which the other languages do not read (``api_stub``)."""
+    return page == "py-modindex" or page.startswith("_modules/")
+
+
 def language_links(page: str, current: str) -> List[Dict[str, object]]:
-    """The same page (without extension) in every language, as links relative to it."""
+    """The same page (without extension) in every language, as links relative to it. A page that is
+    only in English has the list of the modules in the others."""
     first = next(iter(LANGUAGES))
     root = "../" * (page.count("/") + (current != first))
+    translated = "api/index" if only_in_english(page) else page
     return [
         {
             "code": code,
             "name": name,
             "current": code == current,
-            "url": f"{root}{'' if code == first else code + '/'}{page}.html",
+            "url": f"{root}{page if code == first else f'{code}/{translated}'}.html",
         }
         for code, name in LANGUAGES.items()
     ]
