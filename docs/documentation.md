@@ -62,7 +62,7 @@ bottom. Every guide has the same sections, in this order ([the one of the filter
 8. **Technical details**: the file, how it is computed, the tables of a run, what the instruments must provide, what is not done yet.
 
 What every measurement with a VNA has in common is in [Measuring with a VNA](vna.md): a guide links it. `tests/test_docs_guides.py` checks the
-sections, and that every name in the table of the settings is one of the editor, in English and in Italian, and is in the file.
+sections, and that every name in the table of the settings is one of the editor, in every language, and is in the file.
 
 ## Languages
 
@@ -95,7 +95,7 @@ takes the one of its language, if it is there.
 |---|---|---|
 | diagrams (`.svg`) | `python scripts/docs_diagrams.py` | draws them. The words in the other languages are in `docs/images/texts.json`. A text that does not fit is an error |
 | set-ups of the measurements (`.svg`, in `ola/modules/`) | `python scripts/draw_setups.py` | draws them, once for every language: they have no words. They are the pictures that the program shows before a measurement ([`wiring-images.md`](wiring-images.md)) |
-| windows of the program (`.png`) | `python scripts/docs_windows.py` | takes them from the real program on the [simulated bench](simulated-bench.md), in about a minute. It needs PyQt6, the instrument library and Pillow |
+| windows of the program (`.png`) | `python scripts/docs_windows.py` | takes them from the real program on the [simulated bench](simulated-bench.md), in some minutes: for each language, those of the guides it has. It needs PyQt6, the instrument library and Pillow |
 
 `tests/test_docs_images.py` checks that the diagrams are up to date and that every picture is used. It cannot say if
 the picture of a window is old: take them again after a change of the window.

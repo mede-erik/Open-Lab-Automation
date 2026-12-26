@@ -1,0 +1,339 @@
+# Español: docs/time-log.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Time log (`.tlg`)"
+msgstr "Registro en el tiempo (`.tlg`)"
+
+msgid ""
+"Records one or more values against time: the temperatures of a heat run, the output voltage of a "
+"supply over a night, the current of a battery. It is the measurement for anything that has no "
+"sweep, only a value that changes."
+msgstr ""
+"Registra uno o más valores a lo largo del tiempo: las temperaturas de una prueba térmica, la "
+"tensión de salida de una fuente durante una noche, la corriente de una batería. Es la medición "
+"para todo lo que no tiene un barrido, solo un valor que cambia."
+
+msgid "![Three sources, each reading its instrument at its own interval](images/time-log.svg)"
+msgstr "![Tres fuentes, cada una lee su instrumento con su propio intervalo](images/time-log.svg)"
+
+msgid "Three sources, each reading its instrument at its own interval"
+msgstr "Tres fuentes, cada una lee su instrumento con su propio intervalo"
+
+msgid "What you need"
+msgstr "Lo que necesitas"
+
+msgid ""
+"Any **instrument of the project that gives a value**: a multimeter, a datalogger, a supply, an "
+"electronic load. As many as you need."
+msgstr ""
+"Cualquier **instrumento del proyecto que dé un valor**: un multímetro, un registrador de datos, "
+"una fuente, una carga electrónica. Tantos como necesites."
+
+msgid ""
+"For a datalogger, its **channels** already defined in the instruments of the project ([how"
+"](datalogger-channels.md))."
+msgstr ""
+"Para un registrador de datos, sus **canales** ya definidos en los instrumentos del proyecto "
+"([cómo](datalogger-channels.md))."
+
+msgid "How to measure"
+msgstr "Cómo medir"
+
+msgid "**Create the measurement**: *New measurement...*, type *Time log*."
+msgstr "**Crea la medición**: *Nueva medición...*, tipo *Registro en el tiempo*."
+
+msgid ""
+"**Add a source** for each instrument (*Add source*): its *Instrument* and its *Interval (s)*. "
+"Each source reads at its own pace: a multimeter every hour, a datalogger every ten minutes, a "
+"supply every five."
+msgstr ""
+"**Añade una fuente** para cada instrumento (*Añadir fuente*): su *Instrumento* y su *Intervalo "
+"(s)*. Cada fuente lee a su ritmo: un multímetro cada hora, un registrador cada diez minutos, una "
+"fuente de alimentación cada cinco."
+
+msgid ""
+"![The editor of a time log: the sources on the left, the readings of the selected one on the "
+"right](images/editor-time-log.png)"
+msgstr ""
+"![El editor de un registro en el tiempo: las fuentes a la izquierda, las lecturas de la "
+"seleccionada a la derecha](images/editor-time-log.png)"
+
+msgid "The editor of a time log: the sources on the left, the readings of the selected one on the right"
+msgstr ""
+"El editor de un registro en el tiempo: las fuentes a la izquierda, las lecturas de la "
+"seleccionada a la derecha"
+
+msgid ""
+"**Choose what it reads**: for a datalogger tick its channels; for the others use *Add reading*, "
+"which offers the readings of that model, with their unit."
+msgstr ""
+"**Elige qué lee**: para un registrador marca sus canales; para los demás usa *Añadir lectura*, "
+"que ofrece las lecturas de ese modelo, con su unidad."
+
+msgid ""
+"**Say when it ends**: a *Duration (s)* for the whole log, or the *Samples* of each source. "
+"Without either the log would never end, and the editor says so."
+msgstr ""
+"**Di cuándo acaba**: una *Duración (s)* para todo el registro, o las *Muestras* de cada fuente. "
+"Sin ninguna de las dos el registro no acabaría nunca, y el editor lo dice."
+
+msgid "**Connect** the instruments. The tab *Connections* lists the sources in order."
+msgstr "**Conecta** los instrumentos. La pestaña *Conexiones* lista las fuentes en orden."
+
+msgid ""
+"**Save** and press *Start measurement*. You can stop at any moment: what was read stays in the "
+"run."
+msgstr ""
+"**Guarda** y pulsa *Iniciar medición*. Puedes detenerla en cualquier momento: lo que se ha leído "
+"queda en la ejecución."
+
+msgid ""
+"Choose an interval that the instrument can follow: a datalogger with many channels, or a slow "
+"multimeter, can take seconds for one sample."
+msgstr ""
+"Elige un intervalo que el instrumento pueda seguir: un registrador con muchos canales, o un "
+"multímetro lento, puede tardar segundos en una muestra."
+
+msgid "What you get"
+msgstr "Lo que obtienes"
+
+msgid ""
+"Every source has its own **table**, with its name: a row for each sample, with the time from the "
+"start (`t_s`) and a column for each reading. Choose it in the tab *Results*, or in the tab "
+"*Plot*, which draws any reading against the time. *Export CSV* writes the table that you chose."
+msgstr ""
+"Cada fuente tiene su propia **tabla**, con su nombre: una fila por cada muestra, con el tiempo "
+"desde el inicio (`t_s`) y una columna por cada lectura. Elígela en la pestaña *Resultados*, o en "
+"la pestaña *Gráfico*, que dibuja cualquier lectura según el tiempo. *Exportar CSV* escribe la "
+"tabla que elegiste."
+
+msgid ""
+"The samples are scheduled **from the start**: a slow reading shortens the next wait and does not "
+"move the following samples, so the log does not drift."
+msgstr ""
+"Las muestras se programan **desde el inicio**: una lectura lenta acorta la espera siguiente y no "
+"mueve las muestras que siguen, así que el registro no se desplaza."
+
+msgid "If something is not right"
+msgstr "Si algo no va bien"
+
+msgid "What you see"
+msgstr "Lo que ves"
+
+msgid "What to do"
+msgstr "Qué hacer"
+
+msgid "*... sample(s) skipped: the reading took longer than its interval*"
+msgstr "*... muestra(s) omitida(s): la lectura tardó más que su intervalo*"
+
+msgid "the instrument is slower than its interval: use a longer one"
+msgstr "el instrumento es más lento que su intervalo: usa uno más largo"
+
+msgid "an **empty cell**, and *overload* in the log"
+msgstr "una **celda vacía**, y *sobrecarga* en el registro"
+
+msgid ""
+"the instrument answered `9.9E+37`: the input is beyond the range, or a thermocouple is open. The "
+"log goes on, and says when the overload ends"
+msgstr ""
+"el instrumento respondió `9.9E+37`: la entrada está fuera de rango, o un termopar está abierto. "
+"El registro sigue, y dice cuándo acaba la sobrecarga"
+
+msgid "the run stops with an error"
+msgstr "la ejecución se detiene con un error"
+
+msgid "a reading failed (a cable, an instrument switched off). What was recorded is kept"
+msgstr "una lectura falló (un cable, un instrumento apagado). Lo que se registró se conserva"
+
+msgid "*instrument ... is not bound*"
+msgstr "*el instrumento ... no está asignado*"
+
+msgid "the source names an instrument that is not in the project any more: choose it again"
+msgstr "la fuente nombra un instrumento que ya no está en el proyecto: elígelo de nuevo"
+
+msgid "*... has no channels (remove the channel of the reading)*"
+msgstr "*... no tiene canales (quite el canal de la lectura)*"
+
+msgid "empty the *Channel* of that reading"
+msgstr "vacía el *Canal* de esa lectura"
+
+msgid "a channel is marked *(not in the instrument file any more)*"
+msgstr "un canal está marcado *(ya no está en el archivo de instrumentos)*"
+
+msgid "untick it, or define it again in the instruments of the project"
+msgstr "desmárcalo, o defínelo de nuevo en los instrumentos del proyecto"
+
+msgid "All the settings"
+msgstr "Todos los ajustes"
+
+msgid "In the editor"
+msgstr "En el editor"
+
+msgid "In the file"
+msgstr "En el archivo"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "*Duration (s):*"
+msgstr "*Duración (s):*"
+
+msgid "the whole log: no sample is taken after it"
+msgstr "todo el registro: después no se toma ninguna muestra"
+
+msgid "*Name (its table)*"
+msgstr "*Nombre (su tabla)*"
+
+msgid "the name of the source and of its table: unique, not `points` nor `t_s`"
+msgstr "el nombre de la fuente y de su tabla: único, ni `points` ni `t_s`"
+
+msgid "*Instrument*"
+msgstr "*Instrumento*"
+
+msgid "one of the instruments of the project"
+msgstr "uno de los instrumentos del proyecto"
+
+msgid "*Interval (s)*"
+msgstr "*Intervalo (s)*"
+
+msgid "the time between two samples, at least 0.001 s"
+msgstr "el tiempo entre dos muestras, al menos 0.001 s"
+
+msgid "*Samples*"
+msgstr "*Muestras*"
+
+msgid "how many samples the source takes; it can be empty when there is a duration"
+msgstr "cuántas muestras toma la fuente; puede quedar vacío cuando hay una duración"
+
+msgid "*Name*, *Call*, *Channel*, *Arguments (JSON)*"
+msgstr "*Nombre*, *Llamada*, *Canal*, *Argumentos (JSON)*"
+
+msgid ""
+"a reading: the name of its column, the logical call that gives the value ([which](instrument-"
+"calls.md)), the output of a supply or the channel of a load, and the other arguments"
+msgstr ""
+"una lectura: el nombre de su columna, la llamada lógica que da el valor ([cuáles](instrument-"
+"calls.md)), la salida de una fuente de alimentación o el canal de una carga, y los demás "
+"argumentos"
+
+msgid "the list of the channels, *All*, *None*"
+msgstr "la lista de los canales, *Todos*, *Ninguno*"
+
+msgid "the channels of a datalogger that are logged"
+msgstr "los canales de un registrador que se registran"
+
+msgid "Special cases"
+msgstr "Casos especiales"
+
+msgid "A datalogger: one scan for all its channels"
+msgstr "Un registrador de datos: un solo barrido para todos sus canales"
+
+msgid ""
+"A datalogger is configured once at the start, and every sample is one scan of all the channels "
+"that you ticked. The editor lists the channels defined for it in the instruments of the project, "
+"with *All* and *None*."
+msgstr ""
+"Un registrador se configura una vez al inicio, y cada muestra es un barrido de todos los canales "
+"que has marcado. El editor lista los canales definidos para él en los instrumentos del proyecto, "
+"con *Todos* y *Ninguno*."
+
+msgid ""
+"Their settings (range, probe, sensor, attenuation...) are **copied** when the log is saved: open "
+"it and save it again after changing them. A channel with an attenuation has its value divided by "
+"it, as in the remote control tab. A channel that the datalogger cannot configure is refused "
+"before the run starts."
+msgstr ""
+"Sus ajustes (rango, sonda, sensor, atenuación...) se **copian** cuando se guarda el registro: "
+"ábrelo y guárdalo de nuevo después de cambiarlos. El valor de un canal con atenuación se divide "
+"por ella, como en la pestaña de control remoto. Un canal que el registrador no puede configurar "
+"se rechaza antes de que empiece la ejecución."
+
+msgid "A supply with several outputs, a load with several channels"
+msgstr "Una fuente con varias salidas, una carga con varios canales"
+
+msgid ""
+"The *Channel* of a reading says which one. A supply takes it as the argument of the call; a "
+"multichannel load has the channel selected first. The editor writes channel 1 when the call takes"
+" one. An instrument without channels refuses a reading that names one, and the run does not "
+"start."
+msgstr ""
+"El *Canal* de una lectura dice cuál. Una fuente lo toma como argumento de la llamada; en una "
+"carga multicanal se selecciona primero el canal. El editor escribe el canal 1 cuando la llamada "
+"admite uno. Un instrumento sin canales rechaza una lectura que nombra uno, y la ejecución no "
+"empieza."
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "No lo necesitas para medir: es para quien escribe el archivo a mano, o añade un instrumento."
+
+msgid "The file"
+msgstr "El archivo"
+
+msgid ""
+"The `name` of a reading is unique in its source, and is not `t_s`. A source with `\"scan\": true`"
+" has `channels` instead of `readings`: the fields of a channel are those of the instrument file "
+"(`channel_id`, `meas_type`, optional `range` and `resolution` (`AUTO` or a number, also written "
+"as text: `\"10\"`), `probe_type`, `sensor_type`, `attenuation`)."
+msgstr ""
+"El `name` de una lectura es único en su fuente, y no es `t_s`. Una fuente con `\"scan\": true` "
+"tiene `channels` en vez de `readings`: los campos de un canal son los del archivo de instrumentos"
+" (`channel_id`, `meas_type`, opcionales `range` y `resolution` (`AUTO` o un número, también "
+"escrito como texto: `\"10\"`), `probe_type`, `sensor_type`, `attenuation`)."
+
+msgid ""
+"Reading a datalogger channel by channel with `measure_...` calls is possible too, but it needs "
+"the arguments of the call (`channels`, `range`...) in `args`, and one call for each channel."
+msgstr ""
+"También se puede leer un registrador canal por canal con llamadas `measure_...`, pero hacen falta"
+" los argumentos de la llamada (`channels`, `range`...) en `args`, y una llamada por cada canal."
+
+msgid "The earlier format"
+msgstr "El formato anterior"
+
+msgid ""
+"A file with `channels` and a single `interval_s` is still read: all the channels are sampled "
+"together at that interval and written to the main table of the results (`points`). Each channel "
+"names its own `instrument`. It cannot be mixed with `sources` in the same file."
+msgstr ""
+"Un archivo con `channels` y un solo `interval_s` todavía se lee: todos los canales se muestrean "
+"juntos con ese intervalo y se escriben en la tabla principal de los resultados (`points`). Cada "
+"canal nombra su propio `instrument`. No se puede mezclar con `sources` en el mismo archivo."
+
+msgid "How the time is counted"
+msgstr "Cómo se cuenta el tiempo"
+
+msgid ""
+"`t_s` is the time at which the reading of the sample **started**, from the start of the run. "
+"Samples that fell due while a reading was still going are **skipped**. A source ends after its "
+"`samples`, or when its next sample would fall after `duration_s`. The total of the progress is "
+"the sum of the samples of the sources; a source without `samples` counts those that fit in the "
+"duration."
+msgstr ""
+"`t_s` es el momento en que **empezó** la lectura de la muestra, desde el inicio de la ejecución. "
+"Las muestras que tocaban mientras una lectura seguía en curso se **omiten**. Una fuente acaba "
+"después de sus `samples`, o cuando su muestra siguiente caería después de `duration_s`. El total "
+"del progreso es la suma de las muestras de las fuentes; una fuente sin `samples` cuenta las que "
+"caben en la duración."
+
+msgid "Which readings the editor offers"
+msgstr "Qué lecturas ofrece el editor"
+
+msgid ""
+"The `read_...` and `measure_...` calls of the model that give a number, with their unit, not "
+"every command: the status and calibration queries are left out."
+msgstr ""
+"Las llamadas `read_...` y `measure_...` del modelo que dan un número, con su unidad, no todos los"
+" comandos: las consultas de estado y de calibración se dejan fuera."
+
+msgid "Not done yet"
+msgstr "Aún no hecho"
+
+msgid ""
+"A limit or an alarm on a value, and a log that continues across a stop, are not there. The "
+"readings of a source are not checked against the limits of the instrument before the run."
+msgstr ""
+"No hay un límite ni una alarma sobre un valor, ni un registro que continúe después de una parada."
+" Las lecturas de una fuente no se comparan con los límites del instrumento antes de la ejecución."

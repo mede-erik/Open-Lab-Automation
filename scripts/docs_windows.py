@@ -9,12 +9,12 @@ They are the real windows, on the simulated instruments of ``scripts/simulated_s
 the light theme. ``WINDOWS`` says which window goes in which file. As for the diagrams
 (``scripts/docs_diagrams.py``) the English picture is ``name.png`` and the others are
 ``name.<language>.png``: the site takes the English one where there is no other, so a language
-only needs the pictures of the pages it has (``START``: those of the first pages).
+gets only the pictures of the guides it has a translation of (``docs/locale/``).
 
 It needs PyQt6, the instrument library and Pillow. Take them again when a window changes:
 
-    python scripts/docs_windows.py                     # English and Italian: about two minutes
-    python scripts/docs_windows.py --languages fr,es,de --start
+    python scripts/docs_windows.py                     # every language: some minutes
+    python scripts/docs_windows.py --languages fr
     python scripts/docs_windows.py --languages en --only run-filter,run-bode
 """
 
@@ -83,8 +83,6 @@ WINDOWS = {
     "resistor-kits": "tool_resistors",
     "gpib-adapters": "tool_gpib",
 }
-START = ("main-window", "remote-control", "instruments", "new-measurement", "wiring-window",
-         "run-table", "run-efficiency", "compare")  # fmt: skip
 
 
 class Studio(screenshots.Studio):
@@ -238,23 +236,33 @@ def take(language, names) -> int:
     return 1 if missing else 0
 
 
+def wanted(language: str):
+    """The pictures of the guides that a language has."""
+    guides = IMAGES.parent
+    pages = sorted(guides.glob("*.md"))
+    if language != "en":
+        folder = guides / "locale" / language / "LC_MESSAGES"
+        pages = [page for page in pages if (folder / f"{page.stem}.po").is_file()]
+    text = "".join(page.read_text(encoding="utf-8") for page in pages)
+    return [name for name in WINDOWS if f"(images/{name}.png)" in text]
+
+
 def main(argv=None) -> int:
     """Entry point."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--languages", default="en,it")
+    parser.add_argument("--languages", default=",".join(LANGUAGES))
     parser.add_argument("--only", default="", help="names of the pictures, comma separated")
-    parser.add_argument("--start", action="store_true", help="only those of the first pages")
     args = parser.parse_args(argv)
-    names = [n for n in args.only.split(",") if n] or (START if args.start else list(WINDOWS))
+    names = [name for name in args.only.split(",") if name]
     languages = args.languages.split(",")
     if unknown := (set(names) - set(WINDOWS)) | (set(languages) - set(LANGUAGES)):
         parser.error(f"unknown: {', '.join(sorted(unknown))}")
     if len(languages) == 1:
-        return take(languages[0], names)
+        return take(languages[0], names or wanted(languages[0]))
     running = [subprocess.Popen([sys.executable, __file__, "--languages", language, "--only",
-                                 ",".join(names)]) for language in languages]  # fmt: skip
+                                 args.only]) for language in languages]  # fmt: skip
     return max([process.wait() for process in running])
 
 

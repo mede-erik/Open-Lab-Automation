@@ -1,0 +1,345 @@
+# Français: docs/sparameters.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "S-parameters (`.spm`)"
+msgstr "Paramètres S (`.spm`)"
+
+msgid ""
+"Records the raw S-parameters of a device, once or many times, to look at them, to compare them or"
+" to save them as a Touchstone file. It is the simplest measurement with a VNA, for when none of "
+"the others (return loss, filter, amplifier, antenna, cable, time domain) is the question you are "
+"asking. It makes no judgement: there is no limit and no verdict."
+msgstr ""
+"Enregistre les paramètres S bruts d'un dispositif, une ou plusieurs fois, pour les regarder, les "
+"comparer ou les sauver en fichier Touchstone. C'est la mesure la plus simple avec un VNA, pour "
+"quand aucune des autres (affaiblissement de retour, filtre, amplificateur, antenne, câble, "
+"domaine temporel) n'est la question que vous posez. Elle ne juge pas : il n'y a ni limite ni "
+"verdict."
+
+msgid ""
+"![The device between the two ports; port 2 is needed only for S21, S12 and "
+"S22](../ola/modules/sparameters/sparameters.svg)"
+msgstr ""
+"![Le dispositif entre les deux ports ; le port 2 n'est nécessaire que pour S21, S12 et "
+"S22](../ola/modules/sparameters/sparameters.svg)"
+
+msgid "The device between the two ports; port 2 is needed only for S21, S12 and S22"
+msgstr "Le dispositif entre les deux ports ; le port 2 n'est nécessaire que pour S21, S12 et S22"
+
+msgid "What you need"
+msgstr "Ce qu'il vous faut"
+
+msgid "A **network analyzer (VNA)** in the project."
+msgstr "Un **analyseur de réseau (VNA)** dans le projet."
+
+msgid "One **test lead** for `S11`, two for the others, and a calibration kit for their connectors."
+msgstr ""
+"Un **câble de test** pour `S11`, deux pour les autres, et un kit d'étalonnage pour leurs "
+"connecteurs."
+
+msgid "The device."
+msgstr "Le dispositif."
+
+msgid ""
+"![The four S-parameters of a device with two ports: what comes back to each port and what goes "
+"through](images/s-parameters.svg)"
+msgstr ""
+"![Les quatre paramètres S d'un dispositif à deux ports : ce qui revient à chaque port et ce qui "
+"passe à travers](images/s-parameters.svg)"
+
+msgid ""
+"The four S-parameters of a device with two ports: what comes back to each port and what goes "
+"through"
+msgstr ""
+"Les quatre paramètres S d'un dispositif à deux ports : ce qui revient à chaque port et ce qui "
+"passe à travers"
+
+msgid "How to measure"
+msgstr "Comment mesurer"
+
+msgid ""
+"**Calibrate the VNA** at the plane of the connectors where the device goes, over the same "
+"frequencies and with the same points that you will use. You can do it on the analyzer or with "
+"*Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The "
+"measurement does not touch the calibration."
+msgstr ""
+"**Étalonnez le VNA** dans le plan des connecteurs où va le dispositif, sur les mêmes fréquences "
+"et avec les mêmes points que vous utiliserez. Vous pouvez le faire sur l'analyseur ou avec "
+"*Calibrer le VNA...* dans l'onglet *Mesures* ([comment](vna.md#calibrate-before-you-measure)). La"
+" mesure ne touche pas à l'étalonnage."
+
+msgid "**Create the measurement**: *New measurement...*, type *S-parameters (VNA)*."
+msgstr "**Créez la mesure** : *Nouvelle mesure...*, type *Paramètres S (VNA)*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, *Start frequency*, *Stop frequency*, *Points*, and tick the "
+"*S-parameters* that you want. A new file starts from 1 MHz to 1 GHz, 201 points, `S11`, one "
+"sweep."
+msgstr ""
+"**Remplissez l'éditeur** : le *VNA*, *Fréquence de départ*, *Fréquence d'arrêt*, *Points*, et "
+"cochez les *Paramètres S* que vous voulez. Un nouveau fichier part de 1 MHz à 1 GHz, 201 points, "
+"`S11`, un balayage."
+
+msgid "![The editor of an S-parameters measurement](images/editor-sparameters.png)"
+msgstr "![L'éditeur d'une mesure de paramètres S](images/editor-sparameters.png)"
+
+msgid "The editor of an S-parameters measurement"
+msgstr "L'éditeur d'une mesure de paramètres S"
+
+msgid ""
+"**Connect the device**, with the ports that the parameters need: `S21` needs both. The tab "
+"*Connections* shows how."
+msgstr ""
+"**Branchez le dispositif**, avec les ports que demandent les paramètres : `S21` demande les deux."
+" L'onglet *Connexions* montre comment."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the device connected."
+msgstr ""
+"**Enregistrez** et appuyez sur *Démarrer la mesure*. Le programme demande une fois si le VNA est "
+"étalonné et le dispositif branché."
+
+msgid "**Read the results** in the window of the run: the sweeps are shown as they arrive."
+msgstr ""
+"**Lisez les résultats** dans la fenêtre de l'exécution : les balayages apparaissent à mesure "
+"qu'ils arrivent."
+
+msgid "What you get"
+msgstr "Ce que vous obtenez"
+
+msgid "![The window of a run: the four S-parameters of a filter](images/run-sparameters.png)"
+msgstr "![La fenêtre d'une exécution : les quatre paramètres S d'un filtre](images/run-sparameters.png)"
+
+msgid "The window of a run: the four S-parameters of a filter"
+msgstr "La fenêtre d'une exécution : les quatre paramètres S d'un filtre"
+
+msgid ""
+"The tab *Curves* has one curve for every parameter and sweep, in dB, as phase or on the Smith "
+"chart. They are exported as CSV or as a **Touchstone** file (`.s1p` or `.s2p`) for the RF "
+"programs."
+msgstr ""
+"L'onglet *Courbes* a une courbe pour chaque paramètre et chaque balayage, en dB, en phase ou sur "
+"l'abaque de Smith. Elles s'exportent en CSV ou en fichier **Touchstone** (`.s1p` ou `.s2p`) pour "
+"les logiciels RF."
+
+msgid "The tab *Results* has one row for every sweep:"
+msgstr "L'onglet *Résultats* a une ligne pour chaque balayage :"
+
+msgid "Figure"
+msgstr "Valeur"
+
+msgid "What it says"
+msgstr "Ce qu'elle dit"
+
+msgid "**minimum**, and its frequency"
+msgstr "**minimum**, et sa fréquence"
+
+msgid "of a reflection it is the best match, of a transmission a notch"
+msgstr "pour une réflexion c'est la meilleure adaptation, pour une transmission un creux"
+
+msgid "**maximum**"
+msgstr "**maximum**"
+
+msgid "of a transmission it is the passband of a filter or the gain of an amplifier"
+msgstr "pour une transmission c'est la bande passante d'un filtre ou le gain d'un amplificateur"
+
+msgid "**time**"
+msgstr "**temps**"
+
+msgid "from the start of the run"
+msgstr "depuis le début de l'exécution"
+
+msgid "**calibrated**"
+msgstr "**étalonné**"
+
+msgid "whether the VNA said that the data are calibrated"
+msgstr "si le VNA a dit que les données sont étalonnées"
+
+msgid "If something is not right"
+msgstr "Si quelque chose ne va pas"
+
+msgid "What you see"
+msgstr "Ce que vous voyez"
+
+msgid "What to do"
+msgstr "Que faire"
+
+msgid "the data are not `calibrated`"
+msgstr "les données ne sont pas `calibrated`"
+
+msgid ""
+"after the calibration the start, the stop, the points or the IF bandwidth have changed: calibrate"
+" again"
+msgstr "après l'étalonnage, le début, la fin, les points ou la bande FI ont changé : étalonnez de nouveau"
+
+msgid "the sweeps are farther apart than the *Interval*"
+msgstr "les balayages sont plus espacés que l'*Intervalle*"
+
+msgid ""
+"the sweep is slower than the interval: the sweeps follow one another. Use fewer points, fewer "
+"averages or a larger *IF bandwidth*"
+msgstr ""
+"le balayage est plus lent que l'intervalle : les balayages se suivent. Utilisez moins de points, "
+"moins de moyennes ou une plus grande *Bande FI*"
+
+msgid "you want a `PASS` or a `FAIL`"
+msgstr "vous voulez un `PASS` ou un `FAIL`"
+
+msgid ""
+"use the measurement that asks the question: [return loss](return-loss.md), [filter](filter.md), "
+"[amplifier](amplifier.md)..."
+msgstr ""
+"utilisez la mesure qui pose la question : [affaiblissement de retour](return-loss.md), "
+"[filtre](filter.md), [amplificateur](amplifier.md)..."
+
+msgid "a message about the calibration"
+msgstr "un message sur l'étalonnage"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "voir [Mesurer avec un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Tous les réglages"
+
+msgid "In the editor"
+msgstr "Dans l'éditeur"
+
+msgid "In the file"
+msgstr "Dans le fichier"
+
+msgid "What it does"
+msgstr "Ce qu'elle fait"
+
+msgid "*S-parameters*"
+msgstr "*Paramètres S*"
+
+msgid "what to read: `S11`, `S21`, `S12`, `S22` (`S11` by default)"
+msgstr "ce qu'il faut lire : `S11`, `S21`, `S12`, `S22` (`S11` par défaut)"
+
+msgid "*IF bandwidth*"
+msgstr "*Bande FI*"
+
+msgid "lower is less noise and a slower sweep; only for a model that has it"
+msgstr "plus bas, moins de bruit et un balayage plus lent ; seulement pour un modèle qui l'a"
+
+msgid "*Source power*"
+msgstr "*Puissance de la source*"
+
+msgid "only for a model that has it"
+msgstr "seulement pour un modèle qui l'a"
+
+msgid "*Sweeps*"
+msgstr "*Balayages*"
+
+msgid "how many sweeps are recorded (1 by default)"
+msgstr "combien de balayages sont enregistrés (1 par défaut)"
+
+msgid "*Interval*"
+msgstr "*Intervalle*"
+
+msgid "the time between the **starts** of two recorded sweeps (0 by default)"
+msgstr "le temps entre les **débuts** de deux balayages enregistrés (0 par défaut)"
+
+msgid "*Sweeps to average*"
+msgstr "*Balayages à moyenner*"
+
+msgid "sweeps averaged into each recorded one (1 by default)"
+msgstr "balayages moyennés dans chacun de ceux qui sont enregistrés (1 par défaut)"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Échantillon de référence*, *Tolérances par rapport à l'échantillon*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compare le résultat à un bon exemplaire du même type ([échantillons de référence](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the reference impedance and the questions are the same in every measurement with a "
+"VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements). A frequency can be"
+" written as `868M` or `2.4 GHz`."
+msgstr ""
+"Le balayage, l'impédance de référence et les questions sont les mêmes dans toutes les mesures "
+"avec un VNA : [Mesurer avec un VNA](vna.md#common-parameters-of-the-vna-measurements). Une "
+"fréquence peut s'écrire `868M` ou `2.4 GHz`."
+
+msgid "Special cases"
+msgstr "Cas particuliers"
+
+msgid "Watching a device change"
+msgstr "Regarder un dispositif changer"
+
+msgid ""
+"Give the number of *Sweeps* and their *Interval*: there is one curve for every sweep, for example"
+" to watch a filter drift with the temperature. The sweeps are scheduled from the start of the "
+"run: a slow sweep shortens the next wait, and the log does not drift. For a log that nobody "
+"watches, untick *Ask to calibrate and connect before measuring*."
+msgstr ""
+"Donnez le nombre de *Balayages* et leur *Intervalle* : il y a une courbe pour chaque balayage, "
+"par exemple pour voir un filtre dériver avec la température. Les balayages sont planifiés depuis "
+"le début de l'exécution : un balayage lent raccourcit l'attente suivante, et l'enregistrement ne "
+"dérive pas. Pour un enregistrement que personne ne surveille, décochez *Demander de calibrer et "
+"connecter avant de mesurer*."
+
+msgid "Technical details"
+msgstr "Détails techniques"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Vous n'en avez pas besoin pour mesurer : c'est pour qui écrit le fichier à la main, ou ajoute un "
+"instrument."
+
+msgid "The file"
+msgstr "Le fichier"
+
+msgid ""
+"**A file written before** had `start_hz`, `stop_hz`, `points`, `if_bandwidth_hz` and `power_dbm` "
+"at the top instead of in `sweep`: it is read the same way, and the editor writes the new form "
+"when it saves it. Such a file has no `confirm_setup`, so the question is asked now, as in the "
+"other VNA measurements; set it to `false` for an unattended log."
+msgstr ""
+"**Un fichier écrit avant** avait `start_hz`, `stop_hz`, `points`, `if_bandwidth_hz` et "
+"`power_dbm` au premier niveau et non dans `sweep` : il est lu de la même façon, et l'éditeur "
+"écrit la nouvelle forme quand il l'enregistre. Un tel fichier n'a pas de `confirm_setup`, donc la"
+" question est maintenant posée, comme dans les autres mesures avec un VNA ; mettez `false` pour "
+"un enregistrement sans surveillance."
+
+msgid "The tables of a run"
+msgstr "Les tables d'une exécution"
+
+msgid ""
+"`points` has a row for every sweep: its number, `t_s`, `calibrated`, and for each parameter "
+"`S11_min_db`, `S11_min_hz` and `S11_max_db` (`S21_max_db` and so on for the others). Every "
+"parameter is a complex trace."
+msgstr ""
+"`points` a une ligne pour chaque balayage : son numéro, `t_s`, `calibrated`, et pour chaque "
+"paramètre `S11_min_db`, `S11_min_hz` et `S11_max_db` (`S21_max_db` et ainsi de suite pour les "
+"autres). Chaque paramètre est une courbe complexe."
+
+msgid "What the VNA must provide"
+msgstr "Ce que le VNA doit fournir"
+
+msgid ""
+"The calls of the network analyzer category ([`vna-calls.md`](vna-calls.md)): "
+"`set_frequency_sweep`, `run_sweep` and `read_sparameters`, and, only if you ask for them, "
+"`set_if_bandwidth` and `set_source_power`. Every VNA of the library works the same way; each "
+"recorded sweep goes through the same reading as the other VNA measurements "
+"(`ola.vna_common.acquire`), so the simple calls of the simulation work too. `ola/sim_vna.py` is a"
+" simulated one used by the tests."
+msgstr ""
+"Les appels de la catégorie des analyseurs de réseau ([`vna-calls.md`](vna-calls.md)) : "
+"`set_frequency_sweep`, `run_sweep` et `read_sparameters`, et, seulement si vous les demandez, "
+"`set_if_bandwidth` et `set_source_power`. Tous les VNA de la bibliothèque marchent de la même "
+"façon ; chaque balayage enregistré passe par la même lecture que les autres mesures avec un VNA "
+"(`ola.vna_common.acquire`), donc les appels simples de la simulation marchent aussi. "
+"`ola/sim_vna.py` est un VNA simulé utilisé par les tests."
+
+msgid "Not done yet"
+msgstr "Pas encore fait"
+
+msgid "Not tried on a real VNA, only on the simulation."
+msgstr "Pas essayé sur un vrai VNA, seulement en simulation."

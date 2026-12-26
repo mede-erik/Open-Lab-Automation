@@ -1,0 +1,456 @@
+# Français: docs/antenna.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Antenna impedance (`.ant`)"
+msgstr "Impédance d'antenne (`.ant`)"
+
+msgid ""
+"Tells the impedance of an antenna against the frequency, where it resonates and how to match it, "
+"with the **Smith chart** in front. It is the companion of the [return loss](return-loss.md): the "
+"same reflection, read as an impedance. It works for anything with one port."
+msgstr ""
+"Dit l'impédance d'une antenne en fonction de la fréquence, où elle résonne et comment l'adapter, "
+"avec l'**abaque de Smith** au premier plan. C'est la compagne de l'[affaiblissement de retour"
+"](return-loss.md) : la même réflexion, lue comme une impédance. Elle fonctionne pour tout ce qui "
+"a un port."
+
+msgid "![How the instruments are connected](../ola/modules/antenna/antenna.svg)"
+msgstr "![Comment les instruments sont branchés](../ola/modules/antenna/antenna.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Comment les instruments sont branchés"
+
+msgid "What you need"
+msgstr "Ce qu'il vous faut"
+
+msgid "A **network analyzer (VNA)** in the project. One port is enough."
+msgstr "Un **analyseur de réseau (VNA)** dans le projet. Un port suffit."
+
+msgid "A **test lead**, and a calibration kit with an **open, a short and a load**."
+msgstr "Un **câble de test**, et un kit d'étalonnage avec un **ouvert, un court-circuit et une charge**."
+
+msgid "The antenna, **away from metal and people**: an antenna in a room is measured with the room."
+msgstr ""
+"L'antenne, **loin du métal et des personnes** : une antenne dans une pièce est mesurée avec la "
+"pièce."
+
+msgid "How to measure"
+msgstr "Comment mesurer"
+
+msgid ""
+"**Calibrate the VNA** with a one-port calibration at the point where the antenna connects, over "
+"the same frequencies and with the same points that you will use. You can do it on the analyzer or"
+" with *Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-before-you-measure)). "
+"The measurement does not touch the calibration."
+msgstr ""
+"**Étalonnez le VNA** avec un étalonnage à un port à l'endroit où l'antenne se branche, sur les "
+"mêmes fréquences et avec les mêmes points que vous utiliserez. Vous pouvez le faire sur "
+"l'analyseur ou avec *Calibrer le VNA...* dans l'onglet *Mesures* ([comment](vna.md#calibrate-"
+"before-you-measure)). La mesure ne touche pas à l'étalonnage."
+
+msgid "**Create the measurement**: *New measurement...*, type *Antenna impedance*."
+msgstr "**Créez la mesure** : *Nouvelle mesure...*, type *Impédance d'antenne*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, *Start frequency*, *Stop frequency* and *Points*. It is the "
+"same editor as for the return loss."
+msgstr ""
+"**Remplissez l'éditeur** : le *VNA*, *Fréquence de départ*, *Fréquence d'arrêt* et *Points*. "
+"C'est le même éditeur que pour l'affaiblissement de retour."
+
+msgid ""
+"![The editor of an antenna measurement, the same as for the return loss](images/editor-return-"
+"loss.png)"
+msgstr ""
+"![L'éditeur d'une mesure d'antenne, le même que pour l'affaiblissement de retour](images/editor-"
+"return-loss.png)"
+
+msgid "The editor of an antenna measurement, the same as for the return loss"
+msgstr "L'éditeur d'une mesure d'antenne, le même que pour l'affaiblissement de retour"
+
+msgid "**Connect the antenna** to port 1. The tab *Connections* shows how."
+msgstr "**Branchez l'antenne** sur le port 1. L'onglet *Connexions* montre comment."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the antenna connected."
+msgstr ""
+"**Enregistrez** et appuyez sur *Démarrer la mesure*. Le programme demande une fois si le VNA est "
+"étalonné et l'antenne branchée."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Lisez les résultats** dans la fenêtre de l'exécution."
+
+msgid "What you get"
+msgstr "Ce que vous obtenez"
+
+msgid "![The window of a run: the impedance of an antenna on the Smith chart](images/run-antenna.png)"
+msgstr ""
+"![La fenêtre d'une exécution : l'impédance d'une antenne sur l'abaque de Smith](images/run-"
+"antenna.png)"
+
+msgid "The window of a run: the impedance of an antenna on the Smith chart"
+msgstr "La fenêtre d'une exécution : l'impédance d'une antenne sur l'abaque de Smith"
+
+msgid ""
+"The tab *Curves* opens on the Smith chart: the point under the mouse gives the reflection "
+"coefficient, the impedance and the VSWR. The resistance, the reactance, the return loss (with its"
+" limit) and the VSWR can be chosen there. `S11` is exported as a Touchstone file (`.s1p`)."
+msgstr ""
+"L'onglet *Courbes* s'ouvre sur l'abaque de Smith : le point sous la souris donne le coefficient "
+"de réflexion, l'impédance et le VSWR. On peut y choisir la résistance, la réactance, "
+"l'affaiblissement de retour (avec sa limite) et le VSWR. `S11` s'exporte en fichier Touchstone "
+"(`.s1p`)."
+
+msgid "The figures are in the tab *Results*:"
+msgstr "Les valeurs sont dans l'onglet *Résultats* :"
+
+msgid "Figure"
+msgstr "Valeur"
+
+msgid "What it says"
+msgstr "Ce qu'elle dit"
+
+msgid "**best match**"
+msgstr "**meilleure adaptation**"
+
+msgid "the lowest VSWR, its frequency and the impedance there"
+msgstr "le VSWR le plus bas, sa fréquence et l'impédance à cet endroit"
+
+msgid "**series resonance**"
+msgstr "**résonance série**"
+
+msgid ""
+"where the reactance crosses zero going up: an antenna is matched there. The resistance at that "
+"point is its radiation resistance plus its losses. With more than one, the main one has the "
+"lowest VSWR"
+msgstr ""
+"où la réactance passe par zéro en montant : c'est là qu'une antenne est adaptée. La résistance à "
+"cet endroit est sa résistance de rayonnement plus ses pertes. S'il y en a plusieurs, la "
+"principale est celle qui a le VSWR le plus bas"
+
+msgid "**anti-resonances**"
+msgstr "**antirésonances**"
+
+msgid "where the reactance crosses zero going down: the resistance is high"
+msgstr "où la réactance passe par zéro en descendant : la résistance est élevée"
+
+msgid "**usable band**"
+msgstr "**bande utilisable**"
+
+msgid "where the VSWR stays at or under the limit (2 by default), also in percent of the centre frequency"
+msgstr ""
+"où le VSWR reste à la limite ou en dessous (2 par défaut), aussi en pourcentage de la fréquence "
+"centrale"
+
+msgid "**at the frequencies you ask for**"
+msgstr "**aux fréquences que vous demandez**"
+
+msgid ""
+"`R`, `X`, `|Z|`, the VSWR, the return loss, and the **component in series that cancels the "
+"reactance**"
+msgstr ""
+"`R`, `X`, `|Z|`, le VSWR, l'affaiblissement de retour, et le **composant en série qui annule la "
+"réactance**"
+
+msgid "**verdict**"
+msgstr "**verdict**"
+
+msgid "`PASS` or `FAIL` on the return loss, if you give a limit"
+msgstr "`PASS` ou `FAIL` sur l'affaiblissement de retour, si vous donnez une limite"
+
+msgid ""
+"The component in series is a starting point, not a design: it cancels the reactance, but not a "
+"resistance different from 50 ohm. For that use a [matching network](#matching-the-"
+"antenna-l-networks)."
+msgstr ""
+"Le composant en série est un point de départ, pas une conception : il annule la réactance, mais "
+"pas une résistance différente de 50 ohms. Pour cela, utilisez un [réseau d'adaptation](#matching-"
+"the-antenna-l-networks)."
+
+msgid ""
+"An antenna that fails its limit is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Une antenne hors de sa limite est un **résultat**, pas une erreur : l'exécution finit comme "
+"*terminée*, avec `FAIL` et un avertissement dans le journal."
+
+msgid "If something is not right"
+msgstr "Si quelque chose ne va pas"
+
+msgid "What you see"
+msgstr "Ce que vous voyez"
+
+msgid "What to do"
+msgstr "Que faire"
+
+msgid "*no series resonance in the sweep*"
+msgstr "*pas de résonance série dans le balayage*"
+
+msgid "the antenna does not resonate in this range: widen the sweep"
+msgstr "l'antenne ne résonne pas dans cette plage : élargissez le balayage"
+
+msgid "*the VSWR is above 2 everywhere in the sweep*"
+msgstr "*le VSWR est au-dessus de 2 dans tout le balayage*"
+
+msgid "there is no usable band in this range: widen the sweep, or match the antenna"
+msgstr "il n'y a pas de bande utilisable dans cette plage : élargissez le balayage, ou adaptez l'antenne"
+
+msgid "the impedance turns round the Smith chart"
+msgstr "l'impédance tourne autour de l'abaque de Smith"
+
+msgid ""
+"there is a cable that was not in the calibration: the impedance is the one at the end of the VNA."
+" Calibrate at the antenna, or [take the cable out](#through-a-cable-the-vswr-of-the-antenna-"
+"alone)"
+msgstr ""
+"il y a un câble qui n'était pas dans l'étalonnage : l'impédance est celle du côté du VNA. "
+"Étalonnez à l'antenne, ou [retirez le câble](#through-a-cable-the-vswr-of-the-antenna-alone)"
+
+msgid "*cable correction: the impedance needs the phase of the cable*"
+msgstr "*correction du câble : l'impédance demande la phase du câble*"
+
+msgid "the cable is known only by its loss: measure it again, in transmission or in reflection"
+msgstr "on ne connaît que la perte du câble : mesurez-le de nouveau, en transmission ou en réflexion"
+
+msgid "a message about the calibration"
+msgstr "un message sur l'étalonnage"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "voir [Mesurer avec un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Tous les réglages"
+
+msgid "In the editor"
+msgstr "Dans l'éditeur"
+
+msgid "In the file"
+msgstr "Dans le fichier"
+
+msgid "What it does"
+msgstr "Ce qu'elle fait"
+
+msgid "*Device name*"
+msgstr "*Nom du dispositif*"
+
+msgid "identifies the antenna; it is saved with every run"
+msgstr "identifie l'antenne ; enregistré avec chaque exécution"
+
+msgid "*Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run*"
+msgstr "*Dispositif sous test (archive DUT)*, *Version du DUT*, *Variante de cette mesure*"
+
+msgid "the antenna as a [DUT](duts.md) of the archive, its version and what you changed for this run"
+msgstr ""
+"l'antenne comme [DUT](duts.md) de l'archive, sa version et ce que vous avez changé pour cette "
+"exécution"
+
+msgid "*Usable where the VSWR is at most*"
+msgstr "*Utilisable là où le ROS est au plus*"
+
+msgid "the limit of the usable band (2 by default, above 1)"
+msgstr "la limite de la bande utilisable (2 par défaut, au-dessus de 1)"
+
+msgid "*Report the return loss at*"
+msgstr "*Indiquer l'affaiblissement de retour à*"
+
+msgid ""
+"the impedance, the VSWR, the return loss and the component in series at these frequencies, inside"
+" the sweep"
+msgstr ""
+"l'impédance, le VSWR, l'affaiblissement de retour et le composant en série à ces fréquences, dans"
+" le balayage"
+
+msgid "*Matching network at*"
+msgstr "*Réseau d'adaptation à*"
+
+msgid ""
+"the two-component networks that match the antenna at these frequencies ([below](#matching-the-"
+"antenna-l-networks))"
+msgstr ""
+"les réseaux à deux composants qui adaptent l'antenne à ces fréquences ([plus bas](#matching-the-"
+"antenna-l-networks))"
+
+msgid "*Limit on the return loss (dB)*"
+msgstr "*Limite sur l'affaiblissement de retour (dB)*"
+
+msgid "the limit of the verdict, normally a minimum: `min: 10`"
+msgstr "la limite du verdict, d'habitude un minimum : `min: 10`"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Échantillon de référence*, *Tolérances par rapport à l'échantillon*"
+
+msgid ""
+"check the result against a good antenna of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compare le résultat à une bonne antenne du même type ([échantillons de référence](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"Le balayage, les moyennes, l'impédance de référence et les questions sont les mêmes dans toutes "
+"les mesures avec un VNA : [Mesurer avec un VNA](vna.md#common-parameters-of-the-vna-"
+"measurements). Une fréquence peut s'écrire `868M` ou `2.4 GHz`."
+
+msgid "Special cases"
+msgstr "Cas particuliers"
+
+msgid "Matching the antenna: L networks"
+msgstr "Adapter l'antenne : réseaux en L"
+
+msgid ""
+"Give the frequencies in *Matching network at*. For each one the program computes the **L "
+"networks** of two components (an inductor or a capacitor each) that make the measured impedance "
+"look like the reference impedance, in one of two shapes:"
+msgstr ""
+"Donnez les fréquences dans *Réseau d'adaptation à*. Pour chacune, le programme calcule les "
+"**réseaux en L** de deux composants (chacun une inductance ou un condensateur) qui font "
+"ressembler l'impédance mesurée à l'impédance de référence, sous l'une de ces deux formes :"
+
+msgid ""
+"a component **to ground next to the antenna**, then one in series towards the source: possible "
+"when the antenna is outside the circle `R^2 + X^2 >= z0 R` (for example a resistance above 50 "
+"ohm);"
+msgstr ""
+"un composant **vers la masse à côté de l'antenne**, puis un en série vers la source : possible "
+"quand l'antenne est hors du cercle `R^2 + X^2 >= z0 R` (par exemple une résistance au-dessus de "
+"50 ohms) ;"
+
+msgid ""
+"a component **in series next to the antenna**, then one to ground towards the source: possible "
+"when `R` is at most 50 ohm."
+msgstr ""
+"un composant **en série à côté de l'antenne**, puis un vers la masse côté source : possible quand"
+" `R` vaut au plus 50 ohms."
+
+msgid ""
+"The summary gives how many exist, up to four (`match_868MHz_count`), and the two with the lowest "
+"Q, written from the source to the antenna (`match_868MHz_1`, `match_868MHz_2`): *series 2.99 pF, "
+"then shunt (to ground) 31.6 nH next to the load*. `match_868MHz_q` is the loaded Q of the first: "
+"a lower Q is a wider match. The log lists every network."
+msgstr ""
+"Le résumé dit combien il en existe, quatre au plus (`match_868MHz_count`), et les deux qui ont le"
+" Q le plus bas, écrits de la source à l'antenne (`match_868MHz_1`, `match_868MHz_2`) : *en série "
+"2.99 pF, puis en parallèle (vers la masse) 31.6 nH près de la charge*. `match_868MHz_q` est le Q "
+"chargé du premier : un Q plus bas est une adaptation plus large. Le journal les donne tous."
+
+msgid ""
+"The values are of **ideal** components. A real inductor has losses and its own resonance (measure"
+" it as a [component](component.md), or look in its datasheet), and the pads of the board add "
+"their own reactance."
+msgstr ""
+"Les valeurs sont celles de composants **idéaux**. Une inductance réelle a des pertes et sa propre"
+" résonance (mesurez-la comme [composant](component.md), ou regardez sa fiche technique), et les "
+"pastilles de la carte ajoutent leur réactance."
+
+msgid "Through a cable: the VSWR of the antenna alone"
+msgstr "À travers un câble : le VSWR de l'antenne seule"
+
+msgid ""
+"An antenna measured at the end of a cable looks **better matched than it is**, because the loss "
+"of the cable weakens the reflection twice, and its impedance is rotated on the Smith chart. If "
+"you have [measured the cable](cable.md) the program can take it out: do as for the [return loss"
+"](return-loss.md#through-a-cable-the-vswr-of-the-antenna-alone)."
+msgstr ""
+"Une antenne mesurée au bout d'un câble paraît **mieux adaptée qu'elle ne l'est**, car la perte du"
+" câble affaiblit deux fois la réflexion, et son impédance est tournée sur l'abaque de Smith. Si "
+"vous avez [mesuré le câble](cable.md), le programme peut le retirer : faites comme pour "
+"l'[affaiblissement de retour](return-loss.md#through-a-cable-the-vswr-of-the-antenna-alone)."
+
+msgid ""
+"![The measured cable goes between the calibration plane and the "
+"antenna](../ola/modules/antenna/antenna_with_cable.svg)"
+msgstr ""
+"![Le câble mesuré va entre le plan de l'étalonnage et "
+"l'antenne](../ola/modules/antenna/antenna_with_cable.svg)"
+
+msgid "The measured cable goes between the calibration plane and the antenna"
+msgstr "Le câble mesuré va entre le plan de l'étalonnage et l'antenne"
+
+msgid ""
+"Here the cable must be known **with its phase**: measured in transmission, or in reflection with "
+"an open or a short. A cable known only by its loss is refused, because the impedance needs the "
+"phase. Then everything is of the antenna alone, the impedance and the Smith chart included."
+msgstr ""
+"Ici le câble doit être connu **avec sa phase** : mesuré en transmission, ou en réflexion avec un "
+"ouvert ou un court-circuit. Un câble dont on ne connaît que la perte est refusé, car l'impédance "
+"demande la phase. Tout est alors celui de l'antenne seule, y compris l'impédance et l'abaque de "
+"Smith."
+
+msgid "Technical details"
+msgstr "Détails techniques"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Vous n'en avez pas besoin pour mesurer : c'est pour qui écrit le fichier à la main, ou ajoute un "
+"instrument."
+
+msgid "The file"
+msgstr "Le fichier"
+
+msgid ""
+"The fields are those of the [return loss](return-loss.md#the-file). `correction.cable` names the "
+"cable to take out with one of `asset_id`, `run` or `touchstone` ([De-embedding](deembedding.md))."
+msgstr ""
+"Les champs sont ceux de l'[affaiblissement de retour](return-loss.md#the-file). "
+"`correction.cable` désigne le câble à retirer avec un seul de `asset_id`, `run` ou `touchstone` "
+"([De-embedding](deembedding.md))."
+
+msgid "How it is computed"
+msgstr "Comment c'est calculé"
+
+msgid ""
+"The component that cancels the reactance `X` is a capacitor if `X` is positive (`C = 1 / (2 pi f "
+"X)`), an inductor if it is negative (`L = -X / (2 pi f)`). The L networks are in "
+"[`ola/matching.py`](api/generated/ola.matching.rst)."
+msgstr ""
+"Le composant qui annule la réactance `X` est un condensateur si `X` est positive (`C = 1 / (2 pi "
+"f X)`), une inductance si elle est négative (`L = -X / (2 pi f)`). Les réseaux en L sont dans "
+"[`ola/matching.py`](api/generated/ola.matching.rst)."
+
+msgid "The tables of a run"
+msgstr "Les tables d'une exécution"
+
+msgid ""
+"`points` has one row: the name, the best match, the resonances and the anti-resonances, the "
+"usable bands, the impedance and the component at each frequency you asked for, and the verdict. "
+"`sweep` has a row for each frequency, with `R`, `X`, the VSWR and the return loss. With a cable "
+"taken out there are also the raw curves (`return_loss_raw_db`, `vswr_raw`, `S11_raw`) and "
+"`raw_min_vswr`."
+msgstr ""
+"`points` a une ligne : le nom, la meilleure adaptation, les résonances et les antirésonances, les"
+" bandes utilisables, l'impédance et le composant à chaque fréquence demandée, et le verdict. "
+"`sweep` a une ligne pour chaque fréquence, avec `R`, `X`, le VSWR et l'affaiblissement de retour."
+" Si un câble est retiré, il y a aussi les courbes telles quelles (`return_loss_raw_db`, "
+"`vswr_raw`, `S11_raw`) et `raw_min_vswr`."
+
+msgid "What the VNA must provide"
+msgstr "Ce que le VNA doit fournir"
+
+msgid ""
+"The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and "
+"`read_sparameters` (`S11` here), in [`vna-calls.md`](vna-calls.md). "
+"`SimVna(termination=\"antenna\")` is a simulated VNA with a resonant antenna on port 1, used by "
+"the tests."
+msgstr ""
+"Les appels de la catégorie des analyseurs de réseau : `set_frequency_sweep`, `run_sweep` et "
+"`read_sparameters` (ici `S11`), dans [`vna-calls.md`](vna-calls.md). "
+"`SimVna(termination=\"antenna\")` est un VNA simulé avec une antenne résonante sur le port 1, "
+"utilisé par les tests."
+
+msgid "Not done yet"
+msgstr "Pas encore fait"
+
+msgid ""
+"Tried only with the simulated VNA. Not done: the port extension (moving the reference plane by an"
+" electrical length), and a full design of a matching network from the measured impedance (stubs, "
+"real components)."
+msgstr ""
+"Essayé seulement avec le VNA simulé. Pas fait : le port extension (déplacer le plan de référence "
+"d'une longueur électrique), et une conception complète d'un réseau d'adaptation à partir de "
+"l'impédance mesurée (stubs, composants réels)."

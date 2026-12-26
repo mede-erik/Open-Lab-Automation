@@ -1,0 +1,295 @@
+# Deutsch: docs/pulse-load.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Pulse on an electronic load (`.pls`)"
+msgstr "Puls an einer elektronischen Last (`.pls`)"
+
+msgid ""
+"Makes a **current pulse** on an electronic load, to see how a supply reacts to a load that jumps "
+"up and down, while it records the voltage and the current. The load makes the pulse by itself, in"
+" its dynamic mode; the program checks before that the load can stand it."
+msgstr ""
+"Macht einen **Stromimpuls** an einer elektronischen Last, um zu sehen, wie eine Versorgung auf "
+"eine Last reagiert, die auf und ab springt, und zeichnet dabei Spannung und Strom auf. Die Last "
+"macht den Impuls selbst, in ihrem dynamischen Modus; das Programm prüft vorher, dass die Last ihn"
+" verträgt."
+
+msgid "![How the instruments are connected](../ola/modules/pulse_load/pulse_load.svg)"
+msgstr "![Wie die Geräte angeschlossen werden](../ola/modules/pulse_load/pulse_load.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Wie die Geräte angeschlossen werden"
+
+msgid "What you need"
+msgstr "Was gebraucht wird"
+
+msgid "An **electronic load** with a dynamic mode, in the project."
+msgstr "Eine **elektronische Last** mit dynamischem Modus, im Projekt."
+
+msgid "The supply or the circuit to test."
+msgstr "Die zu prüfende Versorgung oder Schaltung."
+
+msgid ""
+"An **oscilloscope** on the output, if you want to see the edges: the load reads its voltage and "
+"current only a few times a second."
+msgstr ""
+"Ein **Oszilloskop** am Ausgang, wenn die Flanken zu sehen sein sollen: Die Last liest ihre "
+"Spannung und ihren Strom nur wenige Male pro Sekunde."
+
+msgid "How to measure"
+msgstr "Wie gemessen wird"
+
+msgid "**Create the measurement**: *New measurement...*, type *Electronic load pulse*."
+msgstr "**Die Messung anlegen**: *Neue Messung...*, Typ *Puls an der elektronischen Last*."
+
+msgid ""
+"**Fill in the editor**: the *Load*, *Amplitude (high level)* and *Base level (low level)*, the "
+"*Pulse width* and the *Frequency*, and the *Working voltage* that will be across the load."
+msgstr ""
+"**Den Editor ausfüllen**: *Last*, *Amplitude (hoher Pegel)* und *Basispegel (niedriger Pegel)*, "
+"*Pulsbreite* und *Frequenz*, und die *Arbeitsspannung*, die an der Last liegen wird."
+
+msgid "![The editor of a pulse, with its preview](images/editor-pulse-load.png)"
+msgstr "![Der Editor eines Pulses, mit seiner Vorschau](images/editor-pulse-load.png)"
+
+msgid "The editor of a pulse, with its preview"
+msgstr "Der Editor eines Pulses, mit seiner Vorschau"
+
+msgid ""
+"The preview is redrawn at every change. With the load chosen, the editor keeps the pulse inside "
+"its limits: a current above the maximum is brought back to it, and when the power is too high the"
+" parameter that you changed last is corrected. A message says what was changed."
+msgstr ""
+"Die Vorschau wird bei jeder Änderung neu gezeichnet. Ist die Last gewählt, hält der Editor den "
+"Impuls in ihren Grenzen: Ein Strom über dem Maximum wird darauf zurückgesetzt, und ist die "
+"Leistung zu hoch, wird der zuletzt geänderte Parameter korrigiert. Eine Meldung sagt, was "
+"geändert wurde."
+
+msgid "**Connect the load** to the output. The tab *Connections* shows how."
+msgstr "**Die Last anschließen**, an den Ausgang. Die Registerkarte *Verbindungen* zeigt, wie."
+
+msgid "**Save** and press *Start measurement*. With no *Duration* the pulse runs until you press *Stop*."
+msgstr ""
+"**Speichern** und *Messung starten* drücken. Ohne *Dauer* läuft der Impuls, bis *Stopp* gedrückt "
+"wird."
+
+msgid "**Read the results** in the window of the run. The load is off again."
+msgstr "**Die Ergebnisse lesen**, im Fenster des Laufs. Die Last ist wieder aus."
+
+msgid "![The shape of the pulse, with the names of its parameters](images/pulse.svg)"
+msgstr "![Die Form des Pulses, mit den Namen seiner Parameter](images/pulse.svg)"
+
+msgid "The shape of the pulse, with the names of its parameters"
+msgstr "Die Form des Pulses, mit den Namen seiner Parameter"
+
+msgid "What you get"
+msgstr "Was herauskommt"
+
+msgid ""
+"The tab *Results* has a row for every reading: the time, the voltage, the current and the power. "
+"The tab *Curves* draws them, and `profile`, **the shape of the pulse** that you asked for."
+msgstr ""
+"Die Registerkarte *Ergebnisse* hat eine Zeile je Ablesung: Zeit, Spannung, Strom und Leistung. "
+"Die Registerkarte *Kurven* zeichnet sie, dazu `profile`, **die Form des Impulses**, der verlangt "
+"wurde."
+
+msgid "If something is not right"
+msgstr "Wenn etwas nicht stimmt"
+
+msgid ""
+"The pulse is refused, and **nothing is switched on**, when the program is not sure that the load "
+"can stand it:"
+msgstr ""
+"Der Impuls wird abgelehnt, und **nichts wird eingeschaltet**, wenn das Programm nicht sicher ist,"
+" dass die Last ihn verträgt:"
+
+msgid "What you see"
+msgstr "Was zu sehen ist"
+
+msgid "What to do"
+msgstr "Was zu tun ist"
+
+msgid "*the pulse needs ... W: the load is limited to ... W*"
+msgstr "*der Impuls braucht ... W: die Last ist auf ... W begrenzt*"
+
+msgid "lower the current, the width or the frequency"
+msgstr "Strom, Breite oder Frequenz senken"
+
+msgid "*the voltage across the load is not known: enter the working voltage*"
+msgstr "*die Spannung an der Last ist unbekannt: die Arbeitsspannung eingeben*"
+
+msgid "write the *Working voltage*: the load cannot read it"
+msgstr "*Arbeitsspannung* eintragen: Die Last kann sie nicht lesen"
+
+msgid "*the voltage across the load is in overload*"
+msgstr "*die Spannung an der Last ist im Überlauf*"
+
+msgid "the voltage is beyond the range of the load: check the circuit"
+msgstr "die Spannung liegt außerhalb des Bereichs der Last: die Schaltung prüfen"
+
+msgid "*the load does not have the calls the pulse needs*"
+msgstr "*die Last hat die für den Impuls nötigen Aufrufe nicht*"
+
+msgid "this model has no dynamic mode in the library"
+msgstr "dieses Modell hat in der Bibliothek keinen dynamischen Modus"
+
+msgid "*Rise time* or *Fall time* is marked"
+msgstr "*Anstiegszeit* oder *Abfallzeit* ist markiert"
+
+msgid "the library does not know how fast this load is: write the time of the edges"
+msgstr "die Bibliothek weiß nicht, wie schnell diese Last ist: die Zeit der Flanken eintragen"
+
+msgid "*the load cannot be read: the pulse runs without readings*"
+msgstr "*die Last lässt sich nicht auslesen: der Impuls läuft ohne Ablesungen*"
+
+msgid "the pulse runs, but there is nothing in the results: look at it with an oscilloscope"
+msgstr "der Impuls läuft, aber in den Ergebnissen steht nichts: mit einem Oszilloskop ansehen"
+
+msgid "All the settings"
+msgstr "Alle Einstellungen"
+
+msgid "In the editor"
+msgstr "Im Editor"
+
+msgid "In the file"
+msgstr "In der Datei"
+
+msgid "What it does"
+msgstr "Was sie macht"
+
+msgid "*Amplitude (high level)*, *Base level (low level)*"
+msgstr "*Amplitude (hoher Pegel)*, *Basispegel (niedriger Pegel)*"
+
+msgid "the high and the low current, 0 A or more"
+msgstr "der hohe und der niedrige Strom, 0 A oder mehr"
+
+msgid "*Pulse width*"
+msgstr "*Pulsbreite*"
+
+msgid "the time at the high level in every period, in microseconds (1 or more). It must fit in the period"
+msgstr ""
+"die Zeit auf dem hohen Pegel in jeder Periode, in Mikrosekunden (1 oder mehr). Sie muss in die "
+"Periode passen"
+
+msgid "*Frequency*"
+msgstr "*Frequenz*"
+
+msgid "how often the pulse repeats"
+msgstr "wie oft sich der Impuls wiederholt"
+
+msgid "*Rise time*, *Fall time*"
+msgstr "*Anstiegszeit*, *Abfallzeit*"
+
+msgid ""
+"the edges of the **drawing** only: the load makes its own. Left empty, they are the fastest the "
+"load can make"
+msgstr ""
+"nur die Flanken der **Zeichnung**: Die Last macht ihre eigenen. Leer gelassen, sind es die "
+"schnellsten, die die Last kann"
+
+msgid "*Working voltage*"
+msgstr "*Arbeitsspannung*"
+
+msgid ""
+"the voltage across the load, which the circuit decides. Needed when the load has a power limit "
+"and cannot read the voltage"
+msgstr ""
+"die Spannung an der Last, die von der Schaltung abhängt. Nötig, wenn die Last eine "
+"Leistungsgrenze hat und die Spannung nicht lesen kann"
+
+msgid "*Duration*"
+msgstr "*Dauer*"
+
+msgid "how long the pulse runs; left empty, until *Stop*"
+msgstr "wie lange der Impuls läuft; leer gelassen, bis *Stopp*"
+
+msgid "*Reading interval*"
+msgstr "*Leseintervall*"
+
+msgid "the time between two readings, 0.05 s or more (0.5 s by default)"
+msgstr "die Zeit zwischen zwei Ablesungen, 0.05 s oder mehr (Vorgabe 0.5 s)"
+
+msgid "Special cases"
+msgstr "Sonderfälle"
+
+msgid "What is checked before the load is switched on"
+msgstr "Was vor dem Einschalten der Last geprüft wird"
+
+msgid ""
+"The peak and the average power of the pulse (current × voltage) are compared with the maximum "
+"power that the library gives for the load. The voltage is the larger of the *Working voltage* and"
+" the one that the load reads at that moment. The current is compared with the maximum current. "
+"Nothing is checked when the library gives no limit for that model."
+msgstr ""
+"Die Spitzenleistung und die mittlere Leistung des Impulses (Strom × Spannung) werden mit der "
+"größten Leistung verglichen, die die Bibliothek für die Last angibt. Die Spannung ist die größere"
+" aus *Arbeitsspannung* und der, die die Last in diesem Moment liest. Der Strom wird mit dem "
+"größten Strom verglichen. Nichts wird geprüft, wenn die Bibliothek für dieses Modell keine Grenze"
+" angibt."
+
+msgid "What happens at the end"
+msgstr "Was am Ende geschieht"
+
+msgid ""
+"The load is switched off, **also after an error or a stop**: its input first, then the dynamic "
+"mode. In the other order it would draw, for a moment, the static current that was set before the "
+"measurement. If a call fails the others are still sent, the one that switches the load off a "
+"second time, and the failure is written in the log."
+msgstr ""
+"Die Last wird ausgeschaltet, **auch nach einem Fehler oder einem Abbruch**: zuerst ihr Eingang, "
+"dann der dynamische Modus. In der anderen Reihenfolge würde sie einen Moment lang den statischen "
+"Strom ziehen, der vor der Messung eingestellt war. Scheitert ein Aufruf, werden die anderen "
+"trotzdem gesendet, der zum Ausschalten der Last ein zweites Mal, und das Scheitern steht im "
+"Protokoll."
+
+msgid "Technical details"
+msgstr "Technische Einzelheiten"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Zum Messen wird das nicht gebraucht: Es ist für alle, die die Datei von Hand schreiben oder ein "
+"Gerät hinzufügen."
+
+msgid "The file"
+msgstr "Die Datei"
+
+msgid ""
+"The duty cycle sent to the load is `width × frequency / 10000` %. An edge that is not in the file"
+" is the difference between the two levels divided by the slew rate that the library gives for the"
+" model (`current_slew_rate_a_per_ms`)."
+msgstr ""
+"Das an die Last gesendete Tastverhältnis ist `width × frequency / 10000` %. Eine Flanke, die "
+"nicht in der Datei steht, ist der Unterschied der beiden Pegel geteilt durch die Anstiegsrate, "
+"die die Bibliothek für das Modell angibt (`current_slew_rate_a_per_ms`)."
+
+msgid "What the load must provide"
+msgstr "Was die Last bieten muss"
+
+msgid ""
+"Logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`, `set_dynamic_timing` "
+"(frequency and duty cycle), `enable_dynamic_mode`, `disable_dynamic_mode`, `load_on` and "
+"`load_off`. A model that lacks one of them is refused, naming the calls. The readings are "
+"`read_voltage` and `read_current`, in the table `points`."
+msgstr ""
+"Nur logische Aufrufe: `set_dynamic_level_high`, `set_dynamic_level_low`, `set_dynamic_timing` "
+"(Frequenz und Tastverhältnis), `enable_dynamic_mode`, `disable_dynamic_mode`, `load_on` und "
+"`load_off`. Ein Modell, dem einer davon fehlt, wird abgelehnt, mit Nennung der Aufrufe. Die "
+"Ablesungen sind `read_voltage` und `read_current`, in der Tabelle `points`."
+
+msgid "Not done yet"
+msgstr "Noch nicht gemacht"
+
+msgid ""
+"The rise and fall times are not sent to the load: the library has calls for the slew rate "
+"(`set_current_slew_rate_rise` / `_fall`), but they were not tried on a real load."
+msgstr ""
+"Anstiegs- und Abfallzeit werden nicht an die Last gesendet: Die Bibliothek hat Aufrufe für die "
+"Anstiegsrate (`set_current_slew_rate_rise` / `_fall`), sie wurden aber nicht an einer echten Last"
+" probiert."
+
+msgid "The pulse is always a constant-current one (no CV or CP)."
+msgstr "Der Impuls ist immer einer mit Konstantstrom (kein CV oder CP)."
+
+msgid "Not tried on a real electronic load, only with a simulated one."
+msgstr "Nicht an einer echten elektronischen Last probiert, nur mit einer simulierten."

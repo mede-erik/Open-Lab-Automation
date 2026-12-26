@@ -93,6 +93,13 @@ def test_the_pictures_of_the_program_are_those_of_the_script():
     assert names == set(docs_windows.WINDOWS)
 
 
+@pytest.mark.parametrize("language", list(LANGUAGES))
+def test_the_script_takes_the_windows_of_the_guides_of_a_language(language):
+    end = "png" if language == "en" else f"{language}.png"
+    there = {name for name in docs_windows.WINDOWS if (IMAGES / f"{name}.{end}").is_file()}
+    assert set(docs_windows.wanted(language)) == there
+
+
 def test_a_translated_page_has_its_pictures():
     """All of them in its language; an English one would be shown in their place."""
     pages = used()

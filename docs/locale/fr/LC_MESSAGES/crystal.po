@@ -1,0 +1,395 @@
+# Français: docs/crystal.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Quartz crystal (`.xtl`)"
+msgstr "Quartz (`.xtl`)"
+
+msgid ""
+"Tells the frequency of a quartz crystal (or of a ceramic resonator), also with the load "
+"capacitance of its datasheet, how far it is from the nominal one in **ppm**, and its **equivalent"
+" circuit**: resistance, inductance, capacitances and quality factor."
+msgstr ""
+"Dit la fréquence d'un quartz (ou d'un résonateur céramique), aussi avec la capacité de charge de "
+"sa fiche technique, de combien elle s'écarte de la valeur nominale en **ppm**, et son **circuit "
+"équivalent** : résistance, inductance, capacités et facteur de qualité."
+
+msgid "![The crystal in series between port 1 and port 2](../ola/modules/crystal/crystal.svg)"
+msgstr "![Le quartz en série entre le port 1 et le port 2](../ola/modules/crystal/crystal.svg)"
+
+msgid "The crystal in series between port 1 and port 2"
+msgstr "Le quartz en série entre le port 1 et le port 2"
+
+msgid "What you need"
+msgstr "Ce qu'il vous faut"
+
+msgid ""
+"A **network analyzer (VNA)** in the project, with two ports. A VNA that measures in one direction"
+" only (the LiteVNA) is enough."
+msgstr ""
+"Un **analyseur de réseau (VNA)** dans le projet, à deux ports. Un VNA qui ne mesure que dans un "
+"sens (le LiteVNA) suffit."
+
+msgid ""
+"A **test fixture**, or a small board, that holds the crystal between the two ports with short "
+"leads."
+msgstr ""
+"Un **support de test**, ou une petite carte, qui tient le quartz entre les deux ports avec des "
+"connexions courtes."
+
+msgid "A calibration kit with an **open, a short, a load and a thru**."
+msgstr "Un kit d'étalonnage avec un **ouvert, un court-circuit, une charge et un thru**."
+
+msgid "The **datasheet** of the crystal, for its nominal frequency, tolerance and load capacitance."
+msgstr ""
+"La **fiche technique** du quartz, pour sa fréquence nominale, sa tolérance et sa capacité de "
+"charge."
+
+msgid "How to measure"
+msgstr "Comment mesurer"
+
+msgid ""
+"**Calibrate the VNA** at the plane where the crystal goes (on the fixture), over the same "
+"**narrow** sweep and with the same points that you will use: open, short and load on port 1, and "
+"a thru. You can do it on the analyzer or with *Calibrate VNA...* in the *Measurements* tab "
+"([how](vna.md#calibrate-before-you-measure)). The measurement does not touch the calibration."
+msgstr ""
+"**Étalonnez le VNA** dans le plan où va le quartz (sur le support), sur le même balayage "
+"**étroit** et avec les mêmes points que vous utiliserez : ouvert, court-circuit et charge sur le "
+"port 1, et un thru. Vous pouvez le faire sur l'analyseur ou avec *Calibrer le VNA...* dans "
+"l'onglet *Mesures* ([comment](vna.md#calibrate-before-you-measure)). La mesure ne touche pas à "
+"l'étalonnage."
+
+msgid "**Create the measurement**: *New measurement...*, type *Quartz crystal*."
+msgstr "**Créez la mesure** : *Nouvelle mesure...*, type *Quartz*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, the *Nominal frequency*, *Tolerance* and *Load capacitance* of"
+" the datasheet, *Start frequency*, *Stop frequency* and *Points*."
+msgstr ""
+"**Remplissez l'éditeur** : le *VNA*, la *Fréquence nominale*, la *Tolérance* et la *Capacité de "
+"charge* de la fiche technique, *Fréquence de départ*, *Fréquence d'arrêt* et *Points*."
+
+msgid "![The editor of a crystal measurement](images/editor-crystal.png)"
+msgstr "![L'éditeur d'une mesure de quartz](images/editor-crystal.png)"
+
+msgid "The editor of a crystal measurement"
+msgstr "L'éditeur d'une mesure de quartz"
+
+msgid "Three settings matter here:"
+msgstr "Trois réglages comptent ici :"
+
+msgid ""
+"**the sweep is narrow**: a crystal of Q 30000 at 10 MHz is only a few hundred hertz wide. Cover "
+"the resonance and a few tens of kilohertz above it, with at least 10 points across the resonance "
+"(the editor warns);"
+msgstr ""
+"**le balayage est étroit** : un quartz de Q 30000 à 10 MHz n'a que quelques centaines de hertz de"
+" largeur. Couvrez la résonance et quelques dizaines de kilohertz au-dessus, avec au moins 10 "
+"points sur la résonance (l'éditeur avertit) ;"
+
+msgid "***IF bandwidth***: low, 100 Hz or less, keeps the noise down;"
+msgstr "***Bande FI*** : basse, 100 Hz ou moins, garde le bruit faible ;"
+
+msgid "***Power***: low, -10 dBm or less. A crystal driven too hard changes its frequency."
+msgstr "***Puissance*** : basse, -10 dBm ou moins. Un quartz excité trop fort change de fréquence."
+
+msgid ""
+"**Connect the crystal** in series between port 1 and port 2, with short leads. The tab "
+"*Connections* shows how."
+msgstr ""
+"**Connectez le quartz** en série entre le port 1 et le port 2, avec des connexions courtes. "
+"L'onglet *Connexions* montre comment."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the crystal connected."
+msgstr ""
+"**Enregistrez** et appuyez sur *Démarrer la mesure*. Le programme demande une fois si le VNA est "
+"étalonné et le quartz connecté."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Lisez les résultats** dans la fenêtre de l'exécution."
+
+msgid "What you get"
+msgstr "Ce que vous obtenez"
+
+msgid ""
+"![The window of a run: the series resonance of a crystal is the peak, the parallel one the "
+"dip](images/run-crystal.png)"
+msgstr ""
+"![La fenêtre d'une exécution : la résonance série d'un quartz est le pic, la résonance parallèle "
+"le creux](images/run-crystal.png)"
+
+msgid "The window of a run: the series resonance of a crystal is the peak, the parallel one the dip"
+msgstr ""
+"La fenêtre d'une exécution : la résonance série d'un quartz est le pic, la résonance parallèle le"
+" creux"
+
+msgid ""
+"The tab *Curves* has `S21` in dB: the peak is the series resonance, the dip the parallel one. The"
+" reactance, the resistance and the complex `S21` can be chosen there. The figures are in the tab "
+"*Results*:"
+msgstr ""
+"L'onglet *Courbes* montre `S21` en dB : le pic est la résonance série, le creux la résonance "
+"parallèle. On peut y choisir la réactance, la résistance et `S21` complexe. Les valeurs sont dans"
+" l'onglet *Résultats* :"
+
+msgid "Figure"
+msgstr "Valeur"
+
+msgid "What it says"
+msgstr "Ce qu'elle dit"
+
+msgid "**series resonance** `fs`"
+msgstr "**résonance série** `fs`"
+
+msgid "the frequency where the reactance is zero, and the resistance there (`Rm`)"
+msgstr "la fréquence où la réactance est nulle, et la résistance à cet endroit (`Rm`)"
+
+msgid "**parallel resonance** `fp`"
+msgstr "**résonance parallèle** `fp`"
+
+msgid "the one just above it, and the capacitance of the electrodes (`C0`)"
+msgstr "celle qui est juste au-dessus, et la capacité des électrodes (`C0`)"
+
+msgid "**frequency with the load** `fL`"
+msgstr "**fréquence avec la charge** `fL`"
+
+msgid ""
+"the one of a parallel-resonant oscillator, with the load capacitance you gave, and the "
+"**pulling**: how much it moves, in ppm per pF"
+msgstr ""
+"celle d'un oscillateur à résonance parallèle, avec la capacité de charge que vous avez donnée, et"
+" le **pulling** : de combien elle bouge, en ppm par pF"
+
+msgid "**equivalent circuit**"
+msgstr "**circuit équivalent**"
+
+msgid "`Rm`, `Lm`, `Cm`, `C0` and the quality factor `Q`"
+msgstr "`Rm`, `Lm`, `Cm`, `C0` et le facteur de qualité `Q`"
+
+msgid "**offset** and **verdict**"
+msgstr "**écart** et **verdict**"
+
+msgid ""
+"the distance from the nominal frequency in ppm (of `fL` if you gave a load, else of `fs`), and "
+"`PASS` or `FAIL` against the tolerance"
+msgstr ""
+"la distance à la fréquence nominale en ppm (de `fL` si vous avez donné une charge, sinon de "
+"`fs`), et `PASS` ou `FAIL` par rapport à la tolérance"
+
+msgid ""
+"![The equivalent circuit of a crystal: Rm, Lm and Cm in series, with C0 across "
+"them](images/crystal.svg)"
+msgstr ""
+"![Le circuit équivalent d'un quartz : Rm, Lm et Cm en série, avec C0 à leurs "
+"bornes](images/crystal.svg)"
+
+msgid "The equivalent circuit of a crystal: Rm, Lm and Cm in series, with C0 across them"
+msgstr "Le circuit équivalent d'un quartz : Rm, Lm et Cm en série, avec C0 à leurs bornes"
+
+msgid ""
+"A crystal off its frequency is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL`."
+msgstr ""
+"Un quartz hors de sa fréquence est un **résultat**, pas une erreur : l'exécution finit comme "
+"*terminée*, avec `FAIL`."
+
+msgid "If something is not right"
+msgstr "Si quelque chose ne va pas"
+
+msgid "What you see"
+msgstr "Ce que vous voyez"
+
+msgid "What to do"
+msgstr "Que faire"
+
+msgid "*no series resonance in the sweep ...: centre the sweep on the crystal*"
+msgstr "*pas de résonance série dans le balayage ... : centrez le balayage sur le quartz*"
+
+msgid "the sweep does not contain the resonance: move it"
+msgstr "le balayage ne contient pas la résonance : déplacez-le"
+
+msgid "*the parallel resonance is not in the sweep*"
+msgstr "*la résonance parallèle n'est pas dans le balayage*"
+
+msgid "`C0` and the frequency with the load are not found: widen the sweep above the series resonance"
+msgstr ""
+"`C0` et la fréquence avec la charge ne sont pas trouvés : élargissez le balayage au-dessus de la "
+"résonance série"
+
+msgid "*the step of the sweep is ... and a crystal of Q ... is only ... wide*"
+msgstr "*le pas du balayage est de ... et un quartz de Q ... n'est large que de ...*"
+
+msgid "narrow the sweep or add points"
+msgstr "resserrez le balayage ou ajoutez des points"
+
+msgid "a message about the calibration"
+msgstr "un message sur l'étalonnage"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "voir [Mesurer avec un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Tous les réglages"
+
+msgid "In the editor"
+msgstr "Dans l'éditeur"
+
+msgid "In the file"
+msgstr "Dans le fichier"
+
+msgid "What it does"
+msgstr "Ce qu'elle fait"
+
+msgid "*Crystal name*"
+msgstr "*Nom du quartz*"
+
+msgid "identifies the crystal; it is saved with every run"
+msgstr "identifie le quartz ; enregistré avec chaque exécution"
+
+msgid "*Nominal frequency*"
+msgstr "*Fréquence nominale*"
+
+msgid "the offset in ppm is reported"
+msgstr "l'écart en ppm est indiqué"
+
+msgid "*Tolerance*"
+msgstr "*Tolérance*"
+
+msgid "with the nominal frequency: the verdict on the offset"
+msgstr "avec la fréquence nominale : le verdict sur l'écart"
+
+msgid "*Load capacitance*"
+msgstr "*Capacité de charge*"
+
+msgid "the load the crystal is specified for"
+msgstr "la charge pour laquelle le quartz est spécifié"
+
+msgid "*IF bandwidth*"
+msgstr "*Bande FI*"
+
+msgid "lower is less noise and a slower sweep"
+msgstr "plus bas, moins de bruit et un balayage plus lent"
+
+msgid "*Power*"
+msgstr "*Puissance*"
+
+msgid "the power of the source of the VNA"
+msgstr "la puissance de la source du VNA"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Échantillon de référence*, *Tolérances par rapport à l'échantillon*"
+
+msgid ""
+"check the result against a good crystal of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compare le résultat à un bon quartz du même type ([échantillons de référence](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep (here always **linear**), the averages, the reference impedance and the questions are "
+"the same in every measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-"
+"vna-measurements). A frequency can be written as `9.99M` or `10 MHz`."
+msgstr ""
+"Le balayage (ici toujours **linéaire**), les moyennes, l'impédance de référence et les questions "
+"sont les mêmes dans toutes les mesures avec un VNA : [Mesurer avec un VNA](vna.md#common-"
+"parameters-of-the-vna-measurements). Une fréquence peut s'écrire `9.99M` ou `10 MHz`."
+
+msgid "Technical details"
+msgstr "Détails techniques"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Vous n'en avez pas besoin pour mesurer : c'est pour qui écrit le fichier à la main, ou ajoute un "
+"instrument."
+
+msgid "The file"
+msgstr "Le fichier"
+
+msgid "How it is computed"
+msgstr "Comment c'est calculé"
+
+msgid ""
+"A crystal is modelled by the **Butterworth-Van Dyke** circuit: a *motional* arm `Rm`, `Lm`, `Cm` "
+"in series, with the capacitance of the electrodes `C0` in parallel. It is measured in series "
+"between the ports (series-thru), so its impedance is `Z = 2 z0 (1 - S21) / S21` "
+"([`ola/crystal.py`](api/generated/ola.crystal.rst)):"
+msgstr ""
+"Un quartz est modélisé par le circuit de **Butterworth-Van Dyke** : une branche *motionnelle* "
+"`Rm`, `Lm`, `Cm` en série, avec la capacité des électrodes `C0` en parallèle. Il est mesuré en "
+"série entre les ports (series-thru), donc son impédance est `Z = 2 z0 (1 - S21) / S21` "
+"([`ola/crystal.py`](api/generated/ola.crystal.rst)) :"
+
+msgid ""
+"`fs` is where the reactance crosses zero going up, at the peak of `S21`; `Rm` is the resistance "
+"there;"
+msgstr ""
+"`fs` est là où la réactance passe par zéro en montant, au pic de `S21` ; `Rm` est la résistance à"
+" cet endroit ;"
+
+msgid ""
+"`Lm` comes from the slope of the reactance at `fs` (`dX / dw = 2 Lm`), `Cm = 1 / (ws^2 Lm)`, `Q ="
+" ws Lm / Rm`;"
+msgstr ""
+"`Lm` vient de la pente de la réactance à `fs` (`dX / dw = 2 Lm`), `Cm = 1 / (ws^2 Lm)`, `Q = ws "
+"Lm / Rm` ;"
+
+msgid ""
+"`fp` is where the reactance falls back through zero, at the dip of `S21`; `C0 = Cm fs / (2 (fp - "
+"fs))`;"
+msgstr ""
+"`fp` est là où la réactance repasse par zéro en descendant, au creux de `S21` ; `C0 = Cm fs / (2 "
+"(fp - fs))` ;"
+
+msgid ""
+"with the load capacitance `CL`: `fL = fs (1 + Cm / (2 (C0 + CL)))`, and the pulling is `dfL / "
+"dCL`."
+msgstr ""
+"avec la capacité de charge `CL` : `fL = fs (1 + Cm / (2 (C0 + CL)))`, et le pulling est `dfL / "
+"dCL`."
+
+msgid ""
+"`fs` is where the reactance of the whole crystal is zero: `C0` moves it above the resonance of "
+"the motional arm alone by a fraction of a ppm (the tests check this on a simulated crystal of "
+"known values)."
+msgstr ""
+"`fs` est là où la réactance du quartz entier est nulle : `C0` la place au-dessus de la résonance "
+"de la seule branche motionnelle d'une fraction de ppm (les tests le vérifient sur un quartz "
+"simulé de valeurs connues)."
+
+msgid "The tables of a run"
+msgstr "Les tables d'une exécution"
+
+msgid ""
+"`points` has one row: `fs_hz`, `rm_ohm`, `lm_h`, `cm_f`, `q`, and when the parallel resonance is "
+"in the sweep `fp_hz` and `c0_f`; with a load `fl_hz` and `pulling_ppm_per_pf`; with a nominal "
+"frequency `offset_ppm` and `verdict`. The curves are `s21_db`, `x_ohm`, `r_ohm` and `S21`."
+msgstr ""
+"`points` a une ligne : `fs_hz`, `rm_ohm`, `lm_h`, `cm_f`, `q`, et quand la résonance parallèle "
+"est dans le balayage `fp_hz` et `c0_f` ; avec une charge `fl_hz` et `pulling_ppm_per_pf` ; avec "
+"une fréquence nominale `offset_ppm` et `verdict`. Les courbes sont `s21_db`, `x_ohm`, `r_ohm` et "
+"`S21`."
+
+msgid "What the VNA must provide"
+msgstr "Ce que le VNA doit fournir"
+
+msgid ""
+"Only `S21` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py` has `SimCrystal`, the simulated "
+"crystal of the tests."
+msgstr ""
+"Seulement `S21` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py` contient `SimCrystal`, le "
+"quartz simulé des tests."
+
+msgid "Not done yet"
+msgstr "Pas encore fait"
+
+msgid ""
+"Not tried on a real VNA, only on the simulation. The fixture is not taken out (calibrate on it); "
+"the IEC 60444 pi-network method and the spurious modes of a crystal are not covered."
+msgstr ""
+"Pas essayé sur un vrai VNA, seulement en simulation. Le support n'est pas retiré (étalonnez "
+"dessus) ; la méthode du réseau en pi de l'IEC 60444 et les modes parasites d'un quartz ne sont "
+"pas couverts."

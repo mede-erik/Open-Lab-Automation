@@ -1,0 +1,467 @@
+# Español: docs/cable.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Cable characterization (`.cbl`)"
+msgstr "Caracterización de un cable (`.cbl`)"
+
+msgid ""
+"Tells the loss of an RF cable at every frequency, per metre too, its delay and its velocity "
+"factor, with a `PASS` / `FAIL` verdict against a limit. A cable that was measured can then be "
+"[taken out](deembedding.md) of the other measurements."
+msgstr ""
+"Dice la pérdida de un cable de RF en cada frecuencia, también por metro, su retardo y su factor "
+"de velocidad, con un veredicto `PASS` / `FAIL` frente a un límite. Un cable medido se puede luego"
+" [quitar](deembedding.md) de las otras mediciones."
+
+msgid "![How the instruments are connected](../ola/modules/cable/cable_transmission.svg)"
+msgstr "![Cómo se conectan los instrumentos](../ola/modules/cable/cable_transmission.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Cómo se conectan los instrumentos"
+
+msgid "What you need"
+msgstr "Lo que necesitas"
+
+msgid ""
+"A **network analyzer (VNA)** in the project. With two ports you measure the cable *in "
+"transmission*; with one port, or if you have no thru that fits, *in reflection* ([below](#only-"
+"one-port-or-no-thru-reflection))."
+msgstr ""
+"Un **analizador de redes (VNA)** en el proyecto. Con dos puertos mides el cable *en transmisión*;"
+" con un solo puerto, o si no tienes un thru que encaje, *en reflexión* ([más abajo](#only-one-"
+"port-or-no-thru-reflection))."
+
+msgid ""
+"The **test leads**, and a calibration kit with an **open, a short, a load** and, for the "
+"transmission, a **thru**."
+msgstr ""
+"Los **cables de prueba**, y un kit de calibración con un **abierto, un corto, una carga** y, para"
+" la transmisión, un **thru**."
+
+msgid "The cable, and its **length** if you want the loss per metre and the velocity factor."
+msgstr "El cable, y su **longitud** si quieres la pérdida por metro y el factor de velocidad."
+
+msgid "How to measure"
+msgstr "Cómo medir"
+
+msgid ""
+"**Calibrate the VNA** at the plane where the cable will be connected, over the same frequencies "
+"and with the same points that you will use: open, short, load **and a thru** (port 1 connected to"
+" port 2 without the cable, by a short jumper or by adapters with the connectors of the cable). "
+"The thru gives the 0 dB of the loss; the cable you measure cannot be its own thru. You can do it "
+"on the analyzer or with *Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-"
+"before-you-measure)). The measurement does not touch the calibration."
+msgstr ""
+"**Calibra el VNA** en el plano donde se conectará el cable, en las mismas frecuencias y con los "
+"mismos puntos que usarás: abierto, corto, carga **y un thru** (el puerto 1 unido al puerto 2 sin "
+"el cable, con un puente corto o con adaptadores que tengan los conectores del cable). El thru da "
+"los 0 dB de la pérdida; el cable que mides no puede ser su propio thru. Puedes hacerlo en el "
+"analizador o con *Calibrar VNA...* en la pestaña *Mediciones* ([cómo](vna.md#calibrate-before-"
+"you-measure)). La medición no toca la calibración."
+
+msgid "**Create the measurement**: *New measurement...*, type *Cable characterization*."
+msgstr "**Crea la medición**: *Nueva medición...*, tipo *Caracterización de un cable*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, the *Length*, *Start frequency*, *Stop frequency* and "
+"*Points*. The rest can stay as it is."
+msgstr ""
+"**Rellena el editor**: el *VNA*, la *Longitud*, *Frecuencia inicial*, *Frecuencia final* y "
+"*Puntos*. Lo demás puede quedarse como está."
+
+msgid "![The editor of a cable measurement](images/editor-cable.png)"
+msgstr "![El editor de una medición de cable](images/editor-cable.png)"
+
+msgid "The editor of a cable measurement"
+msgstr "El editor de una medición de cable"
+
+msgid ""
+"If you give the cable its code in the registry (*Cable from the registry*), the other "
+"measurements find this run by themselves."
+msgstr ""
+"Si das al cable su código en el registro (*Cable del registro*), las otras mediciones encuentran "
+"esta ejecución por sí solas."
+
+msgid "**Connect the cable** between port 1 and port 2. The tab *Connections* shows how."
+msgstr "**Conecta el cable** entre el puerto 1 y el puerto 2. La pestaña *Conexiones* muestra cómo."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the cable connected."
+msgstr ""
+"**Guarda** y pulsa *Iniciar medición*. El programa pregunta una vez si el VNA está calibrado y el"
+" cable conectado."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Lee los resultados** en la ventana de la ejecución."
+
+msgid "What you get"
+msgstr "Lo que obtienes"
+
+msgid "![The window of a run: the loss of a cable against the frequency](images/run-cable.png)"
+msgstr "![La ventana de una ejecución: la pérdida de un cable según la frecuencia](images/run-cable.png)"
+
+msgid "The window of a run: the loss of a cable against the frequency"
+msgstr "La ventana de una ejecución: la pérdida de un cable según la frecuencia"
+
+msgid "The figures are in the tab *Results*:"
+msgstr "Los valores están en la pestaña *Resultados*:"
+
+msgid "Figure"
+msgstr "Valor"
+
+msgid "What it says"
+msgstr "Qué dice"
+
+msgid "**loss**"
+msgstr "**pérdida**"
+
+msgid ""
+"in dB, a positive number: at the frequencies you ask for (per metre too, if you give the length),"
+" and the worst value and where it is"
+msgstr ""
+"en dB, un número positivo: en las frecuencias que pides (también por metro, si das la longitud), "
+"y el peor valor y dónde está"
+
+msgid "**delay** and **velocity factor**"
+msgstr "**retardo** y **factor de velocidad**"
+
+msgid "how long the signal takes, in ns, and its speed as a part of the speed of light"
+msgstr "cuánto tarda la señal, en ns, y su velocidad como fracción de la de la luz"
+
+msgid "**return loss** and VSWR"
+msgstr "**pérdida de retorno** y VSWR"
+
+msgid "how well the cable is matched, if you ask for them"
+msgstr "lo bien que está adaptado el cable, si los pides"
+
+msgid "**verdict**"
+msgstr "**veredicto**"
+
+msgid "`PASS` or `FAIL` against your limit, with the margin in dB"
+msgstr "`PASS` o `FAIL` frente a tu límite, con el margen en dB"
+
+msgid ""
+"The tab *Curves* has the loss, with the **limit dashed in red**; the loss per metre, the group "
+"delay, the return loss, `S21` and `S11` can be chosen there. The curves are exported as CSV or as"
+" a Touchstone file (`.s1p`, `.s2p`)."
+msgstr ""
+"La pestaña *Curvas* tiene la pérdida, con el **límite en rojo a trazos**; ahí se pueden elegir la"
+" pérdida por metro, el retardo de grupo, la pérdida de retorno, `S21` y `S11`. Las curvas se "
+"exportan como CSV o como archivo Touchstone (`.s1p`, `.s2p`)."
+
+msgid ""
+"A cable that fails its limit is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Un cable que no cumple su límite es un **resultado**, no un error: la ejecución acaba como "
+"*terminada*, con `FAIL` y un aviso en el registro."
+
+msgid "If something is not right"
+msgstr "Si algo no va bien"
+
+msgid "What you see"
+msgstr "Lo que ves"
+
+msgid "What to do"
+msgstr "Qué hacer"
+
+msgid ""
+"*S21 is not corrected by the calibration of the VNA: a one-port calibration (open, short, load) "
+"corrects S11 only*"
+msgstr ""
+"*S21 no está corregido por la calibración del VNA: una calibración de un puerto (abierto, corto, "
+"carga) solo corrige S11*"
+
+msgid ""
+"the measurement does not run, because the loss would include the leads and the VNA. Make the thru"
+" calibration, or measure [in reflection](#only-one-port-or-no-thru-reflection)"
+msgstr ""
+"la medición no se ejecuta, porque la pérdida incluiría los cables de prueba y el VNA. Haz la "
+"calibración con el thru, o mide [en reflexión](#only-one-port-or-no-thru-reflection)"
+
+msgid "the thru alone does not read about 0 dB, or an open does not give a return loss of about 0 dB"
+msgstr "el thru solo no da unos 0 dB, o un abierto no da una pérdida de retorno de unos 0 dB"
+
+msgid "the calibration is not good: make it again before measuring the cable"
+msgstr "la calibración no es buena: hazla de nuevo antes de medir el cable"
+
+msgid "*the step between points ... is too large for a cable of ... m*"
+msgstr "*el paso entre puntos ... es demasiado grande para un cable de ... m*"
+
+msgid ""
+"the phase turns too much between two points: use at least the points that the message says. The "
+"loss is right anyway; the delay and the velocity factor are left out ([why](#the-frequency-step))"
+msgstr ""
+"la fase gira demasiado entre dos puntos: usa al menos los puntos que dice el mensaje. La pérdida "
+"es correcta de todos modos; el retardo y el factor de velocidad se dejan fuera ([por qué](#the-"
+"frequency-step))"
+
+msgid "another message about the calibration"
+msgstr "otro mensaje sobre la calibración"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "ver [Medir con un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Todos los ajustes"
+
+msgid "In the editor"
+msgstr "En el editor"
+
+msgid "In the file"
+msgstr "En el archivo"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "*Cable from the registry*"
+msgstr "*Cable del registro*"
+
+msgid ""
+"its code in the registry ([Cables and devices](assets.md)): the other measurements find the run "
+"with it"
+msgstr ""
+"su código en el registro ([Cables y dispositivos](assets.md)): las otras mediciones encuentran la"
+" ejecución con él"
+
+msgid "*Cable name*"
+msgstr "*Nombre del cable*"
+
+msgid "identifies the cable; it is saved with every run"
+msgstr "identifica el cable; se guarda con cada ejecución"
+
+msgid "*Length*"
+msgstr "*Longitud*"
+
+msgid "gives the loss in dB/m and the velocity factor"
+msgstr "da la pérdida en dB/m y el factor de velocidad"
+
+msgid "*Measurement*"
+msgstr "*Medición*"
+
+msgid "`transmission` or `reflection`"
+msgstr "`transmission` o `reflection`"
+
+msgid "*Far end*"
+msgstr "*Otro extremo*"
+
+msgid "in reflection: `open` (the default) or `short`"
+msgstr "en reflexión: `open` (por defecto) o `short`"
+
+msgid "*Also measure the return loss of the cable (S11)*"
+msgstr "*Medir también la pérdida de retorno del cable (S11)*"
+
+msgid "the return loss and the VSWR too, in transmission"
+msgstr "también la pérdida de retorno y el VSWR, en transmisión"
+
+msgid "*Report the loss at*"
+msgstr "*Informar la pérdida en*"
+
+msgid "the loss at these frequencies, inside the sweep"
+msgstr "la pérdida en estas frecuencias, dentro del barrido"
+
+msgid "*Group delay: points on each side*"
+msgstr "*Retardo de grupo: puntos a cada lado*"
+
+msgid "more points smooth the noise of the delay and of the velocity factor (1 by default)"
+msgstr "más puntos suavizan el ruido del retardo y del factor de velocidad (1 por defecto)"
+
+msgid "*Limit on the loss (dB)*"
+msgstr "*Límite de la pérdida (dB)*"
+
+msgid "the limit of the verdict, normally a maximum: a constant, a line, or one for each band"
+msgstr "el límite del veredicto, normalmente un máximo: una constante, una recta, o una para cada banda"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Muestra de referencia*, *Tolerancias frente a la muestra*"
+
+msgid ""
+"check the result against a good cable of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compara el resultado con un buen cable del mismo tipo ([muestras de referencia](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"El barrido, los promedios, la impedancia de referencia y las preguntas son los mismos en todas "
+"las mediciones con un VNA: [Medir con un VNA](vna.md#common-parameters-of-the-vna-measurements). "
+"Una frecuencia se puede escribir como `868M` o `2.4 GHz`."
+
+msgid "Special cases"
+msgstr "Casos especiales"
+
+msgid "Only one port, or no thru: reflection"
+msgstr "Un solo puerto, o sin thru: reflexión"
+
+msgid ""
+"Choose *Reflection* in *Measurement*. One end of the cable goes on port 1 and the other end stays"
+" **open**, or takes a **short**: the signal goes to the end and back, and the program halves the "
+"loss. Port 2 is not used, and a **one-port** calibration (open, short, load) is enough. The cable"
+" goes straight on the calibrated plane, with nothing in between."
+msgstr ""
+"Elige *Reflexión* en *Medición*. Un extremo del cable va al puerto 1 y el otro se queda "
+"**abierto**, o recibe un **corto**: la señal va hasta el final y vuelve, y el programa divide la "
+"pérdida entre dos. El puerto 2 no se usa, y basta una calibración **de un puerto** (abierto, "
+"corto, carga). El cable va directo al plano calibrado, sin nada en medio."
+
+msgid ""
+"![Reflection with the other end open: nothing on it, port 2 is not "
+"used](../ola/modules/cable/cable_reflection_open.svg)"
+msgstr ""
+"![Reflexión con el otro extremo abierto: nada en él, el puerto 2 no se "
+"usa](../ola/modules/cable/cable_reflection_open.svg)"
+
+msgid "Reflection with the other end open: nothing on it, port 2 is not used"
+msgstr "Reflexión con el otro extremo abierto: nada en él, el puerto 2 no se usa"
+
+msgid ""
+"![Reflection with a short on the other end: port 2 is not "
+"used](../ola/modules/cable/cable_reflection_short.svg)"
+msgstr ""
+"![Reflexión con un corto en el otro extremo: el puerto 2 no se "
+"usa](../ola/modules/cable/cable_reflection_short.svg)"
+
+msgid "Reflection with a short on the other end: port 2 is not used"
+msgstr "Reflexión con un corto en el otro extremo: el puerto 2 no se usa"
+
+msgid ""
+"It is the way when the two ends of the thru do not fit: with two male ports you need a jumper or "
+"adapters with two female ends."
+msgstr ""
+"Es la solución cuando los dos extremos del thru no encajan: con dos puertos macho hace falta un "
+"puente o adaptadores con dos extremos hembra."
+
+msgid "An adapter in front of the cable"
+msgstr "Un adaptador delante del cable"
+
+msgid ""
+"What is between the calibrated plane and the cable (an adapter, a short cable) can be taken out "
+"if you have measured it: give it in the section *Take a cable or a pad out* of the editor "
+"(`correction` in the file). In reflection only port 1 counts. See [De-embedding](deembedding.md"
+"#in-the-amplifier-and-the-cable-measurements)."
+msgstr ""
+"Lo que hay entre el plano calibrado y el cable (un adaptador, un cable corto) se puede quitar si "
+"lo has medido: indícalo en la sección *Quitar un cable o un atenuador* del editor (`correction` "
+"en el archivo). En reflexión solo cuenta el puerto 1. Ver [De-embedding](deembedding.md#in-the-"
+"amplifier-and-the-cable-measurements)."
+
+msgid ""
+"![A measured adapter or short cable on each port, between the calibration plane and the cable "
+"under test](../ola/modules/cable/cable_transmission_with_fixtures.svg)"
+msgstr ""
+"![Un adaptador o cable corto medido en cada puerto, entre el plano de la calibración y el cable "
+"que se mide](../ola/modules/cable/cable_transmission_with_fixtures.svg)"
+
+msgid ""
+"A measured adapter or short cable on each port, between the calibration plane and the cable under"
+" test"
+msgstr ""
+"Un adaptador o cable corto medido en cada puerto, entre el plano de la calibración y el cable que"
+" se mide"
+
+msgid "The frequency step"
+msgstr "El paso de frecuencia"
+
+msgid ""
+"The delay is found from how fast the **phase** changes with the frequency. If it turns by more "
+"than half a turn between two points, the delay and the velocity factor cannot be found; the loss "
+"is not affected. The largest useful step is `1 / (2 x delay)`: about **45 MHz for a cable of 1 m,"
+" 4.5 MHz for 10 m**. The editor warns when the sweep is too coarse for the length you gave."
+msgstr ""
+"El retardo se obtiene de lo rápido que cambia la **fase** con la frecuencia. Si gira más de media"
+" vuelta entre dos puntos, no se pueden obtener el retardo ni el factor de velocidad; la pérdida "
+"no cambia. El mayor paso útil es `1 / (2 x delay)`: unos **45 MHz para un cable de 1 m, 4.5 MHz "
+"para 10 m**. El editor avisa cuando el barrido es demasiado grueso para la longitud que has dado."
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "No lo necesitas para medir: es para quien escribe el archivo a mano, o añade un instrumento."
+
+msgid "The file"
+msgstr "El archivo"
+
+msgid "The format of the limit is in [`ola/limits.py`](api/generated/ola.limits.rst)."
+msgstr "El formato del límite está en [`ola/limits.py`](api/generated/ola.limits.rst)."
+
+msgid "How it is computed"
+msgstr "Cómo se calcula"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "Parameter"
+msgstr "Parámetro"
+
+msgid "Loss of the cable"
+msgstr "Pérdida del cable"
+
+msgid "`-20 log10 |S11| / 2`: the signal goes to the end and back"
+msgstr "`-20 log10 |S11| / 2`: la señal va hasta el final y vuelve"
+
+msgid "The tables of a run"
+msgstr "Las tablas de una ejecución"
+
+msgid ""
+"`points` has one row with the figures above; `sweep` has a row for each frequency "
+"(`ola.runs.export_points_csv(run, csv, table=\"sweep\")`). The curves are `loss_db`, "
+"`loss_db_per_m`, `group_delay_ns`, `return_loss_db`, `S21` and `S11`."
+msgstr ""
+"`points` tiene una fila con los valores de arriba; `sweep` tiene una fila por cada frecuencia "
+"(`ola.runs.export_points_csv(run, csv, table=\"sweep\")`). Las curvas son `loss_db`, "
+"`loss_db_per_m`, `group_delay_ns`, `return_loss_db`, `S21` y `S11`."
+
+msgid "What the VNA must provide"
+msgstr "Lo que debe ofrecer el VNA"
+
+msgid ""
+"The measurement asks for *logical calls*, the same for every VNA; the instrument library "
+"translates them for the model. They are the ones of the network analyzer category "
+"(`network_analyzers_series`), written in full in [`vna-calls.md`](vna-calls.md):"
+msgstr ""
+"La medición pide *llamadas lógicas*, las mismas para todos los VNA; la biblioteca de instrumentos"
+" las traduce para el modelo. Son las de la categoría de analizadores de redes "
+"(`network_analyzers_series`), escritas por completo en [`vna-calls.md`](vna-calls.md):"
+
+msgid "Call"
+msgstr "Llamada"
+
+msgid "Arguments"
+msgstr "Argumentos"
+
+msgid "Gives"
+msgstr "Da"
+
+msgid "nothing: the sweep is linear; `set_sweep_type`, for a model that has it, makes it logarithmic"
+msgstr "nada: el barrido es lineal; `set_sweep_type`, para un modelo que la tiene, lo hace logarítmico"
+
+msgid "none"
+msgstr "ninguno"
+
+msgid "nothing: it starts a new sweep"
+msgstr "nada: empieza un barrido nuevo"
+
+msgid "the frequencies, the complex values of each parameter, and whether they are calibrated"
+msgstr "las frecuencias, los valores complejos de cada parámetro, y si están calibrados"
+
+msgid ""
+"`ola/sim_vna.py` (`SimVna`) is a simulated VNA with a cable of a given length, loss and velocity "
+"factor, used by the tests and to try the measurement without hardware."
+msgstr ""
+"`ola/sim_vna.py` (`SimVna`) es un VNA simulado con un cable de longitud, pérdida y factor de "
+"velocidad dados, que usan las pruebas y que sirve para probar la medición sin hardware."
+
+msgid "Not done yet"
+msgstr "Aún no hecho"
+
+msgid "Tried only with the simulated VNA: no real instrument has been used yet, not even a LiteVNA."
+msgstr ""
+"Probado solo con el VNA simulado: aún no se ha usado ningún instrumento real, ni siquiera un "
+"LiteVNA."

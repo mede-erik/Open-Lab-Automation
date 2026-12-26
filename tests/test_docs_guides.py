@@ -16,6 +16,7 @@ from tests.test_docs_images import catalog
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 MODULES = sorted(p.parent.name for p in (ROOT / "ola" / "modules").glob("*/module.json"))
+LANGUAGES = ["it", "fr", "es", "de"]
 SECTIONS = [
     "What you need",
     "How to measure",
@@ -97,19 +98,20 @@ def test_the_name_and_the_field_of_a_row_go_together(module):
             assert labels == [form[path]["en"] for path in paths], module
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("module", MODULES)
-def test_the_italian_settings_are_those_of_the_editor(module):
-    """The translated cell has the Italian labels of the same fields."""
-    texts = catalog(DOCS / "locale/it/LC_MESSAGES" / f"{module.replace('_', '-')}.po")
+def test_the_translated_settings_are_those_of_the_editor(module, language):
+    """The translated cell has the labels of the same fields in that language."""
+    texts = catalog(DOCS / "locale" / language / "LC_MESSAGES" / f"{module.replace('_', '-')}.po")
     if module in TEXTS:
         folder = ROOT / "frontend/lang/modules" / TEXTS[module]
-        english, italian = (
-            json.loads((folder / f"{language}.json").read_text(encoding="utf-8"))
-            for language in ("en", "it")
+        english, translation = (
+            json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            for name in ("en", language)
         )
-        pairs = [(text, italian[key]) for key, text in english.items()]
+        pairs = [(text, translation[key]) for key, text in english.items()]
     else:
-        pairs = [(label["en"], label["it"]) for label in fields(module).values()]
+        pairs = [(label["en"], label[language]) for label in fields(module).values()]
     for editor, _file in rows(module):
         assert texts.get(editor), (module, editor)
         translated = names(texts[editor])

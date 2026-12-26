@@ -1,0 +1,519 @@
+# Español: docs/tdr.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Time domain (`.tdr`): where along a cable a fault is"
+msgstr "Dominio del tiempo (`.tdr`): dónde está un fallo a lo largo de un cable"
+
+msgid ""
+"Tells **where** along a cable something is wrong, how long the cable is and what its velocity "
+"factor is, without cutting it. Every change of impedance (a damaged spot, a bad connector, a "
+"piece of another cable, the far end) is a **peak at a distance**."
+msgstr ""
+"Dice **dónde** hay algo mal a lo largo de un cable, cuánto mide el cable y cuál es su factor de "
+"velocidad, sin cortarlo. Cada cambio de impedancia (un punto dañado, un mal conector, un trozo de"
+" otro cable, el extremo) es un **pico a una distancia**."
+
+msgid "![How the instruments are connected](../ola/modules/tdr/tdr.svg)"
+msgstr "![Cómo se conectan los instrumentos](../ola/modules/tdr/tdr.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Cómo se conectan los instrumentos"
+
+msgid "What you need"
+msgstr "Lo que necesitas"
+
+msgid "A **network analyzer (VNA)** in the project. One port is enough."
+msgstr "Un **analizador de redes (VNA)** en el proyecto. Basta un puerto."
+
+msgid "A calibration kit with an **open, a short and a load**."
+msgstr "Un kit de calibración con un **abierto, un corto y una carga**."
+
+msgid ""
+"The **velocity factor** of the cable: 0.66 for a solid polyethylene coax, 0.82 for a foam one, "
+"0.95 for air. If you know the length instead, the program finds it ([below](#you-know-the-length-"
+"find-the-velocity-factor))."
+msgstr ""
+"El **factor de velocidad** del cable: 0.66 para un coaxial de polietileno macizo, 0.82 para uno "
+"de espuma, 0.95 para el aire. Si en cambio conoces la longitud, el programa lo encuentra ([más "
+"abajo](#you-know-the-length-find-the-velocity-factor))."
+
+msgid "How to measure"
+msgstr "Cómo medir"
+
+msgid ""
+"**Calibrate the VNA** with a one-port calibration at the connector where the cable goes, over the"
+" same frequencies and with the same points that you will use. The distances start **from that "
+"plane**. You can do it on the analyzer or with *Calibrate VNA...* in the *Measurements* tab "
+"([how](vna.md#calibrate-before-you-measure)). The measurement does not touch the calibration."
+msgstr ""
+"**Calibra el VNA** con una calibración de un puerto en el conector donde va el cable, en las "
+"mismas frecuencias y con los mismos puntos que usarás. Las distancias empiezan **en ese plano**. "
+"Puedes hacerlo en el analizador o con *Calibrar VNA...* en la pestaña *Mediciones* ([cómo](vna.md"
+"#calibrate-before-you-measure)). La medición no toca la calibración."
+
+msgid "**Create the measurement**: *New measurement...*, type *Time domain (TDR)*."
+msgstr "**Crea la medición**: *Nueva medición...*, tipo *Dominio del tiempo (TDR)*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, the *Velocity factor*, the *Known length* if you know it, "
+"*Start frequency*, *Stop frequency* and *Points*. The rest can stay as it is."
+msgstr ""
+"**Rellena el editor**: el *VNA*, el *Factor de velocidad*, la *Longitud conocida* si la conoces, "
+"*Frecuencia inicial*, *Frecuencia final* y *Puntos*. Lo demás puede quedarse como está."
+
+msgid "![The editor of a time domain measurement](images/editor-tdr.png)"
+msgstr "![El editor de una medición en el dominio del tiempo](images/editor-tdr.png)"
+
+msgid "The editor of a time domain measurement"
+msgstr "El editor de una medición en el dominio del tiempo"
+
+msgid ""
+"Sweep **wide** to tell two near faults apart, and use **many points** for a long cable ([how much"
+"](#what-the-sweep-decides))."
+msgstr ""
+"Barre **ancho** para separar dos fallos cercanos, y usa **muchos puntos** para un cable largo "
+"([cuántos](#what-the-sweep-decides))."
+
+msgid ""
+"**Connect the cable** to port 1. Leave its far end **open**, or put a **short** on it, or leave "
+"the device it feeds: the last peak is that end. The tab *Connections* shows how."
+msgstr ""
+"**Conecta el cable** al puerto 1. Deja su extremo **abierto**, o ponle un **corto**, o deja el "
+"aparato que alimenta: el último pico es ese extremo. La pestaña *Conexiones* muestra cómo."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the cable connected."
+msgstr ""
+"**Guarda** y pulsa *Iniciar medición*. El programa pregunta una vez si el VNA está calibrado y el"
+" cable conectado."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Lee los resultados** en la ventana de la ejecución."
+
+msgid "What you get"
+msgstr "Lo que obtienes"
+
+msgid ""
+"![The window of a run: a small peak where the cable is damaged, a large one at its end](images"
+"/run-tdr.png)"
+msgstr ""
+"![La ventana de una ejecución: un pico pequeño donde el cable está dañado, uno grande en su "
+"final](images/run-tdr.png)"
+
+msgid "The window of a run: a small peak where the cable is damaged, a large one at its end"
+msgstr "La ventana de una ejecución: un pico pequeño donde el cable está dañado, uno grande en su final"
+
+msgid ""
+"The tab *Curves* opens with the size of the reflection against the **distance in metres**. The "
+"tab *Results* has the table *Reflections*, with a row for every peak:"
+msgstr ""
+"La pestaña *Curvas* se abre con el tamaño de la reflexión según la **distancia en metros**. La "
+"pestaña *Resultados* tiene la tabla *Reflexiones*, con una fila por cada pico:"
+
+msgid "Figure"
+msgstr "Valor"
+
+msgid "What it says"
+msgstr "Qué dice"
+
+msgid "**distance**"
+msgstr "**distancia**"
+
+msgid "from the plane of the calibration, in metres"
+msgstr "desde el plano de la calibración, en metros"
+
+msgid "**reflection**"
+msgstr "**reflexión**"
+
+msgid "how large it is, from 0 to 1, and its phase"
+msgstr "lo grande que es, de 0 a 1, y su fase"
+
+msgid "**kind**"
+msgstr "**tipo**"
+
+msgid ""
+"*higher impedance*: an open, a thinner or damaged spot; *lower impedance*: a short, a crushed "
+"spot, a thicker section"
+msgstr ""
+"*impedancia más alta*: un abierto, un punto más fino o dañado; *impedancia más baja*: un corto, "
+"un punto aplastado, un tramo más grueso"
+
+msgid "**impedance**"
+msgstr "**impedancia**"
+
+msgid "the impedance at that point"
+msgstr "la impedancia en ese punto"
+
+msgid "![A damaged spot and the open end of a cable are two peaks, each at its distance](images/tdr.svg)"
+msgstr ""
+"![Un punto dañado y el extremo abierto de un cable son dos picos, cada uno a su "
+"distancia](images/tdr.svg)"
+
+msgid "A damaged spot and the open end of a cable are two peaks, each at its distance"
+msgstr "Un punto dañado y el extremo abierto de un cable son dos picos, cada uno a su distancia"
+
+msgid ""
+"The other table has one row: how many reflections there are, the first, the last (the end of the "
+"line) and the strongest, the resolution and the range of the sweep, and the verdict."
+msgstr ""
+"La otra tabla tiene una fila: cuántas reflexiones hay, la primera, la última (el final de la "
+"línea) y la más fuerte, la resolución y el alcance del barrido, y el veredicto."
+
+msgid ""
+"A line that fails its limit is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Una línea que no cumple su límite es un **resultado**, no un error: la ejecución acaba como "
+"*terminada*, con `FAIL` y un aviso en el registro."
+
+msgid "If something is not right"
+msgstr "Si algo no va bien"
+
+msgid "What you see"
+msgstr "Lo que ves"
+
+msgid "What to do"
+msgstr "Qué hacer"
+
+msgid "all the distances are wrong by the same ratio"
+msgstr "todas las distancias están mal en la misma proporción"
+
+msgid "the *Velocity factor* is not the one of this cable"
+msgstr "el *Factor de velocidad* no es el de este cable"
+
+msgid "no reflection is found"
+msgstr "no se encuentra ninguna reflexión"
+
+msgid "the line is matched, or its end is too far or too weak: lower *Smallest reflection counted*"
+msgstr ""
+"la línea está adaptada, o su final está demasiado lejos o es demasiado débil: baja *Reflexión "
+"mínima contada*"
+
+msgid "two faults show as one peak"
+msgstr "dos fallos aparecen como un solo pico"
+
+msgid "they are closer than the resolution: widen the sweep"
+msgstr "están más cerca que la resolución: amplía el barrido"
+
+msgid "a far fault looks small"
+msgstr "un fallo lejano parece pequeño"
+
+msgid ""
+"the loss of the cable weakens the far reflections (twice, there and back): the same fault reads "
+"smaller the farther it is"
+msgstr ""
+"la pérdida del cable debilita las reflexiones lejanas (dos veces, ida y vuelta): el mismo fallo "
+"parece menor cuanto más lejos está"
+
+msgid "there is no verdict"
+msgstr "no hay veredicto"
+
+msgid "the last reflection can be the end or a fault: give the *Known length* ([why](#the-verdict))"
+msgstr ""
+"la última reflexión puede ser el final o un fallo: da la *Longitud conocida* ([por qué](#the-"
+"verdict))"
+
+msgid "*the step response needs a sweep that starts at a multiple of its step*"
+msgstr "*la respuesta al escalón necesita un barrido que empiece en un múltiplo de su paso*"
+
+msgid "start at the frequency that the message says"
+msgstr "empieza en la frecuencia que dice el mensaje"
+
+msgid "a message about the calibration"
+msgstr "un mensaje sobre la calibración"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "ver [Medir con un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Todos los ajustes"
+
+msgid "In the editor"
+msgstr "En el editor"
+
+msgid "In the file"
+msgstr "En el archivo"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "*Cable from the registry*, *Cable name*"
+msgstr "*Cable del registro*, *Nombre del cable*"
+
+msgid "the cable: its code in the registry ([Cables and devices](assets.md)) and its name"
+msgstr "el cable: su código en el registro ([Cables y dispositivos](assets.md)) y su nombre"
+
+msgid "*Velocity factor*"
+msgstr "*Factor de velocidad*"
+
+msgid "above 0 and at most 1. It scales **all** the distances"
+msgstr "mayor que 0 y como mucho 1. Escala **todas** las distancias"
+
+msgid "*Reference impedance*"
+msgstr "*Impedancia de referencia*"
+
+msgid "for the impedance at each reflection (50 ohm by default)"
+msgstr "para la impedancia en cada reflexión (50 ohmios por defecto)"
+
+msgid "*Known length*"
+msgstr "*Longitud conocida*"
+
+msgid ""
+"gives the error of the length and the velocity factor that fits, and tells the end of the line "
+"from a fault"
+msgstr ""
+"da el error de la longitud y el factor de velocidad que encaja, y distingue el final de la línea "
+"de un fallo"
+
+msgid "*Start frequency*, *Stop frequency*, *Points*"
+msgstr "*Frecuencia inicial*, *Frecuencia final*, *Puntos*"
+
+msgid "the sweep is always **linear**, with at least 16 points"
+msgstr "el barrido es siempre **lineal**, con al menos 16 puntos"
+
+msgid "*Window*"
+msgstr "*Ventana*"
+
+msgid ""
+"`hann` (the default), `hamming`, `blackman` or `rect`: keeps the ripples around a strong "
+"reflection from looking like faults, or from hiding a weak one. `rect` has the finest resolution "
+"and the most ripples"
+msgstr ""
+"`hann` (por defecto), `hamming`, `blackman` o `rect`: evita que las ondulaciones alrededor de una"
+" reflexión fuerte parezcan fallos, o que escondan uno débil. `rect` tiene la resolución más fina "
+"y las mayores ondulaciones"
+
+msgid "*Zero padding*"
+msgstr "*Relleno de ceros*"
+
+msgid "the curve has this many times more points, 1 to 64 (8 by default): smoother peaks, exact distances"
+msgstr ""
+"la curva tiene este número de veces más puntos, de 1 a 64 (8 por defecto): picos más suaves, "
+"distancias exactas"
+
+msgid "*Smallest reflection counted*"
+msgstr "*Reflexión mínima contada*"
+
+msgid "smaller peaks are not counted (0.05 by default)"
+msgstr "los picos menores no se cuentan (0.05 por defecto)"
+
+msgid "*Look only up to*"
+msgstr "*Buscar solo hasta*"
+
+msgid "show and look only up to this distance"
+msgstr "muestra y busca solo hasta esta distancia"
+
+msgid "*Also the step response and the impedance profile*"
+msgstr "*También la respuesta al escalón y el perfil de impedancia*"
+
+msgid "[below](#a-cable-made-of-pieces-the-impedance-profile)"
+msgstr "[más abajo](#a-cable-made-of-pieces-the-impedance-profile)"
+
+msgid "*Limits*"
+msgstr "*Límites*"
+
+msgid ""
+"`max_fault_reflection`: the largest reflection allowed before the end of the line ([below](#the-"
+"verdict))"
+msgstr ""
+"`max_fault_reflection`: la mayor reflexión admitida antes del final de la línea ([más abajo"
+"](#the-verdict))"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Muestra de referencia*, *Tolerancias frente a la muestra*"
+
+msgid ""
+"check the result against a good cable of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compara el resultado con un buen cable del mismo tipo ([muestras de referencia](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The averages and the questions are the same in every measurement with a VNA: [Measuring with a "
+"VNA](vna.md#common-parameters-of-the-vna-measurements). A frequency can be written as `868M` or "
+"`2.4 GHz`."
+msgstr ""
+"Los promedios y las preguntas son los mismos en todas las mediciones con un VNA: [Medir con un "
+"VNA](vna.md#common-parameters-of-the-vna-measurements). Una frecuencia se puede escribir como "
+"`868M` o `2.4 GHz`."
+
+msgid "Special cases"
+msgstr "Casos especiales"
+
+msgid "What the sweep decides"
+msgstr "Lo que decide el barrido"
+
+msgid "Formula"
+msgstr "Fórmula"
+
+msgid "Example"
+msgstr "Ejemplo"
+
+msgid "**Resolution**: the smallest distance between two faults that show as two"
+msgstr "**Resolución**: la menor distancia entre dos fallos que se ven como dos"
+
+msgid "`c vf / (2 B)`, `B` the width of the sweep"
+msgstr "`c vf / (2 B)`, siendo `B` el ancho del barrido"
+
+msgid "1 GHz wide, vf 0.66: **10 cm**"
+msgstr "1 GHz de ancho, vf 0.66: **10 cm**"
+
+msgid "**Range**: the distance after which the reflections wrap round"
+msgstr "**Alcance**: la distancia a partir de la cual las reflexiones se repliegan"
+
+msgid "`c vf / (2 df)`, `df` the step between points"
+msgstr "`c vf / (2 df)`, siendo `df` el paso entre puntos"
+
+msgid "501 points over 1 GHz (2 MHz step): **50 m**"
+msgstr "501 puntos en 1 GHz (paso de 2 MHz): **50 m**"
+
+msgid "The result gives both numbers."
+msgstr "El resultado da los dos números."
+
+msgid "You know the length: find the velocity factor"
+msgstr "Conoces la longitud: encontrar el factor de velocidad"
+
+msgid ""
+"Give the *Known length* and leave the far end open or shorted. The result has the error of the "
+"length and the velocity factor that would make the cable as long as you know it is (`vf * length "
+"/ distance of the last reflection`)."
+msgstr ""
+"Da la *Longitud conocida* y deja el extremo abierto o en corto. El resultado tiene el error de la"
+" longitud y el factor de velocidad con el que el cable mediría lo que sabes que mide (`vf * "
+"length / distance of the last reflection`)."
+
+msgid "The verdict"
+msgstr "El veredicto"
+
+msgid ""
+"`max_fault_reflection` is for the reflections **before the end** of the line: the end is the "
+"open, the short or the device, not a fault."
+msgstr ""
+"`max_fault_reflection` es para las reflexiones **antes del final** de la línea: el final es el "
+"abierto, el corto o el dispositivo, no un fallo."
+
+msgid ""
+"**With the *Known length***, the end is the reflection at that length (within 10 %, or the "
+"resolution if it is larger). If there is none there, **every reflection is checked**: the far end"
+" is matched, the cable is cut before its end, or the velocity factor is wrong."
+msgstr ""
+"**Con la *Longitud conocida***, el final es la reflexión a esa longitud (con un margen del 10 %, "
+"o la resolución si es mayor). Si ahí no hay ninguna, **se comprueban todas las reflexiones**: el "
+"extremo está adaptado, el cable está cortado antes del final, o el factor de velocidad está mal."
+
+msgid ""
+"**Without it**, the last reflection can be the end or a fault. If it is above the limit there is "
+"**no verdict** and the log asks for the length; a reflection above the limit before the last one "
+"is a `FAIL` anyway."
+msgstr ""
+"**Sin ella**, la última reflexión puede ser el final o un fallo. Si está por encima del límite "
+"**no hay veredicto** y el registro pide la longitud; una reflexión por encima del límite antes de"
+" la última es un `FAIL` de todos modos."
+
+msgid "A cable made of pieces: the impedance profile"
+msgstr "Un cable hecho de trozos: el perfil de impedancia"
+
+msgid ""
+"Tick *Also the step response and the impedance profile*. The same data is shown as the reflection"
+" of a **step** of voltage: `impedance_ohm` is the impedance along the line (50 ohm, then the "
+"value of each section). It shows a 75 ohm piece in a 50 ohm line better than the peaks, and is "
+"worse than the peaks for small faults."
+msgstr ""
+"Marca *También la respuesta al escalón y el perfil de impedancia*. Los mismos datos se muestran "
+"como la reflexión de un **escalón** de tensión: `impedance_ohm` es la impedancia a lo largo de la"
+" línea (50 ohmios, luego el valor de cada tramo). Muestra un trozo de 75 ohmios en una línea de "
+"50 ohmios mejor que los picos, y peor que los picos los fallos pequeños."
+
+msgid ""
+"It needs a sweep that **starts at a multiple of its own step**: for example 2 MHz to 1 GHz in 500"
+" points. The editor says so if the sweep does not fit."
+msgstr ""
+"Necesita un barrido que **empiece en un múltiplo de su propio paso**: por ejemplo de 2 MHz a 1 "
+"GHz en 500 puntos. El editor lo dice si el barrido no encaja."
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "No lo necesitas para medir: es para quien escribe el archivo a mano, o añade un instrumento."
+
+msgid "The file"
+msgstr "El archivo"
+
+msgid "How it is computed"
+msgstr "Cómo se calcula"
+
+msgid ""
+"A reflection of coefficient `rho` at the delay `tau` appears in S11 as `rho * exp(-j 2 pi f "
+"tau)`: a ripple of period `1 / tau`. The inverse Fourier transform of S11 (with a window) turns "
+"each ripple back into a peak at its delay, and the distance is `d = c * vf * t / 2` (`vf` the "
+"velocity factor, the 2 for the way there and back). For each peak the program sums the data at "
+"its exact delay, so the size, the **sign** and the impedance are measured, not read off the "
+"coarse curve. The maths is in [`ola/tdr.py`](api/generated/ola.tdr.rst); a test shows that the "
+"ripples of no window are above the default threshold."
+msgstr ""
+"Una reflexión de coeficiente `rho` con el retardo `tau` aparece en S11 como `rho * exp(-j 2 pi f "
+"tau)`: una ondulación de período `1 / tau`. La transformada inversa de Fourier de S11 (con una "
+"ventana) convierte de nuevo cada ondulación en un pico en su retardo, y la distancia es `d = c * "
+"vf * t / 2` (`vf` es el factor de velocidad, el 2 es por la ida y la vuelta). Para cada pico el "
+"programa suma los datos en su retardo exacto, así que el tamaño, el **signo** y la impedancia se "
+"miden, no se leen de la curva gruesa. Las cuentas están en "
+"[`ola/tdr.py`](api/generated/ola.tdr.rst); una prueba muestra que las ondulaciones sin ventana "
+"superan el umbral por defecto."
+
+msgid ""
+"For the step response the start of the sweep must be a multiple of `(stop - start) / (points - "
+"1)`. The data below the start is the first point with its phase continued backwards, and DC is "
+"the real part."
+msgstr ""
+"Para la respuesta al escalón el inicio del barrido debe ser un múltiplo de `(stop - start) / "
+"(points - 1)`. Los datos por debajo del inicio son el primer punto con su fase prolongada hacia "
+"atrás, y la continua es la parte real."
+
+msgid "The tables of a run"
+msgstr "Las tablas de una ejecución"
+
+msgid ""
+"`faults` has a row for every peak: `distance_m`, `delay_ns`, `reflection`, `phase_deg`, `kind` "
+"and `impedance_ohm`. `points` has one row, with `length_error_m` and `velocity_factor_estimate` "
+"when the length is known. The curves are `impulse` and `S11`, and `step` and `impedance_ohm` with"
+" the step response."
+msgstr ""
+"`faults` tiene una fila por cada pico: `distance_m`, `delay_ns`, `reflection`, `phase_deg`, "
+"`kind` y `impedance_ohm`. `points` tiene una fila, con `length_error_m` y "
+"`velocity_factor_estimate` cuando se conoce la longitud. Las curvas son `impulse` y `S11`, y "
+"`step` y `impedance_ohm` con la respuesta al escalón."
+
+msgid "What the VNA must provide"
+msgstr "Lo que debe ofrecer el VNA"
+
+msgid ""
+"The calls of the network analyzer category, as for the other VNA measurements ([`vna-calls.md"
+"`](vna-calls.md)): a linear sweep and S11 (`set_frequency_sweep`, `run_sweep`, "
+"`read_sparameters`). `ola/sim_vna.py` (`SimVna(length_m=5, termination=\"open\", fault_at_m=2, "
+"fault_gamma=0.3)`) is a simulated VNA with a cable that has a fault, used by the tests: the "
+"distances it gives are checked against the cable, with the same result on both sets of calls."
+msgstr ""
+"Las llamadas de la categoría de analizadores de redes, como en las otras mediciones con VNA "
+"([`vna-calls.md`](vna-calls.md)): un barrido lineal y S11 (`set_frequency_sweep`, `run_sweep`, "
+"`read_sparameters`). `ola/sim_vna.py` (`SimVna(length_m=5, termination=\"open\", fault_at_m=2, "
+"fault_gamma=0.3)`) es un VNA simulado con un cable que tiene un fallo, que usan las pruebas: las "
+"distancias que da se comparan con el cable, con el mismo resultado con los dos juegos de "
+"llamadas."
+
+msgid "Not done yet"
+msgstr "Aún no hecho"
+
+msgid ""
+"Tried only with the simulated VNA. Not done: the loss of the cable taken out of the size of the "
+"far reflections, multiple reflections (echoes of echoes are not separated from faults), and a "
+"gating of the response to look at one reflection only (to find the return loss of one connector "
+"in a chain)."
+msgstr ""
+"Probado solo con el VNA simulado. No hecho: descontar la pérdida del cable del tamaño de las "
+"reflexiones lejanas, las reflexiones múltiples (los ecos de ecos no se separan de los fallos), y "
+"un filtrado temporal de la respuesta (gating) para mirar una sola reflexión (para obtener la "
+"pérdida de retorno de un solo conector de una cadena)."

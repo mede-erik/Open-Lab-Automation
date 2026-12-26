@@ -1,0 +1,401 @@
+# Français: docs/attenuator.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Attenuator (`.att`)"
+msgstr "Atténuateur (`.att`)"
+
+msgid ""
+"Tells how much an attenuator attenuates at every frequency, how flat it is and how far it is from"
+" the value written on it, with a `PASS` / `FAIL` verdict. For a fixed attenuator, a pad, or one "
+"setting of a step attenuator."
+msgstr ""
+"Dit combien un atténuateur atténue à chaque fréquence, à quel point il est plat et de combien il "
+"s'écarte de la valeur écrite dessus, avec un verdict `PASS` / `FAIL`. Pour un atténuateur fixe, "
+"un pad, ou une position d'un atténuateur à plots."
+
+msgid "![How the instruments are connected](../ola/modules/attenuator/attenuator.svg)"
+msgstr "![Comment les instruments sont branchés](../ola/modules/attenuator/attenuator.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Comment les instruments sont branchés"
+
+msgid "What you need"
+msgstr "Ce qu'il vous faut"
+
+msgid "A **network analyzer (VNA)** in the project, with two ports."
+msgstr "Un **analyseur de réseau (VNA)** dans le projet, à deux ports."
+
+msgid "Two **test leads**, and a calibration kit with a **thru** for their connectors."
+msgstr "Deux **câbles de test**, et un kit d'étalonnage avec un **thru** pour leurs connecteurs."
+
+msgid "The attenuator. An attenuator is not harmed by the power of a VNA."
+msgstr "L'atténuateur. La puissance d'un VNA ne l'abîme pas."
+
+msgid "How to measure"
+msgstr "Comment mesurer"
+
+msgid ""
+"**Calibrate the VNA** at the ends of the two test leads, over the same frequencies and with the "
+"same points that you will use. You can do it on the analyzer or with *Calibrate VNA...* in the "
+"*Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The measurement does not touch "
+"the calibration."
+msgstr ""
+"**Étalonnez le VNA** au bout des deux câbles de test, sur les mêmes fréquences et avec les mêmes "
+"points que vous utiliserez. Vous pouvez le faire sur l'analyseur ou avec *Calibrer le VNA...* "
+"dans l'onglet *Mesures* ([comment](vna.md#calibrate-before-you-measure)). La mesure ne touche pas"
+" à l'étalonnage."
+
+msgid "**Create the measurement**: *New measurement...*, type *Attenuator*."
+msgstr "**Créez la mesure** : *Nouvelle mesure...*, type *Atténuateur*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, the *Nominal attenuation* and the *Tolerance (plus / minus)*, "
+"*Start frequency*, *Stop frequency* and *Points*. The rest can stay as it is."
+msgstr ""
+"**Remplissez l'éditeur** : le *VNA*, l'*Atténuation nominale* et la *Tolérance (plus / moins)*, "
+"*Fréquence de départ*, *Fréquence d'arrêt* et *Points*. Le reste peut rester tel quel."
+
+msgid "![The editor of an attenuator measurement](images/editor-attenuator.png)"
+msgstr "![L'éditeur d'une mesure d'atténuateur](images/editor-attenuator.png)"
+
+msgid "The editor of an attenuator measurement"
+msgstr "L'éditeur d'une mesure d'atténuateur"
+
+msgid ""
+"Without a tolerance there is **no verdict**: the difference from the nominal value is only "
+"reported, however large it is."
+msgstr ""
+"Sans tolérance **il n'y a pas de verdict** : l'écart par rapport à la valeur nominale est "
+"seulement indiqué, si grand soit-il."
+
+msgid "**Connect the attenuator** between port 1 and port 2. The tab *Connections* shows how."
+msgstr "**Branchez l'atténuateur** entre le port 1 et le port 2. L'onglet *Connexions* montre comment."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the attenuator connected."
+msgstr ""
+"**Enregistrez** et appuyez sur *Démarrer la mesure*. Le programme demande une fois si le VNA est "
+"étalonné et l'atténuateur branché."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Lisez les résultats** dans la fenêtre de l'exécution."
+
+msgid "What you get"
+msgstr "Ce que vous obtenez"
+
+msgid "![The window of a run: the attenuation, between the two limits in red](images/run-attenuator.png)"
+msgstr ""
+"![La fenêtre d'une exécution : l'atténuation, entre les deux limites en rouge](images/run-"
+"attenuator.png)"
+
+msgid "The window of a run: the attenuation, between the two limits in red"
+msgstr "La fenêtre d'une exécution : l'atténuation, entre les deux limites en rouge"
+
+msgid ""
+"The figures are in the tab *Results*. The attenuation is a **positive** number: a 10 dB "
+"attenuator reads 10 (unlike the gain of a filter, which is negative)."
+msgstr ""
+"Les valeurs sont dans l'onglet *Résultats*. L'atténuation est un nombre **positif** : un "
+"atténuateur de 10 dB donne 10 (contrairement au gain d'un filtre, qui est négatif)."
+
+msgid "Figure"
+msgstr "Valeur"
+
+msgid "What it says"
+msgstr "Ce qu'elle dit"
+
+msgid "**attenuation**"
+msgstr "**atténuation**"
+
+msgid ""
+"the mean, the lowest and the highest value and where they are, and the value at the frequencies "
+"you ask for"
+msgstr ""
+"la moyenne, la plus basse et la plus haute valeur et où elles sont, et la valeur aux fréquences "
+"que vous demandez"
+
+msgid "**flatness**"
+msgstr "**planéité**"
+
+msgid "the highest minus the lowest"
+msgstr "la plus haute moins la plus basse"
+
+msgid "**slope**"
+msgstr "**pente**"
+
+msgid "how much it changes with the frequency, in dB per GHz (a straight line through the points)"
+msgstr "de combien elle change avec la fréquence, en dB par GHz (une droite à travers les points)"
+
+msgid "**deviation from the nominal value**"
+msgstr "**écart par rapport à la valeur nominale**"
+
+msgid "on average, and at the worst point"
+msgstr "en moyenne, et au pire point"
+
+msgid "**return loss of both ports**"
+msgstr "**affaiblissement de retour des deux ports**"
+
+msgid "the worst value of each: a good attenuator is also a good match"
+msgstr "la pire valeur de chacun : un bon atténuateur est aussi une bonne adaptation"
+
+msgid "**verdict**"
+msgstr "**verdict**"
+
+msgid ""
+"`PASS` when the whole sweep is inside the tolerance, or inside the mask you give; with the margin"
+" in dB"
+msgstr ""
+"`PASS` quand tout le balayage est dans la tolérance, ou dans le gabarit que vous donnez ; avec la"
+" marge en dB"
+
+msgid ""
+"The tab *Curves* has the attenuation, with the tolerance or the mask **dashed in red**; `S21` "
+"(with its phase), `S11` and `S22` can be chosen there. The curves are exported as CSV or as a "
+"Touchstone file (`.s2p`)."
+msgstr ""
+"L'onglet *Courbes* montre l'atténuation, avec la tolérance ou le gabarit **en pointillé rouge** ;"
+" on peut y choisir `S21` (avec sa phase), `S11` et `S22`. Les courbes s'exportent en CSV ou en "
+"fichier Touchstone (`.s2p`)."
+
+msgid ""
+"An attenuator outside its tolerance is a **result**, not an error: the run ends as *finished*, "
+"with `FAIL` and a warning in the log."
+msgstr ""
+"Un atténuateur hors tolérance est un **résultat**, pas une erreur : l'exécution finit comme "
+"*terminée*, avec `FAIL` et un avertissement dans le journal."
+
+msgid ""
+"An attenuator that keeps its value is a handy check of the VNA. Measure the same one now and then"
+" and [compare the runs](compare.md): a change means that the calibration is lost, not the "
+"attenuator."
+msgstr ""
+"Un atténuateur qui garde sa valeur est un contrôle pratique du VNA. Mesurez le même de temps en "
+"temps et [comparez les exécutions](compare.md) : un changement veut dire que l'étalonnage est "
+"perdu, pas que l'atténuateur a changé."
+
+msgid "If something is not right"
+msgstr "Si quelque chose ne va pas"
+
+msgid "What you see"
+msgstr "Ce que vous voyez"
+
+msgid "What to do"
+msgstr "Que faire"
+
+msgid "*no tolerance given, so no PASS or FAIL*"
+msgstr "*pas de tolérance donnée, donc pas de verdict*"
+
+msgid "give the *Tolerance (plus / minus)* or a mask, if you want a verdict"
+msgstr "donnez la *Tolérance (plus / moins)* ou un gabarit, si vous voulez un verdict"
+
+msgid "the attenuation is higher than it should be, more at high frequency"
+msgstr "l'atténuation est plus forte qu'elle ne devrait, surtout en haute fréquence"
+
+msgid ""
+"the calibration was made without the leads, or something was added after it: calibrate again at "
+"the attenuator, or [take the cable out](#the-attenuator-is-behind-a-cable-or-an-adapter)"
+msgstr ""
+"l'étalonnage a été fait sans les câbles, ou quelque chose a été ajouté après : étalonnez de "
+"nouveau à l'atténuateur, ou [retirez le câble](#the-attenuator-is-behind-a-cable-or-an-adapter)"
+
+msgid "*the device shows more than 0 dB of gain ... after the correction*"
+msgstr "*après la correction le dispositif a plus de 0 dB de gain ...*"
+
+msgid "the cable or the pad that you take out is not the one that is connected"
+msgstr "le câble ou l'atténuateur que vous retirez n'est pas celui qui est branché"
+
+msgid "a message about the calibration"
+msgstr "un message sur l'étalonnage"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "voir [Mesurer avec un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Tous les réglages"
+
+msgid "In the editor"
+msgstr "Dans l'éditeur"
+
+msgid "In the file"
+msgstr "Dans le fichier"
+
+msgid "What it does"
+msgstr "Ce qu'elle fait"
+
+msgid "*Attenuator from the registry*"
+msgstr "*Atténuateur du registre*"
+
+msgid ""
+"its code in the registry (`ATT-0007`, see [Cables and devices](assets.md)); the name is filled in"
+" from the card"
+msgstr ""
+"son code dans le registre (`ATT-0007`, voir [Câbles et dispositifs](assets.md)) ; le nom est "
+"rempli à partir de la fiche"
+
+msgid "*Attenuator name*"
+msgstr "*Nom de l'atténuateur*"
+
+msgid "identifies the attenuator; it is saved with every run"
+msgstr "identifie l'atténuateur ; enregistré avec chaque exécution"
+
+msgid "*Nominal attenuation*"
+msgstr "*Atténuation nominale*"
+
+msgid "the value written on it; the deviation is measured from it"
+msgstr "la valeur écrite dessus ; l'écart est mesuré par rapport à elle"
+
+msgid "*Tolerance (plus / minus)*"
+msgstr "*Tolérance (plus / moins)*"
+
+msgid "the verdict: the whole sweep must be inside. `0` is a tolerance; left empty, there is no verdict"
+msgstr ""
+"le verdict : tout le balayage doit être dedans. `0` est une tolérance ; laissée vide, il n'y a "
+"pas de verdict"
+
+msgid "*Setting*"
+msgstr "*Position*"
+
+msgid "which step is set on a step attenuator: free text, written in the result"
+msgstr "quel plot est réglé sur un atténuateur à plots : texte libre, écrit dans le résultat"
+
+msgid "*Also measure the return loss of both ports (S11, S22)*"
+msgstr "*Mesurer aussi l'affaiblissement de retour des deux ports (S11, S22)*"
+
+msgid "the match of both ports (on by default)"
+msgstr "l'adaptation des deux ports (activé par défaut)"
+
+msgid "*Report the attenuation at*"
+msgstr "*Indiquer l'atténuation à*"
+
+msgid "the attenuation at these frequencies, inside the sweep"
+msgstr "l'atténuation à ces fréquences, dans le balayage"
+
+msgid "*Mask on the attenuation (dB)*"
+msgstr "*Gabarit sur l'atténuation (dB)*"
+
+msgid "a mask instead of the tolerance. Constants, lines and bands can be mixed"
+msgstr "un gabarit à la place de la tolérance. On peut mélanger constantes, droites et bandes"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Échantillon de référence*, *Tolérances par rapport à l'échantillon*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compare le résultat à un bon exemplaire du même type ([échantillons de référence](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"Le balayage, les moyennes, l'impédance de référence et les questions sont les mêmes dans toutes "
+"les mesures avec un VNA : [Mesurer avec un VNA](vna.md#common-parameters-of-the-vna-"
+"measurements). Une fréquence peut s'écrire `868M` ou `2.4 GHz`."
+
+msgid "Special cases"
+msgstr "Cas particuliers"
+
+msgid "A step attenuator"
+msgstr "Un atténuateur à plots"
+
+msgid ""
+"Measure each setting you care about as its own run, with the same code of the registry, and write"
+" the step in *Setting*: the card is the same, and the results are told apart by their setting."
+msgstr ""
+"Mesurez chaque position qui vous intéresse comme une exécution à part, avec le même code du "
+"registre, et écrivez le plot dans *Position* : la fiche est la même, et les résultats se "
+"distinguent par leur position."
+
+msgid "The attenuator is behind a cable or an adapter"
+msgstr "L'atténuateur est derrière un câble ou un adaptateur"
+
+msgid ""
+"What is between the plane of the calibration and the attenuator is in the result: a cable adds "
+"its loss to the attenuation. If you have measured it, give it in the section *Take a cable or a "
+"pad out* of the editor (`correction` in the file): the result is of the attenuator alone, and the"
+" raw measurement stays as `attenuation_raw_db` and `S21_raw`. See [De-embedding](deembedding.md)."
+msgstr ""
+"Ce qui est entre le plan de l'étalonnage et l'atténuateur est dans le résultat : un câble ajoute "
+"sa perte à l'atténuation. Si vous l'avez mesuré, indiquez-le dans la section *Retirer un câble ou"
+" un atténuateur* de l'éditeur (`correction` dans le fichier) : le résultat est celui de "
+"l'atténuateur seul, et la mesure telle quelle reste sous le nom `attenuation_raw_db` et "
+"`S21_raw`. Voir [De-embedding](deembedding.md)."
+
+msgid ""
+"![A measured cable or pad on each port, between the calibration plane and the "
+"attenuator](../ola/modules/attenuator/attenuator_with_fixtures.svg)"
+msgstr ""
+"![Un câble ou un atténuateur mesuré sur chaque port, entre le plan de l'étalonnage et "
+"l'atténuateur](../ola/modules/attenuator/attenuator_with_fixtures.svg)"
+
+msgid "A measured cable or pad on each port, between the calibration plane and the attenuator"
+msgstr "Un câble ou un atténuateur mesuré sur chaque port, entre le plan de l'étalonnage et l'atténuateur"
+
+msgid "A VNA that drives port 1 only"
+msgstr "Un VNA qui ne pilote que le port 1"
+
+msgid ""
+"With such an analyzer (the LiteVNA) tick *VNA in one direction only: turn the device round for "
+"S12 and S22* (`manual_reversal`): the program asks you to turn the attenuator round once, and "
+"reads `S22` and `S12` too. See [Measuring with a VNA](vna.md#a-vna-that-measures-in-one-"
+"direction-manual-reversal)."
+msgstr ""
+"Avec un tel analyseur (le LiteVNA), cochez *VNA dans un seul sens : retourner le dispositif pour "
+"S12 et S22* (`manual_reversal`) : le programme vous demande de retourner l'atténuateur une fois, "
+"et lit aussi `S22` et `S12`. Voir [Mesurer avec un VNA](vna.md#a-vna-that-measures-in-one-"
+"direction-manual-reversal)."
+
+msgid "Technical details"
+msgstr "Détails techniques"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Vous n'en avez pas besoin pour mesurer : c'est pour qui écrit le fichier à la main, ou ajoute un "
+"instrument."
+
+msgid "The file"
+msgstr "Le fichier"
+
+msgid ""
+"A mask replaces the check on `nominal_db` and `tolerance_db`: `{\"bands\": [{\"from\": 0, \"to\":"
+" 6e9, \"min\": 9, \"max\": 11}]}` ([`ola/limits.py`](api/generated/ola.limits.rst)). The old name"
+" `also_return_loss` of `also_s11` is still read."
+msgstr ""
+"Un gabarit remplace le contrôle sur `nominal_db` et `tolerance_db` : `{\"bands\": [{\"from\": 0, "
+"\"to\": 6e9, \"min\": 9, \"max\": 11}]}` ([`ola/limits.py`](api/generated/ola.limits.rst)). "
+"L'ancien nom `also_return_loss` de `also_s11` est encore lu."
+
+msgid "The tables of a run"
+msgstr "Les tables d'une exécution"
+
+msgid ""
+"`points` has one row with the figures above; `sweep` has a row for each frequency, with the "
+"attenuation (`-20 log10 |S21|`), the phase and the two return losses."
+msgstr ""
+"`points` a une ligne avec les valeurs ci-dessus ; `sweep` a une ligne pour chaque fréquence, avec"
+" l'atténuation (`-20 log10 |S21|`), la phase et les deux affaiblissements de retour."
+
+msgid "What the VNA must provide"
+msgstr "Ce que le VNA doit fournir"
+
+msgid ""
+"The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and "
+"`read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py` (`SimVna(attenuator_db=10, "
+"attenuator_slope_db_per_ghz=0.2)`) is a simulated VNA with an attenuator between the ports, used "
+"by the tests."
+msgstr ""
+"Les appels de la catégorie des analyseurs de réseau : `set_frequency_sweep`, `run_sweep` et "
+"`read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py` (`SimVna(attenuator_db=10, "
+"attenuator_slope_db_per_ghz=0.2)`) est un VNA simulé avec un atténuateur entre les ports, utilisé"
+" par les tests."
+
+msgid "Not done yet"
+msgstr "Pas encore fait"
+
+msgid "Tried only with the simulated VNA."
+msgstr "Essayé seulement avec le VNA simulé."
