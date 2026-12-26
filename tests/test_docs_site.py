@@ -160,6 +160,16 @@ def test_the_links_to_the_other_languages():
     assert english["en"] == "filter.html" and english["it"] == "it/filter.html"
 
 
+def test_a_page_only_in_english_leads_to_the_list_of_the_modules_in_the_other_languages():
+    """Sphinx makes the index of the modules and the source code only for the English site."""
+    index = {link["code"]: link["url"] for link in ola_docs.language_links("py-modindex", "en")}
+    assert index["en"] == "py-modindex.html" and index["it"] == "it/api/index.html"
+    source = {link["code"]: link["url"] for link in ola_docs.language_links("_modules/ola/a", "en")}
+    assert source["en"] == "../../_modules/ola/a.html"
+    assert source["de"] == "../../de/api/index.html"
+    assert (ROOT / "docs" / "api" / "index.rst").is_file()
+
+
 @pytest.mark.parametrize(
     "message, there_is",
     [
