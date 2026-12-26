@@ -91,6 +91,8 @@
   "eff_interval": "Intervalo entre lecturas (s)",
   "eff_cooldown": "Enfriamiento entre barridos (s)",
   "eff_cooldown_help": "El enfriamiento solo se espera cuando el barrido más interno vuelve a empezar, nunca tras el último punto.",
+  "eff_answer_timeout": "Apagar las salidas si nadie responde durante (min)",
+  "eff_answer_timeout_help": "Si la medición hace una pregunta y nadie responde, apaga las salidas y espera. Vacío: 10 minutos; 0: nunca.",
   "eff_formulas_help": "Resultados calculados sobre la media de las lecturas. Doble clic en un nombre a la derecha para insertarlo.",
   "eff_f_name": "Nombre",
   "eff_f_formula": "Fórmula",

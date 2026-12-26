@@ -45,7 +45,7 @@
     "timing": {
       "type": "object",
       "required": false,
-      "description": "settle_s after setting, then 'samples' readings 'interval_s' apart, averaged"
+      "description": "settle_s after setting, then 'samples' readings 'interval_s' apart, averaged; 'answer_timeout_min': minutes a question waits before the outputs are switched off (default 10, 0: never)"
     },
     "derived": {
       "type": "object",

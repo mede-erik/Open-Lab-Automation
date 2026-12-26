@@ -91,6 +91,8 @@
   "eff_interval": "Abstand zwischen Messwerten (s)",
   "eff_cooldown": "Abkühlzeit zwischen Sweeps (s)",
   "eff_cooldown_help": "Die Abkühlzeit wird nur abgewartet, wenn der innerste Sweep neu beginnt, nie nach dem letzten Punkt.",
+  "eff_answer_timeout": "Ausgänge ausschalten, wenn niemand antwortet, nach (min)",
+  "eff_answer_timeout_help": "Wenn die Messung eine Frage stellt und niemand antwortet, schaltet sie die Ausgänge aus und wartet. Leer: 10 Minuten; 0: nie.",
   "eff_formulas_help": "Ergebnisse aus dem Mittelwert der Messwerte. Doppelklick auf einen Namen rechts fügt ihn ein.",
   "eff_f_name": "Name",
   "eff_f_formula": "Formel",

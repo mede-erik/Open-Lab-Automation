@@ -876,18 +876,29 @@ class RigolScope(Scope):
 class NetworkAnalyzer(ScpiDevice):
     """An SCPI network analyzer that measures ``device`` (an ``ola.sim_vna.SimVna``, or one of its
     amplifier, component and crystal): the ``SENSe`` / ``SOURce`` / ``INITiate`` commands common to
-    Siglent and Rohde & Schwarz. ``max_points`` is the longest sweep it takes."""
+    Siglent and Rohde & Schwarz. ``max_points`` is the longest sweep it takes and ``band`` its
+    lowest and highest frequency: what is outside is refused, and the setting stays as it was."""
 
-    def __init__(self, idn: str, device: Any, calibrated: bool = True, max_points: int = 10_001):
+    def __init__(
+        self,
+        idn: str,
+        device: Any,
+        calibrated: bool = True,
+        max_points: int = 10_001,
+        band: Tuple[float, float] = (0.0, math.inf),
+    ):
         super().__init__(idn)
         self.device, self.corrected, self.max_points = device, calibrated, max_points
+        self.band = band
         self.settings: Dict[str, Any] = {
             "start": 1e6, "stop": 3e9, "points": 201, "type": "LIN", "power": 0.0, "ifbw": 10e3,
         }  # fmt: skip
         self.sweeps = 0
         s = self.settings
-        self.setting("SENSe#:FREQuency:STARt", s, "start")
-        self.setting("SENSe#:FREQuency:STOP", s, "stop")
+        self.on("SENSe#:FREQuency:STARt", lambda n, a: self._frequency("start", a),
+                lambda n, a: str(s["start"]))  # fmt: skip
+        self.on("SENSe#:FREQuency:STOP", lambda n, a: self._frequency("stop", a),
+                lambda n, a: str(s["stop"]))  # fmt: skip
         self.on("SENSe#:SWEep:POINts", self._points, lambda n, a: str(s["points"]))
         self.on("SENSe#:SWEep:TYPE", lambda n, a: s.update(type=a[0].upper()[:3]),
                 lambda n, a: s["type"])  # fmt: skip
@@ -898,6 +909,12 @@ class NetworkAnalyzer(ScpiDevice):
         self.on("FORMat[:DATA]", lambda n, a: None)
         self.on("SENSe#:CORRection:STATe", lambda n, a: self._correct(is_on(a[0])),
                 lambda n, a: str(int(self.corrected)))  # fmt: skip
+
+    def _frequency(self, edge: str, args: List[str]) -> None:
+        value = float(args[0])
+        if not self.band[0] <= value <= self.band[1]:
+            raise ValueError(f"{value:g} Hz: data out of range")
+        self.settings[edge] = value
 
     def _points(self, _n: Tuple[int, ...], args: List[str]) -> None:
         points = int(float(args[0]))

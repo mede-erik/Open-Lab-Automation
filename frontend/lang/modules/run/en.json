@@ -74,6 +74,7 @@
   "run_q_efficiency": "Efficiency {value} (≥ 100 %)\nPoint {point}: {where}",
   "run_q_efficiency_one": "Efficiency {value} (≥ 100 %)\nPoint {point}",
   "run_q_efficiency_found": "Measured {n} times: {values}",
+  "run_q_idle": "No answer for {minutes} min: outputs switched off ({names}). They are switched on again if the measurement goes on.",
   "run_choice_remeasure": "Measure again",
   "run_choice_skip_point": "Skip the point",
   "run_q_zero_title": "Zero the channel",

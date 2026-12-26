@@ -87,6 +87,11 @@ offered (`ValueError`) and an unknown id (`MeasurementError`). If the user stops
 is open, the run ends as `stopped`; nothing stays blocked. The question and the answer are written in the run
 file, so the data says what was decided.
 
+If the question comes with something switched on, `ctx.ask(..., idle_s=600, on_idle=make_safe)` calls `make_safe()`
+once, in the thread of the measurement, when nobody has answered for that time; the question stays open. What it returns
+(`text_key`, `text_args`) is in the pending question as `idle`, for the interface to show. An exception ends the
+measurement. The efficiency uses it to [switch the outputs off](efficiency.md#when-nobody-answers).
+
 For scripts and tests without a user: `Runner(..., unattended="skip")` answers every question at once with
 that choice (or with the question's default if it is not offered).
 

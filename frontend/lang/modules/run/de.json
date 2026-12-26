@@ -74,6 +74,7 @@
   "run_q_efficiency": "Wirkungsgrad {value} (≥ 100 %)\nPunkt {point}: {where}",
   "run_q_efficiency_one": "Wirkungsgrad {value} (≥ 100 %)\nPunkt {point}",
   "run_q_efficiency_found": "{n}-mal gemessen: {values}",
+  "run_q_idle": "Seit {minutes} min keine Antwort: Ausgänge ausgeschaltet ({names}). Sie werden wieder eingeschaltet, wenn die Messung weitergeht.",
   "run_choice_remeasure": "Erneut messen",
   "run_choice_skip_point": "Punkt überspringen",
   "run_q_zero_title": "Kanal nullen",

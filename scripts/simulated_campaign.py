@@ -472,6 +472,30 @@ def efficiency_disturbed(lab):
     lab.all_off()
 
 
+@scenario("efficiency", "nobody answers: load and supply off, then on again with the answer")
+def efficiency_unanswered(lab):
+    c = converter_lab(lab)
+    sources, psu, load = (lab.rack.devices[n] for n in ("DAQ1", "PSU1", "LOAD1"))
+    good, off = sources.sources[102], []
+    sources.sources[102] = lambda: good() * 0.5  # the input current, until the operator answers
+
+    def answer(_question):
+        end = time.monotonic() + 10
+        while (psu.outputs[1].on or load.input_on) and time.monotonic() < end:
+            time.sleep(0.01)
+        off.append(not psu.outputs[1].on and not load.input_on)
+        sources.sources[102] = good
+        return "remeasure"
+
+    params = efficiency_params(answer_timeout_min=0.005)
+    result = lab.run("efficiency", params, INSTRUMENTS, answer)
+    lab.expect(off == [True], f"load and supply were not switched off: {off}")
+    lab.expect(result.logged("outputs switched off (vin, iout)", "warning"),
+               "the log does not say that the outputs were switched off")  # fmt: skip
+    check_efficiency(lab, c, result, 9)
+    lab.all_off()
+
+
 @scenario("efficiency", "the supply is in current limit")
 def efficiency_limit(lab):
     converter_lab(lab, limit_a=0.5)
@@ -871,13 +895,13 @@ for _load in ("EL_Siglent_SDL1030X_E", "EL_Chroma_6330A", "EL_Keysight_EL4913A")
 
 @scenario("pulse_load", "the optional edges left out")
 def pulse_edges(lab):
-    converter_lab(lab, meter=None)
+    converter_lab(lab, load="EL_Chroma_6330A", meter=None)
     supply = lab.rack.devices["PSU1"].outputs[1]
     supply.volts, supply.on = 12.0, True
     params = pulse_params()
     del params["rise_time_us"], params["fall_time_us"]
     result = lab.run("pulse_load", params, {"load": ["LOAD1"]})
-    # the library does not say how fast this load is: the times must be entered
+    # how fast this load is depends on its modules, the library does not say it: enter the times
     lab.told(result, "rise_time_us", "fall_time_us", "slew rate", state=("failed",))
     lab.expect(not lab.rack.devices["LOAD1"].input_on, "the load was switched on")
 
@@ -1528,6 +1552,23 @@ def sparameters_points(lab):
     if lab.expect(result.state == "finished", f"{result.state}: {result.error}"):
         lab.expect(result.logged("measured 201 points, not the 5001 asked", "warning"),
                    "fewer points than asked, and nothing says it")  # fmt: skip
+
+
+@on_every_vna("sparameters", "a frequency above those the analyzer takes")
+def sparameters_stop(lab, model):
+    result = measure(lab, "sparameters", model, SimVna(), options={"band": (9e3, 3e9)},
+                     sweep={"start_hz": 1e6, "stop_hz": 8e9})  # fmt: skip
+    lab.told(result, "from 1 MHz to 3 GHz, not from 1 MHz to 8 GHz", state=("failed",))
+
+
+@on_every_vna("cable", "a limit up to a frequency the analyzer does not take")
+def cable_band(lab, model):
+    limits = {"bands": [{"from": 1e6, "to": 8e9, "max": 3.0}]}
+    result = measure(lab, "cable", model, SimVna(length_m=0.5), options={"band": (9e3, 3e9)},
+                     cable={"label": "a", "length_m": 0.5}, limits=limits,
+                     sweep={"start_hz": 1e6, "stop_hz": 8e9})  # fmt: skip
+    lab.told(result, "3 GHz", "8 GHz", state=("failed",))
+    lab.expect(not result.points, "a verdict on a part of the band only")
 
 
 @scenario("sparameters", "an analyzer that is not calibrated")
