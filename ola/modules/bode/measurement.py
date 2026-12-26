@@ -406,38 +406,42 @@ class Bode(Measurement):
 
     def _ask_setup(self, ctx: MeasurementContext) -> None:
         p = self.params
-        if self._no_switch:
-            text = (
-                "Connect the generator to the input of the circuit and to the oscilloscope "
-                f"channel {p['scope'].get('input_channel', 1)}, and the output of the circuit to "
-                f"channel {p['scope'].get('output_channel', 2)}. WARNING: this generator has no "
-                "command to switch its output on and off, so it is on as soon as the amplitude "
-                f"is set ({p['source'].get('amplitude_vpp', 0.1):g} Vpp) and stays on at the end: "
-                "switch it off by hand. Continue, or abort (nothing is set)."
-            )
-            scope_args = {
-                "input": p["scope"].get("input_channel", 1),
-                "output": p["scope"].get("output_channel", 2),
-                "amp": f"{p['source'].get('amplitude_vpp', 0.1):g}",
-            }
-            if ctx.ask(text, ["continue", "abort"], default="abort",
-                       data={"text_key": "run_q_bode_nosw", "text_args": scope_args}) == "abort":
-                raise Stopped()
-            return
-        text = (
-            "Connect the generator to the input of the circuit and to the oscilloscope channel "
-            f"{p['scope'].get('input_channel', 1)}, and the output of the circuit to channel "
-            f"{p['scope'].get('output_channel', 2)}. The generator is switched on by the "
-            f"measurement ({p['source'].get('amplitude_vpp', 0.1):g} Vpp) and switched off at the "
-            "end. Then continue."
-        )
         scope_args = {
             "input": p["scope"].get("input_channel", 1),
             "output": p["scope"].get("output_channel", 2),
             "amp": f"{p['source'].get('amplitude_vpp', 0.1):g}",
         }
+        if p.get("loop"):
+            key = "run_q_bode_loop"
+            text = (
+                "Put a small resistor in the loop, between the output of the circuit and the top "
+                "of the feedback divider, and connect the generator across it through an "
+                "injection transformer (not directly: its shield is at ground). Oscilloscope "
+                f"channel {scope_args['input']} goes to the end of the resistor on the side of the "
+                f"feedback divider, channel {scope_args['output']} to the end on the side of the "
+                "output. "
+            )
+        else:
+            key = "run_q_bode_setup"
+            text = (
+                "Connect the generator to the input of the circuit and to the oscilloscope "
+                f"channel {scope_args['input']}, and the output of the circuit to channel "
+                f"{scope_args['output']}. "
+            )
+        if self._no_switch:
+            key = {"run_q_bode_setup": "run_q_bode_nosw"}.get(key, f"{key}_nosw")
+            text += (
+                "WARNING: this generator has no command to switch its output on and off, so it is "
+                f"on as soon as the amplitude is set ({scope_args['amp']} Vpp) and stays on at the "
+                "end: switch it off by hand. Continue, or abort (nothing is set)."
+            )
+        else:
+            text += (
+                f"The generator is switched on by the measurement ({scope_args['amp']} Vpp) and "
+                "switched off at the end. Then continue."
+            )
         if ctx.ask(text, ["continue", "abort"], default="abort",
-                   data={"text_key": "run_q_bode_setup", "text_args": scope_args}) == "abort":
+                   data={"text_key": key, "text_args": scope_args}) == "abort":
             raise Stopped()
 
     @staticmethod

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+<defs></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<polyline points="40.0,52.0 40.0,372.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="20" y="14" width="230" height="34" rx="6" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="32" y="36.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">Converter/</text>
+<text x="330" y="36.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">der Ordner des Projekts</text>
+<polyline points="40.0,73.0 70.0,73.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="56" width="230" height="34" rx="6" fill="#ffffff" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="82" y="78.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">Converter.json</text>
+<text x="330" y="78.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">die Liste der Messungen</text>
+<polyline points="40.0,115.0 70.0,115.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="98" width="230" height="34" rx="6" fill="#ffffff" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="82" y="120.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">bench.inst</text>
+<text x="330" y="120.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">die Geräte: Modell, Adresse, Kanäle, Grenzen</text>
+<polyline points="40.0,157.0 70.0,157.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="140" width="230" height="34" rx="6" fill="#ffffff" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="82" y="162.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">scope.was</text>
+<text x="330" y="162.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">die Einstellungen des Oszilloskops</text>
+<polyline points="40.0,199.0 70.0,199.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="182" width="230" height="34" rx="6" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="82" y="204.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">efficiency.eff</text>
+<text x="330" y="204.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">eine Messung: Die Endung nennt den Typ</text>
+<polyline points="40.0,241.0 70.0,241.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="224" width="230" height="34" rx="6" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="82" y="246.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">ripple.rpl</text>
+<text x="330" y="246.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">eine weitere Messung</text>
+<polyline points="40.0,283.0 70.0,283.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="266" width="230" height="34" rx="6" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="82" y="288.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">runs/</text>
+<text x="330" y="288.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">die Ergebnisse, eine Datei je Lauf</text>
+<polyline points="40.0,325.0 70.0,325.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="308" width="230" height="34" rx="6" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="82" y="330.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">calibrations/</text>
+<text x="330" y="330.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">die Kalibrierungen des Netzwerkanalysators</text>
+<polyline points="40.0,367.0 70.0,367.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="70" y="350" width="230" height="34" rx="6" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="82" y="372.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">golden/</text>
+<text x="330" y="372.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#566573">die Läufe der Referenzmuster</text>
+</svg>

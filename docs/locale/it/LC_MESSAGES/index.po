@@ -1,0 +1,237 @@
+# Italiano: docs/index.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "GPIB adapters"
+msgstr "Adattatori GPIB"
+
+msgid "Datalogger channels"
+msgstr "Canali del datalogger"
+
+msgid "Getting started"
+msgstr "Per iniziare"
+
+msgid "Which measurement to use"
+msgstr "Quale misura usare"
+
+msgid "Measurements: power"
+msgstr "Misure: potenza"
+
+msgid "Measuring with a VNA"
+msgstr "Misurare con un VNA"
+
+msgid "Component impedance (.cmp)"
+msgstr "Impedenza di un componente (.cmp)"
+
+msgid "Time domain (.tdr)"
+msgstr "Dominio del tempo (.tdr)"
+
+msgid "De-embedding"
+msgstr "De-embedding"
+
+msgid "Measurements: RF"
+msgstr "Misure: RF"
+
+msgid "Comparing results"
+msgstr "Confronto dei risultati"
+
+msgid "Golden samples"
+msgstr "Campioni di riferimento"
+
+msgid "Waveform files"
+msgstr "File delle forme d'onda"
+
+msgid "How a cable ages"
+msgstr "Come invecchia un cavo"
+
+msgid "After the measurement"
+msgstr "Dopo la misura"
+
+msgid "Overview"
+msgstr "Panoramica"
+
+msgid "Devices under test (DUT)"
+msgstr "Dispositivi in prova (DUT)"
+
+msgid "Cables and devices"
+msgstr "Cavi e dispositivi"
+
+msgid "Tools and archive"
+msgstr "Strumenti e archivio"
+
+msgid "Error codes"
+msgstr "Codici di errore"
+
+msgid "Reference"
+msgstr "Riferimento"
+
+msgid "Developers"
+msgstr "Sviluppatori"
+
+msgid "Project"
+msgstr "Progetto"
+
+msgid "Open Lab Automation"
+msgstr "Open Lab Automation"
+
+msgid ""
+"**Open Lab Automation (OLA)** is an open-source suite for automated electrical measurements, made"
+" for hobbyists, makers and lab enthusiasts. A PyQt6 window configures the instruments and the "
+"projects; the instruments are driven with **logical calls** (`set_voltage`, `read_scan`, ...) "
+"that the [instrument library](instrument-library.md) translates into the commands of each model, "
+"so the software does not depend on one brand."
+msgstr ""
+"**Open Lab Automation (OLA)** è un programma open source per le misure elettriche automatiche, "
+"fatto per hobbisti, maker e appassionati di laboratorio. Una finestra PyQt6 configura gli "
+"strumenti e i progetti; gli strumenti si comandano con **chiamate logiche** (`set_voltage`, "
+"`read_scan`, ...) che la [libreria strumenti](instrument-library.md) traduce nei comandi di ogni "
+"modello, così il programma non dipende da una marca."
+
+msgid ""
+"The software is under active development. Most instrument models are *experimental*: they were "
+"written from the manuals and have not been tried on a real instrument. What still has to be run "
+"on real hardware is in [Software test status](test-status.md)."
+msgstr ""
+"Il programma è in pieno sviluppo. La maggior parte dei modelli di strumenti è *sperimentale*: "
+"sono stati scritti dai manuali e non sono stati provati su uno strumento vero. Quello che resta "
+"da provare sull'hardware reale è in [Stato delle prove del software](test-status.md)."
+
+msgid "How it works"
+msgstr "Come funziona"
+
+msgid ""
+"![The measurement asks for a logical call, the instrument library gives the commands of the "
+"model, the connection sends them to the instruments; the readings go to the results file, the "
+"tables and the plots](images/how-it-works.svg)"
+msgstr ""
+"![La misura chiede una chiamata logica, la libreria strumenti dà i comandi del modello, la "
+"connessione li manda agli strumenti; le letture vanno nel file dei risultati, nelle tabelle e nei"
+" grafici](images/how-it-works.svg)"
+
+msgid ""
+"The measurement asks for a logical call, the instrument library gives the commands of the model, "
+"the connection sends them to the instruments; the readings go to the results file, the tables and"
+" the plots"
+msgstr ""
+"La misura chiede una chiamata logica, la libreria strumenti dà i comandi del modello, la "
+"connessione li manda agli strumenti; le letture vanno nel file dei risultati, nelle tabelle e nei"
+" grafici"
+
+msgid ""
+"You choose a measurement and press *Start*. The measurement decides what to set and what to read;"
+" the library knows how each model says it. The results are written while the run is going, so "
+"nothing is lost if it stops."
+msgstr ""
+"Scegli una misura e premi *Avvia*. La misura decide che cosa impostare e che cosa leggere; la "
+"libreria sa come si dice per ogni modello. I risultati si scrivono durante la misura, quindi non "
+"si perde nulla se si ferma."
+
+msgid ""
+"![The main window, with the measurements of a project and the runs of the selected one](images"
+"/main-window.png)"
+msgstr ""
+"![La finestra principale, con le misure di un progetto e le esecuzioni di quella "
+"selezionata](images/main-window.png)"
+
+msgid "The main window, with the measurements of a project and the runs of the selected one"
+msgstr "La finestra principale, con le misure di un progetto e le esecuzioni di quella selezionata"
+
+msgid ""
+"![The window of a run: the efficiency of a converter against the load current](images/run-"
+"efficiency.png)"
+msgstr ""
+"![La finestra di un'esecuzione: l'efficienza di un convertitore in funzione della corrente di "
+"carico](images/run-efficiency.png)"
+
+msgid "The window of a run: the efficiency of a converter against the load current"
+msgstr "La finestra di un'esecuzione: l'efficienza di un convertitore in funzione della corrente di carico"
+
+msgid "Start here"
+msgstr "Da dove cominciare"
+
+msgid "If you want to..."
+msgstr "Se vuoi..."
+
+msgid "Read"
+msgstr "Leggi"
+
+msgid "install it"
+msgstr "installarlo"
+
+msgid "[Installation](installation.md)"
+msgstr "[Installazione](installation.md)"
+
+msgid "make your first project"
+msgstr "fare il tuo primo progetto"
+
+msgid "[Quick start](quick-start.md)"
+msgstr "[Guida rapida](quick-start.md)"
+
+msgid "know which measurement to use"
+msgstr "sapere quale misura usare"
+
+msgid "[Measurements](measurements.md)"
+msgstr "[Misure](measurements.md)"
+
+msgid "measure a converter or a supply"
+msgstr "misurare un convertitore o un alimentatore"
+
+msgid "[Efficiency](efficiency.md), [regulation](regulation.md), [ripple](ripple.md)"
+msgstr "[Efficienza](efficiency.md), [regolazione](regulation.md), [ripple](ripple.md)"
+
+msgid "measure with a network analyzer"
+msgstr "misurare con un analizzatore di reti"
+
+msgid "[Measuring with a VNA](vna.md), [filter](filter.md), [cable](cable.md)"
+msgstr "[Misurare con un VNA](vna.md), [filtro](filter.md), [cavo](cable.md)"
+
+msgid "use the tools (labels, DUTs, golden samples...)"
+msgstr "usare gli strumenti del programma (etichette, DUT, campioni di riferimento...)"
+
+msgid "[Tools](tools.md)"
+msgstr "[Strumenti del programma](tools.md)"
+
+msgid "set up a GPIB adapter or a datalogger"
+msgstr "configurare un adattatore GPIB o un datalogger"
+
+msgid "[GPIB adapters](gpib-adapters.md), [datalogger channels](datalogger-channels.md)"
+msgstr "[Adattatori GPIB](gpib-adapters.md), [canali del datalogger](datalogger-channels.md)"
+
+msgid "understand an error code"
+msgstr "capire un codice di errore"
+
+msgid "[Error codes](error-codes.md)"
+msgstr "[Codici di errore](error-codes.md)"
+
+msgid "fix a connection problem"
+msgstr "risolvere un problema di connessione"
+
+msgid "[Troubleshooting](troubleshooting.md)"
+msgstr "[Risoluzione dei problemi](troubleshooting.md)"
+
+msgid "add a measurement of your own"
+msgstr "aggiungere una misura tua"
+
+msgid "[Writing a measurement module](measurement-modules.md)"
+msgstr "[Scrivere un modulo di misura](measurement-modules.md)"
+
+msgid "use the engine from a script"
+msgstr "usare il motore da uno script"
+
+msgid "[Engine](engine.md), [API reference](api/index.rst)"
+msgstr "[Motore](engine.md), [riferimento dell'API](api/index.rst)"
+
+msgid "Disclaimer"
+msgstr "Avvertenza"
+
+msgid ""
+"This software is provided for hobbyist and non-professional use only, \"as is\", without any "
+"warranty. It is not intended for professional, industrial or safety-critical use. Use it at your "
+"own risk."
+msgstr ""
+"Questo software è fornito solo per uso hobbistico e non professionale, \"così com'è\", senza "
+"alcuna garanzia. Non è destinato a un uso professionale, industriale o critico per la sicurezza. "
+"Usalo a tuo rischio."
+
+msgid "The licence is the GNU General Public License v3."
+msgstr "La licenza è la GNU General Public License v3."

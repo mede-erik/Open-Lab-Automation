@@ -1,0 +1,968 @@
+{
+ "The window": {
+  "it": "La finestra",
+  "fr": "La fenêtre",
+  "es": "La ventana",
+  "de": "Das Fenster"
+ },
+ "you choose the measurement and press Start": {
+  "it": "scegli la misura e premi Avvia",
+  "fr": "vous choisissez la mesure et cliquez sur Démarrer",
+  "es": "eliges la medición y pulsas Iniciar",
+  "de": "Messung wählen und starten"
+ },
+ "Measurement": {
+  "it": "Misura",
+  "fr": "Mesure",
+  "es": "Medición",
+  "de": "Messung"
+ },
+ "it decides what to set and what to read": {
+  "it": "decide che cosa impostare e che cosa leggere",
+  "fr": "elle décide quoi régler et quoi lire",
+  "es": "decide qué ajustar y qué leer",
+  "de": "sie legt fest, was gestellt und gelesen wird"
+ },
+ "Logical call": {
+  "it": "Chiamata logica",
+  "fr": "Appel logique",
+  "es": "Llamada lógica",
+  "de": "Logischer Aufruf"
+ },
+ "the same for every brand": {
+  "it": "uguale per ogni marca",
+  "fr": "le même pour chaque marque",
+  "es": "igual para cada marca",
+  "de": "gleich für jede Marke"
+ },
+ "Instrument library": {
+  "it": "Libreria strumenti",
+  "fr": "Bibliothèque d'instruments",
+  "es": "Biblioteca de instrumentos",
+  "de": "Instrumenten-\nbibliothek"
+ },
+ "it knows the commands of each model": {
+  "it": "conosce i comandi di ogni modello",
+  "fr": "elle connaît les commandes de chaque modèle",
+  "es": "conoce los comandos de cada modelo",
+  "de": "kennt die Befehle jedes Modells"
+ },
+ "Connection": {
+  "it": "Connessione",
+  "fr": "Connexion",
+  "es": "Conexión",
+  "de": "Verbindung"
+ },
+ "LAN, USB, GPIB, serial port": {
+  "it": "LAN, USB, GPIB, porta seriale",
+  "fr": "LAN, USB, GPIB, port série",
+  "es": "LAN, USB, GPIB, puerto serie",
+  "de": "LAN, USB, GPIB, serielle Schnittstelle"
+ },
+ "Instruments": {
+  "it": "Strumenti",
+  "fr": "Instruments",
+  "es": "Instrumentos",
+  "de": "Geräte"
+ },
+ "supply, load, oscilloscope, network analyzer...": {
+  "it": "alimentatore, carico, oscilloscopio, VNA...",
+  "fr": "alimentation, charge, oscilloscope, VNA...",
+  "es": "fuente, carga, osciloscopio, VNA...",
+  "de": "Netzteil, Last, Oszilloskop, VNA..."
+ },
+ "for example, for one model:": {
+  "it": "per esempio, per un modello:",
+  "fr": "par exemple, pour un modèle :",
+  "es": "por ejemplo, para un modelo:",
+  "de": "zum Beispiel für ein Modell:"
+ },
+ "Results file": {
+  "it": "File dei risultati",
+  "fr": "Fichier de résultats",
+  "es": "Archivo de resultados",
+  "de": "Ergebnisdatei"
+ },
+ "written while the run is going": {
+  "it": "scritto durante la misura",
+  "fr": "écrit pendant la mesure",
+  "es": "escrito al medir",
+  "de": "während der Messung geschrieben"
+ },
+ "Tables and plots": {
+  "it": "Tabelle e grafici",
+  "fr": "Tableaux et graphiques",
+  "es": "Tablas y gráficos",
+  "de": "Tabellen und Diagramme"
+ },
+ "CSV and Touchstone export": {
+  "it": "esportazione CSV e Touchstone",
+  "fr": "export CSV et Touchstone",
+  "es": "exportación CSV y Touchstone",
+  "de": "Export als CSV und Touchstone"
+ },
+ "the readings": {
+  "it": "le letture",
+  "fr": "les lectures",
+  "es": "las lecturas",
+  "de": "die Messwerte"
+ },
+ "what the measurement asks": {
+  "it": "quello che chiede la misura",
+  "fr": "ce que demande la mesure",
+  "es": "lo que pide la medición",
+  "de": "was die Messung verlangt"
+ },
+ "one entry for each model": {
+  "it": "una voce per ogni modello",
+  "fr": "une entrée par modèle",
+  "es": "una entrada por modelo",
+  "de": "ein Eintrag je Modell"
+ },
+ "Project": {
+  "it": "Progetto",
+  "fr": "Projet",
+  "es": "Proyecto",
+  "de": "Projekt"
+ },
+ "a folder with everything in it": {
+  "it": "una cartella con tutto dentro",
+  "fr": "un dossier qui contient tout",
+  "es": "una carpeta con todo dentro",
+  "de": "ein Ordner mit allem darin"
+ },
+ "model, address, limits": {
+  "it": "modello, indirizzo, limiti",
+  "fr": "modèle, adresse, limites",
+  "es": "modelo, dirección, límites",
+  "de": "Modell, Adresse, Grenzen"
+ },
+ "New measurement": {
+  "it": "Nuova misura",
+  "fr": "Nouvelle mesure",
+  "es": "Nueva medición",
+  "de": "Neue Messung"
+ },
+ "choose the type and fill in the form": {
+  "it": "scegli il tipo e compila i campi",
+  "fr": "choisir le type et remplir les champs",
+  "es": "elige el tipo y rellena los campos",
+  "de": "Typ wählen und Felder ausfüllen"
+ },
+ "Connections": {
+  "it": "Collegamenti",
+  "fr": "Connexions",
+  "es": "Conexiones",
+  "de": "Anschlüsse"
+ },
+ "the program shows where each cable goes": {
+  "it": "il programma mostra dove va ogni cavo",
+  "fr": "le programme montre où va chaque câble",
+  "es": "el programa muestra dónde va cada cable",
+  "de": "das Programm zeigt, wohin jedes Kabel gehört"
+ },
+ "Start": {
+  "it": "Avvia",
+  "fr": "Démarrer",
+  "es": "Iniciar",
+  "de": "Starten"
+ },
+ "progress, live table and plots": {
+  "it": "avanzamento, tabella e grafici in diretta",
+  "fr": "avancement, tableau et graphiques en direct",
+  "es": "avance, tabla y gráficos en directo",
+  "de": "Fortschritt, Tabelle und Diagramme live"
+ },
+ "Results": {
+  "it": "Risultati",
+  "fr": "Résultats",
+  "es": "Resultados",
+  "de": "Ergebnisse"
+ },
+ "saved in the project: compare them, export them": {
+  "it": "salvati nel progetto: confrontali, esportali",
+  "fr": "enregistrés dans le projet : à comparer, à exporter",
+  "es": "guardados en el proyecto: compáralos, expórtalos",
+  "de": "im Projekt gespeichert: vergleichen, exportieren"
+ },
+ "the folder of the project": {
+  "it": "la cartella del progetto",
+  "fr": "le dossier du projet",
+  "es": "la carpeta del proyecto",
+  "de": "der Ordner des Projekts"
+ },
+ "the list of the measurements": {
+  "it": "l'elenco delle misure",
+  "fr": "la liste des mesures",
+  "es": "la lista de las mediciones",
+  "de": "die Liste der Messungen"
+ },
+ "the instruments: model, address, channels, limits": {
+  "it": "gli strumenti: modello, indirizzo, canali, limiti",
+  "fr": "les instruments : modèle, adresse, voies, limites",
+  "es": "los instrumentos: modelo, dirección, canales, límites",
+  "de": "die Geräte: Modell, Adresse, Kanäle, Grenzen"
+ },
+ "the settings of the oscilloscope": {
+  "it": "le impostazioni dell'oscilloscopio",
+  "fr": "les réglages de l'oscilloscope",
+  "es": "los ajustes del osciloscopio",
+  "de": "die Einstellungen des Oszilloskops"
+ },
+ "a measurement: the extension says of which type": {
+  "it": "una misura: l'estensione dice di che tipo",
+  "fr": "une mesure : l'extension indique son type",
+  "es": "una medición: la extensión indica el tipo",
+  "de": "eine Messung: Die Endung nennt den Typ"
+ },
+ "another measurement": {
+  "it": "un'altra misura",
+  "fr": "une autre mesure",
+  "es": "otra medición",
+  "de": "eine weitere Messung"
+ },
+ "the results, a file for each run": {
+  "it": "i risultati, un file per ogni esecuzione",
+  "fr": "les résultats, un fichier par exécution",
+  "es": "los resultados, un archivo por ejecución",
+  "de": "die Ergebnisse, eine Datei je Lauf"
+ },
+ "the calibrations of the network analyzer": {
+  "it": "le calibrazioni dell'analizzatore di reti",
+  "fr": "les étalonnages de l'analyseur de réseau",
+  "es": "las calibraciones del analizador de redes",
+  "de": "die Kalibrierungen des Netzwerkanalysators"
+ },
+ "the runs of the units known to be good": {
+  "it": "le misure dei campioni di riferimento",
+  "fr": "les mesures des échantillons de référence",
+  "es": "las mediciones de las muestras de referencia",
+  "de": "die Läufe der Referenzmuster"
+ },
+ "Checks": {
+  "it": "Controlli",
+  "fr": "Vérifications",
+  "es": "Comprobaciones",
+  "de": "Prüfungen"
+ },
+ "limits, instruments, parameters": {
+  "it": "limiti, strumenti, parametri",
+  "fr": "limites, instruments, paramètres",
+  "es": "límites, instrumentos, parámetros",
+  "de": "Grenzen, Geräte, Parameter"
+ },
+ "Preparation": {
+  "it": "Preparazione",
+  "fr": "Préparation",
+  "es": "Preparación",
+  "de": "Vorbereitung"
+ },
+ "the instruments are set, the outputs switched on": {
+  "it": "gli strumenti vengono impostati, le uscite accese",
+  "fr": "instruments réglés, sorties activées",
+  "es": "instrumentos ajustados, salidas encendidas",
+  "de": "Geräte einstellen, Ausgänge ein"
+ },
+ "set, wait, read: one point after the other": {
+  "it": "imposta, aspetta, legge: un punto dopo l'altro",
+  "fr": "régler, attendre, lire : un point après l'autre",
+  "es": "ajustar, esperar, leer: un punto tras otro",
+  "de": "stellen, warten, lesen: Punkt für Punkt"
+ },
+ "Always at the end": {
+  "it": "Sempre, alla fine",
+  "fr": "Toujours, à la fin",
+  "es": "Siempre, al final",
+  "de": "Immer am Ende"
+ },
+ "the outputs are switched off": {
+  "it": "le uscite vengono spente",
+  "fr": "les sorties sont coupées",
+  "es": "las salidas se apagan",
+  "de": "die Ausgänge werden ausgeschaltet"
+ },
+ "Not started": {
+  "it": "Non parte",
+  "fr": "Pas de départ",
+  "es": "No empieza",
+  "de": "Kein Start"
+ },
+ "nothing has been sent to the instruments": {
+  "it": "nulla è stato inviato agli strumenti",
+  "fr": "rien n'a été envoyé aux instruments",
+  "es": "no se ha enviado nada a los instrumentos",
+  "de": "nichts wurde an die Geräte gesendet"
+ },
+ "a problem": {
+  "it": "un problema",
+  "fr": "un problème",
+  "es": "un problema",
+  "de": "ein Problem"
+ },
+ "Stop, or an error: the points already measured are kept": {
+  "it": "Ferma, o un errore: i punti già misurati restano",
+  "fr": "Arrêter, ou une erreur : les points déjà mesurés sont gardés",
+  "es": "Detener, o un error: los puntos ya medidos se conservan",
+  "de": "Stopp oder Fehler: Die gemessenen Punkte bleiben erhalten"
+ },
+ "GUI": {
+  "it": "Interfaccia grafica",
+  "fr": "Interface graphique",
+  "es": "Interfaz gráfica",
+  "de": "Oberfläche"
+ },
+ "windows and dialogs, PyQt6": {
+  "it": "finestre e dialoghi, PyQt6",
+  "fr": "fenêtres et dialogues, PyQt6",
+  "es": "ventanas y diálogos, PyQt6",
+  "de": "Fenster und Dialoge, PyQt6"
+ },
+ "Core helpers": {
+  "it": "Funzioni di base",
+  "fr": "Fonctions de base",
+  "es": "Funciones básicas",
+  "de": "Basisfunktionen"
+ },
+ "validation, errors, translations, log": {
+  "it": "validazione, errori, traduzioni, registro",
+  "fr": "validation, erreurs, traductions, journal",
+  "es": "validación, errores, traducciones, registro",
+  "de": "Validierung, Fehler, Übersetzungen, Protokoll"
+ },
+ "Engine": {
+  "it": "Motore",
+  "fr": "Moteur",
+  "es": "Motor",
+  "de": "Engine"
+ },
+ "measurements, runner, call planner, archives: no Qt": {
+  "it": "misure, esecuzione, piano delle chiamate, archivi: senza Qt",
+  "fr": "mesures, exécution, plan des appels, archives : sans Qt",
+  "es": "mediciones, ejecución, plan de llamadas, archivos: sin Qt",
+  "de": "Messungen, Ablauf, Aufrufplanung, Archive: ohne Qt"
+ },
+ "Transport": {
+  "it": "Trasporto",
+  "fr": "Transport",
+  "es": "Transporte",
+  "de": "Transport"
+ },
+ "TCP, serial, VISA, GPIB adapters": {
+  "it": "TCP, seriale, VISA, adattatori GPIB",
+  "fr": "TCP, série, VISA, adaptateurs GPIB",
+  "es": "TCP, serie, VISA, adaptadores GPIB",
+  "de": "TCP, seriell, VISA, GPIB-Adapter"
+ },
+ "real ones, or simulated ones": {
+  "it": "veri, o simulati",
+  "fr": "réels, ou simulés",
+  "es": "reales, o simulados",
+  "de": "echte oder simulierte"
+ },
+ "models and commands: data only, a repository of its own": {
+  "it": "modelli e comandi: solo dati, in un repository a parte",
+  "fr": "modèles et commandes : des données, dans un dépôt à part",
+  "es": "modelos y comandos: solo datos, en un repositorio aparte",
+  "de": "Modelle und Befehle: nur Daten, eigenes Repository"
+ },
+ "Scripts and tests": {
+  "it": "Script e test",
+  "fr": "Scripts et tests",
+  "es": "Scripts y pruebas",
+  "de": "Skripte und Tests"
+ },
+ "they use the engine without the windows": {
+  "it": "usano il motore senza le finestre",
+  "fr": "ils utilisent le moteur sans les fenêtres",
+  "es": "usan el motor sin las ventanas",
+  "de": "sie nutzen die Engine ohne Fenster"
+ },
+ "time": {
+  "it": "tempo",
+  "fr": "temps",
+  "es": "tiempo",
+  "de": "Zeit"
+ },
+ "2nd in the list:\ninput voltage": {
+  "it": "2° in elenco:\ntensione di ingresso",
+  "fr": "2e de la liste :\ntension d'entrée",
+  "es": "2.º de la lista:\ntensión de entrada",
+  "de": "2. der Liste:\nEingangs-\nspannung"
+ },
+ "1st in the list:\nload current": {
+  "it": "1° in elenco:\ncorrente di carico",
+  "fr": "1er de la liste :\ncourant de charge",
+  "es": "1.º de la lista:\ncorriente de carga",
+  "de": "1. der Liste:\nLaststrom"
+ },
+ "cooldown": {
+  "it": "pausa",
+  "fr": "repos",
+  "es": "reposo",
+  "de": "Abkühlen"
+ },
+ "a reading, after the settling time": {
+  "it": "una lettura, dopo il tempo di assestamento",
+  "fr": "une lecture, après le temps de stabilisation",
+  "es": "una lectura, tras el tiempo de estabilización",
+  "de": "eine Messung nach der Einschwingzeit"
+ },
+ "Line regulation": {
+  "it": "Regolazione di linea",
+  "fr": "Régulation de ligne",
+  "es": "Regulación de línea",
+  "de": "Netzausregelung"
+ },
+ "input voltage": {
+  "it": "tensione di ingresso",
+  "fr": "tension d'entrée",
+  "es": "tensión de entrada",
+  "de": "Eingangsspannung"
+ },
+ "output voltage": {
+  "it": "tensione di uscita",
+  "fr": "tension de sortie",
+  "es": "tensión de salida",
+  "de": "Ausgangsspannung"
+ },
+ "Load regulation": {
+  "it": "Regolazione di carico",
+  "fr": "Régulation de charge",
+  "es": "Regulación de carga",
+  "de": "Lastausregelung"
+ },
+ "load current": {
+  "it": "corrente di carico",
+  "fr": "courant de charge",
+  "es": "corriente de carga",
+  "de": "Laststrom"
+ },
+ "spread": {
+  "it": "escursione",
+  "fr": "écart",
+  "es": "variación",
+  "de": "Spanne"
+ },
+ "drop from no load to full load": {
+  "it": "calo da vuoto a pieno carico",
+  "fr": "chute de vide à pleine charge",
+  "es": "caída de vacío a plena carga",
+  "de": "Abfall von Leerlauf bis Volllast"
+ },
+ "the load does not change": {
+  "it": "il carico non cambia",
+  "fr": "la charge ne change pas",
+  "es": "la carga no cambia",
+  "de": "die Last bleibt gleich"
+ },
+ "its slope is the output resistance": {
+  "it": "la pendenza è la resistenza di uscita",
+  "fr": "sa pente est la résistance de sortie",
+  "es": "su pendiente es la resistencia de salida",
+  "de": "die Steigung ist der Ausgangswiderstand"
+ },
+ "The AC part of the output voltage": {
+  "it": "La parte alternata della tensione di uscita",
+  "fr": "La partie alternative de la tension de sortie",
+  "es": "La parte alterna de la tensión de salida",
+  "de": "Der Wechselanteil der Ausgangsspannung"
+ },
+ "peak-to-peak": {
+  "it": "picco-picco",
+  "fr": "crête à crête",
+  "es": "pico a pico",
+  "de": "Spitze-Spitze"
+ },
+ "one period: the ripple frequency": {
+  "it": "un periodo: la frequenza del ripple",
+  "fr": "une période : la fréquence de l'ondulation",
+  "es": "un periodo: la frecuencia del rizado",
+  "de": "eine Periode: die Ripplefrequenz"
+ },
+ "spikes at the switching: cut by the 20 MHz limit": {
+  "it": "picchi di commutazione: tagliati dal limite a 20 MHz",
+  "fr": "pics de commutation : coupés par la limite de 20 MHz",
+  "es": "picos de conmutación: cortados por el límite de 20 MHz",
+  "de": "Schaltspitzen: durch die 20-MHz-Grenze gedämpft"
+ },
+ "current": {
+  "it": "corrente",
+  "fr": "courant",
+  "es": "corriente",
+  "de": "Strom"
+ },
+ "temperatures": {
+  "it": "temperature",
+  "fr": "températures",
+  "es": "temperaturas",
+  "de": "Temperaturen"
+ },
+ "voltage and current": {
+  "it": "tensione e corrente",
+  "fr": "tension et courant",
+  "es": "tensión y corriente",
+  "de": "Spannung und Strom"
+ },
+ "Each source reads its instrument at its own interval": {
+  "it": "Ogni sorgente legge il suo strumento al proprio intervallo",
+  "fr": "Chaque source lit son instrument à son propre intervalle",
+  "es": "Cada fuente lee su instrumento a su propio intervalo",
+  "de": "Jede Quelle liest ihr Gerät in ihrem eigenen Abstand"
+ },
+ "gain": {
+  "it": "guadagno",
+  "fr": "gain",
+  "es": "ganancia",
+  "de": "Verstärkung"
+ },
+ "frequency": {
+  "it": "frequenza",
+  "fr": "fréquence",
+  "es": "frecuencia",
+  "de": "Frequenz"
+ },
+ "phase": {
+  "it": "fase",
+  "fr": "phase",
+  "es": "fase",
+  "de": "Phase"
+ },
+ "crossover": {
+  "it": "attraversamento",
+  "fr": "croisement",
+  "es": "cruce",
+  "de": "Durchtritt"
+ },
+ "phase margin": {
+  "it": "margine di fase",
+  "fr": "marge de phase",
+  "es": "margen de fase",
+  "de": "Phasenreserve"
+ },
+ "gain margin": {
+  "it": "margine di guadagno",
+  "fr": "marge de gain",
+  "es": "margen de ganancia",
+  "de": "Verstärkungsreserve"
+ },
+ "Port 1": {
+  "it": "Porta 1",
+  "fr": "Port 1",
+  "es": "Puerto 1",
+  "de": "Tor 1"
+ },
+ "of the analyzer": {
+  "it": "dell'analizzatore",
+  "fr": "de l'analyseur",
+  "es": "del analizador",
+  "de": "des Analysators"
+ },
+ "Port 2": {
+  "it": "Porta 2",
+  "fr": "Port 2",
+  "es": "Puerto 2",
+  "de": "Tor 2"
+ },
+ "Device": {
+  "it": "Dispositivo",
+  "fr": "Dispositif",
+  "es": "Dispositivo",
+  "de": "Prüfling"
+ },
+ "under test": {
+  "it": "in prova",
+  "fr": "sous test",
+  "es": "bajo prueba",
+  "de": "(DUT)"
+ },
+ "S11: it comes back to port 1": {
+  "it": "S11: torna indietro alla porta 1",
+  "fr": "S11 : retour au port 1",
+  "es": "S11: vuelve al puerto 1",
+  "de": "S11: zurück zu Tor 1"
+ },
+ "S21: it goes through, from 1 to 2": {
+  "it": "S21: attraversa, da 1 a 2",
+  "fr": "S21 : traverse, de 1 à 2",
+  "es": "S21: atraviesa, de 1 a 2",
+  "de": "S21: hindurch, von 1 nach 2"
+ },
+ "S12: it goes through, from 2 to 1": {
+  "it": "S12: attraversa, da 2 a 1",
+  "fr": "S12 : traverse, de 2 à 1",
+  "es": "S12: atraviesa, de 2 a 1",
+  "de": "S12: hindurch, von 2 nach 1"
+ },
+ "S22: it comes back to port 2": {
+  "it": "S22: torna indietro alla porta 2",
+  "fr": "S22 : retour au port 2",
+  "es": "S22: vuelve al puerto 2",
+  "de": "S22: zurück zu Tor 2"
+ },
+ "Analyzer": {
+  "it": "Analizzatore",
+  "fr": "Analyseur",
+  "es": "Analizador",
+  "de": "Analysator"
+ },
+ "Test lead": {
+  "it": "Cavo di prova",
+  "fr": "Câble de test",
+  "es": "Cable de prueba",
+  "de": "Messkabel"
+ },
+ "Cable or adapter": {
+  "it": "Cavo o adattatore",
+  "fr": "Câble ou adaptateur",
+  "es": "Cable o adaptador",
+  "de": "Kabel oder Adapter"
+ },
+ "after the calibration: from the end of the test leads": {
+  "it": "dopo la calibrazione: dalla fine dei cavi di prova",
+  "fr": "après l'étalonnage : du bout des câbles de test",
+  "es": "tras la calibración: desde el extremo de los cables",
+  "de": "nach der Kalibrierung: ab dem Ende der Messkabel"
+ },
+ "after the de-embedding: the device alone": {
+  "it": "dopo il de-embedding: il solo dispositivo",
+  "fr": "après le de-embedding : le dispositif seul",
+  "es": "tras el de-embedding: solo el dispositivo",
+  "de": "nach dem De-Embedding: nur der Prüfling"
+ },
+ "What is measured starts at a plane, and the plane can be moved": {
+  "it": "La misura parte da un piano, e il piano si può spostare",
+  "fr": "La mesure part d'un plan, et ce plan peut être déplacé",
+  "es": "La medida parte de un plano, y el plano se puede mover",
+  "de": "Die Messung beginnt an einer Ebene, und die lässt sich verschieben"
+ },
+ "port 1": {
+  "it": "porta 1",
+  "fr": "port 1",
+  "es": "puerto 1",
+  "de": "Tor 1"
+ },
+ "Antenna or input": {
+  "it": "Antenna o ingresso",
+  "fr": "Antenne ou entrée",
+  "es": "Antena o entrada",
+  "de": "Antenne oder Eingang"
+ },
+ "100 % of the power goes to the antenna": {
+  "it": "il 100 % della potenza va all'antenna",
+  "fr": "100 % de la puissance va à l'antenne",
+  "es": "el 100 % de la potencia va a la antena",
+  "de": "100 % der Leistung gehen zur Antenne"
+ },
+ "1 % comes back: return loss 20 dB, VSWR 1.22": {
+  "it": "l'1 % torna indietro: perdita di ritorno 20 dB, VSWR 1.22",
+  "fr": "1 % revient : affaiblissement de retour 20 dB, VSWR 1.22",
+  "es": "el 1 % vuelve: pérdida de retorno 20 dB, VSWR 1.22",
+  "de": "1 % kommt zurück: Rückflussdämpfung 20 dB, VSWR 1.22"
+ },
+ "The higher the return loss, the better the match": {
+  "it": "Più alta è la perdita di ritorno, migliore è l'adattamento",
+  "fr": "Plus l'affaiblissement de retour est élevé, meilleure est l'adaptation",
+  "es": "Cuanto mayor es la pérdida de retorno, mejor es la adaptación",
+  "de": "Je höher die Rückflussdämpfung, desto besser die Anpassung"
+ },
+ "S21 (dB)": {
+  "it": "S21 (dB)",
+  "fr": "S21 (dB)",
+  "es": "S21 (dB)",
+  "de": "S21 (dB)"
+ },
+ "bandwidth": {
+  "it": "banda",
+  "fr": "bande",
+  "es": "ancho",
+  "de": "Breite"
+ },
+ "lower edge, −3 dB": {
+  "it": "bordo inferiore, −3 dB",
+  "fr": "bord inférieur, −3 dB",
+  "es": "borde inferior, −3 dB",
+  "de": "untere Grenze, −3 dB"
+ },
+ "upper edge, −3 dB": {
+  "it": "bordo superiore, −3 dB",
+  "fr": "bord supérieur, −3 dB",
+  "es": "borde superior, −3 dB",
+  "de": "obere Grenze, −3 dB"
+ },
+ "insertion loss": {
+  "it": "perdita di inserzione",
+  "fr": "perte d'insertion",
+  "es": "pérdida de inserción",
+  "de": "Einfügedämpfung"
+ },
+ "centre": {
+  "it": "centro",
+  "fr": "centre",
+  "es": "centro",
+  "de": "Mitte"
+ },
+ "input power": {
+  "it": "potenza di ingresso",
+  "fr": "puissance d'entrée",
+  "es": "potencia de entrada",
+  "de": "Eingangsleistung"
+ },
+ "output power": {
+  "it": "potenza di uscita",
+  "fr": "puissance de sortie",
+  "es": "potencia de salida",
+  "de": "Ausgangsleistung"
+ },
+ "P1dB: the gain is 1 dB less": {
+  "it": "P1dB: il guadagno è sceso di 1 dB",
+  "fr": "P1dB : le gain a baissé de 1 dB",
+  "es": "P1dB: la ganancia ha bajado 1 dB",
+  "de": "P1dB: 1 dB weniger Verstärkung"
+ },
+ "a gain that never changes": {
+  "it": "un guadagno che non cambia mai",
+  "fr": "un gain qui ne change jamais",
+  "es": "una ganancia que nunca cambia",
+  "de": "eine Verstärkung, die gleich bleibt"
+ },
+ "a damaged spot": {
+  "it": "un punto danneggiato",
+  "fr": "un point abîmé",
+  "es": "un punto dañado",
+  "de": "eine Schadstelle"
+ },
+ "the open end": {
+  "it": "il capo aperto",
+  "fr": "l'extrémité ouverte",
+  "es": "el extremo abierto",
+  "de": "das offene Ende"
+ },
+ "reflection": {
+  "it": "riflessione",
+  "fr": "réflexion",
+  "es": "reflexión",
+  "de": "Reflexion"
+ },
+ "distance": {
+  "it": "distanza",
+  "fr": "distance",
+  "es": "distancia",
+  "de": "Entfernung"
+ },
+ "the motion of the quartz: the series resonance": {
+  "it": "il moto del quarzo: la risonanza serie",
+  "fr": "le mouvement du quartz : la résonance série",
+  "es": "el movimiento del cuarzo: la resonancia serie",
+  "de": "die Schwingung des Quarzes: Serienresonanz"
+ },
+ "the capacitance of the electrodes: with the others, the parallel resonance": {
+  "it": "la capacità degli elettrodi: con gli altri, la risonanza parallela",
+  "fr": "la capacité des électrodes : avec les autres, la résonance parallèle",
+  "es": "la capacidad de los electrodos: con los demás, la resonancia paralela",
+  "de": "die Kapazität der Elektroden: mit den anderen die Parallelresonanz"
+ },
+ "From port 1 to ground": {
+  "it": "Dalla porta 1 a massa",
+  "fr": "Du port 1 à la masse",
+  "es": "Del puerto 1 a masa",
+  "de": "Von Tor 1 nach Masse"
+ },
+ "near 50 Ω": {
+  "it": "vicino a 50 Ω",
+  "fr": "autour de 50 Ω",
+  "es": "cerca de 50 Ω",
+  "de": "nahe 50 Ω"
+ },
+ "Between the two ports": {
+  "it": "Tra le due porte",
+  "fr": "Entre les deux ports",
+  "es": "Entre los dos puertos",
+  "de": "Zwischen den zwei Toren"
+ },
+ "high impedances: inductors, ferrites": {
+  "it": "impedenze alte: induttori, ferriti",
+  "fr": "hautes impédances : inductances, ferrites",
+  "es": "impedancias altas: inductores, ferritas",
+  "de": "hohe Impedanzen: Spulen, Ferrite"
+ },
+ "From the line to ground": {
+  "it": "Dalla linea a massa",
+  "fr": "De la ligne à la masse",
+  "es": "De la línea a masa",
+  "de": "Von der Leitung nach Masse"
+ },
+ "low impedances: large capacitors": {
+  "it": "impedenze basse: condensatori grandi",
+  "fr": "basses impédances : gros condensateurs",
+  "es": "impedancias bajas: condensadores grandes",
+  "de": "niedrige Impedanzen: große Kondensatoren"
+ },
+ "Card": {
+  "it": "Scheda",
+  "fr": "Fiche",
+  "es": "Ficha",
+  "de": "Karte"
+ },
+ "kind, length, notes": {
+  "it": "tipo, lunghezza, note",
+  "fr": "type, longueur, notes",
+  "es": "tipo, longitud, notas",
+  "de": "Art, Länge, Notizen"
+ },
+ "Label": {
+  "it": "Etichetta",
+  "fr": "Étiquette",
+  "es": "Etiqueta",
+  "de": "Etikett"
+ },
+ "stuck on the cable, with a QR code": {
+  "it": "attaccata al cavo, con un codice QR",
+  "fr": "collée au câble, avec un code QR",
+  "es": "pegada al cable, con un código QR",
+  "de": "am Kabel, mit QR-Code"
+ },
+ "you scan or choose the code": {
+  "it": "leggi o scegli il codice",
+  "fr": "vous scannez ou choisissez le code",
+  "es": "escaneas o eliges el código",
+  "de": "Code scannen oder wählen"
+ },
+ "it keeps the code": {
+  "it": "conserva il codice",
+  "fr": "il garde le code",
+  "es": "guarda el código",
+  "de": "behält den Code"
+ },
+ "History": {
+  "it": "Storia",
+  "fr": "Historique",
+  "es": "Historial",
+  "de": "Verlauf"
+ },
+ "every measurement of that cable or device, and how it changes with time": {
+  "it": "ogni misura di quel cavo o dispositivo, e come cambia nel tempo",
+  "fr": "chaque mesure de ce câble ou dispositif, et son évolution dans le temps",
+  "es": "cada medición de ese cable o dispositivo, y cómo cambia con el tiempo",
+  "de": "jede Messung dieses Kabels oder Geräts und wie es sich mit der Zeit verändert"
+ },
+ "Cables and devices": {
+  "it": "Cavi e dispositivi",
+  "fr": "Câbles et dispositifs",
+  "es": "Cables y dispositivos",
+  "de": "Kabel und Geräte"
+ },
+ "what is in the signal path": {
+  "it": "quello che sta sul percorso del segnale",
+  "fr": "ce qui est sur le trajet du signal",
+  "es": "lo que está en el camino de la señal",
+  "de": "was im Signalweg liegt"
+ },
+ "Devices under test": {
+  "it": "Dispositivi in prova",
+  "fr": "Dispositifs sous test",
+  "es": "Dispositivos bajo prueba",
+  "de": "Prüflinge"
+ },
+ "what is tested": {
+  "it": "quello che si prova",
+  "fr": "ce qui est testé",
+  "es": "lo que se prueba",
+  "de": "was geprüft wird"
+ },
+ "the golden sample and its tolerance": {
+  "it": "il campione di riferimento e la sua tolleranza",
+  "fr": "l'échantillon de référence et sa tolérance",
+  "es": "la muestra de referencia y su tolerancia",
+  "de": "das Referenzmuster und seine Toleranz"
+ },
+ "the new run": {
+  "it": "la nuova misura",
+  "fr": "la nouvelle mesure",
+  "es": "la nueva medición",
+  "de": "der neue Lauf"
+ },
+ "outside: the verdict is FAIL": {
+  "it": "fuori: il verdetto è FAIL",
+  "fr": "dehors : le verdict est FAIL",
+  "es": "fuera: el veredicto es FAIL",
+  "de": "außerhalb: Das Urteil ist FAIL"
+ },
+ "date": {
+  "it": "data",
+  "fr": "date",
+  "es": "fecha",
+  "de": "Datum"
+ },
+ "loss (dB)": {
+  "it": "perdita (dB)",
+  "fr": "perte (dB)",
+  "es": "pérdida (dB)",
+  "de": "Dämpfung (dB)"
+ },
+ "limit": {
+  "it": "limite",
+  "fr": "limite",
+  "es": "límite",
+  "de": "Grenze"
+ },
+ "the measurements of the same cable": {
+  "it": "le misure dello stesso cavo",
+  "fr": "les mesures du même câble",
+  "es": "las mediciones del mismo cable",
+  "de": "die Messungen desselben Kabels"
+ },
+ "it will get there on this date: a warning, before the cable is out of use": {
+  "it": "ci arriverà in questa data: un avviso, prima che il cavo sia fuori uso",
+  "fr": "il y arrivera à cette date : un avertissement, avant que le câble soit hors d'usage",
+  "es": "llegará en esta fecha: un aviso, antes de que el cable quede inservible",
+  "de": "an diesem Datum ist es so weit: eine Warnung, bevor das Kabel unbrauchbar ist"
+ },
+ "Computer": {
+  "it": "Computer",
+  "fr": "Ordinateur",
+  "es": "Ordenador",
+  "de": "Computer"
+ },
+ "GPIB adapter": {
+  "it": "Adattatore GPIB",
+  "fr": "Adaptateur GPIB",
+  "es": "Adaptador GPIB",
+  "de": "GPIB-Adapter"
+ },
+ "USB, serial or LAN": {
+  "it": "USB, seriale o LAN",
+  "fr": "USB, série ou LAN",
+  "es": "USB, serie o LAN",
+  "de": "USB, seriell oder LAN"
+ },
+ "one cable from instrument to instrument": {
+  "it": "un cavo da strumento a strumento",
+  "fr": "un câble d'instrument en instrument",
+  "es": "un cable de instrumento a instrumento",
+  "de": "ein Kabel von Gerät zu Gerät"
+ },
+ "Supply": {
+  "it": "Alimentatore",
+  "fr": "Alimentation",
+  "es": "Fuente",
+  "de": "Netzteil"
+ },
+ "Multimeter": {
+  "it": "Multimetro",
+  "fr": "Multimètre",
+  "es": "Multímetro",
+  "de": "Multimeter"
+ },
+ "Datalogger": {
+  "it": "Datalogger",
+  "fr": "Datalogger",
+  "es": "Datalogger",
+  "de": "Datenlogger"
+ },
+ "Each instrument has its own address on the bus": {
+  "it": "Ogni strumento ha il suo indirizzo sul bus",
+  "fr": "Chaque instrument a sa propre adresse sur le bus",
+  "es": "Cada instrumento tiene su propia dirección en el bus",
+  "de": "Jedes Gerät hat seine eigene Adresse am Bus"
+ }
+}

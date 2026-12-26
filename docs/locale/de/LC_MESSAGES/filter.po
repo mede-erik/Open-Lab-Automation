@@ -1,0 +1,396 @@
+# Deutsch: docs/filter.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Filter (`.flt`)"
+msgstr "Filter (`.flt`)"
+
+msgid ""
+"Tells how a filter passes and rejects the frequencies: its loss, its cut-off or its band edges, "
+"the bandwidth, the ripple, and a `PASS` / `FAIL` verdict against a mask. For low-pass, high-pass,"
+" band-pass and band-stop filters."
+msgstr ""
+"Sagt, wie ein Filter die Frequenzen durchlässt und sperrt: seinen Verlust, seine Grenzfrequenz "
+"oder seine Bandgrenzen, die Bandbreite, die Welligkeit, und ein Urteil `PASS` / `FAIL` gegen eine"
+" Maske. Für Tiefpass, Hochpass, Bandpass und Bandsperre."
+
+msgid "![How the instruments are connected](../ola/modules/filter/filter.svg)"
+msgstr "![Wie die Geräte angeschlossen werden](../ola/modules/filter/filter.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Wie die Geräte angeschlossen werden"
+
+msgid "What you need"
+msgstr "Was gebraucht wird"
+
+msgid "A **network analyzer (VNA)** in the project, with two ports."
+msgstr "Ein **Netzwerkanalysator (VNA)** im Projekt, mit zwei Toren."
+
+msgid "Two **test leads**, and a calibration kit with a **thru** for their connectors."
+msgstr "Zwei **Messkabel** und ein Kalibriersatz mit einem **Thru** für ihre Stecker."
+
+msgid ""
+"The filter, with connectors that fit the leads. If you need an adapter, see [below](#the-filter-"
+"is-behind-a-cable-an-adapter-or-a-pad)."
+msgstr ""
+"Das Filter, mit Steckern, die zu den Kabeln passen. Wird ein Adapter gebraucht, siehe [unten"
+"](#the-filter-is-behind-a-cable-an-adapter-or-a-pad)."
+
+msgid "How to measure"
+msgstr "Wie gemessen wird"
+
+msgid ""
+"**Calibrate the VNA** at the ends of the two test leads, over the same frequencies and with the "
+"same points that you will use. You can do it on the analyzer or with *Calibrate VNA...* in the "
+"*Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The measurement does not touch "
+"the calibration."
+msgstr ""
+"**Den VNA kalibrieren**: am Ende der beiden Messkabel, über dieselben Frequenzen und mit "
+"denselben Punkten wie in der Messung. Das geht am Analysator oder mit *VNA kalibrieren...* in der"
+" Registerkarte *Messungen* ([wie](vna.md#calibrate-before-you-measure)). Die Messung ändert die "
+"Kalibrierung nicht."
+
+msgid "**Create the measurement**: *New measurement...*, type *Filter*."
+msgstr "**Die Messung anlegen**: *Neue Messung...*, Typ *Filter*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, the *Type* of the filter, *Start frequency*, *Stop frequency* "
+"and *Points*. The rest can stay as it is."
+msgstr ""
+"**Den Editor ausfüllen**: *VNA*, *Typ* des Filters, *Startfrequenz*, *Stoppfrequenz* und "
+"*Punkte*. Der Rest kann bleiben, wie er ist."
+
+msgid "![The editor of a filter measurement](images/editor-filter.png)"
+msgstr "![Der Editor einer Filtermessung](images/editor-filter.png)"
+
+msgid "The editor of a filter measurement"
+msgstr "Der Editor einer Filtermessung"
+
+msgid ""
+"The sweep decides what can be found: it must include the edges and some of the band that the "
+"filter rejects. For a narrow filter use enough points: the step must be much smaller than the "
+"bandwidth."
+msgstr ""
+"Der Sweep bestimmt, was sich finden lässt: Er muss die Bandgrenzen und einen Teil des gesperrten "
+"Bandes enthalten. Für ein schmales Filter genug Punkte verwenden: Der Schritt muss viel kleiner "
+"sein als die Bandbreite."
+
+msgid "**Connect the filter** between port 1 and port 2. The tab *Connections* shows how."
+msgstr "**Das Filter anschließen**, zwischen Tor 1 und Tor 2. Die Registerkarte *Verbindungen* zeigt, wie."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the filter connected."
+msgstr ""
+"**Speichern** und *Messung starten* drücken. Das Programm fragt einmal, ob der VNA kalibriert und"
+" das Filter angeschlossen ist."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Die Ergebnisse lesen**, im Fenster des Laufs."
+
+msgid "What you get"
+msgstr "Was herauskommt"
+
+msgid "![The window of a run: the response of a band-pass filter](images/run-filter.png)"
+msgstr "![Das Fenster eines Laufs: der Frequenzgang eines Bandpassfilters](images/run-filter.png)"
+
+msgid "The window of a run: the response of a band-pass filter"
+msgstr "Das Fenster eines Laufs: der Frequenzgang eines Bandpassfilters"
+
+msgid ""
+"The figures are in the tab *Results*. The reference is the **peak** of the response, or the "
+"highest point of the passband if you give one:"
+msgstr ""
+"Die Werte stehen in der Registerkarte *Ergebnisse*. Der Bezug ist das **Maximum** des "
+"Frequenzgangs, oder der höchste Punkt des Durchlassbereichs, wenn einer angegeben ist:"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "What is found"
+msgstr "Was gefunden wird"
+
+msgid "low-pass"
+msgstr "Tiefpass"
+
+msgid "the **cut-off**: the first frequency above the peak where the gain falls 3 dB below it"
+msgstr ""
+"die **Grenzfrequenz**: die erste Frequenz über dem Maximum, bei der die Verstärkung 3 dB darunter"
+" fällt"
+
+msgid "high-pass"
+msgstr "Hochpass"
+
+msgid "the **cut-off**: the last frequency below the peak where the gain rises to that level"
+msgstr ""
+"die **Grenzfrequenz**: die letzte Frequenz unter dem Maximum, bei der die Verstärkung auf diesen "
+"Pegel steigt"
+
+msgid "band-pass"
+msgstr "Bandpass"
+
+msgid ""
+"the **lower and upper edge**, the **bandwidth**, the **centre** (geometric mean of the edges) and"
+" the **Q** (centre / bandwidth)"
+msgstr ""
+"die **untere und obere Bandgrenze**, die **Bandbreite**, die **Mitte** (geometrisches Mittel der "
+"Bandgrenzen) und die **Güte** (Mitte / Bandbreite)"
+
+msgid "band-stop (notch)"
+msgstr "Bandsperre (Notch)"
+
+msgid "the **depth** and the frequency of the notch, its edges, the bandwidth and the Q"
+msgstr "die **Tiefe** und die Frequenz der Kerbe, ihre Grenzen, die Bandbreite und die Güte"
+
+msgid "all"
+msgstr "alle"
+
+msgid ""
+"the **insertion loss** at the peak; if you ask for them, the **gain** at some frequencies, the "
+"**ripple** in the passband, the **return loss** and the **verdict**"
+msgstr ""
+"die **Einfügedämpfung** am Maximum; auf Wunsch die **Verstärkung** bei einigen Frequenzen, die "
+"**Welligkeit** im Durchlassbereich, die **Rückflussdämpfung** und das **Urteil**"
+
+msgid ""
+"![The response of a band-pass filter: insertion loss, edges, bandwidth and "
+"centre](images/filter.svg)"
+msgstr ""
+"![Der Frequenzgang eines Bandpassfilters: Einfügedämpfung, Bandgrenzen, Bandbreite und "
+"Mitte](images/filter.svg)"
+
+msgid "The response of a band-pass filter: insertion loss, edges, bandwidth and centre"
+msgstr "Der Frequenzgang eines Bandpassfilters: Einfügedämpfung, Bandgrenzen, Bandbreite und Mitte"
+
+msgid ""
+"The tab *Curves* has the gain in dB, with the **mask dashed in red**; the phase, the Smith chart "
+"and the group delay can be chosen there. The curves are exported as CSV or as a Touchstone file "
+"(`.s2p`)."
+msgstr ""
+"Die Registerkarte *Kurven* zeigt die Verstärkung in dB, mit der **Maske rot gestrichelt**; dort "
+"lassen sich die Phase, das Smith-Diagramm und die Gruppenlaufzeit wählen. Die Kurven werden als "
+"CSV oder als Touchstone-Datei exportiert (`.s2p`)."
+
+msgid ""
+"A filter that fails its mask is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Ein Filter, das seine Maske verfehlt, ist ein **Ergebnis**, kein Fehler: Der Lauf endet als "
+"*abgeschlossen*, mit `FAIL` und einer Warnung im Protokoll."
+
+msgid "If something is not right"
+msgstr "Wenn etwas nicht stimmt"
+
+msgid "What you see"
+msgstr "Was zu sehen ist"
+
+msgid "What to do"
+msgstr "Was zu tun ist"
+
+msgid "*could not find the cut-off: widen the sweep*"
+msgstr "*die Grenzfrequenz nicht gefunden: den Sweep verbreitern*"
+
+msgid ""
+"the response does not fall 3 dB inside the sweep: widen it. The figure is left out, it is not "
+"made up"
+msgstr ""
+"der Frequenzgang fällt innerhalb des Sweeps nicht um 3 dB: verbreitern. Der Wert wird "
+"weggelassen, nicht erfunden"
+
+msgid "the insertion loss is too high"
+msgstr "die Einfügedämpfung ist zu hoch"
+
+msgid ""
+"the calibration was made without the leads, or an adapter was added after it: calibrate again at "
+"the filter, or take the adapter out (below)"
+msgstr ""
+"die Kalibrierung wurde ohne die Messkabel gemacht, oder danach kam ein Adapter dazu: am Filter "
+"neu kalibrieren oder den Adapter herausrechnen (unten)"
+
+msgid "a message about the calibration"
+msgstr "eine Meldung zur Kalibrierung"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "siehe [Messen mit einem VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Alle Einstellungen"
+
+msgid "In the editor"
+msgstr "Im Editor"
+
+msgid "In the file"
+msgstr "In der Datei"
+
+msgid "What it does"
+msgstr "Was sie macht"
+
+msgid "*Type*"
+msgstr "*Typ*"
+
+msgid "`lowpass`, `highpass`, `bandpass` or `bandstop`"
+msgstr "`lowpass`, `highpass`, `bandpass` oder `bandstop`"
+
+msgid "*Filter name*"
+msgstr "*Filtername*"
+
+msgid "identifies the filter; it is saved with every run"
+msgstr "bezeichnet das Filter; wird mit jedem Lauf gespeichert"
+
+msgid "*Device under test (DUT archive)*, *Version of the DUT*"
+msgstr "*Prüfling (DUT-Archiv)*, *Version des Prüflings*"
+
+msgid "the filter as a [DUT](duts.md) of the archive and its version"
+msgstr "das Filter als [DUT](duts.md) des Archivs und seine Version"
+
+msgid "*Edges at*"
+msgstr "*Kanten bei*"
+
+msgid "how far below the peak the edges are (3 dB by default)"
+msgstr "wie weit unter dem Maximum die Bandgrenzen liegen (Vorgabe 3 dB)"
+
+msgid "*Passband from*, *Passband to*"
+msgstr "*Durchlassbereich von*, *Durchlassbereich bis*"
+
+msgid "where the ripple is measured and the reference level is taken"
+msgstr "wo die Welligkeit gemessen und der Bezugspegel genommen wird"
+
+msgid "*Also measure the return loss of the filter (S11)*"
+msgstr "*Auch die Rückflussdämpfung des Filters messen (S11)*"
+
+msgid "the return loss in the passband too"
+msgstr "auch die Rückflussdämpfung im Durchlassbereich"
+
+msgid "*Report the gain at*"
+msgstr "*Verstärkung angeben bei*"
+
+msgid "the gain at these frequencies, inside the sweep"
+msgstr "die Verstärkung bei diesen Frequenzen, innerhalb des Sweeps"
+
+msgid "*Mask on the gain (dB)*"
+msgstr "*Maske für die Verstärkung (dB)*"
+
+msgid ""
+"the mask of the verdict. The gain is negative: `min: -4` means *at least -4 dB* (the filter must "
+"pass), `max: -20` *at most -20 dB* (it must reject). Constants, lines and bands can be mixed"
+msgstr ""
+"die Maske des Urteils. Die Verstärkung ist negativ: `min: -4` heißt *mindestens -4 dB* (das "
+"Filter muss durchlassen), `max: -20` *höchstens -20 dB* (es muss sperren). Konstanten, Geraden "
+"und Bänder lassen sich mischen"
+
+msgid "*Group delay: points on each side*"
+msgstr "*Gruppenlaufzeit: Punkte je Seite*"
+
+msgid "more points smooth the noise of a low-cost VNA and hide narrow details (1 by default)"
+msgstr ""
+"mehr Punkte glätten das Rauschen eines günstigen VNA und verbergen schmale Einzelheiten (Vorgabe "
+"1)"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Referenzmuster*, *Toleranzen gegenüber dem Referenzmuster*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"vergleicht das Ergebnis mit einem guten Exemplar derselben Art ([Referenzmuster](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"Der Sweep, die Mittelungen, die Bezugsimpedanz und die Fragen sind in jeder Messung mit einem VNA"
+" gleich: [Messen mit einem VNA](vna.md#common-parameters-of-the-vna-measurements). Eine Frequenz "
+"lässt sich als `868M` oder `2.4 GHz` schreiben."
+
+msgid "Special cases"
+msgstr "Sonderfälle"
+
+msgid "The filter is behind a cable, an adapter or a pad"
+msgstr "Das Filter ist hinter einem Kabel, Adapter oder Dämpfungsglied"
+
+msgid ""
+"What is between the plane of the calibration and the filter is in the result: a cable adds its "
+"loss to the insertion loss. If you have measured it, give it in the section *Take a cable or a "
+"pad out* of the editor (`correction` in the file): the result is of the filter alone, and the raw"
+" measurement stays as `S21_raw`. See [De-embedding](deembedding.md)."
+msgstr ""
+"Was zwischen der Kalibrierebene und dem Filter liegt, ist im Ergebnis: Ein Kabel addiert seinen "
+"Verlust zur Einfügedämpfung. Wurde es gemessen, im Abschnitt *Kabel oder Dämpfungsglied "
+"herausrechnen* des Editors angeben (`correction` in der Datei): Das Ergebnis gilt für das Filter "
+"allein, und die ursprüngliche Messung bleibt als `S21_raw`. Siehe [De-Embedding](deembedding.md)."
+
+msgid ""
+"![A measured cable or pad on each port, between the calibration plane and the "
+"filter](../ola/modules/filter/filter_with_fixtures.svg)"
+msgstr ""
+"![Ein gemessenes Kabel oder Dämpfungsglied an jedem Tor, zwischen der Kalibrierebene und dem "
+"Filter](../ola/modules/filter/filter_with_fixtures.svg)"
+
+msgid "A measured cable or pad on each port, between the calibration plane and the filter"
+msgstr "Ein gemessenes Kabel oder Dämpfungsglied an jedem Tor, zwischen der Kalibrierebene und dem Filter"
+
+msgid "A VNA that drives port 1 only"
+msgstr "Ein VNA, der nur Tor 1 speist"
+
+msgid ""
+"With such an analyzer (the LiteVNA) tick *VNA in one direction only* (`manual_reversal`): the "
+"program asks you to turn the filter round once, and reads `S22` and `S12` too. See [Measuring "
+"with a VNA](vna.md#a-vna-that-measures-in-one-direction-manual-reversal)."
+msgstr ""
+"Mit einem solchen Analysator (dem LiteVNA) *VNA nur in einer Richtung* (`manual_reversal`) "
+"ankreuzen: Das Programm bittet einmal, das Filter umzudrehen, und liest auch `S22` und `S12`. "
+"Siehe [Messen mit einem VNA](vna.md#a-vna-that-measures-in-one-direction-manual-reversal)."
+
+msgid "Technical details"
+msgstr "Technische Einzelheiten"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Zum Messen wird das nicht gebraucht: Es ist für alle, die die Datei von Hand schreiben oder ein "
+"Gerät hinzufügen."
+
+msgid "The file"
+msgstr "Die Datei"
+
+msgid "The tables of a run"
+msgstr "Die Tabellen eines Laufs"
+
+msgid ""
+"`points` has one row with the figures above and the verdict with its margin in dB; `sweep` has a "
+"row for each frequency, with the gain in dB and the phase. The format of the mask is in "
+"[`ola/limits.py`](api/generated/ola.limits.rst)."
+msgstr ""
+"`points` hat eine Zeile mit den Werten oben und dem Urteil mit seinem Abstand in dB; `sweep` hat "
+"eine Zeile je Frequenz, mit der Verstärkung in dB und der Phase. Das Format der Maske steht in "
+"[`ola/limits.py`](api/generated/ola.limits.rst)."
+
+msgid "What the VNA must provide"
+msgstr "Was der VNA bieten muss"
+
+msgid ""
+"The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and "
+"`read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py` "
+"(`SimVna(filter_type=\"bandpass\", ...)`) is a simulated VNA with a Butterworth filter between "
+"the ports, used by the tests; the figures the module finds are checked against the formulas of "
+"that filter."
+msgstr ""
+"Die Aufrufe der Kategorie Netzwerkanalysatoren: `set_frequency_sweep`, `run_sweep` und "
+"`read_sparameters` ([`vna-calls.md`](vna-calls.md)). `ola/sim_vna.py` "
+"(`SimVna(filter_type=\"bandpass\", ...)`) ist ein simulierter VNA mit einem Butterworth-Filter "
+"zwischen den Toren, den die Tests verwenden; die Werte, die das Modul findet, werden mit den "
+"Formeln dieses Filters verglichen."
+
+msgid "Not done yet"
+msgstr "Noch nicht gemacht"
+
+msgid ""
+"Tried only with the simulated VNA. Not measured yet: the roll-off (dB per octave or decade), the "
+"shape factor (60 dB / 3 dB bandwidth) and the group-delay variation as figures of their own (the "
+"delay is available as a curve)."
+msgstr ""
+"Nur mit dem simulierten VNA probiert. Noch nicht gemessen: die Flankensteilheit (dB pro Oktave "
+"oder Dekade), der Formfaktor (Bandbreite bei 60 dB / bei 3 dB) und die Schwankung der "
+"Gruppenlaufzeit als eigene Werte (die Laufzeit gibt es als Kurve)."

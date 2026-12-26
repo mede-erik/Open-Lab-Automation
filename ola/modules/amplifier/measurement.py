@@ -360,6 +360,7 @@ class AmplifierResponse(Measurement):
                     "run_connect_amplifier_max" if max_dbm is not None else "run_connect_amplifier"
                 ),
                 connect_args={"max": f"{max_dbm:g}"} if max_dbm is not None else {},
+                correction=p.get("correction"),
                 mode="transmission",
             )
         reverse = bool(p.get("also_reverse", True))

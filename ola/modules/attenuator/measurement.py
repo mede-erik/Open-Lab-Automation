@@ -185,6 +185,7 @@ class AttenuatorSweep(Measurement):
                 "Connect the attenuator under test between port 1 and port 2 of the VNA.",
                 p["sweep"],
                 connect_key="run_connect_attenuator",
+                correction=p.get("correction"),
                 mode="transmission",
             )
         wanted = ["S21"] + (["S11", "S22"] if p.get("also_s11", True) else [])

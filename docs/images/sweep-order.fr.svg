@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
+<defs></defs>
+<rect width="900" height="380" fill="#ffffff"/>
+<polyline points="130.0,60.0 130.0,330.0 870.0,330.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="870" y="350.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#566573">temps</text>
+<text x="126" y="50.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573"></text>
+<text x="20" y="105.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">2e de la liste :</text>
+<text x="20" y="123.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">tension</text>
+<text x="20" y="141.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">d'entrée</text>
+<text x="20" y="245.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">1er de la liste</text>
+<text x="20" y="263.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">:</text>
+<text x="20" y="281.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">courant de</text>
+<text x="20" y="299.6" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" fill="#1c2733" font-weight="600">charge</text>
+<text x="220" y="122.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#c96a00" font-weight="600">9 V</text>
+<circle cx="163.0" cy="299.0" r="5" fill="#1f6fb5"/>
+<circle cx="208.0" cy="283.0" r="5" fill="#1f6fb5"/>
+<circle cx="253.0" cy="251.0" r="5" fill="#1f6fb5"/>
+<circle cx="298.0" cy="219.0" r="5" fill="#1f6fb5"/>
+<rect x="310" y="60" width="80" height="270" rx="0" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="350" y="205.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">repos</text>
+<text x="480" y="90.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#c96a00" font-weight="600">12 V</text>
+<circle cx="423.0" cy="299.0" r="5" fill="#1f6fb5"/>
+<circle cx="468.0" cy="283.0" r="5" fill="#1f6fb5"/>
+<circle cx="513.0" cy="251.0" r="5" fill="#1f6fb5"/>
+<circle cx="558.0" cy="219.0" r="5" fill="#1f6fb5"/>
+<rect x="570" y="60" width="80" height="270" rx="0" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="610" y="205.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">repos</text>
+<text x="740" y="58.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#c96a00" font-weight="600">15 V</text>
+<circle cx="683.0" cy="299.0" r="5" fill="#1f6fb5"/>
+<circle cx="728.0" cy="283.0" r="5" fill="#1f6fb5"/>
+<circle cx="773.0" cy="251.0" r="5" fill="#1f6fb5"/>
+<circle cx="818.0" cy="219.0" r="5" fill="#1f6fb5"/>
+<polyline points="130.0,299.0 175.0,299.0 175.0,283.0 220.0,283.0 220.0,251.0 265.0,251.0 265.0,219.0 310.0,219.0 310.0,330.0 390.0,330.0 390.0,299.0 435.0,299.0 435.0,283.0 480.0,283.0 480.0,251.0 525.0,251.0 525.0,219.0 570.0,219.0 570.0,330.0 650.0,330.0 650.0,299.0 695.0,299.0 695.0,283.0 740.0,283.0 740.0,251.0 785.0,251.0 785.0,219.0 830.0,219.0" fill="none" stroke="#1f6fb5" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="130.0,130.0 310.0,130.0 310.0,165.0 390.0,165.0 390.0,98.0 570.0,98.0 570.0,165.0 650.0,165.0 650.0,66.0 830.0,66.0" fill="none" stroke="#c96a00" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="140.0" cy="362.0" r="5" fill="#1f6fb5"/>
+<text x="155" y="367.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">une lecture, après le temps de stabilisation</text>
+</svg>

@@ -1,45 +1,62 @@
 # Connection diagrams (`wiring.json`)
 
-When a measurement is started the program shows **how to connect the instruments**: a picture (a **drawing made by you**
-if the module has one for these parameters, otherwise a diagram drawn by the program), a **numbered list of what to
-connect to what** ("Connect channel 101 of daq1 to «vin» of the converter") and the notes that matter before starting
-("calibrate the VNA first", "ground spring, not a long ground lead"). *Start* goes on, *Cancel* does not start
-anything. The window has a tick, **Show this before each measurement**, that turns it off (the choice is
-remembered); the **Connections...** button of the project window shows it at any time, and **Save SVG...** writes the
-diagram as a file.
+When a measurement is started the program shows **how to connect the instruments**: a picture of the set-up for these
+parameters, a **numbered list of what to connect to what** ("Connect channel 101 of daq1 to «vin» of the converter") and
+the notes that matter before starting ("calibrate the VNA first", "ground spring, not a long ground lead"). *Start* goes
+on, *Cancel* does not start anything. The window has a tick, **Show this before each measurement**, that turns it off
+(the choice is remembered); the **Connections...** button of the project window shows it at any time, and **Save SVG...**
+writes the picture as a file.
 
-What is drawn follows the parameters of the measurement file: the amplifier shows its input attenuator only if
+The window where a measurement is edited has the same in its tab **Connections**, for the parameters as they are at that
+moment: with an attenuator in the field of the amplifier, the picture has the attenuator.
+
+![The connections of an efficiency measurement: the picture, and the list of what goes where](images/wiring-window.png)
+
+![The tab Connections in the editor of an efficiency measurement](images/editor-connections.png)
+
+The picture follows the parameters of the measurement file: the amplifier shows its input attenuator only if
 `input_attenuation_db` is set, the cable shows port 2 or an open / short end depending on its mode, the ripple
-measurement shows the electronic load only if it has `conditions`, the channel and the probe ratio come from the file.
-Under each instrument box is the name of the instrument the file binds to that role (from the project's `.inst` file).
+measurement shows the electronic load only if it has `conditions`. Under it are the names of the instruments the file
+binds to each role (from the project's `.inst` file); an efficiency file has no such roles, and the list names the instruments.
+The numbers of the channels and the ratio of the probe are in the
+list, which is written from the file: the `CH1` of a picture is only an example.
 
-The diagram is in [`ola/wiring.py`](../ola/wiring.py) (no Qt; tested without a screen), the window is
+A module without a picture shows a **diagram** drawn by the program, with a box for each instrument. The diagram is in [`ola/wiring.py`](../ola/wiring.py) (no Qt; tested without a screen), the window is
 `frontend/ui/WiringDialog.py`, and each measurement module brings its own `wiring.json`, so the diagram is updated
 together with the module. A module without the file simply has no diagram.
 
-## Your own pictures
+## The pictures
 
-The list of the pictures to draw, with what each must show, is in [`wiring-images.md`](wiring-images.md) (in Italian). Every picture already has a **placeholder** file (an SVG marked `OLA-PLACEHOLDER`) in its module folder: the program ignores it and shows its own diagram until the file is replaced by a real drawing; `python scripts/make_picture_placeholders.py` writes the missing ones.
+All of them, with when each is shown, are in [`wiring-images.md`](wiring-images.md). They are drawn by
+`python scripts/draw_setups.py`, as SVG files **next to the module's `wiring.json`** (`ola/modules/<id>/`), with no words
+but short labels that are the same in every language.
 
-Draw the pictures you like and drop them **next to the module's `wiring.json`** (`ola/modules/<id>/`): when a picture
-with the right name is there it is shown instead of the program's diagram; without it the program's diagram is shown, so
-you can add them one at a time. The names each module is already looking for are:
+You can use **a drawing of your own**: save it with the same name over the file, and the script does not touch it any
+more, also if you made it by changing the one that was there. A picture that is listed and not drawn yet can have a **placeholder** file (an SVG marked `OLA-PLACEHOLDER`, written
+by `python scripts/make_picture_placeholders.py`): the program ignores it and shows its diagram. The names are:
 
 | Module | Picture names (`.svg` preferred; `.png`, `.jpg`, `.webp` also work) |
 |---|---|
-| `cable` | `cable_transmission` (the cable between the two ports), `cable_reflection_open`, `cable_reflection_short` |
-| `return_loss`, `antenna`, `filter`, `attenuator` | `return_loss`, `antenna`, `filter`, `attenuator`; and `return_loss_with_cable`, `antenna_with_cable`, `filter_with_fixtures`, `attenuator_with_fixtures` (shown when the file has a `correction`: the device is behind cables or pads that were measured) |
-| `amplifier` | `amplifier` (direct), `amplifier_with_attenuator` (shown when `input_attenuation_db` is set) |
+| `cable` | `cable_transmission` (the cable between the two ports), `cable_reflection_open`, `cable_reflection_short`; with a `correction`, `cable_transmission_with_fixtures`, `cable_transmission_with_fixture_port1`, `cable_transmission_with_fixture_port2`, `cable_reflection_open_with_fixture`, `cable_reflection_short_with_fixture` |
+| `return_loss`, `antenna` | `return_loss`, `antenna`; and `return_loss_with_cable`, `antenna_with_cable` (shown when the file has a `correction`: the device is behind a cable that was measured) |
+| `filter` | `filter`; with a `correction` on both ports or on one, `filter_with_fixtures`, `filter_with_fixture_port1`, `filter_with_fixture_port2` |
+| `attenuator` | `attenuator`; with a `correction` on both ports or on one, `attenuator_with_fixtures`, `attenuator_with_fixture_port1`, `attenuator_with_fixture_port2` |
+| `amplifier` | `amplifier` (direct), `amplifier_with_attenuator` (shown when `input_attenuation_db` is set), `amplifier_with_fixtures`, `amplifier_with_fixture_port1`, `amplifier_with_fixture_port2` (with a `correction`; with an attenuator **and** a correction the program shows its diagram) |
 | `ripple` | `ripple` (probe on the output), `ripple_with_load` (shown when the file has `conditions`) |
-| `efficiency` | `efficiency` |
+| `efficiency`, `resistive_efficiency` | `efficiency`, `resistive_efficiency` |
 | `regulation` | `regulation` |
-| `bode` | `bode` |
+| `pulse_load` | `pulse_load` |
+| `bode` | `bode`, `bode_loop` (shown when the file has `loop`) |
 | `tdr` | `tdr` |
+| `sparameters` | `sparameters` |
+| `component` | `component_series`, `component_shunt`, `component_reflection` (as the `method` of the file) |
+| `crystal` | `crystal` |
 
-Advice: **SVG** stays sharp at any size (a PNG should be at least 1500 pixels wide); a white or transparent
+Advice for your own: **SVG** stays sharp at any size (a PNG should be at least 1500 pixels wide); a white or transparent
 background; the picture is shown as wide as the window allows, keeping its proportions. If the drawing has words, make
 one for each language with `_en`, `_it`, `_fr`, `_es`, `_de` after the name (`filter_it.svg`): the file for the
-application's language is used, then the English one; a drawing with no words needs only one file. The steps below the
+application's language is used, then the English one, then the one without a language (`filter.svg`); a drawing with no
+words needs only that. The steps below the
 picture are always the program's, in the language of the application.
 
 To try a picture without starting anything: `python -m frontend.ui.WiringDialog filter` (or give a measurement file and a
@@ -79,7 +96,8 @@ module's `wiring.json` (see `images` below).
 | `links[]` | a cable from `node.port` to `node.port`, with a `label` and, for a line that is not a signal, `"style": "dashed"` |
 | `steps[]` | what to connect, in order, as sentences; they are numbered in the window. A text, a dictionary of languages, or `{"text": ..., "when": ..., "foreach": ...}` (below) |
 | `notes[]` | a sentence shown under the list; as `{"when": ..., "text": ...}` to show it only sometimes |
-| `images[]` | `{"file": "name", "when": ..., "optional": true}`: a picture drawn by hand, the first one that applies and exists is shown instead of the diagram. A name without an extension is looked for as `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`; `{lang}` in it is the language. A missing file that is not `optional` is reported in the window |
+| `images[]` | `{"file": "name", "when": ..., "optional": true}`: a picture of the set-up, the first one that applies and exists is shown instead of the diagram. A name without an extension is looked for as `.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, first with the language after it (`filter_it`); `{lang}` in it is the language, for another place. A missing file that is not `optional` is reported in the window |
+| `aliases` | `{"path": "other path"}`: a parameter with two names. Where the first is not given the value of the other is used, so the rest of the file names only the first (`correction.cable` and `correction.port1`) |
 
 * A **text** is a string or a dictionary of languages (`en`, `it`, `fr`, `es`, `de`; English is the fallback). A
   text written as a dictionary must have all five (a test checks it).
@@ -103,8 +121,7 @@ SVG.
 
 ## Which measurements have one
 
-The six RF measurements (cable, return loss, antenna, filter, amplifier, attenuator) with a VNA, ripple and noise with
-an oscilloscope (and the electronic load), the efficiency and regulation measurements, the pulse on an electronic load and the time log.
+All of them. The time log has no picture, only the list: what it connects depends on the file.
 
 * The **steps** of the efficiency measurement and the time log are written from the file: for every parameter that is
   set (*"Connect channel 1 of psu1 to «vin» of the converter: it sets «vin» (set_voltage)"*) and every reading that
@@ -112,12 +129,12 @@ an oscilloscope (and the electronic load), the efficiency and regulation measure
   program does not know what the names mean (which pin is `vin`): it uses your names, so name the parameters as you
   would say them. A reading that comes from the instrument that sets the value (a supply reading its own voltage) needs
   no wire and has no step.
-* The efficiency **diagram** is a typical set-up (input supply, converter, load).
-* The time log has steps and no diagram.
+* The efficiency **picture** is a typical set-up (input supply, shunt, converter, load, data logger; an auxiliary supply,
+  dashed, for the control of the converter).
 
 ## Not done yet
 
 The program does not know what a name means (it writes «vin», not "the input of the converter"): a free text per
-parameter in the efficiency editor ("converter input, + pin") would let the steps say it. The diagrams do not draw the
-pins inside the device or the data-logger channels. A printable version with the project's name and the date, as part
+parameter in the efficiency editor ("converter input, + pin") would let the steps say it. The pictures do not show the
+pins inside the device or the numbers of the data-logger channels. A printable version with the project's name and the date, as part
 of the report, is for the report feature.

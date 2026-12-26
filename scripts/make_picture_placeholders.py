@@ -11,6 +11,9 @@ carries the mark ``OLA-PLACEHOLDER``) and keeps showing its own diagram until yo
 with a real drawing: save your drawing over it with the same name (a ``.png`` next to a placeholder
 ``.svg`` works too).
 
+The pictures that are there are drawn by ``scripts/draw_setups.py``; a placeholder is for a new one,
+until it is drawn.
+
     python scripts/make_picture_placeholders.py            # write the missing placeholders
     python scripts/make_picture_placeholders.py --check    # only say what is there and what is not
 
@@ -35,6 +38,7 @@ FIELDS = {
     "File": "file",
     "Folder": "folder",
     "When it is seen": "when",
+    "What it shows": "draw",
     "What to draw": "draw",
     "Details": "details",
     # the Italian labels of the first version of the list are still accepted

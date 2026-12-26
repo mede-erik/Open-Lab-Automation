@@ -2,6 +2,7 @@
   "tlg_title": "Time log",
   "tlg_duration": "Duration (s):",
   "tlg_duration_hint": "empty: each source ends after its samples",
+  "tlg_tab_sources": "Sources",
   "tlg_sources": "Sources (one per instrument)",
   "tlg_add": "Add source",
   "tlg_remove": "Remove source",

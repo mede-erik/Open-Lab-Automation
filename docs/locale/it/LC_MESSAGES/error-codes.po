@@ -1,0 +1,3743 @@
+# Italiano: docs/error-codes.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Error Codes - Open Lab Automation"
+msgstr "Codici di errore - Open Lab Automation"
+
+msgid "Resource prefixes"
+msgstr "Prefissi delle risorse"
+
+msgid ""
+"The first part of a code says which part of the software raised it. Click a prefix to go to its "
+"section."
+msgstr ""
+"La prima parte di un codice dice quale parte del software l'ha dato. Fai clic su un prefisso per "
+"andare alla sua sezione."
+
+msgid "Prefix"
+msgstr "Prefisso"
+
+msgid "Resource"
+msgstr "Risorsa"
+
+msgid "Codes"
+msgstr "Codici"
+
+msgid "Range"
+msgstr "Portata"
+
+msgid "Cables, Devices and DUTs Registry Errors"
+msgstr "Errori dei registri di cavi, dispositivi e DUT"
+
+msgid "AST-001 … AST-004"
+msgstr "AST-001 … AST-004"
+
+msgid "Instrument Call Errors"
+msgstr "Errori delle chiamate agli strumenti"
+
+msgid "CALL-000 … CALL-006"
+msgstr "CALL-000 … CALL-006"
+
+msgid "Application Configuration Errors"
+msgstr "Errori di configurazione dell'applicazione"
+
+msgid "CFG-001 … CFG-007"
+msgstr "CFG-001 … CFG-007"
+
+msgid "Data Acquisition Errors"
+msgstr "Errori di acquisizione dei dati"
+
+msgid "DATA-001 … DATA-008"
+msgstr "DATA-001 … DATA-008"
+
+msgid "Datalogger Configuration Errors"
+msgstr "Errori di configurazione dei datalogger"
+
+msgid "DL-001 … DL-008"
+msgstr "DL-001 … DL-008"
+
+msgid "File System Errors"
+msgstr "Errori del file system"
+
+msgid "FILE-001 … FILE-006"
+msgstr "FILE-001 … FILE-006"
+
+msgid "GPIB Adapter Errors"
+msgstr "Errori degli adattatori GPIB"
+
+msgid "GPIB-001 … GPIB-009"
+msgstr "GPIB-001 … GPIB-009"
+
+msgid "Instrument Configuration Errors"
+msgstr "Errori di configurazione degli strumenti"
+
+msgid "INST-001 … INST-011"
+msgstr "INST-001 … INST-011"
+
+msgid "Instrument Library Errors"
+msgstr "Errori della libreria strumenti"
+
+msgid "LIB-001 … LIB-008"
+msgstr "LIB-001 … LIB-008"
+
+msgid "Measurement Errors"
+msgstr "Errori delle misure"
+
+msgid "MEAS-001 … MEAS-011"
+msgstr "MEAS-001 … MEAS-011"
+
+msgid "Network Errors"
+msgstr "Errori di rete"
+
+msgid "NET-001 … NET-003"
+msgstr "NET-001 … NET-003"
+
+msgid "Project Errors"
+msgstr "Errori dei progetti"
+
+msgid "PROJ-001 … PROJ-010"
+msgstr "PROJ-001 … PROJ-010"
+
+msgid "SCPI Command Errors"
+msgstr "Errori dei comandi SCPI"
+
+msgid "SCPI-001 … SCPI-007"
+msgstr "SCPI-001 … SCPI-007"
+
+msgid "System Errors"
+msgstr "Errori di sistema"
+
+msgid "SYS-001 … SYS-007"
+msgstr "SYS-001 … SYS-007"
+
+msgid "Tool Errors"
+msgstr "Errori degli strumenti del programma"
+
+msgid "TOOL-001 … TOOL-008"
+msgstr "TOOL-001 … TOOL-008"
+
+msgid "Instrument Transport Errors"
+msgstr "Errori del trasporto verso gli strumenti"
+
+msgid "TRN-001 … TRN-006"
+msgstr "TRN-001 … TRN-006"
+
+msgid "User Interface Errors"
+msgstr "Errori dell'interfaccia utente"
+
+msgid "UI-001 … UI-003"
+msgstr "UI-001 … UI-003"
+
+msgid "Data Validation Errors"
+msgstr "Errori di validazione dei dati"
+
+msgid "VALID-001 … VALID-006"
+msgstr "VALID-001 … VALID-006"
+
+msgid "Instrument Communication Errors"
+msgstr "Errori di comunicazione con gli strumenti"
+
+msgid "VISA-001 … VISA-005"
+msgstr "VISA-001 … VISA-005"
+
+msgid "Error Code Format"
+msgstr "Formato dei codici di errore"
+
+msgid "All error codes follow the standardized format:"
+msgstr "Tutti i codici di errore seguono lo stesso formato:"
+
+msgid "Where:"
+msgstr "Dove:"
+
+msgid ""
+"**RESOURCE**: 3-4 letter abbreviation identifying the resource/component (e.g., VISA, FILE, NET, "
+"VALID)"
+msgstr ""
+"**RESOURCE**: sigla di 3-4 lettere che indica la risorsa o il componente (per esempio VISA, FILE,"
+" NET, VALID)"
+
+msgid "**XXX**: Three-digit progressive number uniquely identifying the error within that resource"
+msgstr "**XXX**: numero progressivo di tre cifre che identifica l'errore dentro quella risorsa"
+
+msgid "Format in Logs"
+msgstr "Formato nei registri"
+
+msgid "In log files, codes appear without square brackets:"
+msgstr "Nei file di registro i codici sono senza parentesi quadre:"
+
+msgid "VISA - Instrument Communication Errors (VISA-XXX)"
+msgstr "VISA - Errori di comunicazione con gli strumenti (VISA-XXX)"
+
+msgid ""
+"Errors related to VISA (Virtual Instrument Software Architecture) communication with measurement "
+"instruments."
+msgstr ""
+"Errori della comunicazione VISA (Virtual Instrument Software Architecture) con gli strumenti di "
+"misura."
+
+msgid "VISA-001: VISA Connection Failed"
+msgstr "VISA-001: Connessione VISA fallita"
+
+msgid "**Description**: Unable to establish VISA connection with instrument   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile stabilire la connessione VISA con lo strumento   **Cause comuni**:"
+
+msgid "Instrument powered off"
+msgstr "Strumento spento"
+
+msgid "Network cable disconnected"
+msgstr "Cavo di rete scollegato"
+
+msgid "Incorrect IP address"
+msgstr "Indirizzo IP sbagliato"
+
+msgid "Firewall blocking the port"
+msgstr "Il firewall blocca la porta"
+
+msgid "**Solution**:"
+msgstr "**Soluzione**:"
+
+msgid "Verify that the instrument is powered on"
+msgstr "Verifica che lo strumento sia acceso"
+
+msgid "Check network connection"
+msgstr "Controlla la connessione di rete"
+
+msgid "Verify VISA address in settings"
+msgstr "Verifica l'indirizzo VISA nelle impostazioni"
+
+msgid "Check firewall settings"
+msgstr "Controlla le impostazioni del firewall"
+
+msgid "**Log Example**:"
+msgstr "**Esempio nel registro**:"
+
+msgid "VISA-002: VISA Resource Not Found"
+msgstr "VISA-002: Risorsa VISA non trovata"
+
+msgid "**Description**: VISA resource not found or unavailable   **Common Cause**:"
+msgstr "**Descrizione**: Risorsa VISA non trovata o non disponibile   **Cause comuni**:"
+
+msgid "Instrument not present on network"
+msgstr "Strumento non presente in rete"
+
+msgid "Invalid VISA address"
+msgstr "Indirizzo VISA non valido"
+
+msgid "VISA drivers not installed"
+msgstr "Driver VISA non installati"
+
+msgid "Verify that the instrument is reachable (ping the IP)"
+msgstr "Verifica che lo strumento sia raggiungibile (ping all'IP)"
+
+msgid "Check VISA address syntax"
+msgstr "Controlla la sintassi dell'indirizzo VISA"
+
+msgid "Install/update NI-VISA or PyVISA-py drivers"
+msgstr "Installa o aggiorna i driver NI-VISA o PyVISA-py"
+
+msgid "Use VISA Resource Manager to scan devices"
+msgstr "Usa il VISA Resource Manager per cercare i dispositivi"
+
+msgid "VISA-003: VISA Communication Error"
+msgstr "VISA-003: Errore di comunicazione VISA"
+
+msgid "**Description**: Generic VISA communication error   **Common Cause**:"
+msgstr "**Descrizione**: Errore generico di comunicazione VISA   **Cause comuni**:"
+
+msgid "Communication interference"
+msgstr "Disturbi nella comunicazione"
+
+msgid "SCPI command not supported"
+msgstr "Comando SCPI non supportato"
+
+msgid "Communication timeout"
+msgstr "Timeout della comunicazione"
+
+msgid "Check network connection quality"
+msgstr "Controlla la qualità della connessione di rete"
+
+msgid "Verify that SCPI command is correct for the model"
+msgstr "Verifica che il comando SCPI sia giusto per il modello"
+
+msgid "Increase VISA timeout"
+msgstr "Aumenta il timeout VISA"
+
+msgid "Restart the instrument"
+msgstr "Riavvia lo strumento"
+
+msgid "VISA-004: VISA Timeout Error"
+msgstr "VISA-004: Timeout VISA"
+
+msgid "**Description**: Timeout during VISA communication   **Common Cause**:"
+msgstr "**Descrizione**: Timeout durante la comunicazione VISA   **Cause comuni**:"
+
+msgid "Instrument taking too long to respond"
+msgstr "Lo strumento ci mette troppo a rispondere"
+
+msgid "Command requiring long processing"
+msgstr "Comando che richiede una lunga elaborazione"
+
+msgid "Overloaded network"
+msgstr "Rete sovraccarica"
+
+msgid "Increase timeout value in settings"
+msgstr "Aumenta il valore del timeout nelle impostazioni"
+
+msgid "Verify that the instrument is not busy"
+msgstr "Verifica che lo strumento non sia occupato"
+
+msgid "Check network load"
+msgstr "Controlla il carico della rete"
+
+msgid "Split long operations into shorter commands"
+msgstr "Dividi le operazioni lunghe in comandi più corti"
+
+msgid "VISA-005: PyVISA Not Available"
+msgstr "VISA-005: PyVISA non disponibile"
+
+msgid "**Description**: PyVISA is not available or not installed   **Common Cause**:"
+msgstr "**Descrizione**: PyVISA non è disponibile o non è installato   **Cause comuni**:"
+
+msgid "PyVISA not installed"
+msgstr "PyVISA non installato"
+
+msgid "Incompatible Python version"
+msgstr "Versione di Python incompatibile"
+
+msgid "Missing VISA backend"
+msgstr "Manca il backend VISA"
+
+msgid "Install PyVISA: `pip install pyvisa pyvisa-py`"
+msgstr "Installa PyVISA: `pip install pyvisa pyvisa-py`"
+
+msgid "Verify Python version (>= 3.8)"
+msgstr "Verifica la versione di Python (>= 3.8)"
+
+msgid "Install backend: `pip install pyvisa-py` (software) or NI-VISA (hardware)"
+msgstr "Installa il backend: `pip install pyvisa-py` (software) o NI-VISA (hardware)"
+
+msgid "FILE - File System Errors (FILE-XXX)"
+msgstr "FILE - Errori del file system (FILE-XXX)"
+
+msgid "Errors related to file access and manipulation."
+msgstr "Errori dell'accesso ai file e della loro gestione."
+
+msgid "FILE-001: File Not Found"
+msgstr "FILE-001: File non trovato"
+
+msgid "**Description**: Requested file not found   **Common Cause**:"
+msgstr "**Descrizione**: Il file richiesto non è stato trovato   **Cause comuni**:"
+
+msgid "File moved or deleted"
+msgstr "File spostato o cancellato"
+
+msgid "Incorrect file path"
+msgstr "Percorso del file sbagliato"
+
+msgid "Missing project file"
+msgstr "Manca il file del progetto"
+
+msgid "Verify that the file exists in the specified path"
+msgstr "Verifica che il file esista nel percorso indicato"
+
+msgid "Check folder access permissions"
+msgstr "Controlla i permessi di accesso alla cartella"
+
+msgid "Recreate the file if necessary"
+msgstr "Se serve, ricrea il file"
+
+msgid "Verify path in project file"
+msgstr "Verifica il percorso nel file del progetto"
+
+msgid "FILE-002: File Access Denied"
+msgstr "FILE-002: Accesso al file negato"
+
+msgid "**Description**: File access denied   **Common Cause**:"
+msgstr "**Descrizione**: Accesso al file negato   **Cause comuni**:"
+
+msgid "Insufficient permissions"
+msgstr "Permessi insufficienti"
+
+msgid "File in use by another process"
+msgstr "File usato da un altro processo"
+
+msgid "File in protected folder"
+msgstr "File in una cartella protetta"
+
+msgid "Run application with appropriate permissions"
+msgstr "Esegui l'applicazione con i permessi giusti"
+
+msgid "Close programs that might be locking the file"
+msgstr "Chiudi i programmi che potrebbero bloccare il file"
+
+msgid "Verify file permissions: `chmod` (Linux) or Properties (Windows)"
+msgstr "Verifica i permessi del file: `chmod` (Linux) o Proprietà (Windows)"
+
+msgid "Move file to accessible folder"
+msgstr "Sposta il file in una cartella accessibile"
+
+msgid "FILE-003: File Corrupt"
+msgstr "FILE-003: File danneggiato"
+
+msgid "**Description**: File corrupted or damaged   **Common Cause**:"
+msgstr "**Descrizione**: File corrotto o danneggiato   **Cause comuni**:"
+
+msgid "Interrupted write"
+msgstr "Scrittura interrotta"
+
+msgid "Damaged disk"
+msgstr "Disco danneggiato"
+
+msgid "Incorrect manual modification"
+msgstr "Modifica a mano sbagliata"
+
+msgid "Restore from backup if available"
+msgstr "Ripristina da una copia di riserva, se c'è"
+
+msgid "Try to repair the file (if JSON, verify syntax)"
+msgstr "Prova a riparare il file (se è JSON, controlla la sintassi)"
+
+msgid "Recreate the file from scratch"
+msgstr "Ricrea il file da zero"
+
+msgid "Check disk integrity"
+msgstr "Controlla l'integrità del disco"
+
+msgid "FILE-004: File Invalid Format"
+msgstr "FILE-004: Formato del file non valido"
+
+msgid "**Description**: Invalid file format   **Common Cause**:"
+msgstr "**Descrizione**: Formato del file non valido   **Cause comuni**:"
+
+msgid "Malformed JSON"
+msgstr "JSON scritto male"
+
+msgid "Missing required fields"
+msgstr "Mancano campi obbligatori"
+
+msgid "Incorrect data structure"
+msgstr "Struttura dei dati sbagliata"
+
+msgid "Validate JSON with online parser (jsonlint.com)"
+msgstr "Controlla il JSON con un validatore in rete (jsonlint.com)"
+
+msgid "Verify required data structure"
+msgstr "Verifica la struttura dei dati richiesta"
+
+msgid "Check file encoding (UTF-8)"
+msgstr "Controlla la codifica del file (UTF-8)"
+
+msgid "Regenerate file from interface"
+msgstr "Rigenera il file dall'interfaccia"
+
+msgid "FILE-005: File Already Exists"
+msgstr "FILE-005: File già esistente"
+
+msgid "**Description**: A file with this name is already in the project folder   **Common Cause**:"
+msgstr "**Descrizione**: Nella cartella del progetto c'è già un file con questo nome   **Cause comuni**:"
+
+msgid "A measurement or settings file was added with the name of an existing one"
+msgstr "Si è aggiunto un file di misura o di impostazioni con il nome di uno esistente"
+
+msgid "Choose another name"
+msgstr "Scegli un altro nome"
+
+msgid "Or add the existing file with *Add existing file*"
+msgstr "Oppure aggiungi il file esistente con *Aggiungi file esistente*"
+
+msgid "FILE-006: File Cannot Be Written"
+msgstr "FILE-006: Impossibile scrivere il file"
+
+msgid ""
+"**Description**: A settings file (for example the oscilloscope settings, .was) could not be saved"
+"   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile salvare un file di impostazioni (per esempio quelle "
+"dell'oscilloscopio, .was)   **Cause comuni**:"
+
+msgid "The folder is read-only or on a disconnected drive"
+msgstr "La cartella è di sola lettura o su un disco scollegato"
+
+msgid "The file is open in another program"
+msgstr "Il file è aperto in un altro programma"
+
+msgid "The disk is full"
+msgstr "Il disco è pieno"
+
+msgid "Check the permissions of the project folder"
+msgstr "Controlla i permessi della cartella del progetto"
+
+msgid "Close other programs using the file"
+msgstr "Chiudi gli altri programmi che usano il file"
+
+msgid "Free disk space and save again"
+msgstr "Libera spazio sul disco e salva di nuovo"
+
+msgid "VALID - Data Validation Errors (VALID-XXX)"
+msgstr "VALID - Errori di validazione dei dati (VALID-XXX)"
+
+msgid "User input validation errors."
+msgstr "Errori di validazione di quello che inserisce l'utente."
+
+msgid "VALID-001: Invalid Email"
+msgstr "VALID-001: Email non valida"
+
+msgid "**Description**: Invalid email format   **Common Cause**:"
+msgstr "**Descrizione**: Formato dell'email non valido   **Cause comuni**:"
+
+msgid "Email without @"
+msgstr "Email senza @"
+
+msgid "Invalid domain"
+msgstr "Dominio non valido"
+
+msgid "Special characters not allowed"
+msgstr "Caratteri speciali non ammessi"
+
+msgid "Verify format: `user@domain.ext`"
+msgstr "Verifica il formato: `user@domain.ext`"
+
+msgid "Check special characters"
+msgstr "Controlla i caratteri speciali"
+
+msgid "Use valid email"
+msgstr "Usa un'email valida"
+
+msgid "VALID-002: Invalid IP Address"
+msgstr "VALID-002: Indirizzo IP non valido"
+
+msgid "**Description**: Invalid IP address   **Common Cause**:"
+msgstr "**Descrizione**: Indirizzo IP non valido   **Cause comuni**:"
+
+msgid "Incorrect IP format"
+msgstr "Formato dell'IP sbagliato"
+
+msgid "Octets out of range (0-255)"
+msgstr "Ottetti fuori intervallo (0-255)"
+
+msgid "Incomplete IP"
+msgstr "IP incompleto"
+
+msgid "Verify format: `XXX.XXX.XXX.XXX`"
+msgstr "Verifica il formato: `XXX.XXX.XXX.XXX`"
+
+msgid "Check that each octet is 0-255"
+msgstr "Controlla che ogni ottetto sia tra 0 e 255"
+
+msgid "Use only numbers and dots"
+msgstr "Usa solo numeri e punti"
+
+msgid "VALID-003: Invalid Port"
+msgstr "VALID-003: Porta non valida"
+
+msgid "**Description**: Invalid port number   **Common Cause**:"
+msgstr "**Descrizione**: Numero di porta non valido   **Cause comuni**:"
+
+msgid "Port out of range (1-65535)"
+msgstr "Porta fuori intervallo (1-65535)"
+
+msgid "Reserved port"
+msgstr "Porta riservata"
+
+msgid "Port already in use"
+msgstr "Porta già in uso"
+
+msgid "Use port in range 1024-65535 (non-reserved)"
+msgstr "Usa una porta tra 1024 e 65535 (non riservata)"
+
+msgid "Verify that the port is not in use"
+msgstr "Verifica che la porta non sia in uso"
+
+msgid "Check firewall"
+msgstr "Controlla il firewall"
+
+msgid "VALID-004: Empty Field"
+msgstr "VALID-004: Campo vuoto"
+
+msgid "**Description**: Required field empty   **Common Cause**:"
+msgstr "**Descrizione**: Un campo obbligatorio è vuoto   **Cause comuni**:"
+
+msgid "User did not fill required field"
+msgstr "L'utente non ha compilato un campo obbligatorio"
+
+msgid "Field accidentally cleared"
+msgstr "Campo cancellato per sbaglio"
+
+msgid "Fill all required fields (marked with *)"
+msgstr "Compila tutti i campi obbligatori (segnati con *)"
+
+msgid "Verify that values are not just spaces"
+msgstr "Verifica che i valori non siano solo spazi"
+
+msgid "VALID-005: Out of Range"
+msgstr "VALID-005: Fuori intervallo"
+
+msgid "**Description**: Value out of allowed range   **Common Cause**:"
+msgstr "**Descrizione**: Valore fuori dall'intervallo ammesso   **Cause comuni**:"
+
+msgid "Value too high or low"
+msgstr "Valore troppo alto o troppo basso"
+
+msgid "Instrument range exceeded"
+msgstr "Superato il campo dello strumento"
+
+msgid "Verify min/max field limits"
+msgstr "Verifica i limiti minimo e massimo del campo"
+
+msgid "Consult instrument datasheet for limits"
+msgstr "Guarda i limiti nel datasheet dello strumento"
+
+msgid "Use value within allowed range"
+msgstr "Usa un valore nell'intervallo ammesso"
+
+msgid "VALID-006: Invalid Format"
+msgstr "VALID-006: Formato non valido"
+
+msgid "**Description**: Generic invalid data format   **Common Cause**:"
+msgstr "**Descrizione**: Formato dei dati non valido (generico)   **Cause comuni**:"
+
+msgid "Incorrect date format"
+msgstr "Formato della data sbagliato"
+
+msgid "Incorrect numeric format"
+msgstr "Formato del numero sbagliato"
+
+msgid "Characters not allowed"
+msgstr "Caratteri non ammessi"
+
+msgid "Verify required field format"
+msgstr "Verifica il formato richiesto dal campo"
+
+msgid "Use correct separators (. vs ,)"
+msgstr "Usa i separatori giusti (. o ,)"
+
+msgid "Check date/time format"
+msgstr "Controlla il formato di data e ora"
+
+msgid "NET - Network Errors (NET-XXX)"
+msgstr "NET - Errori di rete (NET-XXX)"
+
+msgid "Generic network errors."
+msgstr "Errori generici di rete."
+
+msgid "NET-001: Connection Timeout"
+msgstr "NET-001: Timeout della connessione"
+
+msgid "**Description**: Network connection timeout   **Common Cause**:"
+msgstr "**Descrizione**: Timeout della connessione di rete   **Cause comuni**:"
+
+msgid "Server not responding"
+msgstr "Il server non risponde"
+
+msgid "Firewall blocking connection"
+msgstr "Il firewall blocca la connessione"
+
+msgid "Verify internet connection"
+msgstr "Verifica la connessione a internet"
+
+msgid "Ping remote host"
+msgstr "Fai un ping all'host remoto"
+
+msgid "Increase timeout"
+msgstr "Aumenta il timeout"
+
+msgid "NET-002: Host Unreachable"
+msgstr "NET-002: Host non raggiungibile"
+
+msgid "**Description**: Host unreachable   **Common Cause**:"
+msgstr "**Descrizione**: Host non raggiungibile   **Cause comuni**:"
+
+msgid "Incorrect IP"
+msgstr "IP sbagliato"
+
+msgid "Host offline"
+msgstr "Host non in linea"
+
+msgid "Incorrect routing"
+msgstr "Instradamento sbagliato"
+
+msgid "Verify host address"
+msgstr "Verifica l'indirizzo dell'host"
+
+msgid "Ping the host: `ping hostname`"
+msgstr "Fai un ping all'host: `ping hostname`"
+
+msgid "Check routing table"
+msgstr "Controlla la tabella di instradamento"
+
+msgid "Verify network connection"
+msgstr "Verifica la connessione di rete"
+
+msgid "NET-003: DNS Error"
+msgstr "NET-003: Errore DNS"
+
+msgid "**Description**: DNS resolution error   **Common Cause**:"
+msgstr "**Descrizione**: Errore nella risoluzione DNS   **Cause comuni**:"
+
+msgid "DNS server not responding"
+msgstr "Il server DNS non risponde"
+
+msgid "Incorrect domain name"
+msgstr "Nome di dominio sbagliato"
+
+msgid "DNS provider issues"
+msgstr "Problemi del fornitore DNS"
+
+msgid "Verify domain name"
+msgstr "Verifica il nome di dominio"
+
+msgid "Check DNS settings"
+msgstr "Controlla le impostazioni DNS"
+
+msgid "Use public DNS (8.8.8.8, 1.1.1.1)"
+msgstr "Usa un DNS pubblico (8.8.8.8, 1.1.1.1)"
+
+msgid "Flush DNS cache"
+msgstr "Svuota la cache DNS"
+
+msgid "UI - User Interface Errors (UI-XXX)"
+msgstr "UI - Errori dell'interfaccia utente (UI-XXX)"
+
+msgid "Errors related to graphical interface."
+msgstr "Errori dell'interfaccia grafica."
+
+msgid "UI-001: Widget Deleted"
+msgstr "UI-001: Widget eliminato"
+
+msgid "**Description**: UI widget deleted during operation   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Un widget dell'interfaccia è stato eliminato durante l'operazione   **Cause "
+"comuni**:"
+
+msgid "Widget destroyed before operation completion"
+msgstr "Widget distrutto prima della fine dell'operazione"
+
+msgid "Timer accessing deleted widget"
+msgstr "Un timer usa un widget eliminato"
+
+msgid "Window closed during process"
+msgstr "Finestra chiusa durante il processo"
+
+msgid "Do not close windows during operations"
+msgstr "Non chiudere le finestre durante le operazioni"
+
+msgid "Wait for process completion"
+msgstr "Aspetta la fine del processo"
+
+msgid "Restart application if necessary"
+msgstr "Se serve, riavvia l'applicazione"
+
+msgid "UI-002: Invalid UI State"
+msgstr "UI-002: Stato dell'interfaccia non valido"
+
+msgid "**Description**: Invalid UI state   **Common Cause**:"
+msgstr "**Descrizione**: Stato dell'interfaccia non valido   **Cause comuni**:"
+
+msgid "Operation in unexpected state"
+msgstr "Operazione in uno stato imprevisto"
+
+msgid "Inconsistent UI data"
+msgstr "Dati dell'interfaccia incoerenti"
+
+msgid "Application logic bug"
+msgstr "Errore nella logica dell'applicazione"
+
+msgid "Restart application"
+msgstr "Riavvia l'applicazione"
+
+msgid "Reload project"
+msgstr "Ricarica il progetto"
+
+msgid "Report bug if it persists"
+msgstr "Segnala il problema se continua"
+
+msgid "UI-003: Timer Error"
+msgstr "UI-003: Errore di un timer"
+
+msgid "**Description**: UI timer error   **Common Cause**:"
+msgstr "**Descrizione**: Errore di un timer dell'interfaccia   **Cause comuni**:"
+
+msgid "Active timer on deleted widget"
+msgstr "Timer attivo su un widget eliminato"
+
+msgid "Invalid timer interval"
+msgstr "Intervallo del timer non valido"
+
+msgid "Too many active timers"
+msgstr "Troppi timer attivi"
+
+msgid "Stop timers before closing windows"
+msgstr "Ferma i timer prima di chiudere le finestre"
+
+msgid "Verify timer interval"
+msgstr "Verifica l'intervallo del timer"
+
+msgid "Limit number of active timers"
+msgstr "Limita il numero di timer attivi"
+
+msgid "DL - Datalogger Configuration Errors (DL-XXX)"
+msgstr "DL - Errori di configurazione dei datalogger (DL-XXX)"
+
+msgid "Errors related to datalogger slot and module configuration."
+msgstr "Errori della configurazione di slot e moduli dei datalogger."
+
+msgid "DL-001: No Slots Configured"
+msgstr "DL-001: Nessuno slot configurato"
+
+msgid "**Description**: Datalogger has no slots configured   **Common Cause**:"
+msgstr "**Descrizione**: Il datalogger non ha slot configurati   **Cause comuni**:"
+
+msgid "Datalogger model without slot information in library"
+msgstr "Modello di datalogger senza le informazioni sugli slot nella libreria"
+
+msgid "Incorrect library configuration"
+msgstr "Configurazione della libreria sbagliata"
+
+msgid "Model capabilities missing"
+msgstr "Mancano le capacità del modello"
+
+msgid "Verify that the datalogger model supports slots"
+msgstr "Verifica che il modello di datalogger abbia degli slot"
+
+msgid "Check `instruments_lib.json` for `number_of_slots` in capabilities"
+msgstr "Controlla `number_of_slots` nelle capacità in `instruments_lib.json`"
+
+msgid "Update library if necessary"
+msgstr "Se serve, aggiorna la libreria"
+
+msgid "Contact support if model should have slots"
+msgstr "Contatta l'assistenza se il modello dovrebbe avere degli slot"
+
+msgid "DL-002: Invalid Module"
+msgstr "DL-002: Modulo non valido"
+
+msgid "**Description**: Selected module is invalid   **Common Cause**:"
+msgstr "**Descrizione**: Il modulo scelto non è valido   **Cause comuni**:"
+
+msgid "Module ID does not exist"
+msgstr "L'id del modulo non esiste"
+
+msgid "Malformed module ID"
+msgstr "Id del modulo scritto male"
+
+msgid "Library corruption"
+msgstr "Libreria danneggiata"
+
+msgid "Verify module ID syntax"
+msgstr "Verifica la sintassi dell'id del modulo"
+
+msgid "Check that module exists in `datalogger_modules` section"
+msgstr "Controlla che il modulo sia nella sezione `datalogger_modules`"
+
+msgid "Reload instrument library"
+msgstr "Ricarica la libreria strumenti"
+
+msgid "Recreate configuration"
+msgstr "Ricrea la configurazione"
+
+msgid "DL-003: Incompatible Module"
+msgstr "DL-003: Modulo incompatibile"
+
+msgid "**Description**: Module not compatible with this datalogger   **Common Cause**:"
+msgstr "**Descrizione**: Modulo non compatibile con questo datalogger   **Cause comuni**:"
+
+msgid "Module not in `compatible_modules` list"
+msgstr "Il modulo non è nell'elenco `compatible_modules`"
+
+msgid "Wrong module for different datalogger series"
+msgstr "Modulo di un'altra serie di datalogger"
+
+msgid "Check `compatible_modules` list in datalogger capabilities"
+msgstr "Controlla l'elenco `compatible_modules` nelle capacità del datalogger"
+
+msgid "Select compatible module from dropdown"
+msgstr "Scegli un modulo compatibile dal menu a tendina"
+
+msgid "Consult datalogger manual for compatible modules"
+msgstr "Guarda nel manuale del datalogger i moduli compatibili"
+
+msgid "Update library if module should be compatible"
+msgstr "Aggiorna la libreria se il modulo dovrebbe essere compatibile"
+
+msgid "DL-004: Module Not Found"
+msgstr "DL-004: Modulo non trovato"
+
+msgid "**Description**: Module not found in instrument library   **Common Cause**:"
+msgstr "**Descrizione**: Modulo non trovato nella libreria strumenti   **Cause comuni**:"
+
+msgid "Module not defined in `datalogger_modules` section"
+msgstr "Il modulo non è definito nella sezione `datalogger_modules`"
+
+msgid "Library incomplete or outdated"
+msgstr "Libreria incompleta o vecchia"
+
+msgid "Module ID typo"
+msgstr "Errore di battitura nell'id del modulo"
+
+msgid "Verify module exists in `instruments_lib.json`"
+msgstr "Verifica che il modulo sia in `instruments_lib.json`"
+
+msgid "Add module definition if missing"
+msgstr "Se manca, aggiungi la definizione del modulo"
+
+msgid "Update library from repository"
+msgstr "Aggiorna la libreria dal repository"
+
+msgid "Check module ID spelling"
+msgstr "Controlla come è scritto l'id del modulo"
+
+msgid "DL-005: Empty Slot"
+msgstr "DL-005: Slot vuoto"
+
+msgid "**Description**: Attempted operation on empty slot   **Common Cause**:"
+msgstr "**Descrizione**: Tentata un'operazione su uno slot vuoto   **Cause comuni**:"
+
+msgid "No module configured for slot"
+msgstr "Nessun modulo configurato per lo slot"
+
+msgid "Trying to read from unconfigured slot"
+msgstr "Tentativo di leggere da uno slot non configurato"
+
+msgid "Configuration error"
+msgstr "Errore di configurazione"
+
+msgid "Configure module for the slot before using it"
+msgstr "Configura il modulo dello slot prima di usarlo"
+
+msgid "Enable at least one module"
+msgstr "Attiva almeno un modulo"
+
+msgid "Verify slot configuration in dialog"
+msgstr "Verifica la configurazione degli slot nella finestra"
+
+msgid "DL-006: Module Disabled"
+msgstr "DL-006: Modulo disattivato"
+
+msgid "**Description**: Module is disabled in library   **Common Cause**:"
+msgstr "**Descrizione**: Il modulo è disattivato nella libreria   **Cause comuni**:"
+
+msgid "Module has `not_enabled: true` in library"
+msgstr "Il modulo ha `not_enabled: true` nella libreria"
+
+msgid "Module under development or deprecated"
+msgstr "Modulo in sviluppo o deprecato"
+
+msgid "Experimental module"
+msgstr "Modulo sperimentale"
+
+msgid "Check library: module may have `\"not_enabled\": true`"
+msgstr "Controlla la libreria: il modulo può avere `\"not_enabled\": true`"
+
+msgid "Remove `not_enabled` flag if module is ready"
+msgstr "Togli l'indicazione `not_enabled` se il modulo è pronto"
+
+msgid "Select different module that is enabled"
+msgstr "Scegli un altro modulo che sia attivo"
+
+msgid "Contact support for module enablement"
+msgstr "Contatta l'assistenza per attivare il modulo"
+
+msgid "DL-007: Invalid Slot Number"
+msgstr "DL-007: Numero di slot non valido"
+
+msgid "**Description**: Slot number out of range   **Common Cause**:"
+msgstr "**Descrizione**: Numero di slot fuori intervallo   **Cause comuni**:"
+
+msgid "Slot number exceeds available slots"
+msgstr "Il numero di slot supera quelli disponibili"
+
+msgid "Slot number less than 1"
+msgstr "Numero di slot minore di 1"
+
+msgid "Programming error"
+msgstr "Errore di programmazione"
+
+msgid "Use slot numbers from 1 to number_of_slots"
+msgstr "Usa numeri di slot da 1 a number_of_slots"
+
+msgid "Verify datalogger slot count in library"
+msgstr "Verifica nella libreria quanti slot ha il datalogger"
+
+msgid "Report bug if error persists"
+msgstr "Segnala il problema se l'errore continua"
+
+msgid "DL-008: Configuration Error"
+msgstr "DL-008: Errore di configurazione"
+
+msgid "**Description**: General datalogger configuration error   **Common Cause**:"
+msgstr "**Descrizione**: Errore generale nella configurazione del datalogger   **Cause comuni**:"
+
+msgid "Corrupted configuration data"
+msgstr "Dati di configurazione danneggiati"
+
+msgid "Inconsistent slot/module data"
+msgstr "Dati di slot e moduli incoerenti"
+
+msgid "Recreate datalogger configuration"
+msgstr "Ricrea la configurazione del datalogger"
+
+msgid "Check configuration file syntax"
+msgstr "Controlla la sintassi del file di configurazione"
+
+msgid "Clear and reconfigure all slots"
+msgstr "Svuota e riconfigura tutti gli slot"
+
+msgid "Contact support if issue persists"
+msgstr "Contatta l'assistenza se il problema continua"
+
+msgid "TOOL - Tool Errors (TOOL-XXX)"
+msgstr "TOOL - Errori degli strumenti del programma (TOOL-XXX)"
+
+msgid "TOOL-001: No Instrument Selected"
+msgstr "TOOL-001: Nessuno strumento selezionato"
+
+msgid "**Description**: No instrument selected for tool operation   **Common Cause**:"
+msgstr "**Descrizione**: Nessuno strumento selezionato per l'operazione   **Cause comuni**:"
+
+msgid "Tool opened without selecting an instrument"
+msgstr "Finestra aperta senza selezionare uno strumento"
+
+msgid "Project has no compatible instruments"
+msgstr "Il progetto non ha strumenti compatibili"
+
+msgid "Instrument selection cleared"
+msgstr "Selezione dello strumento cancellata"
+
+msgid "Select an electronic load from the dropdown"
+msgstr "Seleziona un carico elettronico dal menu a tendina"
+
+msgid "Verify project has configured instruments"
+msgstr "Verifica che il progetto abbia strumenti configurati"
+
+msgid "Check .inst file contains electronic loads"
+msgstr "Controlla che il file .inst contenga dei carichi elettronici"
+
+msgid "Add instruments to project if needed"
+msgstr "Se serve, aggiungi degli strumenti al progetto"
+
+msgid "TOOL-002: Instrument Not Found"
+msgstr "TOOL-002: Strumento non trovato"
+
+msgid "**Description**: Selected instrument not found in project configuration   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Lo strumento selezionato non è nella configurazione del progetto   **Cause "
+"comuni**:"
+
+msgid "Instrument removed from project"
+msgstr "Strumento tolto dal progetto"
+
+msgid "Configuration file corrupted"
+msgstr "File di configurazione danneggiato"
+
+msgid "Project file mismatch"
+msgstr "File del progetto non corrispondente"
+
+msgid "Verify instrument exists in .inst file"
+msgstr "Verifica che lo strumento sia nel file .inst"
+
+msgid "Re-add instrument if necessary"
+msgstr "Se serve, aggiungi di nuovo lo strumento"
+
+msgid "Check project file integrity"
+msgstr "Controlla l'integrità del file del progetto"
+
+msgid "TOOL-003: Missing Required Commands"
+msgstr "TOOL-003: Mancano comandi necessari"
+
+msgid "**Description**: Required SCPI commands not found in instrument library   **Common Cause**:"
+msgstr "**Descrizione**: I comandi SCPI necessari non sono nella libreria strumenti   **Cause comuni**:"
+
+msgid "Instrument library incomplete"
+msgstr "Libreria strumenti incompleta"
+
+msgid "Model does not support pulse/dynamic mode"
+msgstr "Il modello non ha il modo impulsi/dinamico"
+
+msgid "Library not updated"
+msgstr "Libreria non aggiornata"
+
+msgid "Wrong instrument type selected"
+msgstr "Selezionato un tipo di strumento sbagliato"
+
+msgid "Check instruments_lib.json for required commands"
+msgstr "Cerca i comandi necessari in instruments_lib.json"
+
+msgid "Add missing commands: `set_dynamic_level_high`, `set_dynamic_level_low`, `load_on`, `load_off`"
+msgstr ""
+"Aggiungi i comandi che mancano: `set_dynamic_level_high`, `set_dynamic_level_low`, `load_on`, "
+"`load_off`"
+
+msgid "Consult instrument programming manual for correct SCPI syntax"
+msgstr "Guarda nel manuale di programmazione dello strumento la sintassi SCPI giusta"
+
+msgid "**NEVER attempt undefined commands - risk of instrument damage**"
+msgstr "**Non provare MAI comandi non definiti: c'è il rischio di danneggiare lo strumento**"
+
+msgid "TOOL-004: Parameter Exceeds Limit"
+msgstr "TOOL-004: Parametro oltre il limite"
+
+msgid "**Description**: Input parameter exceeds maximum safe limit from capabilities   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Il parametro inserito supera il limite massimo sicuro indicato nelle capacità   "
+"**Cause comuni**:"
+
+msgid "User entered value beyond instrument capability"
+msgstr "L'utente ha inserito un valore che lo strumento non può dare"
+
+msgid "Amplitude > max_current_a"
+msgstr "Ampiezza > max_current_a"
+
+msgid "Voltage > max_voltage_v"
+msgstr "Tensione > max_voltage_v"
+
+msgid "Invalid parameter range"
+msgstr "Intervallo del parametro non valido"
+
+msgid "Value automatically corrected to maximum"
+msgstr "Il valore si corregge da solo al massimo"
+
+msgid "Check instrument capabilities in library"
+msgstr "Controlla le capacità dello strumento nella libreria"
+
+msgid "Use values within specified limits"
+msgstr "Usa valori entro i limiti indicati"
+
+msgid "Consult instrument manual for ratings"
+msgstr "Guarda i valori nominali nel manuale dello strumento"
+
+msgid "TOOL-005: Command Failed"
+msgstr "TOOL-005: Comando fallito"
+
+msgid "**Description**: SCPI command execution failed   **Common Cause**:"
+msgstr "**Descrizione**: L'esecuzione di un comando SCPI è fallita   **Cause comuni**:"
+
+msgid "VISA communication timeout"
+msgstr "Timeout della comunicazione VISA"
+
+msgid "Instrument not responding"
+msgstr "Lo strumento non risponde"
+
+msgid "Command syntax error"
+msgstr "Errore di sintassi nel comando"
+
+msgid "Instrument in wrong state"
+msgstr "Strumento nello stato sbagliato"
+
+msgid "Check VISA connection"
+msgstr "Controlla la connessione VISA"
+
+msgid "Verify instrument powered on"
+msgstr "Verifica che lo strumento sia alimentato"
+
+msgid "Test with *IDN? query"
+msgstr "Prova con l'interrogazione *IDN?"
+
+msgid "Check command syntax in library"
+msgstr "Controlla la sintassi del comando nella libreria"
+
+msgid "Restart instrument if necessary"
+msgstr "Se serve, riavvia lo strumento"
+
+msgid "TOOL-006: Pulse Already Running"
+msgstr "TOOL-006: Impulso già in corso"
+
+msgid "**Description**: Cannot start pulse while already running   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile avviare l'impulso mentre ce n'è già uno in corso   **Cause comuni**:"
+
+msgid "Start button pressed while pulse active"
+msgstr "Premuto il pulsante di avvio con l'impulso attivo"
+
+msgid "Previous pulse not stopped properly"
+msgstr "L'impulso precedente non è stato fermato bene"
+
+msgid "State synchronization issue"
+msgstr "Problema di sincronizzazione dello stato"
+
+msgid "Stop current pulse before starting new one"
+msgstr "Ferma l'impulso in corso prima di avviarne uno nuovo"
+
+msgid "Use Stop button to terminate pulse"
+msgstr "Usa il pulsante di arresto per terminare l'impulso"
+
+msgid "Restart tool if state inconsistent"
+msgstr "Riavvia la finestra se lo stato è incoerente"
+
+msgid "Check instrument output state"
+msgstr "Controlla lo stato dell'uscita dello strumento"
+
+msgid "TOOL-007: Missing Capabilities"
+msgstr "TOOL-007: Mancano le capacità"
+
+msgid "**Description**: Instrument capabilities not defined in library   **Common Cause**:"
+msgstr "**Descrizione**: Le capacità dello strumento non sono definite nella libreria   **Cause comuni**:"
+
+msgid "Incomplete library entry"
+msgstr "Voce della libreria incompleta"
+
+msgid "Missing max_current_a, max_voltage_v, max_power_w"
+msgstr "Mancano max_current_a, max_voltage_v, max_power_w"
+
+msgid "New instrument not fully configured"
+msgstr "Strumento nuovo non configurato del tutto"
+
+msgid "Add complete capabilities to instruments_lib.json"
+msgstr "Aggiungi le capacità complete a instruments_lib.json"
+
+msgid "Required fields: `max_current_a`, `max_voltage_v`, `max_power_w`"
+msgstr "Campi necessari: `max_current_a`, `max_voltage_v`, `max_power_w`"
+
+msgid "Consult instrument datasheet for correct values"
+msgstr "Guarda i valori giusti nel datasheet dello strumento"
+
+msgid "Tool cannot validate safety limits without capabilities"
+msgstr "Senza le capacità il programma non può controllare i limiti di sicurezza"
+
+msgid "**DO NOT use tool without safety limits defined**"
+msgstr "**NON usare la funzione senza limiti di sicurezza definiti**"
+
+msgid "TOOL-008: Power Exceeds Limit"
+msgstr "TOOL-008: Potenza oltre il limite"
+
+msgid "**Description**: Combined power (I × V) exceeds max_power_w   **Common Cause**:"
+msgstr "**Descrizione**: La potenza complessiva (I × V) supera max_power_w   **Cause comuni**:"
+
+msgid "Amplitude and voltage combination too high"
+msgstr "Combinazione di ampiezza e tensione troppo alta"
+
+msgid "P = I × V > max_power_w"
+msgstr "P = I × V > max_power_w"
+
+msgid "Parameter changed without power recalculation"
+msgstr "Parametro cambiato senza ricalcolare la potenza"
+
+msgid "Last modified parameter automatically corrected"
+msgstr "L'ultimo parametro modificato si corregge da solo"
+
+msgid "Reduce amplitude or voltage"
+msgstr "Riduci l'ampiezza o la tensione"
+
+msgid "Check power rating in capabilities"
+msgstr "Controlla la potenza nominale nelle capacità"
+
+msgid "Calculate P = I × V before setting"
+msgstr "Calcola P = I × V prima di impostare"
+
+msgid "PROJ - Project Errors (PROJ-XXX)"
+msgstr "PROJ - Errori dei progetti (PROJ-XXX)"
+
+msgid "Errors related to project file management and operations."
+msgstr "Errori della gestione dei file di progetto e delle loro operazioni."
+
+msgid "PROJ-001: Project Not Found"
+msgstr "PROJ-001: Progetto non trovato"
+
+msgid "**Description**: Requested project file not found   **Common Cause**:"
+msgstr "**Descrizione**: Il file di progetto richiesto non è stato trovato   **Cause comuni**:"
+
+msgid "Project file moved or deleted"
+msgstr "File di progetto spostato o cancellato"
+
+msgid "Incorrect project path"
+msgstr "Percorso del progetto sbagliato"
+
+msgid "Project never created"
+msgstr "Progetto mai creato"
+
+msgid "Verify project file exists in specified path"
+msgstr "Verifica che il file di progetto esista nel percorso indicato"
+
+msgid "Check recent projects list"
+msgstr "Controlla l'elenco dei progetti recenti"
+
+msgid "Create new project if necessary"
+msgstr "Se serve, crea un progetto nuovo"
+
+msgid "Verify file extension (.json)"
+msgstr "Verifica l'estensione del file (.json)"
+
+msgid "PROJ-002: Project Corrupt"
+msgstr "PROJ-002: Progetto danneggiato"
+
+msgid "**Description**: Project file is corrupted or damaged   **Common Cause**:"
+msgstr "**Descrizione**: Il file di progetto è corrotto o danneggiato   **Cause comuni**:"
+
+msgid "Interrupted save operation"
+msgstr "Salvataggio interrotto"
+
+msgid "Disk error during write"
+msgstr "Errore del disco durante la scrittura"
+
+msgid "Manual file modification error"
+msgstr "Errore in una modifica a mano del file"
+
+msgid "Power failure during save"
+msgstr "Mancanza di corrente durante il salvataggio"
+
+msgid "Check project file with JSON validator"
+msgstr "Controlla il file di progetto con un validatore JSON"
+
+msgid "Recreate project from scratch"
+msgstr "Ricrea il progetto da zero"
+
+msgid "Verify disk integrity"
+msgstr "Verifica l'integrità del disco"
+
+msgid "PROJ-003: Invalid Project Format"
+msgstr "PROJ-003: Formato del progetto non valido"
+
+msgid "**Description**: Project file has invalid format or structure   **Common Cause**:"
+msgstr "**Descrizione**: Il file di progetto ha un formato o una struttura non validi   **Cause comuni**:"
+
+msgid "Wrong file version"
+msgstr "Versione del file sbagliata"
+
+msgid "File from incompatible software"
+msgstr "File di un software incompatibile"
+
+msgid "Verify file is a valid project file"
+msgstr "Verifica che il file sia un file di progetto valido"
+
+msgid "Check required fields: name, version, instruments"
+msgstr "Controlla i campi necessari: name, version, instruments"
+
+msgid "Migrate from old format if necessary"
+msgstr "Se serve, converti dal vecchio formato"
+
+msgid "Create new project with correct structure"
+msgstr "Crea un progetto nuovo con la struttura giusta"
+
+msgid "PROJ-004: Project Save Failed"
+msgstr "PROJ-004: Salvataggio del progetto fallito"
+
+msgid "**Description**: Failed to save project file   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile salvare il file di progetto   **Cause comuni**:"
+
+msgid "Disk full"
+msgstr "Disco pieno"
+
+msgid "No write permissions"
+msgstr "Mancano i permessi di scrittura"
+
+msgid "File locked by another process"
+msgstr "File bloccato da un altro processo"
+
+msgid "Invalid characters in filename"
+msgstr "Caratteri non validi nel nome del file"
+
+msgid "Check available disk space"
+msgstr "Controlla lo spazio disponibile sul disco"
+
+msgid "Verify write permissions on folder"
+msgstr "Verifica i permessi di scrittura della cartella"
+
+msgid "Close other programs accessing the file"
+msgstr "Chiudi gli altri programmi che usano il file"
+
+msgid "Use valid filename without special characters"
+msgstr "Usa un nome di file valido senza caratteri speciali"
+
+msgid "PROJ-005: Project Load Failed"
+msgstr "PROJ-005: Caricamento del progetto fallito"
+
+msgid "**Description**: Failed to load project file   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile caricare il file di progetto   **Cause comuni**:"
+
+msgid "File permissions issue"
+msgstr "Problema di permessi del file"
+
+msgid "Corrupted file content"
+msgstr "Contenuto del file danneggiato"
+
+msgid "Missing dependencies"
+msgstr "Mancano delle dipendenze"
+
+msgid "Incompatible encoding"
+msgstr "Codifica incompatibile"
+
+msgid "Check file read permissions"
+msgstr "Controlla i permessi di lettura del file"
+
+msgid "Validate JSON structure"
+msgstr "Controlla la struttura del JSON"
+
+msgid "Verify file encoding (UTF-8)"
+msgstr "Verifica la codifica del file (UTF-8)"
+
+msgid "Check associated files (.inst, .eff, .was)"
+msgstr "Controlla i file associati (.inst, .eff, .was)"
+
+msgid "PROJ-006: Incompatible Project Version"
+msgstr "PROJ-006: Versione del progetto incompatibile"
+
+msgid "**Description**: Project created with incompatible software version   **Common Cause**:"
+msgstr "**Descrizione**: Progetto creato con una versione incompatibile del software   **Cause comuni**:"
+
+msgid "Project from newer software version"
+msgstr "Progetto di una versione più recente del software"
+
+msgid "Project from deprecated version"
+msgstr "Progetto di una versione deprecata"
+
+msgid "Breaking changes in format"
+msgstr "Il formato è cambiato in modo incompatibile"
+
+msgid "Missing migration path"
+msgstr "Manca la conversione"
+
+msgid "Update application to latest version"
+msgstr "Aggiorna l'applicazione all'ultima versione"
+
+msgid "Use migration tool if available"
+msgstr "Usa lo strumento di conversione, se c'è"
+
+msgid "Manually update project structure"
+msgstr "Aggiorna a mano la struttura del progetto"
+
+msgid "Create new project and reconfigure"
+msgstr "Crea un progetto nuovo e riconfiguralo"
+
+msgid "PROJ-007: Missing Project Files"
+msgstr "PROJ-007: Mancano file del progetto"
+
+msgid "**Description**: Required project files are missing   **Common Cause**:"
+msgstr "**Descrizione**: Mancano file necessari del progetto   **Cause comuni**:"
+
+msgid "Associated files (.inst, .eff) deleted"
+msgstr "File associati (.inst, .eff) cancellati"
+
+msgid "Files moved to different location"
+msgstr "File spostati altrove"
+
+msgid "Incomplete project copy"
+msgstr "Copia incompleta del progetto"
+
+msgid "Partial file extraction"
+msgstr "Estrazione parziale dei file"
+
+msgid "Verify all project files in same folder"
+msgstr "Verifica che tutti i file del progetto siano nella stessa cartella"
+
+msgid "Restore missing files from backup"
+msgstr "Ripristina i file mancanti da una copia di riserva"
+
+msgid "Reconfigure missing components"
+msgstr "Riconfigura le parti che mancano"
+
+msgid "Check project dependencies"
+msgstr "Controlla le dipendenze del progetto"
+
+msgid "PROJ-008: Project Already Exists"
+msgstr "PROJ-008: Progetto già esistente"
+
+msgid "**Description**: Attempt to create project with existing name   **Common Cause**:"
+msgstr "**Descrizione**: Tentativo di creare un progetto con un nome già usato   **Cause comuni**:"
+
+msgid "Project name conflict"
+msgstr "Conflitto di nomi tra progetti"
+
+msgid "Duplicate project creation"
+msgstr "Progetto creato due volte"
+
+msgid "Case-insensitive filesystem collision"
+msgstr "Conflitto in un file system che non distingue maiuscole e minuscole"
+
+msgid "Choose different project name"
+msgstr "Scegli un altro nome per il progetto"
+
+msgid "Delete or rename existing project"
+msgstr "Cancella o rinomina il progetto esistente"
+
+msgid "Load existing project instead"
+msgstr "Carica invece il progetto esistente"
+
+msgid "Use unique naming convention"
+msgstr "Usa una convenzione di nomi unici"
+
+msgid "PROJ-009: No Project Open"
+msgstr "PROJ-009: Nessun progetto aperto"
+
+msgid "**Description**: The action needs an open project   **Common Cause**:"
+msgstr "**Descrizione**: L'azione ha bisogno di un progetto aperto   **Cause comuni**:"
+
+msgid "A file, a tool or the oscilloscope settings were used before opening or creating a project"
+msgstr ""
+"Si è usato un file, uno strumento del programma o le impostazioni dell'oscilloscopio prima di "
+"aprire o creare un progetto"
+
+msgid "Open a project (*File > Open project*) or create one, then repeat the action"
+msgstr "Apri un progetto (*File > Apri progetto*) o creane uno, poi ripeti l'azione"
+
+msgid "PROJ-010: Instrument File Not Usable"
+msgstr "PROJ-010: File degli strumenti non utilizzabile"
+
+msgid "**Description**: The instrument file chosen for the project cannot be used   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Il file degli strumenti scelto per il progetto non si può usare   **Cause "
+"comuni**:"
+
+msgid "The .inst file is outside the project folder"
+msgstr "Il file .inst è fuori dalla cartella del progetto"
+
+msgid "The file cannot be read"
+msgstr "Il file non si può leggere"
+
+msgid "Copy the .inst file into the project folder and choose it from there"
+msgstr "Copia il file .inst nella cartella del progetto e sceglilo da lì"
+
+msgid "INST - Instrument Configuration Errors (INST-XXX)"
+msgstr "INST - Errori di configurazione degli strumenti (INST-XXX)"
+
+msgid "Errors related to instrument configuration and setup."
+msgstr "Errori della configurazione e della preparazione degli strumenti."
+
+msgid "INST-001: Instrument Not Supported"
+msgstr "INST-001: Strumento non supportato"
+
+msgid "**Description**: Instrument model not supported by software   **Common Cause**:"
+msgstr "**Descrizione**: Modello di strumento non supportato dal software   **Cause comuni**:"
+
+msgid "Model not in library"
+msgstr "Modello non presente nella libreria"
+
+msgid "Instrument too new/old"
+msgstr "Strumento troppo nuovo o troppo vecchio"
+
+msgid "Experimental support disabled"
+msgstr "Supporto sperimentale disattivato"
+
+msgid "Wrong instrument type"
+msgstr "Tipo di strumento sbagliato"
+
+msgid "Check instruments_lib.json for model"
+msgstr "Cerca il modello in instruments_lib.json"
+
+msgid "Update instrument library"
+msgstr "Aggiorna la libreria strumenti"
+
+msgid "Add instrument manually to library"
+msgstr "Aggiungi lo strumento alla libreria a mano"
+
+msgid "Contact support for new model support"
+msgstr "Contatta l'assistenza per il supporto di un modello nuovo"
+
+msgid "INST-002: Invalid Instrument Configuration"
+msgstr "INST-002: Configurazione dello strumento non valida"
+
+msgid "**Description**: Instrument configuration is invalid or incomplete   **Common Cause**:"
+msgstr "**Descrizione**: La configurazione dello strumento non è valida o è incompleta   **Cause comuni**:"
+
+msgid "Missing required parameters"
+msgstr "Mancano parametri necessari"
+
+msgid "Invalid parameter values"
+msgstr "Valori dei parametri non validi"
+
+msgid "Incompatible settings combination"
+msgstr "Combinazione di impostazioni incompatibile"
+
+msgid "Verify all required fields filled"
+msgstr "Verifica che tutti i campi obbligatori siano compilati"
+
+msgid "Check parameter value ranges"
+msgstr "Controlla gli intervalli dei parametri"
+
+msgid "Review configuration for conflicts"
+msgstr "Cerca dei conflitti nella configurazione"
+
+msgid "Recreate instrument configuration"
+msgstr "Ricrea la configurazione dello strumento"
+
+msgid "INST-003: Duplicate Instrument"
+msgstr "INST-003: Strumento duplicato"
+
+msgid "**Description**: Attempt to add instrument with duplicate ID or address   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Tentativo di aggiungere uno strumento con un id o un indirizzo già usato   "
+"**Cause comuni**:"
+
+msgid "Same VISA address used twice"
+msgstr "Lo stesso indirizzo VISA usato due volte"
+
+msgid "Duplicate instrument ID"
+msgstr "Id dello strumento duplicato"
+
+msgid "Copy/paste error"
+msgstr "Errore di copia e incolla"
+
+msgid "Import conflict"
+msgstr "Conflitto nell'importazione"
+
+msgid "Use unique VISA address for each instrument"
+msgstr "Usa un indirizzo VISA diverso per ogni strumento"
+
+msgid "Assign unique instrument IDs"
+msgstr "Dai a ogni strumento un id unico"
+
+msgid "Remove duplicate before adding"
+msgstr "Togli il duplicato prima di aggiungere"
+
+msgid "Verify address not already in use"
+msgstr "Verifica che l'indirizzo non sia già in uso"
+
+msgid "INST-004: Invalid Instrument Type"
+msgstr "INST-004: Tipo di strumento non valido"
+
+msgid "**Description**: Specified instrument type is invalid   **Common Cause**:"
+msgstr "**Descrizione**: Il tipo di strumento indicato non è valido   **Cause comuni**:"
+
+msgid "Type not in allowed list"
+msgstr "Tipo non presente nell'elenco ammesso"
+
+msgid "Typo in type name"
+msgstr "Errore di battitura nel nome del tipo"
+
+msgid "Unsupported instrument category"
+msgstr "Categoria di strumento non supportata"
+
+msgid "Configuration mismatch"
+msgstr "Configurazione non corrispondente"
+
+msgid "Use valid types: power_supply, datalogger, oscilloscope, electronic_load"
+msgstr "Usa tipi validi: power_supply, datalogger, oscilloscope, electronic_load"
+
+msgid "Check spelling and case"
+msgstr "Controlla ortografia e maiuscole"
+
+msgid "Verify instrument category support"
+msgstr "Verifica che la categoria di strumento sia supportata"
+
+msgid "Update configuration with correct type"
+msgstr "Aggiorna la configurazione con il tipo giusto"
+
+msgid "INST-005: Missing Instrument Parameters"
+msgstr "INST-005: Mancano parametri dello strumento"
+
+msgid "**Description**: Required instrument parameters are missing   **Common Cause**:"
+msgstr "**Descrizione**: Mancano parametri necessari dello strumento   **Cause comuni**:"
+
+msgid "Missing capabilities section"
+msgstr "Manca la sezione delle capacità"
+
+msgid "No SCPI commands defined"
+msgstr "Nessun comando SCPI definito"
+
+msgid "Partial configuration"
+msgstr "Configurazione parziale"
+
+msgid "Add missing parameters to library"
+msgstr "Aggiungi i parametri mancanti alla libreria"
+
+msgid "Define capabilities (channels, ranges, etc.)"
+msgstr "Definisci le capacità (canali, portate, ecc.)"
+
+msgid "Add required SCPI commands"
+msgstr "Aggiungi i comandi SCPI necessari"
+
+msgid "Consult instrument datasheet"
+msgstr "Guarda il datasheet dello strumento"
+
+msgid "INST-006: Instrument Connection Required"
+msgstr "INST-006: Serve la connessione allo strumento"
+
+msgid "**Description**: Operation requires active instrument connection   **Common Cause**:"
+msgstr ""
+"**Descrizione**: L'operazione ha bisogno di una connessione attiva con lo strumento   **Cause "
+"comuni**:"
+
+msgid "Instrument not connected"
+msgstr "Strumento non collegato"
+
+msgid "Operation requires VISA session"
+msgstr "L'operazione ha bisogno di una sessione VISA"
+
+msgid "Offline mode active"
+msgstr "Modo non in linea attivo"
+
+msgid "Connection lost"
+msgstr "Connessione persa"
+
+msgid "Connect to instrument via VISA"
+msgstr "Collegati allo strumento con VISA"
+
+msgid "Exit offline mode if active"
+msgstr "Esci dal modo non in linea, se è attivo"
+
+msgid "INST-007: Instrument Not Initialized"
+msgstr "INST-007: Strumento non inizializzato"
+
+msgid "**Description**: Instrument not properly initialized before use   **Common Cause**:"
+msgstr "**Descrizione**: Lo strumento non è stato inizializzato bene prima dell'uso   **Cause comuni**:"
+
+msgid "Missing initialization step"
+msgstr "Manca il passo di inizializzazione"
+
+msgid "Initialization failed previously"
+msgstr "Un'inizializzazione precedente è fallita"
+
+msgid "Configuration not applied"
+msgstr "Configurazione non applicata"
+
+msgid "Reset required"
+msgstr "Serve un reset"
+
+msgid "Initialize instrument before use"
+msgstr "Inizializza lo strumento prima di usarlo"
+
+msgid "Check initialization logs for errors"
+msgstr "Cerca errori nel registro dell'inizializzazione"
+
+msgid "Apply configuration settings"
+msgstr "Applica le impostazioni della configurazione"
+
+msgid "Reset and reinitialize if needed"
+msgstr "Se serve, fai un reset e inizializza di nuovo"
+
+msgid "INST-008: Incompatible Firmware Version"
+msgstr "INST-008: Versione del firmware incompatibile"
+
+msgid "**Description**: Instrument firmware version incompatible   **Common Cause**:"
+msgstr "**Descrizione**: La versione del firmware dello strumento non è compatibile   **Cause comuni**:"
+
+msgid "Firmware too old"
+msgstr "Firmware troppo vecchio"
+
+msgid "Firmware too new"
+msgstr "Firmware troppo nuovo"
+
+msgid "Missing firmware features"
+msgstr "Mancano funzioni nel firmware"
+
+msgid "Known firmware bugs"
+msgstr "Difetti noti del firmware"
+
+msgid "Update instrument firmware"
+msgstr "Aggiorna il firmware dello strumento"
+
+msgid "Check minimum firmware requirements"
+msgstr "Controlla la versione minima del firmware"
+
+msgid "Consult instrument manual for compatibility"
+msgstr "Guarda la compatibilità nel manuale dello strumento"
+
+msgid "Disable unsupported features"
+msgstr "Disattiva le funzioni non supportate"
+
+msgid "INST-009: Instrument File Not Saved"
+msgstr "INST-009: File degli strumenti non salvato"
+
+msgid "**Description**: The instrument file (.inst) could not be written   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile scrivere il file degli strumenti (.inst)   **Cause comuni**:"
+
+msgid "The project folder is read-only or on a disconnected drive"
+msgstr "La cartella del progetto è di sola lettura o su un disco scollegato"
+
+msgid "Close other programs using the file and change a value to save again"
+msgstr "Chiudi gli altri programmi che usano il file e cambia un valore per salvare di nuovo"
+
+msgid "INST-010: Instrument Rename Failed"
+msgstr "INST-010: Rinomina dello strumento fallita"
+
+msgid ""
+"**Description**: An instrument could not be renamed in the measurements that use it   **Common "
+"Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile rinominare uno strumento nelle misure che lo usano   **Cause "
+"comuni**:"
+
+msgid "A measurement file of the project cannot be read or written"
+msgstr "Un file di misura del progetto non si può leggere o scrivere"
+
+msgid "The new name is already used"
+msgstr "Il nuovo nome è già usato"
+
+msgid "Check the files of the project (*Measurements* tab)"
+msgstr "Controlla i file del progetto (scheda *Misure*)"
+
+msgid "INST-011: Network Scan Failed"
+msgstr "INST-011: Scansione della rete fallita"
+
+msgid ""
+"**Description**: The search for instruments on the network or on the buses did not complete   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: La ricerca degli strumenti in rete o sui bus non è arrivata in fondo   **Cause "
+"comuni**:"
+
+msgid "VISA is not installed or not working"
+msgstr "VISA non è installato o non funziona"
+
+msgid "The network is not reachable"
+msgstr "La rete non è raggiungibile"
+
+msgid "Check the VISA installation (pyvisa, pyvisa-py or the vendor VISA)"
+msgstr "Controlla l'installazione di VISA (pyvisa, pyvisa-py o il VISA del produttore)"
+
+msgid "Check the network connection, then scan again"
+msgstr "Controlla la connessione di rete, poi scansiona di nuovo"
+
+msgid "CFG - Application Configuration Errors (CFG-XXX)"
+msgstr "CFG - Errori di configurazione dell'applicazione (CFG-XXX)"
+
+msgid "Errors related to application settings and configuration."
+msgstr "Errori delle impostazioni e della configurazione dell'applicazione."
+
+msgid "CFG-001: Configuration File Missing"
+msgstr "CFG-001: Manca il file di configurazione"
+
+msgid "**Description**: Application configuration file not found   **Common Cause**:"
+msgstr "**Descrizione**: File di configurazione dell'applicazione non trovato   **Cause comuni**:"
+
+msgid "First application run"
+msgstr "Prima esecuzione dell'applicazione"
+
+msgid "Config file deleted"
+msgstr "File di configurazione cancellato"
+
+msgid "Installation incomplete"
+msgstr "Installazione incompleta"
+
+msgid "Wrong working directory"
+msgstr "Cartella di lavoro sbagliata"
+
+msgid "Create default configuration"
+msgstr "Crea la configurazione predefinita"
+
+msgid "Restore from backup"
+msgstr "Ripristina da una copia di riserva"
+
+msgid "Reinstall application"
+msgstr "Reinstalla l'applicazione"
+
+msgid "Check working directory"
+msgstr "Controlla la cartella di lavoro"
+
+msgid "CFG-002: Invalid Configuration Value"
+msgstr "CFG-002: Valore di configurazione non valido"
+
+msgid "**Description**: Configuration contains invalid value   **Common Cause**:"
+msgstr "**Descrizione**: La configurazione contiene un valore non valido   **Cause comuni**:"
+
+msgid "Value out of range"
+msgstr "Valore fuori intervallo"
+
+msgid "Wrong data type"
+msgstr "Tipo di dato sbagliato"
+
+msgid "Corrupted setting"
+msgstr "Impostazione danneggiata"
+
+msgid "Reset to default value"
+msgstr "Torna al valore predefinito"
+
+msgid "Edit configuration file manually"
+msgstr "Modifica a mano il file di configurazione"
+
+msgid "Use valid value range"
+msgstr "Usa un valore nell'intervallo valido"
+
+msgid "Reset all settings if necessary"
+msgstr "Se serve, riporta tutte le impostazioni ai valori predefiniti"
+
+msgid "CFG-003: Incompatible Settings"
+msgstr "CFG-003: Impostazioni incompatibili"
+
+msgid "**Description**: Configuration settings are incompatible   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Le impostazioni della configurazione non sono compatibili tra loro   **Cause "
+"comuni**:"
+
+msgid "Conflicting options enabled"
+msgstr "Attive opzioni in conflitto"
+
+msgid "Mutually exclusive settings"
+msgstr "Impostazioni che si escludono a vicenda"
+
+msgid "Resource conflict"
+msgstr "Conflitto di risorse"
+
+msgid "Logic error"
+msgstr "Errore di logica"
+
+msgid "Review conflicting settings"
+msgstr "Rivedi le impostazioni in conflitto"
+
+msgid "Disable one of conflicting options"
+msgstr "Disattiva una delle opzioni in conflitto"
+
+msgid "Check documentation for valid combinations"
+msgstr "Guarda nella documentazione le combinazioni valide"
+
+msgid "Reset to default configuration"
+msgstr "Torna alla configurazione predefinita"
+
+msgid "CFG-004: Configuration Parse Error"
+msgstr "CFG-004: Errore di lettura della configurazione"
+
+msgid "**Description**: Error parsing configuration file   **Common Cause**:"
+msgstr "**Descrizione**: Errore nell'interpretare il file di configurazione   **Cause comuni**:"
+
+msgid "Syntax error"
+msgstr "Errore di sintassi"
+
+msgid "Invalid encoding"
+msgstr "Codifica non valida"
+
+msgid "Incomplete file"
+msgstr "File incompleto"
+
+msgid "Validate JSON with parser"
+msgstr "Controlla il JSON con un validatore"
+
+msgid "Check for syntax errors (commas, brackets)"
+msgstr "Cerca errori di sintassi (virgole, parentesi)"
+
+msgid "Verify UTF-8 encoding"
+msgstr "Verifica la codifica UTF-8"
+
+msgid "Restore from backup or reset"
+msgstr "Ripristina da una copia di riserva o torna ai valori predefiniti"
+
+msgid "CFG-005: Configuration Save Failed"
+msgstr "CFG-005: Salvataggio della configurazione fallito"
+
+msgid "**Description**: Failed to save configuration   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile salvare la configurazione   **Cause comuni**:"
+
+msgid "File locked"
+msgstr "File bloccato"
+
+msgid "Path invalid"
+msgstr "Percorso non valido"
+
+msgid "Check write permissions"
+msgstr "Controlla i permessi di scrittura"
+
+msgid "Free disk space"
+msgstr "Libera spazio sul disco"
+
+msgid "Close other programs"
+msgstr "Chiudi gli altri programmi"
+
+msgid "Verify config file path"
+msgstr "Verifica il percorso del file di configurazione"
+
+msgid "CFG-006: Configuration Load Failed"
+msgstr "CFG-006: Caricamento della configurazione fallito"
+
+msgid "**Description**: Failed to load configuration   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile caricare la configurazione   **Cause comuni**:"
+
+msgid "File read error"
+msgstr "Errore di lettura del file"
+
+msgid "Corrupted file"
+msgstr "File danneggiato"
+
+msgid "Invalid format"
+msgstr "Formato non valido"
+
+msgid "Permission issue"
+msgstr "Problema di permessi"
+
+msgid "Check file permissions"
+msgstr "Controlla i permessi del file"
+
+msgid "Validate file integrity"
+msgstr "Controlla l'integrità del file"
+
+msgid "Use default configuration"
+msgstr "Usa la configurazione predefinita"
+
+msgid "Recreate configuration file"
+msgstr "Ricrea il file di configurazione"
+
+msgid "CFG-007: Configuration Reset Required"
+msgstr "CFG-007: Serve un ripristino della configurazione"
+
+msgid "**Description**: Configuration must be reset due to errors   **Common Cause**:"
+msgstr ""
+"**Descrizione**: La configurazione va riportata ai valori predefiniti per degli errori   **Cause "
+"comuni**:"
+
+msgid "Multiple invalid settings"
+msgstr "Più impostazioni non valide"
+
+msgid "Corrupted configuration"
+msgstr "Configurazione danneggiata"
+
+msgid "Version migration failed"
+msgstr "Conversione della versione fallita"
+
+msgid "Critical setting error"
+msgstr "Errore in un'impostazione critica"
+
+msgid "Accept reset prompt"
+msgstr "Accetta la richiesta di ripristino"
+
+msgid "Backup current configuration"
+msgstr "Salva una copia della configurazione attuale"
+
+msgid "Reset to factory defaults"
+msgstr "Torna alle impostazioni di fabbrica"
+
+msgid "Reconfigure application settings"
+msgstr "Riconfigura le impostazioni dell'applicazione"
+
+msgid "LIB - Instrument Library Errors (LIB-XXX)"
+msgstr "LIB - Errori della libreria strumenti (LIB-XXX)"
+
+msgid "Errors related to the instrument library database."
+msgstr "Errori dell'archivio della libreria strumenti."
+
+msgid "LIB-001: Library Not Found"
+msgstr "LIB-001: Libreria non trovata"
+
+msgid "**Description**: Instrument library file not found   **Common Cause**:"
+msgstr "**Descrizione**: File della libreria strumenti non trovato   **Cause comuni**:"
+
+msgid "Library file deleted"
+msgstr "File della libreria cancellato"
+
+msgid "Wrong installation path"
+msgstr "Percorso di installazione sbagliato"
+
+msgid "Missing file in deployment"
+msgstr "File mancante nel pacchetto"
+
+msgid "Incorrect file reference"
+msgstr "Riferimento al file sbagliato"
+
+msgid "Verify instruments_lib.json exists"
+msgstr "Verifica che instruments_lib.json esista"
+
+msgid "Download library from repository"
+msgstr "Scarica la libreria dal repository"
+
+msgid "Check file path in configuration"
+msgstr "Controlla il percorso del file nella configurazione"
+
+msgid "LIB-002: Library Corrupt"
+msgstr "LIB-002: Libreria danneggiata"
+
+msgid "**Description**: Instrument library file is corrupted   **Common Cause**:"
+msgstr "**Descrizione**: Il file della libreria strumenti è danneggiato   **Cause comuni**:"
+
+msgid "Interrupted update"
+msgstr "Aggiornamento interrotto"
+
+msgid "Manual edit error"
+msgstr "Errore in una modifica a mano"
+
+msgid "Disk corruption"
+msgstr "Danno al disco"
+
+msgid "Incomplete download"
+msgstr "Scaricamento incompleto"
+
+msgid "Restore library from backup"
+msgstr "Ripristina la libreria da una copia di riserva"
+
+msgid "Download fresh copy from repository"
+msgstr "Scarica una copia nuova dal repository"
+
+msgid "LIB-003: Model Not Found in Library"
+msgstr "LIB-003: Modello non trovato nella libreria"
+
+msgid "**Description**: Instrument model not found in library   **Common Cause**:"
+msgstr "**Descrizione**: Il modello dello strumento non è nella libreria   **Cause comuni**:"
+
+msgid "Model not yet added"
+msgstr "Modello non ancora aggiunto"
+
+msgid "Library outdated"
+msgstr "Libreria vecchia"
+
+msgid "Wrong model name"
+msgstr "Nome del modello sbagliato"
+
+msgid "Typo in model ID"
+msgstr "Errore di battitura nell'id del modello"
+
+msgid "Add model manually"
+msgstr "Aggiungi il modello a mano"
+
+msgid "Check model name spelling"
+msgstr "Controlla come è scritto il nome del modello"
+
+msgid "Use correct model ID format"
+msgstr "Usa il formato giusto dell'id del modello"
+
+msgid "LIB-004: Series Not Found in Library"
+msgstr "LIB-004: Serie non trovata nella libreria"
+
+msgid "**Description**: Instrument series not found in library   **Common Cause**:"
+msgstr "**Descrizione**: La serie dello strumento non è nella libreria   **Cause comuni**:"
+
+msgid "Series not added yet"
+msgstr "Serie non ancora aggiunta"
+
+msgid "Library incomplete"
+msgstr "Libreria incompleta"
+
+msgid "Wrong series ID"
+msgstr "Id della serie sbagliato"
+
+msgid "Deprecated series"
+msgstr "Serie deprecata"
+
+msgid "Update library to latest version"
+msgstr "Aggiorna la libreria all'ultima versione"
+
+msgid "Add series definition"
+msgstr "Aggiungi la definizione della serie"
+
+msgid "Verify series ID"
+msgstr "Verifica l'id della serie"
+
+msgid "Check for series rename"
+msgstr "Controlla se la serie è stata rinominata"
+
+msgid "LIB-005: Invalid Library Structure"
+msgstr "LIB-005: Struttura della libreria non valida"
+
+msgid "**Description**: Library file structure is invalid   **Common Cause**:"
+msgstr "**Descrizione**: La struttura del file della libreria non è valida   **Cause comuni**:"
+
+msgid "Wrong format version"
+msgstr "Versione del formato sbagliata"
+
+msgid "Missing required sections"
+msgstr "Mancano sezioni necessarie"
+
+msgid "Incorrect hierarchy"
+msgstr "Gerarchia sbagliata"
+
+msgid "Schema violation"
+msgstr "Lo schema non è rispettato"
+
+msgid "Validate against schema"
+msgstr "Controlla rispetto allo schema"
+
+msgid "Update to correct structure"
+msgstr "Aggiorna alla struttura giusta"
+
+msgid "Download correct library version"
+msgstr "Scarica la versione giusta della libreria"
+
+msgid "Migrate from old format"
+msgstr "Converti dal vecchio formato"
+
+msgid "LIB-006: Missing Commands in Library"
+msgstr "LIB-006: Mancano comandi nella libreria"
+
+msgid "**Description**: Required SCPI commands missing from library entry   **Common Cause**:"
+msgstr "**Descrizione**: Nella voce della libreria mancano comandi SCPI necessari   **Cause comuni**:"
+
+msgid "Incomplete instrument definition"
+msgstr "Definizione dello strumento incompleta"
+
+msgid "Library entry not finalized"
+msgstr "Voce della libreria non completata"
+
+msgid "Commands not yet implemented"
+msgstr "Comandi non ancora realizzati"
+
+msgid "Partial instrument support"
+msgstr "Supporto parziale dello strumento"
+
+msgid "Add missing commands to library"
+msgstr "Aggiungi i comandi mancanti alla libreria"
+
+msgid "Consult instrument programming manual"
+msgstr "Guarda il manuale di programmazione dello strumento"
+
+msgid "Complete instrument definition"
+msgstr "Completa la definizione dello strumento"
+
+msgid "LIB-007: Incompatible Library Version"
+msgstr "LIB-007: Versione della libreria incompatibile"
+
+msgid "**Description**: Library version incompatible with application   **Common Cause**:"
+msgstr ""
+"**Descrizione**: La versione della libreria non è compatibile con l'applicazione   **Cause "
+"comuni**:"
+
+msgid "Library too new"
+msgstr "Libreria troppo nuova"
+
+msgid "Library too old"
+msgstr "Libreria troppo vecchia"
+
+msgid "Breaking format changes"
+msgstr "Cambi incompatibili nel formato"
+
+msgid "Missing migration"
+msgstr "Manca la conversione"
+
+msgid "Update application version"
+msgstr "Aggiorna la versione dell'applicazione"
+
+msgid "Downgrade library if necessary"
+msgstr "Se serve, torna a una libreria precedente"
+
+msgid "Use compatible library version"
+msgstr "Usa una versione compatibile della libreria"
+
+msgid "Check version requirements"
+msgstr "Controlla le versioni richieste"
+
+msgid "LIB-008: Library Update Failed"
+msgstr "LIB-008: Aggiornamento della libreria fallito"
+
+msgid "**Description**: Failed to update instrument library   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile aggiornare la libreria strumenti   **Cause comuni**:"
+
+msgid "Network error during download"
+msgstr "Errore di rete durante lo scaricamento"
+
+msgid "Write permission denied"
+msgstr "Permesso di scrittura negato"
+
+msgid "Disk space insufficient"
+msgstr "Spazio sul disco insufficiente"
+
+msgid "Update server unavailable"
+msgstr "Server degli aggiornamenti non disponibile"
+
+msgid "Check internet connection"
+msgstr "Controlla la connessione a internet"
+
+msgid "Verify write permissions"
+msgstr "Verifica i permessi di scrittura"
+
+msgid "Retry update later"
+msgstr "Riprova più tardi"
+
+msgid "CALL - Instrument Call Errors (CALL-XXX)"
+msgstr "CALL - Errori delle chiamate agli strumenti (CALL-XXX)"
+
+msgid ""
+"Errors of the call layer: a logical call (for example `set_channel_scale`) is translated into the"
+" commands of one instrument model and executed. They are raised by `ola.call_planner` / "
+"`ola.instrument` and shown with the same code."
+msgstr ""
+"Errori del livello delle chiamate: una chiamata logica (per esempio `set_channel_scale`) si "
+"traduce nei comandi di un modello di strumento e si esegue. Li danno `ola.call_planner` / "
+"`ola.instrument` e si mostrano con lo stesso codice."
+
+msgid "CALL-000: Generic Call Error"
+msgstr "CALL-000: Errore generico di una chiamata"
+
+msgid ""
+"**Description**: Base code of the call layer; a call error with no more specific code   **Common "
+"Cause**:"
+msgstr ""
+"**Descrizione**: Codice base del livello delle chiamate; un errore senza un codice più preciso   "
+"**Cause comuni**:"
+
+msgid "A call failed for a reason that has no dedicated CALL code"
+msgstr "Una chiamata è fallita per un motivo che non ha un codice CALL suo"
+
+msgid "Raised directly by code that uses the base error class"
+msgstr "Dato direttamente da codice che usa la classe di errore di base"
+
+msgid "Read the message: it names the instrument, the call and, when known, the step"
+msgstr "Leggi il messaggio: nomina lo strumento, la chiamata e, quando si sa, il passo"
+
+msgid "Check the log for the cause that is attached to the error"
+msgstr "Cerca nel registro la causa allegata all'errore"
+
+msgid "CALL-001: Call Not Supported"
+msgstr "CALL-001: Chiamata non supportata"
+
+msgid ""
+"**Description**: The call is not defined for this instrument model (or the model has no "
+"connection/driver)   **Common Cause**:"
+msgstr ""
+"**Descrizione**: La chiamata non è definita per questo modello di strumento (o il modello non ha "
+"una connessione o un driver)   **Cause comuni**:"
+
+msgid "The instrument manual does not document the command"
+msgstr "Il manuale dello strumento non documenta il comando"
+
+msgid "The model disables the call in the library"
+msgstr "Il modello disattiva la chiamata nella libreria"
+
+msgid "The instrument is not connected"
+msgstr "Lo strumento non è collegato"
+
+msgid "Check the model in the instrument library"
+msgstr "Controlla il modello nella libreria strumenti"
+
+msgid "Use another call, or add the call to the library if the manual documents it"
+msgstr "Usa un'altra chiamata, o aggiungi la chiamata alla libreria se il manuale la documenta"
+
+msgid "Connect the instrument"
+msgstr "Collega lo strumento"
+
+msgid "CALL-002: Value Not Handled"
+msgstr "CALL-002: Valore non gestito"
+
+msgid "**Description**: The value of an argument is not handled for this model   **Common Cause**:"
+msgstr "**Descrizione**: Il valore di un argomento non è gestito per questo modello   **Cause comuni**:"
+
+msgid "The library has no translation (`map`) for this value"
+msgstr "La libreria non ha una traduzione (`map`) per questo valore"
+
+msgid "The instrument does not offer this option (for example GND coupling)"
+msgstr "Lo strumento non offre questa opzione (per esempio l'accoppiamento GND)"
+
+msgid "Choose a value the model supports"
+msgstr "Scegli un valore che il modello supporta"
+
+msgid "Add the translation to the library if the manual documents it"
+msgstr "Aggiungi la traduzione alla libreria se il manuale la documenta"
+
+msgid "CALL-003: Invalid Argument"
+msgstr "CALL-003: Argomento non valido"
+
+msgid ""
+"**Description**: A call argument is missing, unknown, of the wrong type or out of range   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: Un argomento della chiamata manca, è sconosciuto, di tipo sbagliato o fuori "
+"intervallo   **Cause comuni**:"
+
+msgid "Missing or misspelled argument name"
+msgstr "Nome dell'argomento mancante o scritto male"
+
+msgid "Number out of the allowed range"
+msgstr "Numero fuori dall'intervallo ammesso"
+
+msgid "Value not in the list of logical values"
+msgstr "Valore non presente nell'elenco dei valori logici"
+
+msgid "Check the argument names and types in the call schema (`schema/`)"
+msgstr "Controlla i nomi e i tipi degli argomenti nello schema della chiamata (`schema/`)"
+
+msgid "Correct the value"
+msgstr "Correggi il valore"
+
+msgid "CALL-004: Step Failed"
+msgstr "CALL-004: Passo fallito"
+
+msgid ""
+"**Description**: A step of the call failed while it was executed (the step index is reported)   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: Un passo della chiamata è fallito mentre si eseguiva (si riporta il suo indice)"
+"   **Cause comuni**:"
+
+msgid "Transport error or timeout (see TRN codes)"
+msgstr "Errore di trasporto o timeout (vedi i codici TRN)"
+
+msgid "The instrument closed the connection"
+msgstr "Lo strumento ha chiuso la connessione"
+
+msgid ""
+"Check the connection and the state of the instrument that the message names (its name in the "
+"project, then its model)"
+msgstr ""
+"Controlla la connessione e lo stato dello strumento nominato nel messaggio (il suo nome nel "
+"progetto, poi il modello)"
+
+msgid "Retry; the input buffer is flushed before the next call"
+msgstr "Riprova; il buffer di ingresso si svuota prima della chiamata successiva"
+
+msgid "CALL-005: Response Not Recognised"
+msgstr "CALL-005: Risposta non riconosciuta"
+
+msgid ""
+"**Description**: The answer of the instrument cannot be interpreted as the logical value of the "
+"call   **Common Cause**:"
+msgstr ""
+"**Descrizione**: La risposta dello strumento non si può interpretare come il valore logico della "
+"chiamata   **Cause comuni**:"
+
+msgid "The answer is not in the library `response_map`"
+msgstr "La risposta non è in `response_map` della libreria"
+
+msgid "The answer is not a number/boolean as expected"
+msgstr "La risposta non è un numero o un booleano come ci si aspetta"
+
+msgid "Check the instrument answer against the manual"
+msgstr "Confronta la risposta dello strumento con il manuale"
+
+msgid "Add the missing entry to the `response_map` of the library"
+msgstr "Aggiungi la voce che manca a `response_map` della libreria"
+
+msgid "CALL-006: Manual Action Cancelled"
+msgstr "CALL-006: Azione manuale annullata"
+
+msgid ""
+"**Description**: The operator cancelled an action asked for a manual instrument (an instrument "
+"without remote control)   **Common Cause**:"
+msgstr ""
+"**Descrizione**: L'operatore ha annullato un'azione chiesta per uno strumento manuale (uno "
+"strumento senza controllo remoto)   **Cause comuni**:"
+
+msgid "The operator pressed Cancel in the popup that asks to set a value or switch the output"
+msgstr ""
+"L'operatore ha premuto Annulla nella finestra che chiede di impostare un valore o di commutare "
+"l'uscita"
+
+msgid "The measurement was cancelled while waiting for the operator"
+msgstr "La misura è stata annullata mentre aspettava l'operatore"
+
+msgid "Repeat the action and press OK once the instrument has been set"
+msgstr "Ripeti l'azione e premi OK quando lo strumento è impostato"
+
+msgid "Restart the measurement if it was stopped"
+msgstr "Riavvia la misura se si è fermata"
+
+msgid "SCPI - SCPI Command Errors (SCPI-XXX)"
+msgstr "SCPI - Errori dei comandi SCPI (SCPI-XXX)"
+
+msgid "Errors specific to SCPI command operations (distinct from general VISA errors)."
+msgstr "Errori propri dei comandi SCPI (diversi dagli errori VISA generali)."
+
+msgid "SCPI-001: Command Not Supported"
+msgstr "SCPI-001: Comando non supportato"
+
+msgid "**Description**: SCPI command not supported by instrument   **Common Cause**:"
+msgstr "**Descrizione**: Comando SCPI non supportato dallo strumento   **Cause comuni**:"
+
+msgid "Command for different model"
+msgstr "Comando di un altro modello"
+
+msgid "Optional feature not installed"
+msgstr "Funzione opzionale non installata"
+
+msgid "Firmware lacks support"
+msgstr "Il firmware non la supporta"
+
+msgid "Deprecated command"
+msgstr "Comando deprecato"
+
+msgid "Check instrument manual for supported commands"
+msgstr "Guarda nel manuale dello strumento i comandi supportati"
+
+msgid "Verify firmware version"
+msgstr "Verifica la versione del firmware"
+
+msgid "Use alternative command"
+msgstr "Usa un comando alternativo"
+
+msgid "Update firmware if available"
+msgstr "Aggiorna il firmware, se c'è un aggiornamento"
+
+msgid "SCPI-002: SCPI Syntax Error"
+msgstr "SCPI-002: Errore di sintassi SCPI"
+
+msgid "**Description**: SCPI command syntax error   **Common Cause**:"
+msgstr "**Descrizione**: Errore di sintassi in un comando SCPI   **Cause comuni**:"
+
+msgid "Missing parameter"
+msgstr "Manca un parametro"
+
+msgid "Wrong parameter format"
+msgstr "Formato del parametro sbagliato"
+
+msgid "Extra spaces or characters"
+msgstr "Spazi o caratteri in più"
+
+msgid "Invalid command structure"
+msgstr "Struttura del comando non valida"
+
+msgid "Check command syntax in manual"
+msgstr "Controlla la sintassi del comando nel manuale"
+
+msgid "Verify parameter format"
+msgstr "Verifica il formato del parametro"
+
+msgid "Remove extra spaces"
+msgstr "Togli gli spazi in più"
+
+msgid "Use correct separator (: or space)"
+msgstr "Usa il separatore giusto (: o spazio)"
+
+msgid "SCPI-003: Invalid SCPI Response"
+msgstr "SCPI-003: Risposta SCPI non valida"
+
+msgid "**Description**: Instrument returned invalid response   **Common Cause**:"
+msgstr "**Descrizione**: Lo strumento ha dato una risposta non valida   **Cause comuni**:"
+
+msgid "Unexpected response format"
+msgstr "Formato della risposta inatteso"
+
+msgid "Corrupted data transmission"
+msgstr "Trasmissione dei dati danneggiata"
+
+msgid "Instrument error state"
+msgstr "Strumento in stato di errore"
+
+msgid "Buffer overflow"
+msgstr "Overflow del buffer"
+
+msgid "Verify query command syntax"
+msgstr "Verifica la sintassi dell'interrogazione"
+
+msgid "Check instrument error queue (*ESR?)"
+msgstr "Controlla la coda degli errori dello strumento (*ESR?)"
+
+msgid "Clear status and retry"
+msgstr "Azzera lo stato e riprova"
+
+msgid "Increase timeout if needed"
+msgstr "Se serve, aumenta il timeout"
+
+msgid "SCPI-004: SCPI Parameter Error"
+msgstr "SCPI-004: Errore in un parametro SCPI"
+
+msgid "**Description**: SCPI command parameter error   **Common Cause**:"
+msgstr "**Descrizione**: Errore in un parametro di un comando SCPI   **Cause comuni**:"
+
+msgid "Parameter out of range"
+msgstr "Parametro fuori intervallo"
+
+msgid "Wrong parameter type"
+msgstr "Tipo del parametro sbagliato"
+
+msgid "Invalid parameter value"
+msgstr "Valore del parametro non valido"
+
+msgid "Missing required parameter"
+msgstr "Manca un parametro necessario"
+
+msgid "Check parameter range in manual"
+msgstr "Controlla l'intervallo del parametro nel manuale"
+
+msgid "Use correct data type"
+msgstr "Usa il tipo di dato giusto"
+
+msgid "Verify parameter value validity"
+msgstr "Verifica che il valore del parametro sia valido"
+
+msgid "Include all required parameters"
+msgstr "Metti tutti i parametri necessari"
+
+msgid "SCPI-005: SCPI Execution Error"
+msgstr "SCPI-005: Errore di esecuzione SCPI"
+
+msgid "**Description**: Error during SCPI command execution   **Common Cause**:"
+msgstr "**Descrizione**: Errore durante l'esecuzione di un comando SCPI   **Cause comuni**:"
+
+msgid "Hardware limitation"
+msgstr "Limite dell'hardware"
+
+msgid "Calibration required"
+msgstr "Serve una calibrazione"
+
+msgid "Check instrument state"
+msgstr "Controlla lo stato dello strumento"
+
+msgid "Verify instrument conditions"
+msgstr "Verifica le condizioni dello strumento"
+
+msgid "Clear error queue and retry"
+msgstr "Svuota la coda degli errori e riprova"
+
+msgid "Consult error code in manual"
+msgstr "Cerca il codice di errore nel manuale"
+
+msgid "SCPI-006: SCPI Query Interrupted"
+msgstr "SCPI-006: Interrogazione SCPI interrotta"
+
+msgid "**Description**: SCPI query operation interrupted   **Common Cause**:"
+msgstr "**Descrizione**: Un'interrogazione SCPI è stata interrotta   **Cause comuni**:"
+
+msgid "Connection lost during query"
+msgstr "Connessione persa durante l'interrogazione"
+
+msgid "Timeout occurred"
+msgstr "C'è stato un timeout"
+
+msgid "Instrument reset"
+msgstr "Reset dello strumento"
+
+msgid "Abort signal received"
+msgstr "Ricevuto un segnale di interruzione"
+
+msgid "Verify stable connection"
+msgstr "Verifica che la connessione sia stabile"
+
+msgid "Increase timeout value"
+msgstr "Aumenta il valore del timeout"
+
+msgid "Check instrument didn't reset"
+msgstr "Controlla che lo strumento non si sia riavviato"
+
+msgid "Retry query operation"
+msgstr "Riprova l'interrogazione"
+
+msgid "SCPI-007: SCPI Device Error"
+msgstr "SCPI-007: Errore del dispositivo SCPI"
+
+msgid "**Description**: Instrument reported device error   **Common Cause**:"
+msgstr "**Descrizione**: Lo strumento ha segnalato un errore del dispositivo   **Cause comuni**:"
+
+msgid "Hardware failure"
+msgstr "Guasto dell'hardware"
+
+msgid "Calibration error"
+msgstr "Errore di calibrazione"
+
+msgid "Temperature out of range"
+msgstr "Temperatura fuori intervallo"
+
+msgid "Internal error"
+msgstr "Errore interno"
+
+msgid "Query error: SYST:ERR?"
+msgstr "Interroga l'errore: SYST:ERR?"
+
+msgid "Check instrument display"
+msgstr "Guarda il display dello strumento"
+
+msgid "Power cycle instrument"
+msgstr "Spegni e riaccendi lo strumento"
+
+msgid "Contact instrument support"
+msgstr "Contatta l'assistenza dello strumento"
+
+msgid "DATA - Data Acquisition Errors (DATA-XXX)"
+msgstr "DATA - Errori di acquisizione dei dati (DATA-XXX)"
+
+msgid "Errors related to data acquisition and processing."
+msgstr "Errori dell'acquisizione e dell'elaborazione dei dati."
+
+msgid "DATA-001: Data Corrupt"
+msgstr "DATA-001: Dati danneggiati"
+
+msgid "**Description**: Acquired data is corrupted   **Common Cause**:"
+msgstr "**Descrizione**: I dati acquisiti sono danneggiati   **Cause comuni**:"
+
+msgid "Transmission error"
+msgstr "Errore di trasmissione"
+
+msgid "Memory corruption"
+msgstr "Memoria danneggiata"
+
+msgid "Invalid data format"
+msgstr "Formato dei dati non valido"
+
+msgid "Retry data acquisition"
+msgstr "Ripeti l'acquisizione dei dati"
+
+msgid "Verify instrument connection"
+msgstr "Verifica la connessione dello strumento"
+
+msgid "Check data integrity"
+msgstr "Controlla l'integrità dei dati"
+
+msgid "Clear buffers and restart"
+msgstr "Svuota i buffer e riavvia"
+
+msgid "DATA-002: Invalid Data Format"
+msgstr "DATA-002: Formato dei dati non valido"
+
+msgid "**Description**: Data format is invalid or unexpected   **Common Cause**:"
+msgstr "**Descrizione**: Il formato dei dati non è valido o è inatteso   **Cause comuni**:"
+
+msgid "Wrong data type received"
+msgstr "Ricevuto un tipo di dato sbagliato"
+
+msgid "Format mismatch"
+msgstr "Formati che non corrispondono"
+
+msgid "Encoding error"
+msgstr "Errore di codifica"
+
+msgid "Parser failure"
+msgstr "Errore nell'interpretazione"
+
+msgid "Verify expected data format"
+msgstr "Verifica il formato dei dati atteso"
+
+msgid "Check instrument output format setting"
+msgstr "Controlla l'impostazione del formato di uscita dello strumento"
+
+msgid "Use correct parser"
+msgstr "Usa l'interprete giusto"
+
+msgid "Validate data structure"
+msgstr "Controlla la struttura dei dati"
+
+msgid "DATA-003: Data Acquisition Failed"
+msgstr "DATA-003: Acquisizione dei dati fallita"
+
+msgid "**Description**: Failed to acquire data from instrument   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile acquisire dati dallo strumento   **Cause comuni**:"
+
+msgid "Trigger not configured"
+msgstr "Trigger non configurato"
+
+msgid "Buffer not ready"
+msgstr "Buffer non pronto"
+
+msgid "Acquisition timeout"
+msgstr "Timeout dell'acquisizione"
+
+msgid "Verify instrument ready state"
+msgstr "Verifica che lo strumento sia pronto"
+
+msgid "Configure trigger settings"
+msgstr "Configura il trigger"
+
+msgid "Check acquisition parameters"
+msgstr "Controlla i parametri dell'acquisizione"
+
+msgid "Increase acquisition timeout"
+msgstr "Aumenta il timeout dell'acquisizione"
+
+msgid "DATA-004: Data Buffer Overflow"
+msgstr "DATA-004: Overflow del buffer dei dati"
+
+msgid "**Description**: Data buffer overflow during acquisition   **Common Cause**:"
+msgstr "**Descrizione**: Overflow del buffer dei dati durante l'acquisizione   **Cause comuni**:"
+
+msgid "Acquisition rate too high"
+msgstr "Frequenza di acquisizione troppo alta"
+
+msgid "Buffer size insufficient"
+msgstr "Dimensione del buffer insufficiente"
+
+msgid "Memory full"
+msgstr "Memoria piena"
+
+msgid "Processing too slow"
+msgstr "Elaborazione troppo lenta"
+
+msgid "Reduce acquisition rate"
+msgstr "Riduci la frequenza di acquisizione"
+
+msgid "Increase buffer size"
+msgstr "Aumenta la dimensione del buffer"
+
+msgid "Process data faster"
+msgstr "Elabora i dati più in fretta"
+
+msgid "Use streaming mode"
+msgstr "Usa il modo a flusso continuo"
+
+msgid "DATA-005: Data Save Failed"
+msgstr "DATA-005: Salvataggio dei dati fallito"
+
+msgid "**Description**: Failed to save acquired data   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile salvare i dati acquisiti   **Cause comuni**:"
+
+msgid "Permission denied"
+msgstr "Permesso negato"
+
+msgid "Invalid file path"
+msgstr "Percorso del file non valido"
+
+msgid "Verify file path validity"
+msgstr "Verifica che il percorso del file sia valido"
+
+msgid "Close file if open"
+msgstr "Chiudi il file se è aperto"
+
+msgid "DATA-006: Data Load Failed"
+msgstr "DATA-006: Caricamento dei dati fallito"
+
+msgid "**Description**: Failed to load data file   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile caricare il file dei dati   **Cause comuni**:"
+
+msgid "File not found"
+msgstr "File non trovato"
+
+msgid "Wrong file format"
+msgstr "Formato del file sbagliato"
+
+msgid "Incompatible version"
+msgstr "Versione incompatibile"
+
+msgid "Verify file exists"
+msgstr "Verifica che il file esista"
+
+msgid "Check file integrity"
+msgstr "Controlla l'integrità del file"
+
+msgid "Validate file format"
+msgstr "Controlla il formato del file"
+
+msgid "Use correct file version"
+msgstr "Usa la versione giusta del file"
+
+msgid "DATA-007: Data Out of Range"
+msgstr "DATA-007: Dati fuori intervallo"
+
+msgid "**Description**: Acquired data values out of expected range   **Common Cause**:"
+msgstr "**Descrizione**: I valori acquisiti sono fuori dall'intervallo atteso   **Cause comuni**:"
+
+msgid "Sensor overload"
+msgstr "Sensore in overload"
+
+msgid "Incorrect scaling"
+msgstr "Scala sbagliata"
+
+msgid "Physical limit exceeded"
+msgstr "Superato un limite fisico"
+
+msgid "Check sensor range settings"
+msgstr "Controlla le impostazioni di portata del sensore"
+
+msgid "Verify calibration"
+msgstr "Verifica la calibrazione"
+
+msgid "Adjust scaling factors"
+msgstr "Correggi i fattori di scala"
+
+msgid "Reduce input signal"
+msgstr "Riduci il segnale di ingresso"
+
+msgid "DATA-008: Data Incomplete"
+msgstr "DATA-008: Dati incompleti"
+
+msgid "**Description**: Acquired data set is incomplete   **Common Cause**:"
+msgstr "**Descrizione**: L'insieme dei dati acquisiti è incompleto   **Cause comuni**:"
+
+msgid "Acquisition interrupted"
+msgstr "Acquisizione interrotta"
+
+msgid "Buffer cleared prematurely"
+msgstr "Buffer svuotato troppo presto"
+
+msgid "Restart acquisition"
+msgstr "Riavvia l'acquisizione"
+
+msgid "Check trigger settings"
+msgstr "Controlla le impostazioni del trigger"
+
+msgid "MEAS - Measurement Errors (MEAS-XXX)"
+msgstr "MEAS - Errori delle misure (MEAS-XXX)"
+
+msgid "Errors of the *Measurements* tab: the measurement files, their runs and results."
+msgstr "Errori della scheda *Misure*: i file delle misure, le loro esecuzioni e i risultati."
+
+msgid "MEAS-001: Measurement File Not Opened"
+msgstr "MEAS-001: File di misura non aperto"
+
+msgid "**Description**: The editor could not open a measurement file   **Common Cause**:"
+msgstr "**Descrizione**: L'editor non è riuscito ad aprire un file di misura   **Cause comuni**:"
+
+msgid "The file is damaged or not a measurement file"
+msgstr "Il file è danneggiato o non è un file di misura"
+
+msgid "The file is of another type than the measurement"
+msgstr "Il file è di un tipo diverso dalla misura"
+
+msgid "The module of the measurement is missing"
+msgstr "Manca il modulo della misura"
+
+msgid "Check the file (it is JSON) or create the measurement again"
+msgstr "Controlla il file (è JSON) o crea di nuovo la misura"
+
+msgid "Install or enable the module of the measurement"
+msgstr "Installa o attiva il modulo della misura"
+
+msgid "MEAS-002: Measurement File Not Saved"
+msgstr "MEAS-002: File di misura non salvato"
+
+msgid "**Description**: The editor could not write the measurement file   **Common Cause**:"
+msgstr "**Descrizione**: L'editor non è riuscito a scrivere il file di misura   **Cause comuni**:"
+
+msgid "Check the permissions of the project folder and save again"
+msgstr "Controlla i permessi della cartella del progetto e salva di nuovo"
+
+msgid "MEAS-003: Measurement Cannot Start"
+msgstr "MEAS-003: La misura non può partire"
+
+msgid ""
+"**Description**: The measurement cannot start: the parameters or the instruments are not valid   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: La misura non può partire: i parametri o gli strumenti non sono validi   **Cause"
+" comuni**:"
+
+msgid "A parameter of the measurement is wrong or missing (the message lists them)"
+msgstr "Un parametro della misura è sbagliato o manca (il messaggio li elenca)"
+
+msgid "No instrument is chosen for a role"
+msgstr "Per un ruolo non è scelto nessuno strumento"
+
+msgid "An instrument cannot do what the measurement asks"
+msgstr "Uno strumento non può fare quello che la misura chiede"
+
+msgid "Open the editor of the measurement and correct the fields marked with a problem"
+msgstr "Apri l'editor della misura e correggi i campi segnati con un problema"
+
+msgid "Choose the instruments of the roles"
+msgstr "Scegli gli strumenti dei ruoli"
+
+msgid "MEAS-004: Results Not Exported"
+msgstr "MEAS-004: Risultati non esportati"
+
+msgid ""
+"**Description**: The results of a run could not be exported (CSV, Touchstone, a project export)"
+"   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile esportare i risultati di un'esecuzione (CSV, Touchstone, "
+"esportazione di un progetto)   **Cause comuni**:"
+
+msgid "The destination folder is read-only"
+msgstr "La cartella di destinazione è di sola lettura"
+
+msgid "The run file cannot be read"
+msgstr "Il file dell'esecuzione non si può leggere"
+
+msgid "Choose another destination"
+msgstr "Scegli un'altra destinazione"
+
+msgid "Close the file in the other program and export again"
+msgstr "Chiudi il file nell'altro programma ed esporta di nuovo"
+
+msgid "MEAS-005: Wiring Diagram Not Shown"
+msgstr "MEAS-005: Schema dei collegamenti non mostrato"
+
+msgid "**Description**: The connection diagram of the measurement could not be drawn   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile disegnare lo schema dei collegamenti della misura   **Cause comuni**:"
+
+msgid "The wiring.json of the module is not valid"
+msgstr "Il wiring.json del modulo non è valido"
+
+msgid "A picture named by the diagram is missing"
+msgstr "Manca un'immagine nominata dallo schema"
+
+msgid "Report it with the module name; the measurement can still be run"
+msgstr "Segnalalo con il nome del modulo; la misura si può eseguire lo stesso"
+
+msgid "MEAS-006: Measurement Failed"
+msgstr "MEAS-006: Misura fallita"
+
+msgid ""
+"**Description**: A running measurement stopped with an error that has no more specific code   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: Una misura in corso si è fermata con un errore senza un codice più preciso   "
+"**Cause comuni**:"
+
+msgid "The measurement module found a condition it cannot handle (the message says which)"
+msgstr "Il modulo di misura ha trovato una condizione che non sa gestire (il messaggio dice quale)"
+
+msgid "An instrument answered with something unexpected"
+msgstr "Uno strumento ha risposto con qualcosa di inatteso"
+
+msgid "Read the message and the log of the run (*Log* tab)"
+msgstr "Leggi il messaggio e il registro dell'esecuzione (scheda *Registro*)"
+
+msgid "Fix the cause and run again; the data already measured are in the run file"
+msgstr "Togli la causa ed esegui di nuovo; i dati già misurati sono nel file dell'esecuzione"
+
+msgid "MEAS-007: Runs Not Read"
+msgstr "MEAS-007: Esecuzioni non lette"
+
+msgid "**Description**: The comparison window could not read some run files   **Common Cause**:"
+msgstr ""
+"**Descrizione**: La finestra di confronto non è riuscita a leggere alcuni file delle esecuzioni"
+"   **Cause comuni**:"
+
+msgid "A run file is damaged or of an older format"
+msgstr "Un file di un'esecuzione è danneggiato o di un formato più vecchio"
+
+msgid "A run file was moved or deleted"
+msgstr "Un file di un'esecuzione è stato spostato o cancellato"
+
+msgid "Check the runs/ folder of the project; the other runs are still compared"
+msgstr "Controlla la cartella runs/ del progetto; le altre esecuzioni si confrontano lo stesso"
+
+msgid "MEAS-008: Roles Not Saved"
+msgstr "MEAS-008: Ruoli non salvati"
+
+msgid ""
+"**Description**: The instruments chosen for the roles of the measurements could not be saved   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile salvare gli strumenti scelti per i ruoli delle misure   **Cause "
+"comuni**:"
+
+msgid "A measurement file cannot be written"
+msgstr "Un file di misura non si può scrivere"
+
+msgid "Check the permissions of the project folder and choose the instruments again"
+msgstr "Controlla i permessi della cartella del progetto e scegli di nuovo gli strumenti"
+
+msgid "MEAS-009: Measurement Not Created"
+msgstr "MEAS-009: Misura non creata"
+
+msgid "**Description**: A new measurement could not be added to the project   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile aggiungere una nuova misura al progetto   **Cause comuni**:"
+
+msgid "A file with that name already exists"
+msgstr "Esiste già un file con quel nome"
+
+msgid "The type of measurement is not available"
+msgstr "Il tipo di misura non è disponibile"
+
+msgid "The project file cannot be written"
+msgstr "Il file del progetto non si può scrivere"
+
+msgid "Choose another name or type"
+msgstr "Scegli un altro nome o un altro tipo"
+
+msgid "MEAS-010: Existing File Not Added"
+msgstr "MEAS-010: File esistente non aggiunto"
+
+msgid ""
+"**Description**: An existing file could not be added to the project as a measurement   **Common "
+"Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile aggiungere al progetto un file esistente come misura   **Cause "
+"comuni**:"
+
+msgid "The file is not a measurement file, or its type is unknown"
+msgstr "Il file non è un file di misura, o il suo tipo è sconosciuto"
+
+msgid "The file is outside the project folder"
+msgstr "Il file è fuori dalla cartella del progetto"
+
+msgid "Copy the file into the project folder"
+msgstr "Copia il file nella cartella del progetto"
+
+msgid "Check that its module is installed"
+msgstr "Controlla che il suo modulo sia installato"
+
+msgid "MEAS-011: Efficiency of 100 % or More"
+msgstr "MEAS-011: Efficienza del 100 % o più"
+
+msgid ""
+"**Description**: At a point of an efficiency measurement the output power is not less than the "
+"input power, which is impossible. The measurement asks: measure the point again, skip it (it is "
+"saved as a point in error, a red cross in the plot) or stop   **Common Cause**:"
+msgstr ""
+"**Descrizione**: In un punto di una misura di efficienza la potenza di uscita non è minore di "
+"quella di ingresso, e questo è impossibile. La misura chiede: misurare di nuovo il punto, "
+"saltarlo (si salva come punto in errore, una croce rossa nel grafico) o fermarsi   **Cause "
+"comuni**:"
+
+msgid "A disturbance: the value changes if the point is measured again"
+msgstr "Un disturbo: il valore cambia se si misura di nuovo il punto"
+
+msgid "An ammeter with an offset, or a current read on a range that is too low"
+msgstr "Un amperometro con un offset, o una corrente letta su una portata troppo bassa"
+
+msgid "The scale of the reading is not that of the shunt that is mounted"
+msgstr "La scala della lettura non è quella dello shunt montato"
+
+msgid "Two channels are exchanged, or a voltage is not measured at the terminals of the converter"
+msgstr "Due canali sono scambiati, o una tensione non si misura ai morsetti del convertitore"
+
+msgid "Read in the message which readings the value comes from, and on which instrument"
+msgstr "Leggi nel messaggio da quali letture viene il valore, e su quale strumento"
+
+msgid "Check the connections, the scale and the range of those readings"
+msgstr "Controlla i collegamenti, la scala e la portata di quelle letture"
+
+msgid ""
+"Measure the point again; if the value is always the same, stop and measure everything again after"
+" the correction"
+msgstr ""
+"Misura di nuovo il punto; se il valore è sempre lo stesso, fermati e misura tutto di nuovo dopo "
+"la correzione"
+
+msgid "AST - Cables, Devices and DUTs Registry Errors (AST-XXX)"
+msgstr "AST - Errori dei registri di cavi, dispositivi e DUT (AST-XXX)"
+
+msgid ""
+"Errors of the registries of the cables and devices and of the devices under test (DUTs), and of "
+"their labels."
+msgstr ""
+"Errori dei registri dei cavi e dispositivi e dei dispositivi in prova (DUT), e delle loro "
+"etichette."
+
+msgid "AST-001: Registry Operation Failed"
+msgstr "AST-001: Operazione del registro fallita"
+
+msgid ""
+"**Description**: A card of the registry could not be created, changed, retired or deleted   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile creare, cambiare, ritirare o cancellare una scheda del registro   "
+"**Cause comuni**:"
+
+msgid "The registry file is read-only or on a disconnected drive"
+msgstr "Il file del registro è di sola lettura o su un disco scollegato"
+
+msgid "The card is used by measurements and cannot be deleted"
+msgstr "La scheda è usata da delle misure e non si può cancellare"
+
+msgid "A value of the card is not valid"
+msgstr "Un valore della scheda non è valido"
+
+msgid "Read the message: it says which card and why"
+msgstr "Leggi il messaggio: dice quale scheda e perché"
+
+msgid "Check the permissions of the registry file (OLA_ASSETS_FILE)"
+msgstr "Controlla i permessi del file del registro (OLA_ASSETS_FILE)"
+
+msgid "AST-002: Label Not Made"
+msgstr "AST-002: Etichetta non creata"
+
+msgid "**Description**: A label (PDF, PNG, SVG) could not be made or saved   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile creare o salvare un'etichetta (PDF, PNG, SVG)   **Cause comuni**:"
+
+msgid "The QR code library (segno) is missing"
+msgstr "Manca la libreria per i codici QR (segno)"
+
+msgid "Install the dependencies of the program again"
+msgstr "Installa di nuovo le dipendenze del programma"
+
+msgid "AST-003: Registry Not Readable"
+msgstr "AST-003: Registro non leggibile"
+
+msgid ""
+"**Description**: The file of a registry (cables and devices, or DUTs) is damaged or cannot be "
+"read   **Common Cause**:"
+msgstr ""
+"**Descrizione**: Il file di un registro (cavi e dispositivi, o DUT) è danneggiato o non si può "
+"leggere   **Cause comuni**:"
+
+msgid "The file was edited by hand and is no longer valid JSON"
+msgstr "Il file è stato modificato a mano e non è più JSON valido"
+
+msgid "The file is on a drive that is not connected"
+msgstr "Il file è su un disco non collegato"
+
+msgid "Restore the file from a backup, or move it away to start a new one"
+msgstr "Ripristina il file da una copia di riserva, o spostalo per cominciarne uno nuovo"
+
+msgid "The program works without it: only the cards are missing"
+msgstr "Il programma funziona anche senza: mancano solo le schede"
+
+msgid "AST-004: Measurement Not Deleted"
+msgstr "AST-004: Misura non cancellata"
+
+msgid ""
+"**Description**: A measurement could not be deleted from the history of a cable or a device   "
+"**Common Cause**:"
+msgstr ""
+"**Descrizione**: Impossibile cancellare una misura dallo storico di un cavo o di un dispositivo"
+"   **Cause comuni**:"
+
+msgid "The file is open in another program, or the folder is read only"
+msgstr "Il file è aperto in un altro programma, o la cartella è di sola lettura"
+
+msgid "The file is not a run file (the program refuses to delete anything else)"
+msgstr "Il file non è un file di un'esecuzione (il programma rifiuta di cancellare altro)"
+
+msgid "Close the program that has the file open, or fix the permissions of the folder"
+msgstr "Chiudi il programma che tiene aperto il file, o sistema i permessi della cartella"
+
+msgid "Delete the file by hand (the run file in the `runs` folder and its `_waves` folder)"
+msgstr "Cancella il file a mano (il file dell'esecuzione nella cartella `runs` e la sua cartella `_waves`)"
+
+msgid "SYS - System Errors (SYS-XXX)"
+msgstr "SYS - Errori di sistema (SYS-XXX)"
+
+msgid "System-level errors and resource issues."
+msgstr "Errori a livello di sistema e problemi di risorse."
+
+msgid "SYS-001: System Resource Unavailable"
+msgstr "SYS-001: Risorsa di sistema non disponibile"
+
+msgid "**Description**: Required system resource not available   **Common Cause**:"
+msgstr "**Descrizione**: Una risorsa di sistema necessaria non è disponibile   **Cause comuni**:"
+
+msgid "Resource locked"
+msgstr "Risorsa bloccata"
+
+msgid "Resource in use"
+msgstr "Risorsa in uso"
+
+msgid "Resource limit reached"
+msgstr "Raggiunto il limite della risorsa"
+
+msgid "System overload"
+msgstr "Sistema sovraccarico"
+
+msgid "Free system resources"
+msgstr "Libera risorse del sistema"
+
+msgid "Close other applications"
+msgstr "Chiudi le altre applicazioni"
+
+msgid "Wait and retry"
+msgstr "Aspetta e riprova"
+
+msgid "SYS-002: Insufficient Memory"
+msgstr "SYS-002: Memoria insufficiente"
+
+msgid "**Description**: Not enough memory available   **Common Cause**:"
+msgstr "**Descrizione**: Non c'è abbastanza memoria disponibile   **Cause comuni**:"
+
+msgid "Large data set"
+msgstr "Grande insieme di dati"
+
+msgid "Memory leak"
+msgstr "Perdita di memoria"
+
+msgid "Too many objects"
+msgstr "Troppi oggetti"
+
+msgid "System memory low"
+msgstr "Poca memoria nel sistema"
+
+msgid "Close unnecessary applications"
+msgstr "Chiudi le applicazioni che non servono"
+
+msgid "Reduce data set size"
+msgstr "Riduci la quantità di dati"
+
+msgid "Clear cached data"
+msgstr "Svuota i dati in cache"
+
+msgid "SYS-003: Thread Error"
+msgstr "SYS-003: Errore di un thread"
+
+msgid "**Description**: Threading operation error   **Common Cause**:"
+msgstr "**Descrizione**: Errore in un'operazione con i thread   **Cause comuni**:"
+
+msgid "Thread deadlock"
+msgstr "Deadlock tra thread"
+
+msgid "Race condition"
+msgstr "Race condition"
+
+msgid "Thread crash"
+msgstr "Crash di un thread"
+
+msgid "Synchronization error"
+msgstr "Errore di sincronizzazione"
+
+msgid "Restart affected operation"
+msgstr "Riavvia l'operazione interessata"
+
+msgid "Check thread synchronization"
+msgstr "Controlla la sincronizzazione dei thread"
+
+msgid "Review concurrent operations"
+msgstr "Rivedi le operazioni concorrenti"
+
+msgid "SYS-004: System Permission Denied"
+msgstr "SYS-004: Permesso di sistema negato"
+
+msgid "**Description**: Operation requires elevated permissions   **Common Cause**:"
+msgstr "**Descrizione**: L'operazione ha bisogno di permessi più alti   **Cause comuni**:"
+
+msgid "Insufficient privileges"
+msgstr "Privilegi insufficienti"
+
+msgid "Protected system resource"
+msgstr "Risorsa di sistema protetta"
+
+msgid "Admin rights required"
+msgstr "Servono i diritti di amministratore"
+
+msgid "File/folder permissions"
+msgstr "Permessi di file o cartelle"
+
+msgid "Run application as administrator"
+msgstr "Esegui l'applicazione come amministratore"
+
+msgid "Request elevated privileges"
+msgstr "Chiedi privilegi più alti"
+
+msgid "Adjust file permissions"
+msgstr "Correggi i permessi dei file"
+
+msgid "Check user account rights"
+msgstr "Controlla i diritti dell'account"
+
+msgid "SYS-005: System Dependency Missing"
+msgstr "SYS-005: Manca una dipendenza di sistema"
+
+msgid "**Description**: Required system dependency not found   **Common Cause**:"
+msgstr "**Descrizione**: Una dipendenza di sistema necessaria non è stata trovata   **Cause comuni**:"
+
+msgid "Library not installed"
+msgstr "Libreria non installata"
+
+msgid "DLL missing"
+msgstr "Manca una DLL"
+
+msgid "Python package missing"
+msgstr "Manca un pacchetto Python"
+
+msgid "System component absent"
+msgstr "Componente di sistema assente"
+
+msgid "Install required dependency"
+msgstr "Installa la dipendenza necessaria"
+
+msgid "Use pip install for Python packages"
+msgstr "Usa pip install per i pacchetti Python"
+
+msgid "Check requirements.txt"
+msgstr "Controlla requirements.txt"
+
+msgid "SYS-006: System Initialization Failed"
+msgstr "SYS-006: Inizializzazione del sistema fallita"
+
+msgid "**Description**: System component initialization failed   **Common Cause**:"
+msgstr "**Descrizione**: L'inizializzazione di un componente di sistema è fallita   **Cause comuni**:"
+
+msgid "Resource not available"
+msgstr "Risorsa non disponibile"
+
+msgid "Dependency failure"
+msgstr "Errore di una dipendenza"
+
+msgid "Startup error"
+msgstr "Errore all'avvio"
+
+msgid "Check logs for specific error"
+msgstr "Cerca l'errore preciso nei registri"
+
+msgid "Verify configuration"
+msgstr "Verifica la configurazione"
+
+msgid "Reinstall if necessary"
+msgstr "Se serve, reinstalla"
+
+msgid "SYS-007: Unexpected System Error"
+msgstr "SYS-007: Errore di sistema inatteso"
+
+msgid "**Description**: Unexpected or unhandled system error   **Common Cause**:"
+msgstr "**Descrizione**: Errore di sistema inatteso o non gestito   **Cause comuni**:"
+
+msgid "Unhandled exception"
+msgstr "Eccezione non gestita"
+
+msgid "Unknown error condition"
+msgstr "Condizione di errore sconosciuta"
+
+msgid "Bug in code"
+msgstr "Difetto nel codice"
+
+msgid "System instability"
+msgstr "Sistema instabile"
+
+msgid "Check error logs for details"
+msgstr "Guarda i dettagli nei registri degli errori"
+
+msgid "Report bug with logs"
+msgstr "Segnala il problema con i registri"
+
+msgid "Contact technical support"
+msgstr "Contatta l'assistenza tecnica"
+
+msgid "TRN - Instrument Transport Errors (TRN-XXX)"
+msgstr "TRN - Errori del trasporto verso gli strumenti (TRN-XXX)"
+
+msgid ""
+"Errors raised by the low-level transport (`ola/transport.py`, native module `native/`): the byte-"
+"stream link to an instrument over TCP/LXI or serial. They are independent of the instrument model"
+" and of the command protocol."
+msgstr ""
+"Errori del trasporto di basso livello (`ola/transport.py`, modulo nativo `native/`): il "
+"collegamento a flusso di byte con uno strumento via TCP/LXI o seriale. Non dipendono dal modello "
+"dello strumento né dal protocollo dei comandi."
+
+msgid "TRN-001: Connection Failed"
+msgstr "TRN-001: Connessione fallita"
+
+msgid "**Description**: The TCP connection or serial port could not be opened   **Common Cause**:"
+msgstr "**Descrizione**: Impossibile aprire la connessione TCP o la porta seriale   **Cause comuni**:"
+
+msgid "Instrument off, wrong IP/port, cable disconnected"
+msgstr "Strumento spento, IP o porta sbagliati, cavo scollegato"
+
+msgid "Serial port missing, busy (used by another program) or no permission"
+msgstr "Porta seriale mancante, occupata (usata da un altro programma) o senza permesso"
+
+msgid "Serial transport needs the native module or `pyserial`"
+msgstr "Il trasporto seriale ha bisogno del modulo nativo o di `pyserial`"
+
+msgid "Check power, cable and address (LXI raw-socket port is usually 5025)"
+msgstr "Controlla alimentazione, cavo e indirizzo (la porta del socket diretto LXI di solito è la 5025)"
+
+msgid "Close other programs using the port; on Linux add the user to the `dialout` group"
+msgstr "Chiudi gli altri programmi che usano la porta; su Linux aggiungi l'utente al gruppo `dialout`"
+
+msgid "TRN-002: I/O Error"
+msgstr "TRN-002: Errore di I/O"
+
+msgid ""
+"**Description**: Reading or writing on an open connection failed   **Solution**: Check the "
+"cable/network, reconnect the instrument and retry"
+msgstr ""
+"**Descrizione**: La lettura o la scrittura su una connessione aperta è fallita   **Soluzione**: "
+"Controlla il cavo o la rete, ricollega lo strumento e riprova"
+
+msgid "TRN-003: Timeout"
+msgstr "TRN-003: Timeout"
+
+msgid ""
+"**Description**: The instrument did not send a complete answer within the timeout   **Common "
+"Cause**: Wrong command or terminator, instrument busy (long acquisition), timeout too short   "
+"**Solution**: Check the command in the library, the terminators, or increase the timeout"
+msgstr ""
+"**Descrizione**: Lo strumento non ha inviato una risposta completa entro il timeout   **Cause "
+"comuni**: Comando o terminatore sbagliato, strumento occupato (acquisizione lunga), timeout "
+"troppo corto   **Soluzione**: Controlla il comando nella libreria, i terminatori, o aumenta il "
+"timeout"
+
+msgid "TRN-004: Connection Closed"
+msgstr "TRN-004: Connessione chiusa"
+
+msgid ""
+"**Description**: The connection was closed locally or by the instrument   **Solution**: Reopen "
+"the connection; check whether the instrument rebooted or dropped it (idle timeout)"
+msgstr ""
+"**Descrizione**: La connessione è stata chiusa da qui o dallo strumento   **Soluzione**: Riapri "
+"la connessione; controlla se lo strumento si è riavviato o l'ha lasciata cadere (timeout di "
+"inattività)"
+
+msgid "TRN-005: Protocol Error"
+msgstr "TRN-005: Errore di protocollo"
+
+msgid ""
+"**Description**: The answer does not follow the expected framing (e.g. a binary block that does "
+"not start with `#`)   **Solution**: Check that the command returns the expected data format"
+msgstr ""
+"**Descrizione**: La risposta non ha la forma attesa (per esempio un blocco binario che non "
+"comincia con `#`)   **Soluzione**: Controlla che il comando dia il formato di dati atteso"
+
+msgid "TRN-006: Invalid Argument"
+msgstr "TRN-006: Argomento non valido"
+
+msgid ""
+"**Description**: A transport function was called with an invalid argument (e.g. empty terminator,"
+" size over the limit)"
+msgstr ""
+"**Descrizione**: Una funzione del trasporto è stata chiamata con un argomento non valido (per "
+"esempio terminatore vuoto, dimensione oltre il limite)"
+
+msgid "GPIB - GPIB Adapter Errors (GPIB-XXX)"
+msgstr "GPIB - Errori degli adattatori GPIB (GPIB-XXX)"
+
+msgid ""
+"Errors of the GPIB adapters tool (*Tools > GPIB adapters*, `ola/gpib_adapter.py`) and of the "
+"Prologix-compatible adapters (`ola/prologix.py`). Guide: [`docs/gpib-adapters.md`](gpib-"
+"adapters.md)."
+msgstr ""
+"Errori dello strumento degli adattatori GPIB (*Strumenti > Adattatori GPIB*, "
+"`ola/gpib_adapter.py`) e degli adattatori compatibili Prologix (`ola/prologix.py`). Guida: [`docs"
+"/gpib-adapters.md`](gpib-adapters.md)."
+
+msgid "GPIB-001: Adapter Not Found"
+msgstr "GPIB-001: Adattatore non trovato"
+
+msgid ""
+"**Description**: The adapter cannot be opened: no VISA library sees the board `GPIBn`, or no "
+"Prologix-compatible adapter answers on the serial port / network address   **Common Cause**:"
+msgstr ""
+"**Descrizione**: L'adattatore non si può aprire: nessuna libreria VISA vede la scheda `GPIBn`, o "
+"nessun adattatore compatibile Prologix risponde sulla porta seriale o all'indirizzo di rete   "
+"**Cause comuni**:"
+
+msgid "Adapter unplugged, driver not installed, wrong board number (GPIB0/GPIB1...)"
+msgstr "Adattatore scollegato, driver non installato, numero di scheda sbagliato (GPIB0/GPIB1...)"
+
+msgid "Prologix: wrong port, port used by another program, wrong IP address"
+msgstr "Prologix: porta sbagliata, porta usata da un altro programma, indirizzo IP sbagliato"
+
+msgid "*Tools > GPIB adapters > Driver check* and follow the hint for your system"
+msgstr "*Strumenti > Adattatori GPIB > Verifica driver* e segui il suggerimento per il tuo sistema"
+
+msgid "Check the interface number in Keysight Connection Expert / NI MAX (Linux: `/etc/gpib.conf`)"
+msgstr ""
+"Controlla il numero dell'interfaccia in Keysight Connection Expert / NI MAX (Linux: "
+"`/etc/gpib.conf`)"
+
+msgid "GPIB-002: Driver Software Missing"
+msgstr "GPIB-002: Manca il software del driver"
+
+msgid ""
+"**Description**: pyvisa (VISA adapters) or pyserial (Prologix USB) is not installed   "
+"**Solution**: `pip install pyvisa pyvisa-py pyserial`; on Windows install the adapter's VISA "
+"(Keysight IO Libraries Suite or NI-VISA + NI-488.2)"
+msgstr ""
+"**Descrizione**: pyvisa (adattatori VISA) o pyserial (Prologix USB) non è installato   "
+"**Soluzione**: `pip install pyvisa pyvisa-py pyserial`; su Windows installa il VISA "
+"dell'adattatore (Keysight IO Libraries Suite o NI-VISA + NI-488.2)"
+
+msgid "GPIB-003: Firmware Not Loaded"
+msgstr "GPIB-003: Firmware non caricato"
+
+msgid ""
+"**Description**: The adapter is on the USB bus with the product id of the \"no firmware\" state "
+"(Keysight 82357B: `0957:0518`, 82357A: `0957:0007`)   **Solution**: Linux: install the linux-gpib"
+" firmware package and run `gpib_config` (or fxload); Windows: reinstall the Keysight IO Libraries"
+" Suite and plug the adapter in again"
+msgstr ""
+"**Descrizione**: L'adattatore è sul bus USB con l'id di prodotto dello stato \"senza firmware\" "
+"(Keysight 82357B: `0957:0518`, 82357A: `0957:0007`)   **Soluzione**: Linux: installa il pacchetto"
+" del firmware di linux-gpib ed esegui `gpib_config` (o fxload); Windows: reinstalla la Keysight "
+"IO Libraries Suite e ricollega l'adattatore"
+
+msgid "GPIB-004: No Instrument Answers"
+msgstr "GPIB-004: Nessuno strumento risponde"
+
+msgid ""
+"**Description**: The bus scan found no instrument   **Common Cause**: Instruments off, GPIB cable"
+" loose, address outside the scan range, instrument set to \"talk only\" or to another interface "
+"(RS-232/LAN), identification command not supported   **Solution**: Check the GPIB address on the "
+"instrument's front panel, widen the scan range, add the instrument's identification command (e.g."
+" `ID?` for older HP instruments), raise the scan timeout"
+msgstr ""
+"**Descrizione**: La scansione del bus non ha trovato strumenti   **Cause comuni**: Strumenti "
+"spenti, cavo GPIB allentato, indirizzo fuori dall'intervallo di scansione, strumento impostato su"
+" \"talk only\" o su un'altra interfaccia (RS-232/LAN), comando di identificazione non supportato"
+"   **Soluzione**: Controlla l'indirizzo GPIB sul pannello frontale dello strumento, allarga "
+"l'intervallo di scansione, aggiungi il comando di identificazione dello strumento (per esempio "
+"`ID?` per i vecchi strumenti HP), aumenta il timeout della scansione"
+
+msgid "GPIB-005: Command Timeout"
+msgstr "GPIB-005: Timeout di un comando"
+
+msgid ""
+"**Informational**: this code is documented for reference but is not raised by the current code. A"
+" timeout reaches the user as `TRN-003`, so look for that code.   **Description**: An instrument "
+"did not answer a command in time (shown as `TRN-003` by the connection)   **Solution**: Raise the"
+" command timeout of the adapter, check the command and the terminators"
+msgstr ""
+"**Informativo**: questo codice è documentato come riferimento ma il codice attuale non lo dà. Un "
+"timeout arriva all'utente come `TRN-003`, quindi cerca quel codice.   **Descrizione**: Uno "
+"strumento non ha risposto in tempo a un comando (la connessione lo mostra come `TRN-003`)   "
+"**Soluzione**: Aumenta il timeout dei comandi dell'adattatore, controlla il comando e i "
+"terminatori"
+
+msgid "GPIB-006: Invalid Configuration"
+msgstr "GPIB-006: Configurazione non valida"
+
+msgid ""
+"**Description**: A value of the adapter configuration is not usable (empty name, two adapters "
+"with the same name, board outside 0-31, scan range outside 0-30, empty port...)   **Solution**: "
+"Correct the value shown in the message and save again"
+msgstr ""
+"**Descrizione**: Un valore della configurazione dell'adattatore non si può usare (nome vuoto, due"
+" adattatori con lo stesso nome, scheda fuori da 0-31, intervallo di scansione fuori da 0-30, "
+"porta vuota...)   **Soluzione**: Correggi il valore indicato nel messaggio e salva di nuovo"
+
+msgid "GPIB-007: Operation Not Supported"
+msgstr "GPIB-007: Operazione non supportata"
+
+msgid ""
+"**Description**: The adapter cannot do this bus operation (e.g. REN control on a Prologix-"
+"compatible adapter)"
+msgstr ""
+"**Descrizione**: L'adattatore non può fare questa operazione sul bus (per esempio il controllo di"
+" REN su un adattatore compatibile Prologix)"
+
+msgid "GPIB-008: Linux Set-up Failed"
+msgstr "GPIB-008: Installazione Linux fallita"
+
+msgid ""
+"**Description**: The Linux set-up of the adapter (*GPIB adapters > Linux set-up*) could not run "
+"or stopped: `pkexec` is missing, the password was not given, or a step of the script failed "
+"(download, build, package)   **Solution**: Read the log in the tab; without `pkexec` run the "
+"script shown in the message with `sudo bash <script>`; *Save script...* gives the same script to "
+"run by hand"
+msgstr ""
+"**Descrizione**: L'installazione Linux dell'adattatore (*Adattatori GPIB > Installazione Linux*) "
+"non è partita o si è fermata: manca `pkexec`, non è stata data la password, o un passo dello "
+"script è fallito (scaricamento, compilazione, pacchetto)   **Soluzione**: Leggi il registro nella"
+" scheda; senza `pkexec` esegui lo script indicato nel messaggio con `sudo bash <script>`; *Salva "
+"script...* dà lo stesso script da eseguire a mano"
+
+msgid "GPIB-009: Secure Boot Blocks the Kernel Module"
+msgstr "GPIB-009: Secure Boot blocca il modulo del kernel"
+
+msgid ""
+"**Description**: Secure Boot is on, so the linux-gpib kernel module built on this machine is not "
+"signed and the kernel refuses to load it   **Solution**: Sign the module and enroll the key with "
+"`mokutil`, or turn Secure Boot off in the firmware settings; or use a kernel 6.13+ of a "
+"distribution that ships the gpib drivers"
+msgstr ""
+"**Descrizione**: Secure Boot è attivo, quindi il modulo del kernel di linux-gpib compilato su "
+"questa macchina non è firmato e il kernel rifiuta di caricarlo   **Soluzione**: Firma il modulo e"
+" registra la chiave con `mokutil`, oppure spegni Secure Boot nelle impostazioni del firmware; o "
+"usa un kernel 6.13+ di una distribuzione che comprende i driver gpib"
+
+msgid "How to Use This Guide"
+msgstr "Come usare questa guida"
+
+msgid "For Users"
+msgstr "Per gli utenti"
+
+msgid "**When an error occurs**: Note the error code shown in the log or message"
+msgstr "**Quando compare un errore**: segna il codice mostrato nel registro o nel messaggio"
+
+msgid "**Search**: Find the code in this document (use Ctrl+F)"
+msgstr "**Cerca**: trova il codice in questo documento (con Ctrl+F)"
+
+msgid "**Follow solution**: Apply proposed solutions step by step"
+msgstr "**Segui la soluzione**: applica le soluzioni proposte un passo alla volta"
+
+msgid "**If problem persists**: Contact technical support with the error code"
+msgstr "**Se il problema continua**: contatta l'assistenza tecnica con il codice di errore"
+
+msgid "For Developers"
+msgstr "Per gli sviluppatori"
+
+msgid "**Always use structured format**: `logger.error(msg, error_code=\"VISA-001\")`"
+msgstr "**Usa sempre il formato strutturato**: `logger.error(msg, error_code=\"VISA-001\")`"
+
+msgid "**Choose appropriate code**: Select the most specific error code"
+msgstr "**Scegli il codice adatto**: prendi il codice di errore più preciso"
+
+msgid "**Include context**: Add useful information to the message"
+msgstr "**Aggiungi il contesto**: metti informazioni utili nel messaggio"
+
+msgid "**Update documentation**: Add new codes to this file when necessary"
+msgstr "**Aggiorna la documentazione**: quando serve, aggiungi i codici nuovi a questo file"
+
+msgid "For Technical Support"
+msgstr "Per l'assistenza tecnica"
+
+msgid "**Request error code**: Always ask the user for the complete code"
+msgstr "**Chiedi il codice di errore**: chiedi sempre all'utente il codice completo"
+
+msgid "**Check log**: View full application log for more context"
+msgstr "**Controlla il registro**: guarda il registro completo dell'applicazione per avere più contesto"
+
+msgid "**Follow solution path**: Use documented solutions as a guide"
+msgstr "**Segui la soluzione**: usa come guida le soluzioni documentate"
+
+msgid "**Document new cases**: Update this guide with new scenarios"
+msgstr "**Documenta i casi nuovi**: aggiorna questa guida con i casi nuovi"
+
+msgid "Adding New Error Codes"
+msgstr "Aggiungere codici di errore"
+
+msgid "To add a new error code:"
+msgstr "Per aggiungere un codice di errore:"
+
+msgid "**Choose appropriate category** (VISA, FILE, NET, etc.)"
+msgstr "**Scegli la categoria adatta** (VISA, FILE, NET, ecc.)"
+
+msgid "**Assign progressive number** (e.g. VISA-006)"
+msgstr "**Assegna il numero successivo** (per esempio VISA-006)"
+
+msgid "**Update `errorhandler.py`**:"
+msgstr "**Aggiorna `errorhandler.py`**:"
+
+msgid "**Document in this file** following existing format"
+msgstr "**Documentalo in questo file** seguendo il formato esistente"
+
+msgid ""
+"**Run the test** `tests/test_core_errorhandler.py`: it fails if a code used in the source is not "
+"documented here"
+msgstr ""
+"**Esegui il test** `tests/test_core_errorhandler.py`: fallisce se un codice usato nel sorgente "
+"non è documentato qui"
+
+msgid "Category Summary"
+msgstr "Riepilogo delle categorie"
+
+msgid ""
+"The list of the prefixes, with a link to each section and the number of codes, is at the top of "
+"this file: [Resource prefixes](#resource-prefixes). Each prefix numbers its codes from 001 to "
+"099."
+msgstr ""
+"L'elenco dei prefissi, con un collegamento a ogni sezione e il numero dei codici, è all'inizio di"
+" questo file: [Prefissi delle risorse](#resource-prefixes). Ogni prefisso numera i suoi codici da"
+" 001 a 099."
+
+msgid "Version and Changelog"
+msgstr "Versione e modifiche"
+
+msgid "**Version**: 2.2   **Date**: November 30, 2026   **Author**: Open Lab Automation Team"
+msgstr "**Versione**: 2.2   **Data**: 30 novembre 2026   **Autore**: Open Lab Automation Team"
+
+msgid "Changelog"
+msgstr "Modifiche"
+
+msgid ""
+"**v2.2** (November 30, 2026): a list of the resource prefixes at the top, each linked to its "
+"section; the Category Summary points to it; links to files that no longer exist removed."
+msgstr ""
+"**v2.2** (30 novembre 2026): all'inizio un elenco dei prefissi delle risorse, ognuno collegato "
+"alla sua sezione; il riepilogo delle categorie rimanda lì; tolti i collegamenti a file che non "
+"esistono più."
+
+msgid ""
+"**v2.1** (November 18, 2026): every message box of the application shows its code. Added "
+"FILE-005, FILE-006, PROJ-009, PROJ-010, INST-009..011, the **MEAS** category (10 codes: "
+"measurement files, runs, results) and the **AST** category (3 codes: registries and labels). A "
+"message whose exception carries no code is SYS-007."
+msgstr ""
+"**v2.1** (18 novembre 2026): ogni finestra di messaggio dell'applicazione mostra il suo codice. "
+"Aggiunti FILE-005, FILE-006, PROJ-009, PROJ-010, INST-009..011, la categoria **MEAS** (10 codici:"
+" file di misura, esecuzioni, risultati) e la categoria **AST** (3 codici: registri ed etichette)."
+" Un messaggio la cui eccezione non porta un codice è SYS-007."
+
+msgid "**v2.0** (February 4, 2026): Major expansion with 8 new error categories"
+msgstr "**v2.0** (4 febbraio 2026): grande ampliamento con 8 nuove categorie di errori"
+
+msgid "Added **PROJ** category (8 codes): Project file management errors"
+msgstr "Aggiunta la categoria **PROJ** (8 codici): errori della gestione dei file di progetto"
+
+msgid "Added **INST** category (8 codes): Instrument configuration errors"
+msgstr "Aggiunta la categoria **INST** (8 codici): errori di configurazione degli strumenti"
+
+msgid "Added **CFG** category (7 codes): Application configuration errors"
+msgstr "Aggiunta la categoria **CFG** (7 codici): errori di configurazione dell'applicazione"
+
+msgid "Added **LIB** category (8 codes): Instrument library errors"
+msgstr "Aggiunta la categoria **LIB** (8 codici): errori della libreria strumenti"
+
+msgid "Added **SCPI** category (7 codes): SCPI command specific errors"
+msgstr "Aggiunta la categoria **SCPI** (7 codici): errori propri dei comandi SCPI"
+
+msgid "Added **DATA** category (8 codes): Data acquisition/processing errors"
+msgstr "Aggiunta la categoria **DATA** (8 codici): errori di acquisizione ed elaborazione dei dati"
+
+msgid ""
+"Added **PJDB** category (9 codes): Project database errors (removed in November 2026 with the "
+"PostgreSQL storage)"
+msgstr ""
+"Aggiunta la categoria **PJDB** (9 codici): errori dell'archivio dei progetti (tolta a novembre "
+"2026 con il salvataggio su PostgreSQL)"
+
+msgid "Added **SYS** category (7 codes): System-level errors"
+msgstr "Aggiunta la categoria **SYS** (7 codici): errori a livello di sistema"
+
+msgid "Total: **99 error codes** covering comprehensive error scenarios"
+msgstr "Totale: **99 codici di errore** per tutti i tipi di errore"
+
+msgid "All new exception classes added to errorhandler.py"
+msgstr "Tutte le nuove classi di eccezione aggiunte a errorhandler.py"
+
+msgid "Complete documentation for each code with solutions"
+msgstr "Documentazione completa di ogni codice con le soluzioni"
+
+msgid "**v1.0** (January 23, 2025): First version with structured logging system"
+msgstr "**v1.0** (23 gennaio 2025): prima versione con il registro strutturato"
+
+msgid "Added 40 initial error codes (VISA, FILE, VALID, DB, NET, UI, DL, TOOL)"
+msgstr "Aggiunti i primi 40 codici di errore (VISA, FILE, VALID, DB, NET, UI, DL, TOOL)"
+
+msgid "Complete documentation for each code"
+msgstr "Documentazione completa di ogni codice"
+
+msgid "Practical solutions for common problems"
+msgstr "Soluzioni pratiche per i problemi comuni"
+
+msgid "Useful Links"
+msgstr "Collegamenti utili"
+
+msgid "**Error Handler**: `frontend/core/errorhandler.py`"
+msgstr "**Gestione degli errori**: `frontend/core/errorhandler.py`"
+
+msgid "**Logger**: `frontend/core/logger.py`"
+msgstr "**Registro**: `frontend/core/logger.py`"
+
+msgid "**Test of the codes**: `tests/test_core_errorhandler.py`"
+msgstr "**Test dei codici**: `tests/test_core_errorhandler.py`"
+
+msgid "*Document updated on: November 30, 2026*"
+msgstr "*Documento aggiornato il 30 novembre 2026*"

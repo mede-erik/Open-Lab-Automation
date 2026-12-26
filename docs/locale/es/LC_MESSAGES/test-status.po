@@ -1,0 +1,686 @@
+# Español: docs/test-status.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Software test status"
+msgstr "Estado de las pruebas del software"
+
+msgid ""
+"What still has to be tested **on real hardware** (or was only partly tested). A box is checked "
+"only when the feature was run on the real instrument, not when only the simulated bench passed; "
+"write the instrument model next to the checked item. A feature with sub-items is checked only "
+"when all of them are. Software only: the status of the library is in `Instruments_LIB`."
+msgstr ""
+"Lo que queda por probar **en instrumentos reales** (o se ha probado solo en parte). Una casilla "
+"se marca solo cuando la función se ha usado en el instrumento real, no cuando solo pasó el banco "
+"simulado; escribe el modelo del instrumento junto al punto marcado. Una función con subpuntos se "
+"marca solo cuando lo están todos. Solo el software: el estado de la biblioteca está en "
+"`Instruments_LIB`."
+
+msgid "Instrument connection"
+msgstr "Conexión de los instrumentos"
+
+msgid ""
+"USB-GPIB adapter (Agilent/Keysight 82357B) through the GPIB adapter tool, test guide in [`docs"
+"/gpib-testing.md`](gpib-testing.md)"
+msgstr ""
+"Adaptador USB-GPIB (Agilent/Keysight 82357B) con la herramienta de adaptadores GPIB, guía de "
+"prueba en [`docs/gpib-testing.md`](gpib-testing.md)"
+
+msgid ""
+"on Windows (Connection Expert output): bus scan and console working, instrument Keysight 34970A "
+"(datalogger); the measurement in a project is not tested yet"
+msgstr ""
+"en Windows (salida de Connection Expert): el escaneo del bus y la consola funcionan, instrumento "
+"Keysight 34970A (datalogger); la medición en un proyecto aún no está probada"
+
+msgid ""
+"on Linux (kernel and `linux-gpib` setup): not verified, the tester hit driver problems on his own"
+" set-up (not in the program)"
+msgstr ""
+"en Linux (kernel e instalación de `linux-gpib`): sin verificar, quien probó tuvo problemas de "
+"controladores en su sistema (no en el programa)"
+
+msgid ""
+"USB-GPIB adapter (NI GPIB-USB-HS) through the GPIB adapter tool, test guide in [`docs/gpib-"
+"testing.md`](gpib-testing.md)"
+msgstr ""
+"Adaptador USB-GPIB (NI GPIB-USB-HS) con la herramienta de adaptadores GPIB, guía de prueba en "
+"[`docs/gpib-testing.md`](gpib-testing.md)"
+
+msgid ""
+"on Windows (NI-488.2 and NI-VISA): the adapter and the HP 34970A work in NI MAX and in the "
+"NI-488.2 Communicator, and the instrument is seen from the tool (tester's report); the readings "
+"in the Remote control tab must be tested again after it was changed to use the system VISA "
+"library first"
+msgstr ""
+"en Windows (NI-488.2 y NI-VISA): el adaptador y el HP 34970A funcionan en NI MAX y en el NI-488.2"
+" Communicator, y la herramienta ve el instrumento (informe de quien probó); las lecturas en la "
+"pestaña Control remoto se deben probar otra vez, después de cambiarla para que use primero la "
+"biblioteca VISA del sistema"
+
+msgid ""
+"on Linux: not working with the tester's unit, `linux-gpib` 4.3.7 reports `unexpected data: "
+"buffer[6]=0x15` and USB timeouts (the adapter works on Windows; it may be a unit that `linux-"
+"gpib` does not support)"
+msgstr ""
+"en Linux: no funciona con la unidad de quien probó, `linux-gpib` 4.3.7 informa de `unexpected "
+"data: buffer[6]=0x15` y de tiempos de USB agotados (el adaptador funciona en Windows; puede ser "
+"una unidad que `linux-gpib` no admite)"
+
+msgid "LAN (LXI), USB-TMC and serial connections from the instrument editor"
+msgstr "Conexiones LAN (LXI), USB-TMC y serie desde el editor de instrumentos"
+
+msgid "Serial settings overridden per instrument (baud, parity, stop bits, flow control)"
+msgstr "Ajustes serie cambiados por instrumento (baudios, paridad, bits de parada, control de flujo)"
+
+msgid "Remote control panel"
+msgstr "Panel de control remoto"
+
+msgid "Power supply and electronic load control"
+msgstr "Control de la fuente de alimentación y de la carga electrónica"
+
+msgid "output button of one channel of a supply with several outputs (the other outputs stay as they are)"
+msgstr ""
+"botón de salida de un solo canal de una fuente con varias salidas (las otras salidas quedan como "
+"están)"
+
+msgid "Oscilloscope settings from a `.was` file"
+msgstr "Ajustes del osciloscopio desde un archivo `.was`"
+
+msgid ""
+"Waveforms during an efficiency measurement (the scope settings files that are on, one after "
+"another; binary files next to the run; trigger forced when it does not arrive)"
+msgstr ""
+"Formas de onda durante una medición de eficiencia (los archivos de ajustes del osciloscopio "
+"activos, uno tras otro; archivos binarios junto a la ejecución; disparo forzado cuando no llega)"
+
+msgid "two oscilloscopes at once, each file for its oscilloscope"
+msgstr "dos osciloscopios a la vez, cada archivo para su osciloscopio"
+
+msgid "capture when a quantity crosses a limit"
+msgstr "captura cuando una magnitud cruza un límite"
+
+msgid "alignment of two oscilloscopes after the run through a shared signal"
+msgstr "alineación de dos osciloscopios después de la ejecución mediante una señal común"
+
+msgid "GW Instek GDS-1000B oscilloscopes (no instrument tested)"
+msgstr "Osciloscopios GW Instek GDS-1000B (ningún instrumento probado)"
+
+msgid "settings of channels, timebase and trigger"
+msgstr "ajustes de canales, base de tiempos y disparo"
+
+msgid ""
+"waveform: `read_waveform`, `query_waveform_preamble` and `query_waveform_data` (settings text and"
+" samples in one message)"
+msgstr ""
+"forma de onda: `read_waveform`, `query_waveform_preamble` y `query_waveform_data` (texto de los "
+"ajustes y muestras en un solo mensaje)"
+
+msgid "Datalogger from an `.inst` file"
+msgstr "Datalogger desde un archivo `.inst`"
+
+msgid "scan list and channel functions"
+msgstr "lista de barrido y funciones de los canales"
+
+msgid "per-channel range, integration time and input impedance"
+msgstr "rango, tiempo de integración e impedancia de entrada por canal"
+
+msgid "temperature channels: probe (thermocouple, RTD, thermistor), sensor type and integration time"
+msgstr "canales de temperatura: sonda (termopar, RTD, termistor), tipo de sensor y tiempo de integración"
+
+msgid "RTD as PT100 and PT1000 (nominal resistance)"
+msgstr "RTD como PT100 y PT1000 (resistencia nominal)"
+
+msgid "guided zero with shorted inputs (before a measurement starts)"
+msgstr "puesta a cero guiada con las entradas en cortocircuito (antes de que empiece una medición)"
+
+msgid "RF signal generator panel (AM, FM, PM and pulse modulation)"
+msgstr "Panel del generador de señales de RF (modulación AM, FM, PM y de pulsos)"
+
+msgid ""
+"Spectrum analyzer: the instrument can be added from the library and its logical calls run (trace,"
+" markers); there is no panel for it yet"
+msgstr ""
+"Analizador de espectro: el instrumento se puede añadir desde la biblioteca y sus llamadas lógicas"
+" funcionan (traza, marcadores); aún no tiene panel"
+
+msgid ""
+"Logic analyzers: the instrument can be added from the library and its logical calls run (capture,"
+" trigger, samples); there is no panel for it yet"
+msgstr ""
+"Analizadores lógicos: el instrumento se puede añadir desde la biblioteca y sus llamadas lógicas "
+"funcionan (captura, disparo, muestras); aún no tiene panel"
+
+msgid ""
+"WeAct Logic Analyzer V2 (USB): identification, sample rates (25 on USB 3, 6 or 8 on USB 2), 8 and"
+" 16 channels"
+msgstr ""
+"WeAct Logic Analyzer V2 (USB): identificación, frecuencias de muestreo (25 en USB 3, 6 u 8 en USB"
+" 2), 8 y 16 canales"
+
+msgid "bit and byte order of the 16-bit samples, channel mapping, input threshold"
+msgstr ""
+"orden de bits y bytes de las muestras de 16 bits, correspondencia de los canales, umbral de "
+"entrada"
+
+msgid "software trigger and pre-trigger"
+msgstr "disparo por software y predisparo"
+
+msgid ""
+"lossless capture of 16 channels at 200 MHz (400 MB/s) and at the lower rates (checked with a "
+"counter)"
+msgstr ""
+"captura sin pérdidas de 16 canales a 200 MHz (400 MB/s) y a las frecuencias más bajas (comprobada"
+" con un contador)"
+
+msgid ""
+"Digilent Analog Discovery 2, digital inputs (`DigitalIn`): sample rate, record length, trigger "
+"and pre-trigger, samples (Analog Discovery 2; the trigger is on the requested sample at 100 "
+"MSa/s, up to one sample before it at the lower rates)"
+msgstr ""
+"Digilent Analog Discovery 2, entradas digitales (`DigitalIn`): frecuencia de muestreo, longitud "
+"del registro, disparo y predisparo, muestras (Analog Discovery 2; el disparo está en la muestra "
+"pedida a 100 MSa/s, hasta una muestra antes a las frecuencias más bajas)"
+
+msgid "Measurements"
+msgstr "Mediciones"
+
+msgid ""
+"Pictures of the set-ups ([`docs/wiring-images.md`](wiring-images.md)) followed on a real bench, "
+"one for each measurement"
+msgstr ""
+"Imágenes de los montajes ([`docs/wiring-images.md`](wiring-images.md)) seguidas en un banco real,"
+" una por medición"
+
+msgid "Efficiency sweep (power supply and electronic load)"
+msgstr "Barrido de eficiencia (fuente de alimentación y carga electrónica)"
+
+msgid ""
+"converter under test written in the file (`device`, optional; devices under test get their own "
+"database later)"
+msgstr ""
+"convertidor bajo prueba escrito en el archivo (`device`, opcional; los dispositivos bajo prueba "
+"tendrán más tarde su propia base)"
+
+msgid "two outputs of the same supply (power order, always on, cooldown of one of them)"
+msgstr ""
+"dos salidas de la misma fuente (orden de encendido, siempre encendido, enfriamiento de una de "
+"ellas)"
+
+msgid ""
+"A measurement refused before the question when an instrument does not have a call or does not "
+"take a value (efficiency, regulation, ripple, Bode plot)"
+msgstr ""
+"Una medición rechazada antes de la pregunta cuando un instrumento no tiene una llamada o no "
+"acepta un valor (eficiencia, regulación, rizado, diagrama de Bode)"
+
+msgid ""
+"An instrument that stops answering during a run (cable pulled out): the error has its name, the "
+"outputs of the others are switched off"
+msgstr ""
+"Un instrumento que deja de responder durante una ejecución (cable desconectado): el error lleva "
+"su nombre, las salidas de los demás se apagan"
+
+msgid "An efficiency of 100 % or more (`.eff` and `.rfe`)"
+msgstr "Una eficiencia del 100 % o más (`.eff` y `.rfe`)"
+
+msgid "The question: measure the point again, skip it, stop"
+msgstr "La pregunta: medir otra vez el punto, saltarlo, detener"
+
+msgid "The points in error as red crosses in the plot and in the comparison"
+msgstr "Los puntos con error como cruces rojas en el gráfico y en la comparación"
+
+msgid "Nobody answers for 10 minutes: load and supply off, on again with the answer"
+msgstr "Nadie responde durante 10 minutos: carga y fuente apagadas, encendidas otra vez con la respuesta"
+
+msgid ""
+"A meter in overload (input beyond the range, open thermocouple): empty value and warning in "
+"efficiency, regulation, pulse on a load and time log; `OL` in the *Remote control* tab"
+msgstr ""
+"Un medidor en sobrecarga (entrada por encima del rango, termopar abierto): valor vacío y aviso en"
+" eficiencia, regulación, pulso en una carga y registro en el tiempo; `OL` en la pestaña *Control "
+"remoto*"
+
+msgid "Line and load regulation (multimeter, datalogger)"
+msgstr "Regulación de línea y de carga (multímetro, datalogger)"
+
+msgid "Ripple and noise"
+msgstr "Rizado y ruido"
+
+msgid "a slow time base (100 ms/div): the record holds the whole screen"
+msgstr "una base de tiempos lenta (100 ms/div): el registro contiene toda la pantalla"
+
+msgid "a signal off the screen is told when the scale is set only on the oscilloscope"
+msgstr "una señal fuera de la pantalla se avisa cuando la escala está ajustada solo en el osciloscopio"
+
+msgid "RF with a VNA"
+msgstr "RF con un VNA"
+
+msgid "S-parameters and return loss"
+msgstr "Parámetros S y return loss"
+
+msgid "editor of the `.spm` file (S-parameters as tick boxes)"
+msgstr "editor del archivo `.spm` (parámetros S como casillas)"
+
+msgid "filter, amplifier, attenuator, antenna"
+msgstr "filtro, amplificador, atenuador, antena"
+
+msgid ""
+"amplifier on a forward-only VNA (`also_reverse` false): gain, band and input match without S12 "
+"and S22"
+msgstr ""
+"amplificador en un VNA que solo mide en directa (`also_reverse` false): ganancia, banda y "
+"adaptación de entrada sin S12 ni S22"
+
+msgid ""
+"manual reversal of the device on a forward-only VNA (LiteVNA): S22 and S12, the stability of an "
+"amplifier"
+msgstr ""
+"inversión a mano del dispositivo en un VNA que solo mide en directa (LiteVNA): S22 y S12, la "
+"estabilidad de un amplificador"
+
+msgid "matching networks of an antenna (`match_frequencies_hz`): the L network built and measured again"
+msgstr ""
+"redes de adaptación de una antena (`match_frequencies_hz`): la red en L construida y medida otra "
+"vez"
+
+msgid "more points than the analyzer takes: a warning says how many were measured"
+msgstr "más puntos de los que acepta el analizador: un aviso dice cuántos se midieron"
+
+msgid ""
+"a required calibration (`require_calibration`) stops the run when the VNA says the data are not "
+"corrected"
+msgstr ""
+"una calibración obligatoria (`require_calibration`) detiene la ejecución cuando el VNA dice que "
+"los datos no están corregidos"
+
+msgid ""
+"a frequency that the VNA does not take stops the run and says the band measured (R&S ZVx: the "
+"library has no limits)"
+msgstr ""
+"una frecuencia que el VNA no acepta detiene la ejecución y dice la banda medida (R&S ZVx: la "
+"biblioteca no tiene límites)"
+
+msgid ""
+"S-parameters (`.spm`) with the common sweep block, averaging and the set-up question; a file of "
+"the old form still opens"
+msgstr ""
+"Parámetros S (`.spm`) con el bloque común del barrido, el promediado y la pregunta sobre el "
+"montaje; un archivo de la forma antigua aún se abre"
+
+msgid "cable with de-embedding of cables and pads"
+msgstr "cable con de-embedding de cables y pads"
+
+msgid "one-port de-embedding of a pad or an adapter with the full model (return loss, antenna)"
+msgstr "de-embedding de un puerto de un pad o un adaptador con el modelo completo (return loss, antena)"
+
+msgid "fixtures taken out of the amplifier (and of its compression test) and of the cable measurement"
+msgstr "fixtures quitadas del amplificador (y de su prueba de compresión) y de la medición del cable"
+
+msgid "time domain (TDR), fault position along a cable"
+msgstr "dominio del tiempo (TDR), posición de un fallo a lo largo de un cable"
+
+msgid "component impedance (L, C, R)"
+msgstr "impedancia de un componente (L, C, R)"
+
+msgid "series-thru on an inductor, shunt-thru on a capacitor, reflection on a resistor"
+msgstr "series-thru en una bobina, shunt-thru en un condensador, reflexión en una resistencia"
+
+msgid "self-resonance and the nominal check against a component of known value"
+msgstr "autorresonancia y comprobación del valor nominal con un componente de valor conocido"
+
+msgid "quartz crystal: fs, fp, Rm, Lm, Cm, C0, the frequency with a load capacitance"
+msgstr "cristal de cuarzo: fs, fp, Rm, Lm, Cm, C0, la frecuencia con una capacidad de carga"
+
+msgid "calibration kept by the VNA itself (Siglent, R&S): the program notices a switch-off and reports it"
+msgstr "calibración que guarda el propio VNA (Siglent, R&S): el programa nota un apagado y lo avisa"
+
+msgid ""
+"presence probe at the start of a measurement and at every sweep of the VNA panel (timeout per "
+"model)"
+msgstr ""
+"comprobación de presencia al empezar una medición y en cada barrido del panel del VNA (tiempo "
+"límite por modelo)"
+
+msgid ""
+"warning before the run, in the log and in the run file (`calibration_lost`); the run is not "
+"blocked"
+msgstr ""
+"aviso antes de la ejecución, en el registro y en el archivo de ejecución (`calibration_lost`); la"
+" ejecución no se bloquea"
+
+msgid ""
+"LiteVNA: the calibration is forgotten when the program is closed or the VNA is switched off (to "
+"be calibrated again)"
+msgstr ""
+"LiteVNA: la calibración se olvida al cerrar el programa o apagar el VNA (hay que calibrar otra "
+"vez)"
+
+msgid "calibration kinds beyond OSL and thru (from the manuals, never tried on an instrument)"
+msgstr "tipos de calibración además de OSL y thru (de los manuales, nunca probados en un instrumento)"
+
+msgid "reflection or transmission normalisation, enhanced response (Siglent SNA/SHN, R&S ZNx/ZVx)"
+msgstr "normalización en reflexión o en transmisión, respuesta mejorada (Siglent SNA/SHN, R&S ZNx/ZVx)"
+
+msgid "two ports with an unknown thru (UOSM), TOM, TSM, TRM, TNA (R&S)"
+msgstr "dos puertos con thru desconocido (UOSM), TOM, TSM, TRM, TNA (R&S)"
+
+msgid "TRL (Siglent, R&S)"
+msgstr "TRL (Siglent, R&S)"
+
+msgid ""
+"warning in the log when a measurement reads a parameter the calibration made with the program "
+"does not correct"
+msgstr ""
+"aviso en el registro cuando una medición lee un parámetro que la calibración hecha con el "
+"programa no corrige"
+
+msgid "calibration with an electronic calibration unit (Siglent, R&S ZNx)"
+msgstr "calibración con una unidad de calibración electrónica (Siglent, R&S ZNx)"
+
+msgid "Bode plot with a generator and a scope (bandwidth, phase and gain margin)"
+msgstr "Diagrama de Bode con un generador y un osciloscopio (ancho de banda, margen de fase y de ganancia)"
+
+msgid "a sweep that starts at some hertz: the record holds the whole screen at every frequency"
+msgstr ""
+"un barrido que empieza en unos pocos hercios: el registro contiene toda la pantalla en cada "
+"frecuencia"
+
+msgid "Pulse on an electronic load (`.pls`, replaces the Pulse Generator tool)"
+msgstr "Pulso en una carga electrónica (`.pls`, sustituye a la herramienta Generador de pulsos)"
+
+msgid "the pulse made by the dynamic mode of the load, with the voltage and the current read during it"
+msgstr ""
+"el pulso hecho por el modo dinámico de la carga, con la tensión y la corriente leídas durante el "
+"pulso"
+
+msgid "a pulse above the power limit refused before anything is switched on"
+msgstr "un pulso por encima del límite de potencia rechazado antes de encender nada"
+
+msgid "the edges drawn as the load makes them (slew rate of the library, or the value entered)"
+msgstr "los flancos dibujados como los hace la carga (slew rate de la biblioteca, o el valor introducido)"
+
+msgid "the load switched off after an error and after a stop"
+msgstr "la carga apagada después de un error y después de una parada"
+
+msgid "editor: preview and correction of the parameter changed last"
+msgstr "editor: vista previa y corrección del último parámetro cambiado"
+
+msgid "Time log of a variable"
+msgstr "Registro en el tiempo de una magnitud"
+
+msgid "several instruments, each at its own interval, one table per instrument"
+msgstr "varios instrumentos, cada uno con su intervalo, una tabla por instrumento"
+
+msgid "datalogger read with one scan of all its channels"
+msgstr "datalogger leído con un solo barrido de todos sus canales"
+
+msgid ""
+"readings inside a supply (voltage and current of a channel) and an electronic load (voltage, "
+"current and power)"
+msgstr ""
+"lecturas internas de una fuente (tensión y corriente de un canal) y de una carga electrónica "
+"(tensión, corriente y potencia)"
+
+msgid "multichannel load: the channel selected before each reading"
+msgstr "carga de varios canales: el canal seleccionado antes de cada lectura"
+
+msgid "editor of the sources, with the calls of the library"
+msgstr "editor de las fuentes de datos, con las llamadas de la biblioteca"
+
+msgid "datalogger channels ticked from the instrument file (with attenuation)"
+msgstr "canales del datalogger marcados desde el archivo de instrumentos (con la atenuación)"
+
+msgid "Resistive-load efficiency (same file and editor as the efficiency)"
+msgstr "Eficiencia con carga resistiva (mismo archivo y mismo editor que la eficiencia)"
+
+msgid "manual connection of each load, with the schematic"
+msgstr "conexión a mano de cada carga, con el esquema"
+
+msgid "the safety check of the power in the resistors on every reading"
+msgstr "la comprobación de seguridad de la potencia en las resistencias en cada lectura"
+
+msgid "resistors from a kit, and typed-in resistors saved as a new kit"
+msgstr "resistencias de un kit, y resistencias escritas a mano guardadas como kit nuevo"
+
+msgid "loads planned from a kit for a range of output current (fixed or ratio-based output voltage)"
+msgstr ""
+"cargas planificadas a partir de un kit para un rango de corriente de salida (tensión de salida "
+"fija o por relación)"
+
+msgid "the 0 A point: output left open (by hand and by relays)"
+msgstr "el punto de 0 A: salida dejada abierta (a mano y con relés)"
+
+msgid "learning of a converter that is not regulated (quick sweep, plan again, confirm)"
+msgstr "aprendizaje de un convertidor sin regular (barrido rápido, nuevo plan, confirmación)"
+
+msgid "Golden sample comparison and cable trend"
+msgstr "Comparación con la muestra de referencia y evolución de un cable"
+
+msgid "Wiring diagrams shown before each run"
+msgstr "Diagramas de cableado mostrados antes de cada ejecución"
+
+msgid "Results saved in `runs/` (JSON Lines) and exported to CSV (and Touchstone for RF)"
+msgstr "Resultados guardados en `runs/` (JSON Lines) y exportados a CSV (y Touchstone para RF)"
+
+msgid "Projects and data"
+msgstr "Proyectos y datos"
+
+msgid "Project files `.json`, `.inst`, `.eff`, `.was`, `.cbl`, `.flt`: create, edit and reopen"
+msgstr ""
+"Archivos de proyecto `.json`, `.inst`, `.eff`, `.was`, `.cbl`, `.flt`: crear, editar y volver a "
+"abrir"
+
+msgid "Cable and device registry with labels"
+msgstr "Registro de cables y dispositivos con etiquetas"
+
+msgid "Runs under a measurement file in the sidebar (small arrow, only when the measurement has runs)"
+msgstr ""
+"Ejecuciones debajo de un archivo de medición en la barra lateral (flecha pequeña, solo cuando la "
+"medición tiene ejecuciones)"
+
+msgid "open a run with a double click: it is replayed in the run window"
+msgstr "abrir una ejecución con un doble clic: se reproduce en la ventana de la ejecución"
+
+msgid ""
+"a time log: the table of each source in *Results* and in *Plot*, during the run and after, and "
+"its export"
+msgstr ""
+"un registro en el tiempo: la tabla de cada fuente en *Resultados* y en *Gráfico*, durante la "
+"ejecución y después, y su exportación"
+
+msgid "delete a run (asks first; the file and its waveform folder are deleted from the disk)"
+msgstr ""
+"borrar una ejecución (pregunta antes; el archivo y su carpeta de formas de onda se borran del "
+"disco)"
+
+msgid "DUT archive (window *Tools > DUT*)"
+msgstr "Archivo de DUT (ventana *Herramientas > DUT*)"
+
+msgid "create, edit, retire and delete a DUT; versions in free text"
+msgstr "crear, editar, retirar y borrar un DUT; versiones en texto libre"
+
+msgid "labels of the DUTs (code, QR, name, version, key figures)"
+msgstr "etiquetas de los DUT (código, QR, nombre, versión, valores principales)"
+
+msgid ""
+"your own label templates (*Templates...* in the label window: size, lines with `{name}`, "
+"`{version}`..., printed on the real printer)"
+msgstr ""
+"tus propias plantillas de etiqueta (*Plantillas...* en la ventana de etiquetas: tamaño, líneas "
+"con `{name}`, `{version}`..., impresas en la impresora real)"
+
+msgid ""
+"label design per kind (*Label design...*: one size, the ready-made design of each kind, manual "
+"positions; printed on the real printer and the QR scanned)"
+msgstr ""
+"diseño de etiqueta por tipo (*Diseño de etiquetas...*: un tamaño, el diseño ya hecho de cada "
+"tipo, posiciones a mano; impreso en la impresora real y con el QR leído)"
+
+msgid "boxes and lines in a manual label (frames, rules) printed on the real printer"
+msgstr "cuadros y líneas en una etiqueta a mano (marcos, filetes) impresos en la impresora real"
+
+msgid ""
+"rotated texts (90, 180, 270) in a manual design and a whole automatic design turned by 90, "
+"printed on the real printer"
+msgstr ""
+"textos girados (90, 180, 270) en un diseño a mano y un diseño automático entero girado 90, "
+"impresos en la impresora real"
+
+msgid ""
+"small labels: the QR code left out when it does not fit, and the note and the advice of the tool "
+"match what prints"
+msgstr ""
+"etiquetas pequeñas: el código QR se omite cuando no cabe, y la nota y el consejo de la "
+"herramienta coinciden con lo que se imprime"
+
+msgid ""
+"labels opened in Inkscape (SVG) and printed with `brother_ql` or CUPS (PNG at the printer's dpi, "
+"PDF)"
+msgstr ""
+"etiquetas abiertas en Inkscape (SVG) e impresas con `brother_ql` o CUPS (PNG a los ppp de la "
+"impresora, PDF)"
+
+msgid ""
+"labels opened in gLabels (`.glabels`) on a real install: the objects where expected, printed; the"
+" `.template` file listed in *New label*"
+msgstr ""
+"etiquetas abiertas en gLabels (`.glabels`) en una instalación real: los objetos en su sitio, "
+"impresas; el archivo `.template` aparece en *Etiqueta nueva*"
+
+msgid ""
+"cable flag label (from the cable diameter): wrap part, two faces, dashed fold; put on a real "
+"cable, the flag folds and both faces read"
+msgstr ""
+"etiqueta de bandera para cables (a partir del diámetro del cable): parte para enrollar, dos "
+"caras, pliegue discontinuo; puesta en un cable real, la bandera se dobla y se leen las dos caras"
+
+msgid ""
+"migration of the antenna and filter cards from the components, at the start of the program (on a "
+"real `assets.json`)"
+msgstr ""
+"paso de las fichas de antenas y filtros desde los componentes, al arrancar el programa (en un "
+"`assets.json` real)"
+
+msgid ""
+"a DUT and its version in the form of a measurement (return loss, antenna, filter, Bode, "
+"regulation, ripple, resistive efficiency), the card in the run header"
+msgstr ""
+"un DUT y su versión en el formulario de una medición (return loss, antena, filtro, Bode, "
+"regulación, rizado, eficiencia resistiva), la ficha en la cabecera de la ejecución"
+
+msgid "history of a DUT and the latest measurement on its label"
+msgstr "historial de un DUT y la última medición en su etiqueta"
+
+msgid ""
+"variant of a run (a table of name and value: a part changed, a fan on or off): kept with the "
+"results, shown in the comparison and in the history"
+msgstr ""
+"variante de una ejecución (una tabla de nombre y valor: una pieza cambiada, un ventilador "
+"encendido o apagado): guardada con los resultados, mostrada en la comparación y en el historial"
+
+msgid ""
+"the variant asked at every start of an efficiency, regulation or ripple run with a DUT (the last "
+"one proposed, for that run only)"
+msgstr ""
+"la variante preguntada en cada inicio de una ejecución de eficiencia, regulación o rizado con un "
+"DUT (se propone la última, solo para esa ejecución)"
+
+msgid "efficiency run with a DUT, its version and a variant (editor boxes, card in the run header)"
+msgstr ""
+"ejecución de eficiencia con un DUT, su versión y una variante (cuadros del editor, ficha en la "
+"cabecera de la ejecución)"
+
+msgid "Tools"
+msgstr "Herramientas"
+
+msgid "Hex/Dec/Bin converter"
+msgstr "Conversor Hex/Dec/Bin"
+
+msgid "Instrument library manager (add an instrument to the library)"
+msgstr "Gestor de la biblioteca de instrumentos (añadir un instrumento a la biblioteca)"
+
+msgid "Hardware benchmark (`benchmarks/bench_hardware.py`)"
+msgstr "Benchmark del hardware (`benchmarks/bench_hardware.py`)"
+
+msgid ""
+"on an oscilloscope over LAN (VXI-11): six queries and an 8-bit waveform of 10 000 points (Siglent"
+" SDS824X HD)"
+msgstr ""
+"en un osciloscopio por LAN (VXI-11): seis consultas y una forma de onda de 8 bits de 10 000 "
+"puntos (Siglent SDS824X HD)"
+
+msgid ""
+"on a datalogger over RS-232: six queries, a DC voltage measurement and readings with an "
+"integration time of 0.2, 1 and 10 cycles (Agilent 34970A)"
+msgstr ""
+"en un datalogger por RS-232: seis consultas, una medida de tensión continua y lecturas con un "
+"tiempo de integración de 0,2, 1 y 10 ciclos (Agilent 34970A)"
+
+msgid "on the lab power supply"
+msgstr "en la fuente de laboratorio"
+
+msgid "on an instrument with a driver: five queries of the oscilloscope (Analog Discovery 2)"
+msgstr "en un instrumento con controlador: cinco consultas del osciloscopio (Analog Discovery 2)"
+
+msgid ""
+"on a network analyzer: identification and raw sweeps of 101, 255 and 401 points, only their "
+"duration (LiteVNA 67)"
+msgstr ""
+"en un analizador de redes: identificación y barridos en bruto de 101, 255 y 401 puntos, solo su "
+"duración (LiteVNA 67)"
+
+msgid "LiteVNA sweep read with only the records it needs, starting at any point: duration (LiteVNA 67)"
+msgstr ""
+"barrido del LiteVNA leído solo con los registros que necesita, desde cualquier punto: duración "
+"(LiteVNA 67)"
+
+msgid "the same sweep: S21 of a cable, not calibrated, is the same in five sweeps in a row (LiteVNA 67)"
+msgstr ""
+"el mismo barrido: el S21 de un cable, sin calibrar, es igual en cinco barridos seguidos (LiteVNA "
+"67)"
+
+msgid ""
+"Interactive instrument shell (`scripts/instrument_shell.py`) and dry run "
+"(`scripts/dry_run_call.py`)"
+msgstr ""
+"Consola interactiva de instrumentos (`scripts/instrument_shell.py`) y ensayo en vacío "
+"(`scripts/dry_run_call.py`)"
+
+msgid "Interface, languages and installation"
+msgstr "Interfaz, idiomas e instalación"
+
+msgid "Layout on high-DPI and scaled displays (Windows and Linux)"
+msgstr "Disposición en pantallas de alta resolución y escaladas (Windows y Linux)"
+
+msgid "The five languages (it, en, fr, es, de) in every window"
+msgstr "Los cinco idiomas (it, en, fr, es, de) en todas las ventanas"
+
+msgid "the errors of an instrument, the log of a run and the results of the checks, on a real bench"
+msgstr ""
+"los errores de un instrumento, el registro de una ejecución y los resultados de las "
+"comprobaciones, en un banco real"
+
+msgid "French, Spanish and German read by a native speaker"
+msgstr "francés, español y alemán leídos por una persona nativa"
+
+msgid "The log panel at the bottom of the main window"
+msgstr "El panel del registro en la parte inferior de la ventana principal"
+
+msgid ""
+"the colours of the levels and their readability in the dark and in the light theme, on the real "
+"screen"
+msgstr "los colores de los niveles y su legibilidad en el tema oscuro y en el claro, en la pantalla real"
+
+msgid "messages of a real measurement run (from its thread) while the window stays responsive"
+msgstr "mensajes de una ejecución real (desde su hilo) mientras la ventana sigue respondiendo"
+
+msgid "the level in *Settings*, reduce to one line, pause, clear and copy"
+msgstr "el nivel en *Configuración*, reducción a una línea, pausa, vaciar y copiar"
+
+msgid "Packages: Windows installer and zip, `.deb`, `.rpm`, tar.gz, Arch"
+msgstr "Paquetes: instalador y zip de Windows, `.deb`, `.rpm`, tar.gz, Arch"
+
+msgid "Application and self-test on a clean Windows machine"
+msgstr "Aplicación y autoprueba en una máquina Windows limpia"

@@ -5,6 +5,8 @@ amplifier on two days. Open it from the **Tools** menu (it starts in the `runs/`
 the project window with **Compare...** on the runs of the selected measurement. From the command line:
 `python -m frontend.ui.CompareDialog run1.jsonl run2.jsonl`.
 
+![Two cables compared: their S21 on the same plot](images/compare.png)
+
 The logic is in [`ola/compare.py`](../ola/compare.py) (no Qt, tested on real run files); the window is
 `frontend/ui/CompareDialog.py`.
 
@@ -46,7 +48,7 @@ value of a third column if you want one (efficiency against `vin`, a line for ea
 version of a converter).
 
 A column with some empty values (a reading in overload) can still be drawn: the line goes on without those points. A **point in
-error** (an efficiency of 100 % or more, see [`efficiency.md`](efficiency.md)) is a red cross apart
+error** (an efficiency of 100 % or more, see [`efficiency.md`](efficiency.md#an-efficiency-of-100--or-more)) is a red cross apart
 from the lines; the mouse on it shows the run, the point, its efficiency and its coordinates.
 
 ## Golden sample
@@ -58,6 +60,5 @@ and a golden sample kept there opened as the reference. See [`golden.md`](golden
 
 ## Not done yet
 
-A report that includes the comparison (see *Future features* in the README). Checking a run against a **golden sample** with a
-verdict is done, but not from this window yet: see [`golden.md`](golden.md). The loss of a cable against the date is in
+A report that includes the comparison (see *Future features* in the README). The loss of a cable against the date is in
 [`trend.md`](trend.md).

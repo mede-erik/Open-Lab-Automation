@@ -2,6 +2,7 @@
   "tlg_title": "Journal dans le temps",
   "tlg_duration": "Durée (s) :",
   "tlg_duration_hint": "vide : chaque source s'arrête après ses échantillons",
+  "tlg_tab_sources": "Sources",
   "tlg_sources": "Sources (une par instrument)",
   "tlg_add": "Ajouter une source",
   "tlg_remove": "Supprimer la source",

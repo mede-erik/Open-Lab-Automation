@@ -1,0 +1,138 @@
+# Italiano: docs/quick-start.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Quick start"
+msgstr "Guida rapida"
+
+msgid ""
+"![The six steps of a first measurement: project, instruments, new measurement, connections, "
+"start, results](images/first-measurement.svg)"
+msgstr ""
+"![I sei passi di una prima misura: progetto, strumenti, nuova misura, collegamenti, avvio, "
+"risultati](images/first-measurement.svg)"
+
+msgid ""
+"The six steps of a first measurement: project, instruments, new measurement, connections, start, "
+"results"
+msgstr "I sei passi di una prima misura: progetto, strumenti, nuova misura, collegamenti, avvio, risultati"
+
+msgid ""
+"**Create or open a project** (*Project* menu). A project is a folder with a `<project>.json` file"
+" and the files of its measurements."
+msgstr ""
+"**Crea o apri un progetto** (menu *Progetto*). Un progetto è una cartella con un file "
+"`<project>.json` e i file delle sue misure."
+
+msgid ""
+"**Add the instruments**. Use the three-level selector *type → series → model*. A bench supply or "
+"load without remote control is added as a **manual instrument** (one channel per instrument)."
+msgstr ""
+"**Aggiungi gli strumenti**. Usa il selettore a tre livelli *tipo → serie → modello*. Un "
+"alimentatore o un carico da banco senza controllo remoto si aggiunge come **strumento manuale** "
+"(un canale per strumento)."
+
+msgid ""
+"**Configure the instruments**: channels, limits, timeout, serial settings, and for network "
+"analyzers the ports and the usual sweep. Dataloggers take their modules from the *Configure "
+"datalogger slots* button."
+msgstr ""
+"**Configura gli strumenti**: canali, limiti, timeout, impostazioni seriali e, per gli "
+"analizzatori di reti, le porte e lo sweep abituale. I datalogger prendono i loro moduli dal "
+"pulsante *Configura Slot Datalogger*."
+
+msgid ""
+"**Create a measurement** in the *Measurements* tab (*New measurement...*). The type is chosen "
+"among the measurement modules; each one has its own editor."
+msgstr ""
+"**Crea una misura** nella scheda *Misure* (*Nuova misura...*). Il tipo si sceglie tra i moduli di"
+" misura; ognuno ha il suo editor."
+
+msgid ""
+"**Start it**. Before the run, the connection diagram is shown (*Start* / *Cancel*). The run "
+"window shows progress, a live table, plots, the log and the questions the measurement may ask you"
+" (for instance \"set the supply to 10 V, then press OK\")."
+msgstr ""
+"**Avviala**. Prima della misura si vede lo schema di collegamento (*Avvia* / *Annulla*). La "
+"finestra dell'esecuzione mostra l'avanzamento, una tabella in diretta, i grafici, il registro e "
+"le domande che la misura può farti (per esempio \"imposta l'alimentatore a 10 V, poi premi OK\")."
+
+msgid ""
+"**Read the results**. Each run is saved in `runs/` of the project as it happens. Export to CSV, "
+"or to Touchstone for RF data. *Tools > Compare results* puts runs side by side."
+msgstr ""
+"**Leggi i risultati**. Ogni esecuzione si salva in `runs/`, nel progetto, mentre avviene. Esporta"
+" in CSV, o in Touchstone per i dati RF. *Strumenti > Confronta risultati* mette le esecuzioni una"
+" accanto all'altra."
+
+msgid ""
+"The *Remote control of instruments* tab drives a single instrument by hand with the same logical "
+"calls, and applies the project's oscilloscope settings (`.was` file)."
+msgstr ""
+"La scheda *Controllo remoto degli strumenti* comanda a mano un singolo strumento con le stesse "
+"chiamate logiche e applica le impostazioni dell'oscilloscopio del progetto (file `.was`)."
+
+msgid ""
+"This is the *Measurements* tab, with the measurements of a project above and the runs of the "
+"selected one below:"
+msgstr ""
+"Questa è la scheda *Misure*, con le misure di un progetto in alto e le esecuzioni di quella "
+"selezionata in basso:"
+
+msgid ""
+"![The main window, with the measurements of a project and the runs of the selected one](images"
+"/main-window.png)"
+msgstr ""
+"![La finestra principale, con le misure di un progetto e le esecuzioni di quella "
+"selezionata](images/main-window.png)"
+
+msgid "The main window, with the measurements of a project and the runs of the selected one"
+msgstr "La finestra principale, con le misure di un progetto e le esecuzioni di quella selezionata"
+
+msgid "A new measurement is chosen from a list that says what each type does:"
+msgstr "Una nuova misura si sceglie da un elenco che dice che cosa fa ogni tipo:"
+
+msgid ""
+"![The window that creates a measurement: its type, what it does, its name](images/new-"
+"measurement.png)"
+msgstr "![La finestra che crea una misura: il tipo, che cosa fa, il nome](images/new-measurement.png)"
+
+msgid "The window that creates a measurement: its type, what it does, its name"
+msgstr "La finestra che crea una misura: il tipo, che cosa fa, il nome"
+
+msgid "The run window, at the end of an efficiency measurement:"
+msgstr "La finestra dell'esecuzione, alla fine di una misura di efficienza:"
+
+msgid "![The window of a run, with the table of the results](images/run-table.png)"
+msgstr "![La finestra di un'esecuzione, con la tabella dei risultati](images/run-table.png)"
+
+msgid "The window of a run, with the table of the results"
+msgstr "La finestra di un'esecuzione, con la tabella dei risultati"
+
+msgid "Try it without hardware"
+msgstr "Provarlo senza hardware"
+
+msgid "Or open the window of a project alone, with simulated instruments:"
+msgstr "Oppure apri da sola la finestra di un progetto, con strumenti simulati:"
+
+msgid "Try an instrument from the terminal"
+msgstr "Provare uno strumento dal terminale"
+
+msgid "Before using an instrument in the GUI, check it with the shell:"
+msgstr "Prima di usare uno strumento nell'interfaccia, controllalo con la shell:"
+
+msgid ""
+"Inside the shell, `calls` lists the logical calls, `call NAME a=v` runs one, `plan NAME a=v` "
+"shows the commands without sending them. To see what a call would send to a model, without any "
+"instrument:"
+msgstr ""
+"Nella shell, `calls` elenca le chiamate logiche, `call NAME a=v` ne esegue una, `plan NAME a=v` "
+"mostra i comandi senza inviarli. Per vedere che cosa invierebbe una chiamata a un modello, senza "
+"nessuno strumento:"
+
+msgid ""
+"The library's `TESTING.md` explains how to test a real instrument and what to report. Next: "
+"[Projects and instruments](projects-and-instruments.md)."
+msgstr ""
+"Il file `TESTING.md` della libreria spiega come provare uno strumento vero e che cosa segnalare. "
+"Avanti: [Progetti e strumenti](projects-and-instruments.md)."

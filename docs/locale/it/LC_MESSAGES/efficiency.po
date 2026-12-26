@@ -1,0 +1,499 @@
+# Italiano: docs/efficiency.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Efficiency measurement (`.eff`)"
+msgstr "Misura di efficienza (`.eff`)"
+
+msgid ""
+"Tells the efficiency of a converter at every load current and input voltage that you want. It "
+"works for anything with a power that goes in and one that goes out: you say what to set and what "
+"to read, and write the formulas. If the load is made of resistors instead of an instrument, use "
+"the [efficiency with a resistive load](resistive-efficiency.md)."
+msgstr ""
+"Dice l'efficienza di un convertitore a ogni corrente di carico e tensione d'ingresso che vuoi. "
+"Funziona per tutto quello che ha una potenza che entra e una che esce: dici che cosa impostare e "
+"che cosa leggere, e scrivi le formule. Se il carico è fatto di resistenze invece che di uno "
+"strumento, usa l'[efficienza con carico resistivo](resistive-efficiency.md)."
+
+msgid "![How the instruments are connected](../ola/modules/efficiency/efficiency.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/efficiency/efficiency.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Come sono collegati gli strumenti"
+
+msgid "What you need"
+msgstr "Che cosa serve"
+
+msgid "A **power supply** for the input of the converter."
+msgstr "Un **alimentatore** per l'ingresso del convertitore."
+
+msgid "An **electronic load** on its output."
+msgstr "Un **carico elettronico** sulla sua uscita."
+
+msgid ""
+"Something that reads the **input current and the two voltages at the converter**: a datalogger "
+"with a shunt, or multimeters. The readings of the supply and of the load can do, but they include"
+" the drop of the cables."
+msgstr ""
+"Qualcosa che legga la **corrente d'ingresso e le due tensioni al convertitore**: un datalogger "
+"con uno shunt, o dei multimetri. Possono bastare le letture dell'alimentatore e del carico, ma "
+"comprendono la caduta dei cavi."
+
+msgid "The converter, and what it can take, for its safety limits."
+msgstr "Il convertitore, e quanto sopporta, per i suoi limiti di sicurezza."
+
+msgid "How to measure"
+msgstr "Come si misura"
+
+msgid "**Create the measurement**: *New measurement...*, type *Efficiency*."
+msgstr "**Crea la misura**: *Nuova misura...*, tipo *Efficienza*."
+
+msgid ""
+"**Add the parameters** in the tab *Parameters*, one for each thing that is set or read. For a "
+"converter they are usually four:"
+msgstr ""
+"**Aggiungi i parametri** nella scheda *Parametri*, uno per ogni cosa che si imposta o si legge. "
+"Per un convertitore di solito sono quattro:"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "It is set on"
+msgstr "Si imposta su"
+
+msgid "It is read by"
+msgstr "Lo legge"
+
+msgid "`iout`, the output current"
+msgstr "`iout`, la corrente d'uscita"
+
+msgid "the load, with the values to try"
+msgstr "il carico, con i valori da provare"
+
+msgid "the load"
+msgstr "il carico"
+
+msgid "`vin`, the input voltage"
+msgstr "`vin`, la tensione d'ingresso"
+
+msgid "the supply, with the values to try"
+msgstr "l'alimentatore, con i valori da provare"
+
+msgid "the datalogger, at the converter"
+msgstr "il datalogger, al convertitore"
+
+msgid "`iin`, the input current"
+msgstr "`iin`, la corrente d'ingresso"
+
+msgid "nothing: it is only read"
+msgstr "niente: si legge soltanto"
+
+msgid "the datalogger, on the shunt (*Scale* is 1 / resistance)"
+msgstr "il datalogger, sullo shunt (la *Scala* è 1 / resistenza)"
+
+msgid "`vout`, the output voltage"
+msgstr "`vout`, la tensione d'uscita"
+
+msgid "the datalogger"
+msgstr "il datalogger"
+
+msgid ""
+"The names are yours. **The order matters**: the first parameter is set first, and is the fastest "
+"sweep; the second advances when the first has done all its values."
+msgstr ""
+"I nomi li scegli tu. **L'ordine conta**: il primo parametro si imposta per primo, ed è lo sweep "
+"più veloce; il secondo avanza quando il primo ha fatto tutti i suoi valori."
+
+msgid "![The editor of an efficiency file](images/editor-efficiency.png)"
+msgstr "![L'editor di un file di efficienza](images/editor-efficiency.png)"
+
+msgid "The editor of an efficiency file"
+msgstr "L'editor di un file di efficienza"
+
+msgid ""
+"**Say how the outputs are switched**: tick *Output switching* for the load and for the supply, "
+"and choose the calls that switch them on and off. In the tab *Power-on order* put the supply "
+"first and the load second."
+msgstr ""
+"**Di' come si accendono le uscite**: attiva *Accensione dell'uscita* per il carico e per "
+"l'alimentatore, e scegli le chiamate che le accendono e le spengono. Nella scheda *Ordine di "
+"accensione* metti prima l'alimentatore e poi il carico."
+
+msgid ""
+"**Set the limits** of the converter in *Safety limits*: a value outside them is refused before "
+"anything is switched on."
+msgstr ""
+"**Dai i limiti** del convertitore in *Limiti di sicurezza*: un valore fuori dai limiti si rifiuta"
+" prima di accendere qualsiasi cosa."
+
+msgid ""
+"**Write the formulas** in the tab *Formulas*. A reading is `name@label`: `vin@daq` is `vin` read "
+"by the one that you called `daq`."
+msgstr ""
+"**Scrivi le formule** nella scheda *Formule*. Una lettura è `name@label`: `vin@daq` è `vin` letto"
+" da quello che hai chiamato `daq`."
+
+msgid "Formula"
+msgstr "Formula"
+
+msgid ""
+"**Choose the times** in the tab *Timing*: how long to wait at every point before reading, and how"
+" many readings to average."
+msgstr ""
+"**Scegli i tempi** nella scheda *Tempi*: quanto aspettare a ogni punto prima di leggere, e quante"
+" letture mediare."
+
+msgid ""
+"**Connect** the instruments. The tab *Connections* shows what goes where, for the parameters as "
+"they are now."
+msgstr ""
+"**Collega** gli strumenti. La scheda *Collegamenti* mostra che cosa va dove, per i parametri come"
+" sono in quel momento."
+
+msgid ""
+"**Save** and press *Start measurement*. The top line of the editor says how many points there are"
+" and how long they take, or how many errors are left."
+msgstr ""
+"**Salva** e premi *Avvia misura*. La riga in alto dell'editor dice quanti punti ci sono e quanto "
+"durano, o quanti errori restano."
+
+msgid "**Read the results** in the window of the run. The outputs are off again."
+msgstr "**Leggi i risultati** nella finestra dell'esecuzione. Le uscite sono di nuovo spente."
+
+msgid "What you get"
+msgstr "Che cosa si ottiene"
+
+msgid ""
+"![The window of a run: the efficiency of a converter against the load current](images/run-"
+"efficiency.png)"
+msgstr ""
+"![La finestra di un'esecuzione: l'efficienza di un convertitore in funzione della corrente di "
+"carico](images/run-efficiency.png)"
+
+msgid "The window of a run: the efficiency of a converter against the load current"
+msgstr "La finestra di un'esecuzione: l'efficienza di un convertitore in funzione della corrente di carico"
+
+msgid ""
+"The tab *Plot* draws what you choose on its two axes, for example the efficiency against the load"
+" current, with a curve for each input voltage. The tab *Results* has a row for every point, while"
+" the measurement goes on: the values that were set, the mean of every reading, and the results of"
+" the formulas."
+msgstr ""
+"La scheda *Grafico* disegna quello che scegli sui due assi, per esempio l'efficienza rispetto "
+"alla corrente di carico, con una curva per ogni tensione d'ingresso. La scheda *Risultati* ha una"
+" riga per ogni punto, mentre la misura va avanti: i valori impostati, la media di ogni lettura, e"
+" i risultati delle formule."
+
+msgid "![The window of a run, with the table of the results](images/run-table.png)"
+msgstr "![La finestra di un'esecuzione, con la tabella dei risultati](images/run-table.png)"
+
+msgid "The window of a run, with the table of the results"
+msgstr "La finestra di un'esecuzione, con la tabella dei risultati"
+
+msgid ""
+"The table *Readings of each point* has every single reading, so you can see the converter warming"
+" up. Both are exported with *Export CSV*."
+msgstr ""
+"La tabella *Letture di ogni punto* ha tutte le singole letture, così si vede il convertitore che "
+"si scalda. Tutte e due si esportano con *Esporta CSV*."
+
+msgid "If something is not right"
+msgstr "Se qualcosa non torna"
+
+msgid "What you see"
+msgstr "Che cosa vedi"
+
+msgid "What to do"
+msgstr "Che cosa fare"
+
+msgid "*Efficiency ... (≥ 100 %)*"
+msgstr "*Efficienza ... (≥ 100 %)*"
+
+msgid ""
+"a reading is wrong: an ammeter with an offset, the *Scale* of another shunt, two channels "
+"exchanged, a range that is too low. The program asks: measure again, skip the point or abort "
+"([more](#an-efficiency-of-100--or-more))"
+msgstr ""
+"una lettura è sbagliata: un amperometro con un offset, la *Scala* di un altro shunt, due canali "
+"scambiati, una portata troppo bassa. Il programma chiede: rimisurare, saltare il punto o "
+"interrompere ([di più](#an-efficiency-of-100--or-more))"
+
+msgid "*'vin' read by daq (...) differs from the set value (...)*"
+msgstr "*'vin' letto da daq (...) differisce dal valore impostato (...)*"
+
+msgid ""
+"the instrument did not do what was asked, or the cables drop the voltage. *Retry*, *Abort* or "
+"*Skip the check* ([more](efficiency-settings.md#checking-that-the-instrument-did-what-was-asked))"
+msgstr ""
+"lo strumento non ha fatto quello che gli è stato chiesto, o i cavi perdono tensione. *Riprova*, "
+"*Interrompi* o *Salta il controllo* ([di più](efficiency-settings.md#checking-that-the-"
+"instrument-did-what-was-asked))"
+
+msgid "*These outputs are already on and will be switched off when the measurement ends*"
+msgstr "*Queste uscite sono già accese e verranno spente alla fine della misura*"
+
+msgid "go on, or abort and mark the output as *always on*"
+msgstr "continua, o interrompi e segna l'uscita come *sempre acceso*"
+
+msgid "an **empty cell**, and *overload* in the log"
+msgstr "una **cella vuota**, e *fuori portata (overload)* nel registro"
+
+msgid "the input of the meter is beyond its range (it answers `9.9E+37`): choose a higher range"
+msgstr ""
+"l'ingresso dello strumento è oltre la sua portata (risponde `9.9E+37`): scegli una portata più "
+"alta"
+
+msgid "an empty efficiency at 0 A"
+msgstr "un'efficienza vuota a 0 A"
+
+msgid "it is a division by zero: the point is right, the figure does not exist"
+msgstr "è una divisione per zero: il punto è giusto, il valore non esiste"
+
+msgid "*unknown name ...* at a formula"
+msgstr "*nome ... sconosciuto* accanto a una formula"
+
+msgid "the message suggests the name: a reading needs its label, `iin@daq`"
+msgstr "il messaggio suggerisce il nome: una lettura vuole la sua etichetta, `iin@daq`"
+
+msgid "the measurement does not start: *Cannot start yet: ... error(s) to fix*"
+msgstr "la misura non parte: *Non si può ancora avviare: ... errore/i da correggere*"
+
+msgid "the problems are listed at the bottom of the editor: double-click one to go to its field"
+msgstr "i problemi sono elencati in fondo all'editor: un doppio clic porta al campo"
+
+msgid "All the settings"
+msgstr "Tutte le impostazioni"
+
+msgid ""
+"This table says what each tab is for. The fields of the file, one by one, are in [All the "
+"settings of the efficiency](efficiency-settings.md)."
+msgstr ""
+"Questa tabella dice a che cosa serve ogni parte. I campi del file, uno per uno, sono in [Tutte le"
+" impostazioni dell'efficienza](efficiency-settings.md)."
+
+msgid "In the editor"
+msgstr "Nell'editor"
+
+msgid "In the file"
+msgstr "Nel file"
+
+msgid "What it does"
+msgstr "Che cosa fa"
+
+msgid "*Converter under test (optional)*, *DUT (archive)*, *DUT version*, *Variant of this run*"
+msgstr ""
+"*Convertitore in prova (facoltativo)*, *DUT (archivio)*, *Versione del DUT*, *Variante di questa "
+"misura*"
+
+msgid ""
+"the converter as a [DUT](duts.md) of the archive, its version and what you changed for this run "
+"([more](efficiency-settings.md#the-converter-under-test))"
+msgstr ""
+"il convertitore come [DUT](duts.md) dell'archivio, la sua versione e che cosa hai cambiato per "
+"questa esecuzione ([di più](efficiency-settings.md#the-converter-under-test))"
+
+msgid "*This parameter is set on an instrument*"
+msgstr "*Questo parametro viene impostato su uno strumento*"
+
+msgid "the instrument, the call that sets it and its arguments. Left off, the parameter is only read"
+msgstr ""
+"lo strumento, la chiamata che lo imposta e i suoi argomenti. Se non è attivo, il parametro si "
+"legge soltanto"
+
+msgid "*Value*, *Values*"
+msgstr "*Valore*, *Valori*"
+
+msgid "a fixed value, a list, or a range with a number of points or a step"
+msgstr "un valore fisso, un elenco, o un intervallo con un numero di punti o un passo"
+
+msgid "*Readings*"
+msgstr "*Letture*"
+
+msgid "who reads it, with a *Scale* and an *Offset*"
+msgstr "chi lo legge, con una *Scala* e un *Offset*"
+
+msgid "*Check that the value was applied*"
+msgstr "*Verifica che il valore sia stato applicato*"
+
+msgid "compares the value with one of its readings at every point"
+msgstr "confronta il valore con una delle sue letture a ogni punto"
+
+msgid "*Safety limits*"
+msgstr "*Limiti di sicurezza*"
+
+msgid "the lowest and the highest value allowed"
+msgstr "il valore più basso e il più alto ammessi"
+
+msgid "*Output switching*"
+msgstr "*Accensione dell'uscita*"
+
+msgid ""
+"the calls that switch the output, and when ([more](efficiency-settings.md#outputs-cooldown-and-"
+"power-order))"
+msgstr ""
+"le chiamate che accendono e spengono l'uscita, e quando ([di più](efficiency-settings.md#outputs-"
+"cooldown-and-power-order))"
+
+msgid "*Settling time before reading (s)*"
+msgstr "*Tempo di assestamento prima della lettura (s)*"
+
+msgid "the wait at every point"
+msgstr "l'attesa a ogni punto"
+
+msgid "*Readings to average*, *Interval between readings (s)*"
+msgstr "*Letture da mediare*, *Intervallo tra le letture (s)*"
+
+msgid "five readings every 10 s are 5 and 10"
+msgstr "cinque letture ogni 10 s sono 5 e 10"
+
+msgid "*Cooldown between sweeps (s)*"
+msgstr "*Raffreddamento tra gli sweep (s)*"
+
+msgid "[below](#let-the-converter-cool-down)"
+msgstr "[sotto](#let-the-converter-cool-down)"
+
+msgid "*Switch the outputs off if nobody answers for (min)*"
+msgstr "*Spegni le uscite se nessuno risponde per (min)*"
+
+msgid "[below](#when-nobody-answers); empty is 10 minutes, 0 is never"
+msgstr "[sotto](#when-nobody-answers); vuoto vale 10 minuti, 0 vale mai"
+
+msgid "*Waveforms*"
+msgstr "*Forme d'onda*"
+
+msgid "[below](#the-waveforms-during-the-sweep)"
+msgstr "[sotto](#the-waveforms-during-the-sweep)"
+
+msgid "*Formulas*"
+msgstr "*Formule*"
+
+msgid "the results; plain arithmetic ([which functions](efficiency-settings.md#names-in-formulas))"
+msgstr "i risultati; semplice aritmetica ([quali funzioni](efficiency-settings.md#names-in-formulas))"
+
+msgid "*Power-on order*"
+msgstr "*Ordine di accensione*"
+
+msgid "the outputs are switched on in this order and off in the reverse one"
+msgstr "le uscite si accendono in quest'ordine e si spengono in quello inverso"
+
+msgid "*Extra calls at the start*, *Extra calls at the end*"
+msgstr "*Chiamate extra all'inizio*, *Chiamate extra alla fine*"
+
+msgid "for anything that is not the output of a parameter"
+msgstr "per tutto quello che non è l'uscita di un parametro"
+
+msgid "Special cases"
+msgstr "Casi particolari"
+
+msgid "An efficiency of 100 % or more"
+msgstr "Un'efficienza del 100 % o più"
+
+msgid ""
+"A converter always loses something, so an efficiency of 100 % or more is an **error of that "
+"point**, not a result. The measurement stops there and asks, with the readings it comes from: "
+"*Measure again*, *Skip the point* or *Abort*. A point that you skip is saved with its values and "
+"marked: its row is red, and it is a red cross in the plot. **The other points are not proved "
+"good**: they come from the same instruments. Find the cause, then measure again."
+msgstr ""
+"Un convertitore perde sempre qualcosa, quindi un'efficienza del 100 % o più è un **errore di quel"
+" punto**, non un risultato. Lì la misura si ferma e chiede, con le letture da cui viene: "
+"*Rimisura*, *Salta il punto* o *Interrompi*. Un punto che salti si salva con i suoi valori e si "
+"segna: la sua riga è rossa, e nel grafico è una croce rossa. **Gli altri punti non sono per "
+"questo buoni**: vengono dagli stessi strumenti. Trova la causa, poi rimisura."
+
+msgid ""
+"What is checked, and how a formula is recognised as an efficiency, is in [the settings"
+"](efficiency-settings.md#an-efficiency-of-100--or-more)."
+msgstr ""
+"Che cosa si controlla, e come si riconosce che una formula è un'efficienza, è nelle [impostazioni"
+"](efficiency-settings.md#an-efficiency-of-100--or-more)."
+
+msgid "When nobody answers"
+msgstr "Quando nessuno risponde"
+
+msgid ""
+"A question can appear when nobody is in the laboratory, with the converter on. After 10 minutes "
+"without an answer the program switches the **outputs off**, the load first, and keeps the "
+"question open: with the answer it switches them on again and goes on from that point. The time is"
+" in the tab *Timing*. An output that is *always on* is not touched ([more](efficiency-settings.md"
+"#when-nobody-answers))."
+msgstr ""
+"Una domanda può comparire quando in laboratorio non c'è nessuno, con il convertitore acceso. Dopo"
+" 10 minuti senza risposta il programma **spegne le uscite**, prima il carico, e tiene aperta la "
+"domanda: con la risposta le riaccende e continua da quel punto. Il tempo è nella scheda *Tempi*. "
+"Un'uscita *sempre accesa* non si tocca ([di più](efficiency-settings.md#when-nobody-answers))."
+
+msgid "Let the converter cool down"
+msgstr "Lascia raffreddare il convertitore"
+
+msgid ""
+"Give a *Cooldown between sweeps (s)*, and choose *also off during cooldown* in the *Mode* of the "
+"outputs to switch off. Every time the first parameter has done all its values and another one "
+"advances, those outputs are switched off, the program waits, and switches them on again. Nothing "
+"is switched off between the points of a sweep."
+msgstr ""
+"Dai un *Raffreddamento tra gli sweep (s)*, e scegli *spento anche durante il raffreddamento* "
+"nella *Modalità* delle uscite da spegnere. Ogni volta che il primo parametro ha fatto tutti i "
+"suoi valori e ne avanza un altro, quelle uscite si spengono, il programma aspetta, e le "
+"riaccende. Tra i punti di uno sweep non si spegne niente."
+
+msgid ""
+"![The first parameter of the list changes at every point, the second at the end of each sweep, "
+"with a cooldown between two sweeps](images/sweep-order.svg)"
+msgstr ""
+"![Il primo parametro dell'elenco cambia a ogni punto, il secondo alla fine di ogni sweep, con un "
+"raffreddamento tra due sweep](images/sweep-order.svg)"
+
+msgid ""
+"The first parameter of the list changes at every point, the second at the end of each sweep, with"
+" a cooldown between two sweeps"
+msgstr ""
+"Il primo parametro dell'elenco cambia a ogni punto, il secondo alla fine di ogni sweep, con un "
+"raffreddamento tra due sweep"
+
+msgid "A supply that must never be switched off"
+msgstr "Un alimentatore che non si deve mai spegnere"
+
+msgid ""
+"An auxiliary supply that keeps a microcontroller alive must stay on: choose *always on (never "
+"switched off)* in its *Mode*. The program switches it on only if it is off, and **never** "
+"switches it off, not even after an error or a stop ([more](efficiency-settings.md#always-on))."
+msgstr ""
+"Un alimentatore ausiliario che tiene vivo un microcontrollore deve restare acceso: scegli *sempre"
+" acceso (mai spento)* nella sua *Modalità*. Il programma lo accende solo se è spento, e non lo "
+"spegne **mai**, nemmeno dopo un errore o uno stop ([di più](efficiency-settings.md#always-on))."
+
+msgid "The waveforms during the sweep"
+msgstr "Le forme d'onda durante lo sweep"
+
+msgid ""
+"An oscilloscope can take the waveforms at some steps: every *N* steps, or when a quantity goes "
+"beyond a limit, for example when the efficiency is below 85 %. Choose it in the tab *Timing*, "
+"section *Waveforms*; what it takes is decided by the oscilloscope settings files of the project "
+"that are switched on. The window of the run draws them in the tab *Waveforms* ([more](efficiency-"
+"settings.md#waveforms-during-the-measurement))."
+msgstr ""
+"Un oscilloscopio può prendere le forme d'onda a certi passi: ogni *N* passi, o quando una "
+"grandezza supera un limite, per esempio quando l'efficienza è sotto l'85 %. Si sceglie nella "
+"scheda *Tempi*, sezione *Forme d'onda*; che cosa prende lo decidono i file di impostazioni "
+"dell'oscilloscopio del progetto che sono attivi. La finestra dell'esecuzione le disegna nella "
+"scheda *Forme d'onda* ([di più](efficiency-settings.md#waveforms-during-the-measurement))."
+
+msgid "Technical details"
+msgstr "Dettagli tecnici"
+
+msgid ""
+"You do not need this to measure: it is for who writes the file by hand, or adds an instrument. "
+"The file, the outputs, the tables of a run and the checks are in [All the settings of the "
+"efficiency](efficiency-settings.md)."
+msgstr ""
+"Per misurare non serve: è per chi scrive il file a mano, o aggiunge uno strumento. Il file, le "
+"uscite, le tabelle di un'esecuzione e i controlli sono in [Tutte le impostazioni dell'efficienza"
+"](efficiency-settings.md)."
+
+msgid "Not done yet"
+msgstr "Non ancora fatto"
+
+msgid "The measurement has been tested against simulated instruments only, not on real hardware."
+msgstr "La misura è stata provata solo con strumenti simulati, non su strumenti veri."

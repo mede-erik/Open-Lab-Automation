@@ -20,6 +20,8 @@ can save the resistors typed in as a new kit (an existing kit is never changed).
 * **Copy the reference** puts `{"kit": "PWR", "ref": "R22"}` for the selected resistor on the clipboard, to paste into the `loads` of a
   measurement.
 
+![The window of the kits of resistors](images/resistor-kits.png)
+
 ## Using a kit in a measurement
 
 ```json loads.json

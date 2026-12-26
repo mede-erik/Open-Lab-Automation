@@ -1,0 +1,463 @@
+# Deutsch: docs/component.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Component impedance: inductors, capacitors, resistors (`.cmp`)"
+msgstr "Bauteilimpedanz: Spulen, Kondensatoren, Widerstände (`.cmp`)"
+
+msgid ""
+"Tells the real value of a component at every frequency: an inductor, a capacitor with its ESR, a "
+"resistor, a ferrite bead or a choke. It gives the impedance, the inductance or the capacitance, "
+"the quality factor `Q` and the **self-resonance**, and checks a nominal value."
+msgstr ""
+"Sagt den wirklichen Wert eines Bauteils bei jeder Frequenz: eine Spule, ein Kondensator mit "
+"seinem ESR, ein Widerstand, eine Ferritperle oder eine Drossel. Gibt Impedanz, Induktivität oder "
+"Kapazität, die Güte `Q` und die **Eigenresonanz** an und prüft einen Nennwert."
+
+msgid ""
+"![The three ways to connect a component: to ground at port 1, between the two ports, from the "
+"line to ground](images/component-methods.svg)"
+msgstr ""
+"![Die drei Arten, ein Bauteil anzuschließen: an Tor 1 nach Masse, zwischen den beiden Toren, von "
+"der Leitung nach Masse](images/component-methods.svg)"
+
+msgid ""
+"The three ways to connect a component: to ground at port 1, between the two ports, from the line "
+"to ground"
+msgstr ""
+"Die drei Arten, ein Bauteil anzuschließen: an Tor 1 nach Masse, zwischen den beiden Toren, von "
+"der Leitung nach Masse"
+
+msgid "What you need"
+msgstr "Was gebraucht wird"
+
+msgid ""
+"A **network analyzer (VNA)** in the project. A VNA that measures in one direction only (the "
+"LiteVNA) is enough."
+msgstr ""
+"Ein **Netzwerkanalysator (VNA)** im Projekt. Ein VNA, der nur in einer Richtung misst (der "
+"LiteVNA), genügt."
+
+msgid ""
+"A **test fixture**, or a small board, where the component is soldered or clamped with leads as "
+"short as possible: every millimetre is inductance in series with it."
+msgstr ""
+"Eine **Testhalterung** oder eine kleine Platine, auf der das Bauteil mit möglichst kurzen "
+"Anschlüssen gelötet oder geklemmt wird: Jeder Millimeter ist eine Induktivität in Serie dazu."
+
+msgid ""
+"A calibration kit with an **open, a short, a load** and, for the ways *series* and *shunt*, a "
+"**thru**."
+msgstr ""
+"Ein Kalibriersatz mit **Leerlauf, Kurzschluss, Last** und, für die Arten *Serie* und *Parallel*, "
+"einem **Thru**."
+
+msgid "How to measure"
+msgstr "Wie gemessen wird"
+
+msgid "**Choose how to connect the component**, from the impedance that you expect:"
+msgstr "**Wählen, wie das Bauteil angeschlossen wird**, nach der erwarteten Impedanz:"
+
+msgid "Way"
+msgstr "Art"
+
+msgid "Connection"
+msgstr "Verbindung"
+
+msgid "Good for"
+msgstr "Gut für"
+
+msgid "*Series*"
+msgstr "*Serie*"
+
+msgid "between port 1 and port 2"
+msgstr "zwischen Tor 1 und Tor 2"
+
+msgid "**high** impedances, tens of ohm to tens of kilohm: inductors, small capacitors, ferrites, chokes"
+msgstr ""
+"**hohe** Impedanzen, zehn Ohm bis einige zehn Kiloohm: Spulen, kleine Kondensatoren, Ferrite, "
+"Drosseln"
+
+msgid "*Shunt*"
+msgstr "*Parallel*"
+
+msgid "from the line between the ports to ground"
+msgstr "von der Leitung zwischen den Toren nach Masse"
+
+msgid "**low** impedances, milliohm to a few ohm: large capacitors and their ESR"
+msgstr "**niedrige** Impedanzen, Milliohm bis wenige Ohm: große Kondensatoren und ihr ESR"
+
+msgid "*Reflection*"
+msgstr "*Reflexion*"
+
+msgid "from port 1 to ground"
+msgstr "von Tor 1 nach Masse"
+
+msgid "a few ohm to a few hundred ohm"
+msgstr "wenige Ohm bis einige hundert Ohm"
+
+msgid ""
+"**Calibrate the VNA** at the pads of the component (on the fixture, if there is one), over the "
+"same frequencies and with the same points that you will use: open, short and load, and for "
+"*Series* and *Shunt* also the thru. You can do it on the analyzer or with *Calibrate VNA...* in "
+"the *Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The measurement does not "
+"touch the calibration."
+msgstr ""
+"**Den VNA kalibrieren**: an den Pads des Bauteils (auf der Halterung, falls vorhanden), über "
+"dieselben Frequenzen und mit denselben Punkten wie in der Messung: Leerlauf, Kurzschluss und "
+"Last, für *Serie* und *Parallel* auch das Thru. Das geht am Analysator oder mit *VNA "
+"kalibrieren...* in der Registerkarte *Messungen* ([wie](vna.md#calibrate-before-you-measure)). "
+"Die Messung ändert die Kalibrierung nicht."
+
+msgid "**Create the measurement**: *New measurement...*, type *Component impedance (L, C, R)*."
+msgstr "**Die Messung anlegen**: *Neue Messung...*, Typ *Bauteilimpedanz (L, C, R)*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, *How it is connected*, *Start frequency*, *Stop frequency* and"
+" *Points*. The rest can stay as it is."
+msgstr ""
+"**Den Editor ausfüllen**: *VNA*, *Wie es angeschlossen ist*, *Startfrequenz*, *Stoppfrequenz* und"
+" *Punkte*. Der Rest kann bleiben, wie er ist."
+
+msgid "![The editor of a component measurement](images/editor-component.png)"
+msgstr "![Der Editor einer Bauteilmessung](images/editor-component.png)"
+
+msgid "The editor of a component measurement"
+msgstr "Der Editor einer Bauteilmessung"
+
+msgid "A **logarithmic** *Spacing* shows the component over decades of frequency."
+msgstr "Ein **logarithmischer** *Abstand* zeigt das Bauteil über Dekaden der Frequenz."
+
+msgid "**Connect the component**. The tab *Connections* shows how."
+msgstr "**Das Bauteil anschließen**. Die Registerkarte *Verbindungen* zeigt, wie."
+
+msgid ""
+"![Series: the component between port 1 and port 2, with a calibration plane at each of its "
+"pads](../ola/modules/component/component_series.svg)"
+msgstr ""
+"![Serie: das Bauteil zwischen Tor 1 und Tor 2, mit einer Kalibrierebene an jedem seiner "
+"Pads](../ola/modules/component/component_series.svg)"
+
+msgid "Series: the component between port 1 and port 2, with a calibration plane at each of its pads"
+msgstr "Serie: das Bauteil zwischen Tor 1 und Tor 2, mit einer Kalibrierebene an jedem seiner Pads"
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the component connected."
+msgstr ""
+"**Speichern** und *Messung starten* drücken. Das Programm fragt einmal, ob der VNA kalibriert und"
+" das Bauteil angeschlossen ist."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Die Ergebnisse lesen**, im Fenster des Laufs."
+
+msgid "What you get"
+msgstr "Was herauskommt"
+
+msgid ""
+"![The window of a run: the impedance of an inductor, up to its self-resonance](images/run-"
+"component.png)"
+msgstr ""
+"![Das Fenster eines Laufs: die Impedanz einer Spule, bis zu ihrer Eigenresonanz](images/run-"
+"component.png)"
+
+msgid "The window of a run: the impedance of an inductor, up to its self-resonance"
+msgstr "Das Fenster eines Laufs: die Impedanz einer Spule, bis zu ihrer Eigenresonanz"
+
+msgid ""
+"The tab *Curves* has the size of the impedance; `R`, `X`, the inductance or the capacitance, `Q` "
+"and the measured S-parameter can be chosen there. The figures are in the tab *Results*:"
+msgstr ""
+"Die Registerkarte *Kurven* zeigt den Betrag der Impedanz; dort lassen sich `R`, `X`, die "
+"Induktivität oder die Kapazität, `Q` und der gemessene S-Parameter wählen. Die Werte stehen in "
+"der Registerkarte *Ergebnisse*:"
+
+msgid "Figure"
+msgstr "Wert"
+
+msgid "What it says"
+msgstr "Was er sagt"
+
+msgid "**kind**"
+msgstr "**Art**"
+
+msgid "inductor, capacitor or resistor, found from the measurement if you do not say it"
+msgstr "Spule, Kondensator oder Widerstand, aus der Messung bestimmt, wenn nichts angegeben ist"
+
+msgid "**lowest and highest impedance**"
+msgstr "**kleinste und größte Impedanz**"
+
+msgid "in the sweep"
+msgstr "im Sweep"
+
+msgid "**self-resonance**"
+msgstr "**Eigenresonanz**"
+
+msgid ""
+"above it the component is no longer what it should be. An inductor resonates with its winding "
+"capacitance (*parallel*: the impedance peaks), a capacitor with its lead inductance (*series*: "
+"the impedance dips to the ESR)"
+msgstr ""
+"darüber ist das Bauteil nicht mehr, was es sein soll. Eine Spule ist mit der Kapazität ihrer "
+"Wicklung resonant (*parallel*: Die Impedanz hat eine Spitze), ein Kondensator mit der "
+"Induktivität seiner Anschlüsse (*Serie*: Die Impedanz fällt bis zum ESR)"
+
+msgid "**at the frequencies you ask for**"
+msgstr "**bei den gewünschten Frequenzen**"
+
+msgid "the impedance, `R`, `X`, the inductance or the capacitance and `Q`"
+msgstr "die Impedanz, `R`, `X`, die Induktivität oder die Kapazität und `Q`"
+
+msgid "**verdict**"
+msgstr "**Urteil**"
+
+msgid ""
+"`PASS` when the value is within the tolerance of the nominal one, with the measured value and the"
+" deviation in percent"
+msgstr ""
+"`PASS`, wenn der Wert innerhalb der Toleranz des Nennwerts liegt, mit dem gemessenen Wert und der"
+" Abweichung in Prozent"
+
+msgid ""
+"The value is the **effective** one at each frequency: near the self-resonance a capacitor and an "
+"inductor look larger than they are. Check the nominal value well below it."
+msgstr ""
+"Der Wert ist der **effektive** bei jeder Frequenz: Nahe der Eigenresonanz sehen ein Kondensator "
+"und eine Spule größer aus, als sie sind. Den Nennwert deutlich darunter prüfen."
+
+msgid ""
+"A component out of its tolerance is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Ein Bauteil außerhalb seiner Toleranz ist ein **Ergebnis**, kein Fehler: Der Lauf endet als "
+"*abgeschlossen*, mit `FAIL` und einer Warnung im Protokoll."
+
+msgid "If something is not right"
+msgstr "Wenn etwas nicht stimmt"
+
+msgid "What you see"
+msgstr "Was zu sehen ist"
+
+msgid "What to do"
+msgstr "Was zu tun ist"
+
+msgid ""
+"*... points are outside the accurate range of the ... method: the ... method suits this component"
+" better*"
+msgstr ""
+"*... Punkten liegen außerhalb des genauen Bereichs der Methode ...: für dieses Bauteil passt die "
+"Methode ... besser*"
+
+msgid "connect the component in the way that the message says, and change *How it is connected*"
+msgstr "das Bauteil so anschließen, wie die Meldung sagt, und *Wie es angeschlossen ist* ändern"
+
+msgid "`FAIL` on a component that should be good"
+msgstr "`FAIL` bei einem Bauteil, das gut sein müsste"
+
+msgid ""
+"*Check it at* is near or above the self-resonance, where an inductor is a capacitor: check at a "
+"lower frequency"
+msgstr ""
+"*Prüfen bei* liegt nahe an oder über der Eigenresonanz, wo eine Spule ein Kondensator ist: bei "
+"einer niedrigeren Frequenz prüfen"
+
+msgid "the inductance is too large on a small component"
+msgstr "die Induktivität ist bei einem kleinen Bauteil zu groß"
+
+msgid "the leads and the fixture are in the result: shorten them, and calibrate on the fixture"
+msgstr "die Anschlüsse und die Halterung sind im Ergebnis: kürzen und auf der Halterung kalibrieren"
+
+msgid "a message about the calibration"
+msgstr "eine Meldung zur Kalibrierung"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "siehe [Messen mit einem VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Alle Einstellungen"
+
+msgid "In the editor"
+msgstr "Im Editor"
+
+msgid "In the file"
+msgstr "In der Datei"
+
+msgid "What it does"
+msgstr "Was sie macht"
+
+msgid "*Component name*"
+msgstr "*Bauteilname*"
+
+msgid "identifies the component; it is saved with every run"
+msgstr "bezeichnet das Bauteil; wird mit jedem Lauf gespeichert"
+
+msgid "*How it is connected*"
+msgstr "*Wie es angeschlossen ist*"
+
+msgid "`series` (the default), `shunt` or `reflection`"
+msgstr "`series` (Vorgabe), `shunt` oder `reflection`"
+
+msgid "*Component*"
+msgstr "*Bauteil*"
+
+msgid "`auto` (found from the reactance below the first resonance), `inductor`, `capacitor` or `resistor`"
+msgstr ""
+"`auto` (aus der Reaktanz unterhalb der ersten Resonanz bestimmt), `inductor`, `capacitor` oder "
+"`resistor`"
+
+msgid "*Nominal value (H, F or ohm)*"
+msgstr "*Nennwert (H, F oder Ohm)*"
+
+msgid ""
+"the value to check, for example `100n` or `4.7p`. It needs a *Component* other than the automatic"
+" one"
+msgstr ""
+"der zu prüfende Wert, zum Beispiel `100n` oder `4.7p`. Dafür muss *Bauteil* etwas anderes als die"
+" Automatik sein"
+
+msgid "*Tolerance*"
+msgstr "*Toleranz*"
+
+msgid "in percent (10 by default)"
+msgstr "in Prozent (Vorgabe 10)"
+
+msgid "*Check it at*"
+msgstr "*Prüfen bei*"
+
+msgid "the frequency of the check"
+msgstr "die Frequenz der Prüfung"
+
+msgid "*Report the impedance at*"
+msgstr "*Impedanz angeben bei*"
+
+msgid "the figures at these frequencies, inside the sweep"
+msgstr "die Werte bei diesen Frequenzen, innerhalb des Sweeps"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Referenzmuster*, *Toleranzen gegenüber dem Referenzmuster*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"vergleicht das Ergebnis mit einem guten Exemplar derselben Art ([Referenzmuster](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"Der Sweep, die Mittelungen, die Bezugsimpedanz und die Fragen sind in jeder Messung mit einem VNA"
+" gleich: [Messen mit einem VNA](vna.md#common-parameters-of-the-vna-measurements). Eine Frequenz "
+"lässt sich als `868M` oder `2.4 GHz` schreiben."
+
+msgid "Special cases"
+msgstr "Sonderfälle"
+
+msgid "A large capacitor and its ESR: shunt"
+msgstr "Ein großer Kondensator und sein ESR: parallel"
+
+msgid "The component goes from the line between the two ports to ground."
+msgstr "Das Bauteil geht von der Leitung zwischen den beiden Toren nach Masse."
+
+msgid ""
+"![Shunt: the component from the line between the ports to "
+"ground](../ola/modules/component/component_shunt.svg)"
+msgstr ""
+"![Parallel: das Bauteil von der Leitung zwischen den Toren nach "
+"Masse](../ola/modules/component/component_shunt.svg)"
+
+msgid "Shunt: the component from the line between the ports to ground"
+msgstr "Parallel: das Bauteil von der Leitung zwischen den Toren nach Masse"
+
+msgid "Only one port: reflection"
+msgstr "Nur ein Tor: Reflexion"
+
+msgid "The component goes from port 1 to ground, and port 2 is not used."
+msgstr "Das Bauteil geht von Tor 1 nach Masse, und Tor 2 wird nicht gebraucht."
+
+msgid ""
+"![Reflection: the component from port 1 to ground, port 2 is not "
+"used](../ola/modules/component/component_reflection.svg)"
+msgstr ""
+"![Reflexion: das Bauteil von Tor 1 nach Masse, Tor 2 wird nicht "
+"gebraucht](../ola/modules/component/component_reflection.svg)"
+
+msgid "Reflection: the component from port 1 to ground, port 2 is not used"
+msgstr "Reflexion: das Bauteil von Tor 1 nach Masse, Tor 2 wird nicht gebraucht"
+
+msgid "Technical details"
+msgstr "Technische Einzelheiten"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Zum Messen wird das nicht gebraucht: Es ist für alle, die die Datei von Hand schreiben oder ein "
+"Gerät hinzufügen."
+
+msgid "The file"
+msgstr "Die Datei"
+
+msgid "How it is computed"
+msgstr "Wie es berechnet wird"
+
+msgid "The formulas are in [`ola/component.py`](api/generated/ola.component.rst):"
+msgstr "Die Formeln stehen in [`ola/component.py`](api/generated/ola.component.rst):"
+
+msgid "`Z` from"
+msgstr "`Z` aus"
+
+msgid "`series` (series-thru)"
+msgstr "`series` (series-thru)"
+
+msgid "`shunt` (shunt-thru)"
+msgstr "`shunt` (shunt-thru)"
+
+msgid ""
+"A point is outside the range of a method with a reflection close to total, a series transmission "
+"close to zero, or a shunt one close to one."
+msgstr ""
+"Ein Punkt liegt außerhalb des Bereichs einer Methode, wenn die Reflexion fast total ist, die "
+"Transmission in Serie nahe null oder die parallele nahe eins."
+
+msgid "The tables of a run"
+msgstr "Die Tabellen eines Laufs"
+
+msgid ""
+"`points` has one row: the kind, the lowest and highest `|Z|`, `self_resonance_hz` and "
+"`self_resonance_kind`, the values at the frequencies you asked for (`l_h_10MHz`, `c_f_1MHz`, "
+"`r_10MHz_ohm`, `q_10MHz`...), and with a nominal value `measured_value`, `deviation_pct` and "
+"`verdict`. `sweep` has a row for each frequency (`R`, `X`, `|Z|`, phase, `Q`, the inductance or "
+"the capacitance). The curves are `z_abs_ohm`, `r_ohm`, `x_ohm`, `l_nh` or `c_pf`, `q`, and `S11` "
+"or `S21`, which the Touchstone export uses."
+msgstr ""
+"`points` hat eine Zeile: die Art, den kleinsten und den größten Wert von `|Z|`, "
+"`self_resonance_hz` und `self_resonance_kind`, die Werte bei den gewünschten Frequenzen "
+"(`l_h_10MHz`, `c_f_1MHz`, `r_10MHz_ohm`, `q_10MHz`...), und mit einem Nennwert `measured_value`, "
+"`deviation_pct` und `verdict`. `sweep` hat eine Zeile je Frequenz (`R`, `X`, `|Z|`, Phase, `Q`, "
+"die Induktivität oder die Kapazität). Die Kurven sind `z_abs_ohm`, `r_ohm`, `x_ohm`, `l_nh` oder "
+"`c_pf`, `q`, und `S11` oder `S21`, die der Touchstone-Export verwendet."
+
+msgid "What the VNA must provide"
+msgstr "Was der VNA bieten muss"
+
+msgid ""
+"The calls of the network analyzer category ([`vna-calls.md`](vna-calls.md)), with one S-parameter"
+" for each run (`S11` or `S21`). `ola/sim_vna.py` has `SimComponent`, the simulated component of "
+"the tests."
+msgstr ""
+"Die Aufrufe der Kategorie Netzwerkanalysatoren ([`vna-calls.md`](vna-calls.md)), mit einem "
+"S-Parameter je Lauf (`S11` oder `S21`). `ola/sim_vna.py` hat `SimComponent`, das simulierte "
+"Bauteil der Tests."
+
+msgid "Not done yet"
+msgstr "Noch nicht gemacht"
+
+msgid ""
+"Not tried on a real VNA, only on the simulation. A test fixture with its own length is not taken "
+"out yet (calibrate on the fixture instead). Components with two ports (a transformer, a common-"
+"mode choke in differential mode) are not covered."
+msgstr ""
+"Nicht an einem echten VNA probiert, nur in der Simulation. Eine Testhalterung mit eigener Länge "
+"wird noch nicht herausgerechnet (stattdessen auf der Halterung kalibrieren). Bauteile mit zwei "
+"Toren (ein Transformator, eine Gleichtaktdrossel im Gegentakt) sind nicht abgedeckt."

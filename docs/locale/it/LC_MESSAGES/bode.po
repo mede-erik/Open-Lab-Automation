@@ -1,0 +1,643 @@
+# Italiano: docs/bode.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Bode plot (`.bod`)"
+msgstr "Diagramma di Bode (`.bod`)"
+
+msgid ""
+"Draws the **gain and the phase of a circuit against frequency**, with a function generator and an"
+" oscilloscope: the response of a filter or an amplifier at audio and low radio frequencies, or "
+"the **loop gain** of a converter with its **phase margin** and **gain margin**. For radio "
+"frequencies the [filter](filter.md) measurement with a VNA does the same much faster."
+msgstr ""
+"Disegna **guadagno e fase di un circuito rispetto alla frequenza**, con un generatore di funzioni"
+" e un oscilloscopio: la risposta di un filtro o di un amplificatore alle frequenze audio e alle "
+"basse radiofrequenze, o il **guadagno d'anello** di un convertitore con il suo **margine di "
+"fase** e il suo **margine di guadagno**. Per le radiofrequenze la misura [filtro](filter.md) con "
+"un VNA fa la stessa cosa molto più in fretta."
+
+msgid "![How the instruments are connected](../ola/modules/bode/bode.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/bode/bode.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Come sono collegati gli strumenti"
+
+msgid "What you need"
+msgstr "Che cosa serve"
+
+msgid ""
+"A **function generator** and an **oscilloscope** with two channels, in the project. The "
+"oscilloscope must be of a model that gives its whole memory ([which ones](#what-the-instruments-"
+"must-provide))."
+msgstr ""
+"Un **generatore di funzioni** e un **oscilloscopio** a due canali, nel progetto. L'oscilloscopio "
+"deve essere di un modello che dà tutta la sua memoria ([quali](#what-the-instruments-must-"
+"provide))."
+
+msgid ""
+"Two **probes of the same kind**, with the same ground lead: a difference in delay shows as phase "
+"at high frequency."
+msgstr ""
+"Due **sonde dello stesso tipo**, con lo stesso filo di massa: una differenza di ritardo si vede "
+"come fase alle frequenze alte."
+
+msgid ""
+"For a loop gain, also an **injection transformer** and a small resistor ([below](#the-loop-gain-"
+"of-a-converter))."
+msgstr ""
+"Per un guadagno d'anello, anche un **trasformatore d'iniezione** e una resistenza piccola ([sotto"
+"](#the-loop-gain-of-a-converter))."
+
+msgid "How to measure"
+msgstr "Come si misura"
+
+msgid "**Create the measurement**: *New measurement...*, type *Bode plot*."
+msgstr "**Crea la misura**: *Nuova misura...*, tipo *Diagramma di Bode*."
+
+msgid ""
+"**Fill in the editor**: the *Function generator* and the *Oscilloscope*, *Start frequency*, *Stop"
+" frequency* and *Points*, the *Amplitude*, and which channel is on the input and which on the "
+"output. The rest can stay as it is."
+msgstr ""
+"**Compila l'editor**: il *Generatore di funzioni* e l'*Oscilloscopio*, *Frequenza iniziale*, "
+"*Frequenza finale* e *Punti*, l'*Ampiezza*, e quale canale è sull'ingresso e quale sull'uscita. "
+"Il resto può restare com'è."
+
+msgid "![The editor of a Bode plot](images/editor-bode.png)"
+msgstr "![L'editor di un diagramma di Bode](images/editor-bode.png)"
+
+msgid "The editor of a Bode plot"
+msgstr "L'editor di un diagramma di Bode"
+
+msgid ""
+"10 to 20 points per decade are enough for a smooth circuit; use more near a resonance. The "
+"amplitude must be small enough not to saturate the circuit, and large enough to be read. In "
+"*Safety: largest amplitude* write the most the circuit can take."
+msgstr ""
+"Per un circuito regolare bastano 10 - 20 punti per decade; usane di più vicino a una risonanza. "
+"L'ampiezza deve essere abbastanza piccola da non saturare il circuito, e abbastanza grande da "
+"leggersi. In *Sicurezza: ampiezza massima* scrivi il massimo che il circuito sopporta."
+
+msgid ""
+"**Connect** the generator to the input of the circuit, one probe to the input and one to the "
+"output. The tab *Connections* shows how."
+msgstr ""
+"**Collega** il generatore all'ingresso del circuito, una sonda all'ingresso e una all'uscita. La "
+"scheda *Collegamenti* mostra come."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether everything is connected; "
+"the generator is switched on only after your answer."
+msgstr ""
+"**Salva** e premi *Avvia misura*. Il programma chiede una volta se tutto è collegato; il "
+"generatore si accende solo dopo la tua risposta."
+
+msgid "**Read the results** in the window of the run: the curves grow with every frequency."
+msgstr "**Leggi i risultati** nella finestra dell'esecuzione: le curve crescono a ogni frequenza."
+
+msgid ""
+"The vertical scales adjust themselves at every frequency, as the output of a circuit changes by "
+"decades."
+msgstr ""
+"Le scale verticali si regolano da sole a ogni frequenza, perché l'uscita di un circuito cambia di"
+" intere decadi."
+
+msgid "What you get"
+msgstr "Che cosa si ottiene"
+
+msgid "![The window of a run: the gain of a circuit against the frequency](images/run-bode.png)"
+msgstr ""
+"![La finestra di un'esecuzione: il guadagno di un circuito in funzione della frequenza](images"
+"/run-bode.png)"
+
+msgid "The window of a run: the gain of a circuit against the frequency"
+msgstr "La finestra di un'esecuzione: il guadagno di un circuito in funzione della frequenza"
+
+msgid ""
+"The tab *Curves* opens on the **Bode plot**, the gain in dB and the phase; the two can be chosen "
+"alone too. The figures are in the tab *Results*:"
+msgstr ""
+"La scheda *Curve* si apre sul **diagramma di Bode**, il guadagno in dB e la fase; si possono "
+"scegliere anche da soli. I valori sono nella scheda *Risultati*:"
+
+msgid "Figure"
+msgstr "Valore"
+
+msgid "What it says"
+msgstr "Che cosa dice"
+
+msgid "**gain at the lowest frequency**"
+msgstr "**guadagno alla frequenza più bassa**"
+
+msgid "in dB"
+msgstr "in dB"
+
+msgid "**peak** and **peaking**"
+msgstr "**picco** e **sovraelongazione**"
+
+msgid "the highest gain, its frequency, and how far it is above the gain at the lowest frequency"
+msgstr "il guadagno più alto, la sua frequenza, e quanto supera il guadagno alla frequenza più bassa"
+
+msgid "**-3 dB bandwidth**"
+msgstr "**banda a -3 dB**"
+
+msgid "where the gain first falls 3 dB below the gain at the lowest frequency"
+msgstr "dove il guadagno scende per la prima volta 3 dB sotto quello alla frequenza più bassa"
+
+msgid "**crossover** and **phase margin**"
+msgstr "**attraversamento** e **margine di fase**"
+
+msgid ""
+"for a loop gain: where the gain falls through 0 dB, and how far the phase there is from -180 "
+"degrees"
+msgstr ""
+"per un guadagno d'anello: dove il guadagno scende sotto 0 dB, e quanto la fase in quel punto è "
+"lontana da -180 gradi"
+
+msgid "**gain margin**"
+msgstr "**margine di guadagno**"
+
+msgid "for a loop gain: how far the gain is below 0 dB where the phase reaches -180 degrees"
+msgstr "per un guadagno d'anello: quanto il guadagno è sotto 0 dB dove la fase arriva a -180 gradi"
+
+msgid "**verdict**"
+msgstr "**verdetto**"
+
+msgid "`PASS` or `FAIL` against your limits"
+msgstr "`PASS` o `FAIL` rispetto ai tuoi limiti"
+
+msgid "![Where the phase margin and the gain margin are read on a Bode plot](images/bode-margins.svg)"
+msgstr ""
+"![Dove si leggono il margine di fase e il margine di guadagno su un diagramma di Bode](images"
+"/bode-margins.svg)"
+
+msgid "Where the phase margin and the gain margin are read on a Bode plot"
+msgstr "Dove si leggono il margine di fase e il margine di guadagno su un diagramma di Bode"
+
+msgid ""
+"A figure that is not found is left out, it is not made up. A limit that is not met is a "
+"**result**, not an error: the run ends as *finished*, with `FAIL` and a warning in the log."
+msgstr ""
+"Un valore che non si trova si lascia fuori, non si inventa. Un limite non rispettato è un "
+"**risultato**, non un errore: l'esecuzione finisce come *finita*, con `FAIL` e un avviso nel "
+"registro."
+
+msgid "If something is not right"
+msgstr "Se qualcosa non torna"
+
+msgid "What you see"
+msgstr "Che cosa vedi"
+
+msgid "What to do"
+msgstr "Che cosa fare"
+
+msgid "*the gain never falls through 0 dB in the sweep: no crossover, no phase margin*"
+msgstr ""
+"*il guadagno non scende mai sotto 0 dB nello sweep: niente attraversamento, niente margine di "
+"fase*"
+
+msgid "widen the sweep. A limit on the margin **fails** with this reason"
+msgstr "allarga lo sweep. Un limite sul margine **fallisce** con questo motivo"
+
+msgid "*... % of the output is not a sine (noise or distortion)*"
+msgstr "*il ... % dell'uscita non è una sinusoide (rumore o distorsione)*"
+
+msgid ""
+"the gain and the phase are less certain: raise the *Amplitude* if it is noise, lower it if the "
+"circuit saturates"
+msgstr "guadagno e fase sono meno certi: alza l'*Ampiezza* se è rumore, abbassala se il circuito satura"
+
+msgid "*the trace on channel ... still clips the screen*"
+msgstr "*la traccia sul canale ... esce ancora dallo schermo*"
+
+msgid "use a smaller *Amplitude*, or a larger *Input scale at the start* or *Output scale at the start*"
+msgstr ""
+"usa un'*Ampiezza* più piccola, o una *Scala d'ingresso all'inizio* o una *Scala d'uscita "
+"all'inizio* più grande"
+
+msgid "*fewer than 8 samples a cycle: the result is not reliable*"
+msgstr "*meno di 8 campioni per ciclo: il risultato non è affidabile*"
+
+msgid "raise the *Memory depth*"
+msgstr "aumenta la *Profondità di memoria*"
+
+msgid "*AC coupling adds phase lead below about 20 Hz*"
+msgstr "*l'accoppiamento AC aggiunge anticipo di fase sotto circa 20 Hz*"
+
+msgid "choose *DC* in *Coupling* for a sweep that starts so low"
+msgstr "scegli *DC* in *Accoppiamento* per uno sweep che parte così in basso"
+
+msgid "the run stops, *this oscilloscope does not have AC coupling*"
+msgstr "l'esecuzione si ferma, *this oscilloscope does not have AC coupling*"
+
+msgid "choose *DC* (the Analog Discovery has no AC)"
+msgstr "scegli *DC* (l'Analog Discovery non ha l'AC)"
+
+msgid "the sweep is slow at low frequency"
+msgstr "lo sweep è lento alle frequenze basse"
+
+msgid "every capture lasts at least one screen and a half: at 2 Hz, with 5 periods, 3.75 s"
+msgstr "ogni acquisizione dura almeno uno schermo e mezzo: a 2 Hz, con 5 periodi, 3.75 s"
+
+msgid "*this generator has no output switch*"
+msgstr "*questo generatore non ha un interruttore d'uscita*"
+
+msgid "[below](#a-generator-with-no-output-switch)"
+msgstr "[sotto](#a-generator-with-no-output-switch)"
+
+msgid "All the settings"
+msgstr "Tutte le impostazioni"
+
+msgid "In the editor"
+msgstr "Nell'editor"
+
+msgid "In the file"
+msgstr "Nel file"
+
+msgid "What it does"
+msgstr "Che cosa fa"
+
+msgid "*Circuit name*"
+msgstr "*Nome del circuito*"
+
+msgid "identifies the circuit; it is saved with every run"
+msgstr "identifica il circuito; si salva con ogni esecuzione"
+
+msgid "*Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run*"
+msgstr "*Dispositivo in prova (archivio DUT)*, *Versione del DUT*, *Variante di questa misura*"
+
+msgid "the circuit as a [DUT](duts.md) of the archive, its version and what you changed for this run"
+msgstr ""
+"il circuito come [DUT](duts.md) dell'archivio, la sua versione e che cosa hai cambiato per questa"
+" esecuzione"
+
+msgid "*It is a loop gain: find the crossover and the margins*"
+msgstr "*È un guadagno d'anello: trova l'attraversamento e i margini*"
+
+msgid "[below](#the-loop-gain-of-a-converter)"
+msgstr "[sotto](#the-loop-gain-of-a-converter)"
+
+msgid "*Start frequency*, *Stop frequency*, *Points*, *Spacing*"
+msgstr "*Frequenza iniziale*, *Frequenza finale*, *Punti*, *Spaziatura*"
+
+msgid "the frequencies; logarithmic or linear spacing"
+msgstr "le frequenze; spaziatura logaritmica o lineare"
+
+msgid "*Generator output*, *Amplitude*, *Offset*"
+msgstr "*Uscita del generatore*, *Ampiezza*, *Offset*"
+
+msgid ""
+"the output of the generator, the peak-to-peak amplitude (the same at every frequency) and a DC "
+"offset"
+msgstr "l'uscita del generatore, l'ampiezza picco-picco (la stessa a ogni frequenza) e un offset DC"
+
+msgid "*Safety: largest amplitude*"
+msgstr "*Sicurezza: ampiezza massima*"
+
+msgid "a larger amplitude is refused before anything is switched on"
+msgstr "un'ampiezza più grande si rifiuta prima di accendere qualsiasi cosa"
+
+msgid "*Input channel*, *Output channel*"
+msgstr "*Canale d'ingresso*, *Canale d'uscita*"
+
+msgid "the two channels of the oscilloscope"
+msgstr "i due canali dell'oscilloscopio"
+
+msgid "*Probe attenuation*"
+msgstr "*Attenuazione della sonda*"
+
+msgid "the same on both channels (10 for 10:1)"
+msgstr "la stessa su tutti e due i canali (10 per 10:1)"
+
+msgid "*Coupling*"
+msgstr "*Accoppiamento*"
+
+msgid "`DC` (the default) or `AC`"
+msgstr "`DC` (di norma) o `AC`"
+
+msgid "*Periods shown*"
+msgstr "*Periodi mostrati*"
+
+msgid "the periods on the screen at every frequency (5 by default)"
+msgstr "i periodi sullo schermo a ogni frequenza (5 di norma)"
+
+msgid "*Memory depth*"
+msgstr "*Profondità di memoria*"
+
+msgid "in points; most oscilloscopes accept only some values (`10000`, `100000`, `1000000`...)"
+msgstr ""
+"in punti; quasi tutti gli oscilloscopi accettano solo certi valori (`10000`, `100000`, "
+"`1000000`...)"
+
+msgid "*Bandwidth limit*"
+msgstr "*Limite di banda*"
+
+msgid "lowers the noise, but also changes the phase near it"
+msgstr "abbassa il rumore, ma vicino al limite cambia anche la fase"
+
+msgid "*Input scale at the start*, *Output scale at the start*"
+msgstr "*Scala d'ingresso all'inizio*, *Scala d'uscita all'inizio*"
+
+msgid "where the scales start; then they follow the signal"
+msgstr "da dove partono le scale; poi seguono il segnale"
+
+msgid "*Wait after a change of frequency*"
+msgstr "*Attesa dopo un cambio di frequenza*"
+
+msgid "0.5 s by default; a slow loop needs more"
+msgstr "0.5 s di norma; per un anello lento serve di più"
+
+msgid "*Wait before reading*"
+msgstr "*Attesa prima della lettura*"
+
+msgid "after starting an acquisition (0.3 s by default), never less than one screen and a half"
+msgstr "dopo l'avvio di un'acquisizione (0.3 s di norma), mai meno di uno schermo e mezzo"
+
+msgid "*Captures averaged*"
+msgstr "*Acquisizioni mediate*"
+
+msgid "at every frequency"
+msgstr "a ogni frequenza"
+
+msgid "*Phase offset*"
+msgstr "*Offset di fase*"
+
+msgid "added to the whole phase: 180 for a loop measured with an inverting injection"
+msgstr "si somma a tutta la fase: 180 per un anello misurato con un'iniezione che inverte"
+
+msgid "*Phase of the first point near*"
+msgstr "*Fase del primo punto vicina a*"
+
+msgid "the first point is taken between -180 and 180 degrees, or near this value"
+msgstr "il primo punto si prende tra -180 e 180 gradi, o vicino a questo valore"
+
+msgid "*Limits*"
+msgstr "*Limiti*"
+
+msgid ""
+"`min_phase_margin_deg`, `min_gain_margin_db`, `min_bandwidth_hz`, `max_peaking_db`. The margins "
+"need a loop gain"
+msgstr ""
+"`min_phase_margin_deg`, `min_gain_margin_db`, `min_bandwidth_hz`, `max_peaking_db`. Per i margini"
+" serve un guadagno d'anello"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Campione di riferimento*, *Tolleranze rispetto al campione*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"confronta il risultato con un esemplare buono dello stesso tipo ([campioni di "
+"riferimento](golden.md#as-a-step-of-a-measurement))"
+
+msgid "*Ask to connect before measuring*"
+msgstr "*Chiedi di collegare prima di misurare*"
+
+msgid "untick it for a script"
+msgstr "toglilo per uno script"
+
+msgid "Special cases"
+msgstr "Casi particolari"
+
+msgid "The loop gain of a converter"
+msgstr "Il guadagno d'anello di un convertitore"
+
+msgid ""
+"For the loop gain of a converter or a regulator the signal goes **in series with the loop**. Tick"
+" *It is a loop gain*, then:"
+msgstr ""
+"Per il guadagno d'anello di un convertitore o di un regolatore il segnale va **in serie con "
+"l'anello**. Attiva *È un guadagno d'anello*, poi:"
+
+msgid ""
+"Open the loop where a low impedance drives a high one: between the output of the circuit and the "
+"top of the feedback divider. Close it again with a **small resistor** (10 to 50 ohm): it changes "
+"nothing in the circuit."
+msgstr ""
+"Apri l'anello dove un'impedenza bassa ne pilota una alta: tra l'uscita del circuito e la cima del"
+" partitore di retroazione. Richiudilo con una **piccola resistenza** (da 10 a 50 ohm): nel "
+"circuito non cambia niente."
+
+msgid ""
+"Connect the generator across the resistor **through an injection transformer** (an isolation "
+"transformer for the frequencies of the sweep). Not directly: the shield of the generator is at "
+"ground, as the one of the oscilloscope, and it would short that point of the loop."
+msgstr ""
+"Collega il generatore ai capi della resistenza **attraverso un trasformatore di iniezione** (un "
+"trasformatore di isolamento per le frequenze dello sweep). Non direttamente: lo schermo del "
+"generatore è a massa, come quello dell'oscilloscopio, e metterebbe in corto quel punto "
+"dell'anello."
+
+msgid ""
+"Channel 1 goes to the end of the resistor on the side of the feedback divider, where the signal "
+"goes into the loop; channel 2 to the end on the side of the output, where it comes back. The "
+"grounds of both probes go to the ground of the circuit."
+msgstr ""
+"Il canale 1 va al capo della resistenza dal lato del partitore di retroazione, dove il segnale "
+"entra nell'anello; il canale 2 al capo dal lato dell'uscita, dove il segnale ritorna. Le masse "
+"delle due sonde vanno alla massa del circuito."
+
+msgid "Switch the circuit on with its supply and its load: it must be working in its normal state."
+msgstr "Accendi il circuito con il suo alimentatore e il suo carico: deve lavorare nel suo stato normale."
+
+msgid ""
+"![The loop opened by a small resistor R, the generator across it through a transformer, a probe "
+"on each end of R](../ola/modules/bode/bode_loop.svg)"
+msgstr ""
+"![L'anello aperto da una piccola resistenza R, il generatore ai suoi capi attraverso un "
+"trasformatore, una sonda a ogni capo di R](../ola/modules/bode/bode_loop.svg)"
+
+msgid ""
+"The loop opened by a small resistor R, the generator across it through a transformer, a probe on "
+"each end of R"
+msgstr ""
+"L'anello aperto da una piccola resistenza R, il generatore ai suoi capi attraverso un "
+"trasformatore, una sonda a ogni capo di R"
+
+msgid "A generator with no output switch"
+msgstr "Un generatore senza interruttore d'uscita"
+
+msgid ""
+"The output of the generator is **off** while the circuit is set up, is switched on at the first "
+"frequency, and is **switched off at the end, also after an error or a stop**. Some models, such "
+"as the Agilent 33120A, have no command for it. The measurement then **always asks first**, and "
+"says that the output is on as soon as the amplitude is set and stays on at the end: answer "
+"*continue*, or *abort* (nothing has been set yet). At the end the log reminds you to switch the "
+"generator off by hand."
+msgstr ""
+"L'uscita del generatore è **spenta** mentre si prepara il circuito, si accende alla prima "
+"frequenza, e **si spegne alla fine, anche dopo un errore o uno stop**. Alcuni modelli, come "
+"l'Agilent 33120A, non hanno un comando per farlo. Allora la misura **chiede sempre prima**, e "
+"dice che l'uscita è accesa da quando si imposta l'ampiezza e resta accesa alla fine: rispondi "
+"*continua*, o *interrompi* (non è ancora stato impostato niente). Alla fine il registro ricorda "
+"di spegnere il generatore a mano."
+
+msgid "Technical details"
+msgstr "Dettagli tecnici"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "Per misurare non serve: è per chi scrive il file a mano, o aggiunge uno strumento."
+
+msgid "The file"
+msgstr "Il file"
+
+msgid "How it is computed"
+msgstr "Come si calcola"
+
+msgid ""
+"At every frequency the generator is set, the circuit settles, the timebase shows the periods "
+"asked for, and **both channels are read from the same capture**. A **sine of the known frequency "
+"is fitted** to each channel (least squares, [`ola/spectrum.py`](api/generated/ola.spectrum.rst) "
+"`fit_sine`): the **gain** is the ratio of the two amplitudes, the **phase** the difference of the"
+" two phases."
+msgstr ""
+"A ogni frequenza si imposta il generatore, il circuito si assesta, la base dei tempi mostra i "
+"periodi richiesti, e **i due canali si leggono dalla stessa acquisizione**. A ogni canale si "
+"**adatta una sinusoide della frequenza nota** (minimi quadrati, "
+"[`ola/spectrum.py`](api/generated/ola.spectrum.rst) `fit_sine`): il **guadagno** è il rapporto "
+"delle due ampiezze, la **fase** la differenza delle due fasi."
+
+msgid ""
+"The fit uses the whole record, so it is good even when the signal is **under the noise** (a few "
+"percent of error at five times more noise than signal). What the sine does not explain is "
+"reported at every frequency (`residual_in_pct`, `residual_out_pct`), with a warning above 10 %."
+msgstr ""
+"L'adattamento usa tutta la registrazione, quindi è buono anche quando il segnale è **sotto il "
+"rumore** (qualche percento di errore con un rumore cinque volte il segnale). Quello che la "
+"sinusoide non spiega si riporta a ogni frequenza (`residual_in_pct`, `residual_out_pct`), con un "
+"avviso sopra il 10 %."
+
+msgid ""
+"A trace that clips the screen, or fills less than 15 % of it, is captured again with a better "
+"scale (up to six times), and the next frequency starts from the scale the last one needed. The "
+"scale also has room for the noise."
+msgstr ""
+"Una traccia che esce dallo schermo, o ne riempie meno del 15 %, si acquisisce di nuovo con una "
+"scala migliore (fino a sei volte), e la frequenza successiva parte dalla scala che è servita "
+"all'ultima. Nella scala c'è posto anche per il rumore."
+
+msgid ""
+"The phase is made continuous along the frequency: `phase_deg` has no jumps of 360 degrees, and a "
+"delay shows as a phase that keeps falling. The crossings are found by interpolating in the "
+"**logarithm** of the frequency; the phase margin is 180 degrees plus the phase at the crossover, "
+"the gain margin is minus the gain where the phase is -180 degrees."
+msgstr ""
+"La fase si rende continua lungo la frequenza: `phase_deg` non ha salti di 360 gradi, e un ritardo"
+" si vede come una fase che continua a scendere. Gli attraversamenti si trovano interpolando nel "
+"**logaritmo** della frequenza; il margine di fase è 180 gradi più la fase all'attraversamento, il"
+" margine di guadagno è il guadagno, cambiato di segno, dove la fase è -180 gradi."
+
+msgid "The tables of a run"
+msgstr "Le tabelle di un'esecuzione"
+
+msgid ""
+"`sweep` has a row for each frequency: `frequency_hz`, `gain_db`, `phase_deg`, the peak input and "
+"output (`vin_peak_v`, `vout_peak_v`), the share of each that is not a sine, the scales and the "
+"number of samples. `points` has one row: `dc_gain_db`, the peak, `peaking_db`, "
+"`bandwidth_3db_hz`, and for a loop gain `crossover_hz`, `phase_margin_deg`, `phase_crossover_hz`,"
+" `gain_margin_db`; and `verdict`. The curves are `H`, the complex transfer function, `gain_db` "
+"and `phase_deg`."
+msgstr ""
+"`sweep` ha una riga per ogni frequenza: `frequency_hz`, `gain_db`, `phase_deg`, l'ingresso e "
+"l'uscita di picco (`vin_peak_v`, `vout_peak_v`), la parte di ognuno che non è una sinusoide, le "
+"scale e il numero di campioni. `points` ha una riga: `dc_gain_db`, il picco, `peaking_db`, "
+"`bandwidth_3db_hz`, e per un guadagno d'anello `crossover_hz`, `phase_margin_deg`, "
+"`phase_crossover_hz`, `gain_margin_db`; e `verdict`. Le curve sono `H`, la funzione di "
+"trasferimento complessa, `gain_db` e `phase_deg`."
+
+msgid "What the instruments must provide"
+msgstr "Che cosa devono avere gli strumenti"
+
+msgid ""
+"**The oscilloscope**: the calls of the oscilloscope category that the [ripple](ripple.md) "
+"measurement uses (`set_channel_state`, `set_probe_attenuation`, `set_channel_coupling`, "
+"`set_channel_bandwidth_limit`, `set_channel_scale`, `set_timebase_scale`, "
+"`set_acquisition_depth`, `run_acquisition`) and the transfer of the whole memory of a channel "
+"(`read_waveform_full`). The second channel is read with `stop=False`, from the same acquisition. "
+"A test plans these calls for the Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54."
+msgstr ""
+"**L'oscilloscopio**: le chiamate della categoria degli oscilloscopi che usa la misura del "
+"[ripple](ripple.md) (`set_channel_state`, `set_probe_attenuation`, `set_channel_coupling`, "
+"`set_channel_bandwidth_limit`, `set_channel_scale`, `set_timebase_scale`, "
+"`set_acquisition_depth`, `run_acquisition`) e il trasferimento di tutta la memoria di un canale "
+"(`read_waveform_full`). Il secondo canale si legge con `stop=False`, dalla stessa acquisizione. "
+"Un test pianifica queste chiamate per il Siglent SDS824X HD, il Rigol DS1054Z e il Tektronix "
+"MSO54."
+
+msgid "**The function generator** (the category `function_generators_series` of the library):"
+msgstr "**Il generatore di funzioni** (la categoria `function_generators_series` della libreria):"
+
+msgid "Call"
+msgstr "Chiamata"
+
+msgid "Arguments"
+msgstr "Argomenti"
+
+msgid "Notes"
+msgstr "Note"
+
+msgid "`channel_number`, `value` (Hz)"
+msgstr "`channel_number`, `value` (Hz)"
+
+msgid "**mandatory**"
+msgstr "**obbligatoria**"
+
+msgid "`channel_number`, `value` (Vpp)"
+msgstr "`channel_number`, `value` (Vpp)"
+
+msgid "`channel_number`, `state` (bool)"
+msgstr "`channel_number`, `state` (bool)"
+
+msgid ""
+"switched off first and last; [without it](#a-generator-with-no-output-switch) the measurement "
+"asks first"
+msgstr "spento all'inizio e alla fine; [senza](#a-generator-with-no-output-switch) la misura chiede prima"
+
+msgid "optional (sent if the instrument has it)"
+msgstr "facoltativa (inviata se lo strumento ce l'ha)"
+
+msgid "optional"
+msgstr "facoltativa"
+
+msgid ""
+"The calls of both instruments are **checked before the question** and before the generator is "
+"set, at every frequency of the sweep: a call the model does not have or a value it does not take "
+"refuses the run, naming the field. The Rigol and the Tektronix oscilloscopes are refused for now:"
+" their entry in the library has no `read_waveform` yet."
+msgstr ""
+"Le chiamate dei due strumenti si **controllano prima della domanda** e prima di impostare il "
+"generatore, a ogni frequenza dello sweep: una chiamata che il modello non ha o un valore che non "
+"accetta rifiuta l'esecuzione, indicando il campo. Gli oscilloscopi Rigol e Tektronix per ora si "
+"rifiutano: la loro voce nella libreria non ha ancora `read_waveform`."
+
+msgid ""
+"`ola/sim_bode.py` (`SimBodeLab`: a generator, a scope that shows the same capture on two "
+"channels, and a circuit given as a function of the frequency: `second_order`, "
+"`integrator_with_pole`, `delay`) is the simulated bench used by the tests. The scope clips and "
+"quantises like a real one, so the scale adjustment is tested against it. The figures are checked "
+"against the exact transfer functions (a first-order low-pass, a resonance, a loop with a pole, a "
+"loop with a delay: crossover, phase margin, gain margin)."
+msgstr ""
+"`ola/sim_bode.py` (`SimBodeLab`: un generatore, un oscilloscopio che mostra la stessa cattura su "
+"due canali, e un circuito dato come funzione della frequenza: `second_order`, "
+"`integrator_with_pole`, `delay`) è il banco simulato usato dai test. L'oscilloscopio taglia e "
+"quantizza come uno vero, quindi la regolazione della scala si prova con quello. I valori si "
+"confrontano con le funzioni di trasferimento esatte (un passa-basso del primo ordine, una "
+"risonanza, un anello con un polo, un anello con un ritardo: attraversamento, margine di fase, "
+"margine di guadagno)."
+
+msgid "Not done yet"
+msgstr "Non ancora fatto"
+
+msgid ""
+"Tried only with the simulated bench. Not done: a different amplitude at different frequencies (a "
+"large one where the circuit attenuates, a small one near a resonance), measuring the "
+"**impedance** of a circuit (an output impedance needs a current injection), and a built-in "
+"generator of the oscilloscope as the source."
+msgstr ""
+"Provato solo con il banco simulato. Non fatti: un'ampiezza diversa a frequenze diverse (grande "
+"dove il circuito attenua, piccola vicino a una risonanza), la misura dell'**impedenza** di un "
+"circuito (per un'impedenza d'uscita serve iniettare una corrente), e il generatore interno "
+"dell'oscilloscopio come sorgente."

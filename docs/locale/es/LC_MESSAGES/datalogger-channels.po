@@ -1,0 +1,215 @@
+# Español: docs/datalogger-channels.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Datalogger channels: range, integration time, zero, input impedance"
+msgstr "Canales del datalogger: rango, tiempo de integración, cero, impedancia de entrada"
+
+msgid ""
+"A channel of a datalogger (an entry of the `.inst` file, edited in the datalogger configuration "
+"dialog) can carry four settings besides its function. Each is left out of the file when it is the"
+" default, so a file that does not use them is unchanged."
+msgstr ""
+"Un canal de un datalogger (una entrada del archivo `.inst`, editada en la ventana de "
+"configuración del datalogger) puede llevar cuatro ajustes además de su función. Cada uno se omite"
+" del archivo cuando tiene el valor por defecto, así que un archivo que no los usa no cambia."
+
+msgid "Setting"
+msgstr "Ajuste"
+
+msgid "`.inst` key"
+msgstr "Clave `.inst`"
+
+msgid "Values"
+msgstr "Valores"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "Range"
+msgstr "Rango"
+
+msgid "`\"AUTO\"` (default) or a number in the units of the function"
+msgstr "`\"AUTO\"` (por defecto) o un número en las unidades de la función"
+
+msgid ""
+"Fixed range per channel, or auto range. For a temperature channel the cell holds the probe and "
+"the sensor instead (below)."
+msgstr ""
+"Rango fijo por canal, o rango automático. En un canal de temperatura la celda contiene en su "
+"lugar la sonda y el sensor (más abajo)."
+
+msgid "Integration time"
+msgstr "Tiempo de integración"
+
+msgid "power line cycles, e.g. `20`, `100`"
+msgstr "ciclos de red, p. ej. `20`, `100`"
+
+msgid "More cycles: less noise, slower reading. Left out: the instrument default."
+msgstr "Más ciclos: menos ruido, lectura más lenta. Omitido: el valor por defecto del instrumento."
+
+msgid "Zero"
+msgstr "Cero"
+
+msgid "Offset zero with the inputs shorted (see below). Not for temperature."
+msgstr "Cero del desfase con las entradas en cortocircuito (ver más abajo). No para temperatura."
+
+msgid "Input impedance"
+msgstr "Impedancia de entrada"
+
+msgid "`\"auto\"` or `\"10M\"`"
+msgstr "`\"auto\"` o `\"10M\"`"
+
+msgid "Automatic (above 10 GOhm on the low DC ranges) or fixed 10 MOhm. DC voltage only."
+msgstr "Automática (más de 10 GOhm en los rangos DC bajos) o fija de 10 MOhm. Solo tensión continua."
+
+msgid ""
+"The editor offers only what the model of the instrument lists in the library: a model without the"
+" calls has that cell disabled. A model that lacks the calls a saved setting needs is **refused "
+"with a sentence when the measurement starts**; it is never read silently without the setting."
+msgstr ""
+"El editor ofrece solo lo que la biblioteca indica para el modelo del instrumento: un modelo sin "
+"las llamadas tiene esa celda desactivada. Un modelo al que le faltan las llamadas que necesita un"
+" ajuste guardado se **rechaza con una frase al empezar la medición**; nunca se lee en silencio "
+"sin el ajuste."
+
+msgid "Reading"
+msgstr "Lectura"
+
+msgid ""
+"`ola/channel_setup.py` turns the settings into the logical calls (`configure_*`, `set_*_nplc`, "
+"`input_impedance_auto`) and wraps the datalogger handle. The wrapped handle reads a configured "
+"channel from the scan list (`select_channels` + `read_scan`) instead of `measure_*`: on the "
+"Keysight 34970A/34972A `CONFigure` and `MEASure?` put the integration time, the impedance and the"
+" offset back to their defaults, so a measurement module that calls `measure_dc_voltage` would "
+"lose the settings. Modules do not need to know."
+msgstr ""
+"`ola/channel_setup.py` convierte los ajustes en llamadas lógicas (`configure_*`, `set_*_nplc`, "
+"`input_impedance_auto`) y envuelve el acceso al datalogger. El acceso envuelto lee un canal "
+"configurado desde la lista de barrido (`select_channels` + `read_scan`) en vez de `measure_*`: en"
+" los Keysight 34970A/34972A `CONFigure` y `MEASure?` devuelven el tiempo de integración, la "
+"impedancia y el desfase a sus valores por defecto, así que un módulo de medición que llama a "
+"`measure_dc_voltage` perdería los ajustes. Los módulos no necesitan saberlo."
+
+msgid "Zero with shorted inputs"
+msgstr "Cero con las entradas en cortocircuito"
+
+msgid ""
+"Before the measurement starts (`Runner`, before `setup`), for every channel with `zero` set, one "
+"by one:"
+msgstr ""
+"Antes de que empiece la medición (`Runner`, antes de `setup`), para cada canal con `zero` "
+"activado, uno a uno:"
+
+msgid ""
+"the program asks to connect the two terminals of the channel together (choices *continue*, *skip "
+"the zero*, *abort*);"
+msgstr ""
+"el programa pide unir entre sí los dos terminales del canal (opciones *continuar*, *omitir el "
+"cero*, *abortar*);"
+
+msgid ""
+"it stores the reading as the offset (`null_offset`), waits for it to settle and enables the "
+"scaling (`set_scale_state`);"
+msgstr ""
+"guarda la lectura como desfase (`null_offset`), espera a que se estabilice y activa el escalado "
+"(`set_scale_state`);"
+
+msgid "it asks to connect the terminals back in place."
+msgstr "pide volver a conectar los terminales en su sitio."
+
+msgid ""
+"This is useful for a shunt of a few milliohms, where the offset of the wiring and the thermal "
+"voltages are a large part of the reading. The zero is not available in the *Remote control of "
+"instruments* tab, only in measurements."
+msgstr ""
+"Es útil para un shunt de unos pocos miliohmios, donde el desfase del cableado y las tensiones "
+"térmicas son una gran parte de la lectura. El cero no está disponible en la pestaña de *Control "
+"remoto*, solo en las mediciones."
+
+msgid "Limits"
+msgstr "Límites"
+
+msgid "Only dataloggers whose library entry has the calls (Keysight 34970A / 34972A, DAQ970A / DAQ973A)."
+msgstr ""
+"Solo los dataloggers cuya entrada en la biblioteca tiene las llamadas (Keysight 34970A / 34972A, "
+"DAQ970A / DAQ973A)."
+
+msgid "Multimeters (no scan list) and the old datalogger dialog are not covered."
+msgstr "Los multímetros (sin lista de barrido) y la ventana antigua del datalogger no están cubiertos."
+
+msgid ""
+"Tested on a simulated 34970A (`ola/sim_datalogger.py`). On a real one (RS-232) only the "
+"integration time and the fixed range of a DC voltage channel, from the latency script ([`latency-"
+"test.md`](latency-test.md)) and not from a project."
+msgstr ""
+"Probado con un 34970A simulado (`ola/sim_datalogger.py`). Con uno real (RS-232) solo el tiempo de"
+" integración y el rango fijo de un canal de tensión continua, desde el script de latencia "
+"([`latency-test.md`](latency-test.md)) y no desde un proyecto."
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid ""
+"A channel with `meas_type` `TEMP` needs two more keys, both with the values the library lists for"
+" the model (`configure_temperature`):"
+msgstr ""
+"Un canal con `meas_type` `TEMP` necesita dos claves más, las dos con los valores que la "
+"biblioteca indica para el modelo (`configure_temperature`):"
+
+msgid "Key"
+msgstr "Clave"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "`TCouple` (thermocouple), `RTD` (2-wire), `FRTD` (4-wire), `THERmistor`"
+msgstr "`TCouple` (termopar), `RTD` (2 hilos), `FRTD` (4 hilos), `THERmistor`"
+
+msgid "`FTHermistor` on the DAQ970A/973A"
+msgstr "`FTHermistor` en los DAQ970A/973A"
+
+msgid ""
+"a thermocouple letter (`B`, `E`, `J`, `K`, `N`, `R`, `S`, `T`); an RTD alpha (`85` = 0.00385, "
+"`91` = 0.00391; the nominal resistance, 100 or 1000 Ω, is set by a separate command, see below); "
+"a thermistor resistance at 25 °C (`2252`, `5000`, `10000`)"
+msgstr ""
+"la letra de un termopar (`B`, `E`, `J`, `K`, `N`, `R`, `S`, `T`); el alfa de una RTD (`85` = "
+"0.00385, `91` = 0.00391; la resistencia nominal, 100 o 1000 Ω, se ajusta con un comando aparte, "
+"ver más abajo); la resistencia de un termistor a 25 °C (`2252`, `5000`, `10000`)"
+
+msgid "the list depends on the probe; the library may restrict it"
+msgstr "la lista depende de la sonda; la biblioteca puede restringirla"
+
+msgid ""
+"The integration time of a temperature channel is `set_temperature_nplc`, so it can match the "
+"voltage channels or make the reading faster. Range, input impedance and zero do not apply to "
+"temperature. The DAQ970A/973A library entries list no temperature integration time yet, so none "
+"is offered there."
+msgstr ""
+"El tiempo de integración de un canal de temperatura es `set_temperature_nplc`, así que puede "
+"igualar al de los canales de tensión o hacer la lectura más rápida. El rango, la impedancia de "
+"entrada y el cero no se aplican a la temperatura. Las entradas DAQ970A/973A de la biblioteca aún "
+"no indican un tiempo de integración para la temperatura, así que ahí no se ofrece ninguno."
+
+msgid "PT100 and PT1000"
+msgstr "PT100 y PT1000"
+
+msgid ""
+"On the 34970A/34972A and DAQ970A/973A the RTD type is the platinum alpha (`85` = 0.00385, `91` = "
+"0.00391); the nominal resistance is a separate setting (`set_rtd_resistance`, "
+"`set_frtd_resistance`; the instrument's default is 100 Ω). The editor offers an RTD as **PT100** "
+"and **PT1000** (the alpha 0.00391 is spelled out next to them) and writes the choice as "
+"`rtd_ohms` (`100` or `1000`) in the channel. The call is sent right after "
+"`configure_temperature`. A file without `rtd_ohms` leaves the instrument's own value; a model "
+"without the call is offered the alpha only, and a file that asks for `rtd_ohms` on such a model "
+"is refused with a sentence when the measurement starts."
+msgstr ""
+"En los 34970A/34972A y DAQ970A/973A el tipo de RTD es el alfa del platino (`85` = 0.00385, `91` ="
+" 0.00391); la resistencia nominal es un ajuste aparte (`set_rtd_resistance`, "
+"`set_frtd_resistance`; el valor por defecto del instrumento es 100 Ω). El editor ofrece una RTD "
+"como **PT100** y **PT1000** (el alfa 0.00391 se escribe junto a ellas) y guarda la elección como "
+"`rtd_ohms` (`100` o `1000`) en el canal. La llamada se envía justo después de "
+"`configure_temperature`. Un archivo sin `rtd_ohms` deja el valor del propio instrumento; un "
+"modelo sin la llamada solo ofrece el alfa, y un archivo que pide `rtd_ohms` en un modelo así se "
+"rechaza con una frase al empezar la medición."

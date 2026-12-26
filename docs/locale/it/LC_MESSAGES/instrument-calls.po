@@ -1,0 +1,354 @@
+# Italiano: docs/instrument-calls.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Instrument calls, steps and transports"
+msgstr "Chiamate agli strumenti, passi e trasporti"
+
+msgid ""
+"How a logical call such as `set_voltage` ends up as bytes on a wire, and what to expect when "
+"something goes wrong. For the big picture see [engine.md](engine.md)."
+msgstr ""
+"Come una chiamata logica come `set_voltage` finisce in byte su un filo, e che cosa aspettarsi "
+"quando qualcosa va storto. Per il quadro generale vedi [engine.md](engine.md)."
+
+msgid ""
+"The **call planner** (logical call + arguments + instrument model to a plan, using the instrument"
+" library) is developed separately from the executor described here; the executor only needs the "
+"plan."
+msgstr ""
+"Il **pianificatore delle chiamate** (da chiamata logica + argomenti + modello dello strumento a "
+"un piano, con la libreria strumenti) è sviluppato a parte rispetto all'esecutore descritto qui; "
+"all'esecutore serve solo il piano."
+
+msgid "Plan"
+msgstr "Piano"
+
+msgid "What runs it"
+msgstr "Che cosa lo esegue"
+
+msgid ""
+"the steps go through the transport (also used for non-SCPI text protocols, e.g. a serial "
+"instrument with its own commands)"
+msgstr ""
+"i passi passano dal trasporto (usato anche per i protocolli di testo che non sono SCPI, per "
+"esempio uno strumento seriale con comandi suoi)"
+
+msgid ""
+"a driver object: `{\"driver\": {\"function\": \"...\", \"args\": {...}}}`; for instruments that "
+"have no command interface, e.g. Analog Discovery through its SDK"
+msgstr ""
+"un oggetto driver: `{\"driver\": {\"function\": \"...\", \"args\": {...}}}`; per gli strumenti "
+"senza un'interfaccia a comandi, per esempio l'Analog Discovery con il suo SDK"
+
+msgid ""
+"Any other value is rejected with `ValueError`. A plan may be a dict or an object with the same "
+"attributes (`call`, `access`, `steps` / `driver`)."
+msgstr ""
+"Qualsiasi altro valore si rifiuta con `ValueError`. Un piano può essere un dizionario o un "
+"oggetto con gli stessi attributi (`call`, `access`, `steps` / `driver`)."
+
+msgid "Steps (`ola/steps.py`)"
+msgstr "Passi (`ola/steps.py`)"
+
+msgid "Fields"
+msgstr "Campi"
+
+msgid "What it does"
+msgstr "Che cosa fa"
+
+msgid "Result"
+msgstr "Risultato"
+
+msgid "send `text` + the write terminator"
+msgstr "invia `text` + il terminatore di scrittura"
+
+msgid ""
+"send `text`, then read one answer; with `until` (string answers) read up to that text instead of "
+"the end of the line"
+msgstr ""
+"invia `text`, poi legge una risposta; con `until` (risposte di tipo stringa) legge fino a quel "
+"testo invece che fino a fine riga"
+
+msgid "the answer, converted"
+msgstr "la risposta, convertita"
+
+msgid ""
+"read an answer **without sending anything** (instruments that talk when addressed, e.g. the HP "
+"3478A on GPIB)"
+msgstr ""
+"legge una risposta **senza inviare nulla** (strumenti che parlano quando sono indirizzati, per "
+"esempio l'HP 3478A su GPIB)"
+
+msgid "wait (a stop interrupts it)"
+msgstr "aspetta (un arresto lo interrompe)"
+
+msgid "`text` is the final string: placeholders are already substituted and it has no terminator."
+msgstr "`text` è la stringa finale: i segnaposto sono già sostituiti e non ha terminatore."
+
+msgid "`returns` (for `query` and `read`):"
+msgstr "`returns` (per `query` e `read`):"
+
+msgid "Value"
+msgstr "Valore"
+
+msgid "`string` (default)"
+msgstr "`string` (predefinito)"
+
+msgid "text, terminator removed (`\\r\\n` and `\\n` both)"
+msgstr "testo, terminatore tolto (sia `\\r\\n` sia `\\n`)"
+
+msgid "`\"1\"`, `\"+1\"` and `\"1.0\"` are accepted, `\"1.5\"` fails the step"
+msgstr "`\"1\"`, `\"+1\"` e `\"1.0\"` si accettano, `\"1.5\"` fa fallire il passo"
+
+msgid ""
+"`bytes` of an IEEE 488.2 block (`#<d><length><data>`), e.g. a waveform. Use it whenever the data "
+"can contain the byte `0x0A`: a `string` read stops at the first newline."
+msgstr ""
+"`bytes` di un blocco IEEE 488.2 (`#<d><length><data>`), per esempio una forma d'onda. Usalo ogni "
+"volta che i dati possono contenere il byte `0x0A`: una lettura `string` si ferma al primo a capo."
+
+msgid ""
+"`until` (a non-empty string, only with `returns: string`) reads up to and consuming that text "
+"instead of up to the end of the line. It is for an answer that is a text followed by a binary "
+"block in one message (the GW Instek GDS-1000B `:ACQuire<X>:MEMory?`): a `query` step with "
+"`until`, then a `read` step with `returns: binary`."
+msgstr ""
+"`until` (una stringa non vuota, solo con `returns: string`) legge fino a quel testo, "
+"consumandolo, invece che fino a fine riga. Serve per una risposta fatta di un testo seguito da un"
+" blocco binario in un solo messaggio (`:ACQuire<X>:MEMory?` del GW Instek GDS-1000B): un passo "
+"`query` con `until`, poi un passo `read` con `returns: binary`."
+
+msgid ""
+"`timeout_ms` overrides the connection's default for that step (long acquisitions). **Unknown "
+"fields and invalid combinations are rejected when the plan is loaded** (`ValueError`), before "
+"anything is sent: a typo cannot reach an instrument."
+msgstr ""
+"`timeout_ms` sostituisce, per quel passo, il valore predefinito della connessione (acquisizioni "
+"lunghe). **I campi sconosciuti e le combinazioni non valide si rifiutano quando si carica il "
+"piano** (`ValueError`), prima di inviare qualsiasi cosa: un errore di battitura non può arrivare "
+"a uno strumento."
+
+msgid "Running a plan (`ola/instrument.py`)"
+msgstr "Eseguire un piano (`ola/instrument.py`)"
+
+msgid ""
+"**One lock per instrument, held for the whole call**, delays included: the two steps of "
+"`INST:NSEL 2` + `VOLT 5` cannot be interleaved with another thread's calls. Other instruments "
+"have their own locks and are not blocked."
+msgstr ""
+"**Un lock per strumento, tenuto per tutta la chiamata**, attese comprese: i due passi `INST:NSEL "
+"2` + `VOLT 5` non si possono mescolare con le chiamate di un altro thread. Gli altri strumenti "
+"hanno i propri lock e non restano bloccati."
+
+msgid ""
+"The first failing step stops the call: `StepFailedError` (`CALL-004`) with `call`, `step_index` "
+"and `cause` (the original `TRN-xxx` exception). An error of `handle.call` says which instrument "
+"it was, with the name it has in the project and its model: `[CALL-004] LOAD1 "
+"(EL_Siglent_SDL1030X_E): call 'read_current' failed at step 0: ...`."
+msgstr ""
+"Il primo passo che fallisce ferma la chiamata: `StepFailedError` (`CALL-004`) con `call`, "
+"`step_index` e `cause` (l'eccezione `TRN-xxx` originale). Un errore di `handle.call` dice quale "
+"strumento era, con il nome che ha nel progetto e il suo modello: `[CALL-004] LOAD1 "
+"(EL_Siglent_SDL1030X_E): call 'read_current' failed at step 0: ...`."
+
+msgid ""
+"After a failure or a cancel, the next call first discards pending input, so a late answer is "
+"never taken for the answer of the next command."
+msgstr ""
+"Dopo un errore o un annullamento, la chiamata successiva prima scarta quello che era in arrivo, "
+"così una risposta in ritardo non viene mai presa per la risposta del comando dopo."
+
+msgid ""
+"`cancel` (a `threading.Event`) interrupts a `delay` and stops the call between steps; the call "
+"raises `Aborted`, which is not an instrument error (the runner turns it into the STOPPED state)."
+msgstr ""
+"`cancel` (un `threading.Event`) interrompe un `delay` e ferma la chiamata tra un passo e l'altro;"
+" la chiamata dà `Aborted`, che non è un errore dello strumento (il runner lo trasforma nello "
+"stato STOPPED)."
+
+msgid "No transport, or a driver plan without a driver: `CallNotSupportedError` (`CALL-001`)."
+msgstr "Nessun trasporto, o un piano per un driver senza driver: `CallNotSupportedError` (`CALL-001`)."
+
+msgid ""
+"A driver plan returns a one-element list `[result]`; the driver is any object with "
+"`call(function, args)`."
+msgstr ""
+"Un piano per un driver restituisce una lista di un elemento `[result]`; il driver è qualsiasi "
+"oggetto con `call(function, args)`."
+
+msgid ""
+"Turning the raw results into the logical value (response maps, splitting, booleans) is the "
+"planner's job (`plan.interpret(raw)`), not the executor's."
+msgstr ""
+"Trasformare i risultati grezzi nel valore logico (mappe delle risposte, divisioni, booleani) è "
+"compito del pianificatore (`plan.interpret(raw)`), non dell'esecutore."
+
+msgid "Transports"
+msgstr "Trasporti"
+
+msgid "Function"
+msgstr "Funzione"
+
+msgid "For"
+msgstr "Per"
+
+msgid "Notes"
+msgstr "Note"
+
+msgid "LXI instruments with a raw socket"
+msgstr "strumenti LXI con un socket diretto"
+
+msgid ""
+"**Not** VXI-11: `TCPIP0::ip::inst0::INSTR` is VXI-11 and not every instrument also accepts the "
+"socket on 5025"
+msgstr ""
+"**Non** VXI-11: `TCPIP0::ip::inst0::INSTR` è VXI-11 e non tutti gli strumenti accettano anche il "
+"socket sulla 5025"
+
+msgid "serial and USB-CDC instruments"
+msgstr "strumenti seriali e USB-CDC"
+
+msgid "baud, data bits, parity, stop bits"
+msgstr "baud, bit di dati, parità, bit di stop"
+
+msgid "USB-TMC, GPIB, VXI-11, ASRL through pyvisa"
+msgstr "USB-TMC, GPIB, VXI-11, ASRL con pyvisa"
+
+msgid "backend `\"\"` = installed VISA, `\"@py\"` = pure-Python pyvisa-py"
+msgstr "backend `\"\"` = VISA installato, `\"@py\"` = pyvisa-py in puro Python"
+
+msgid "tests and dry runs"
+msgstr "test e prove a vuoto"
+
+msgid "records everything sent in `.log`"
+msgstr "registra in `.log` tutto quello che si invia"
+
+msgid ""
+"All of them implement the same `Transport` contract (`ola/transport.py`). `ola.transport` uses "
+"the native Rust module when it is installed, and an identical pure-Python implementation "
+"otherwise (`OLA_TRANSPORT=python` forces it)."
+msgstr ""
+"Tutti realizzano lo stesso contratto `Transport` (`ola/transport.py`). `ola.transport` usa il "
+"modulo nativo Rust quando è installato, altrimenti un'implementazione identica in puro Python "
+"(`OLA_TRANSPORT=python` la impone)."
+
+msgid "Why it is fast"
+msgstr "Perché è veloce"
+
+msgid ""
+"A query is a single write of command + terminator with `TCP_NODELAY` on, answered through a "
+"buffered read with a deadline: about 35 us on loopback with Rust, 55 us in pure Python "
+"(`benchmarks/bench_transport.py`). The former C backend (removed) took 44 ms per query because it"
+" sent the command and the terminator separately without `TCP_NODELAY`, which triggers the Nagle /"
+" delayed-ACK delay. Real instruments take 1-50 ms per query themselves, so the instrument "
+"dominates and the transport adds nothing visible."
+msgstr ""
+"Un'interrogazione è una sola scrittura di comando + terminatore con `TCP_NODELAY` attivo, a cui "
+"si risponde con una lettura bufferizzata con una scadenza: circa 35 us in loopback con Rust, 55 "
+"us in puro Python (`benchmarks/bench_transport.py`). Il vecchio backend in C (tolto) ci metteva "
+"44 ms per interrogazione perché inviava il comando e il terminatore separati senza `TCP_NODELAY`,"
+" e questo fa scattare il ritardo di Nagle / delayed ACK. Gli strumenti veri ci mettono da soli "
+"1-50 ms per interrogazione, quindi domina lo strumento e il trasporto non aggiunge nulla di "
+"visibile."
+
+msgid "Terminators"
+msgstr "Terminatori"
+
+msgid ""
+"Default: `\\n` to send, `\\n` expected (a `\\r` before it is removed). Change them with "
+"`set_terminators(write_term, read_term)`. When you wrap an existing pyvisa resource with "
+"`VisaConnection(resource, peer, timeout_ms, pyvisa)`, the adapter **adopts the resource's "
+"terminators** (pyvisa's default write termination is `\"\\r\\n\"`) and **never leaves the "
+"resource modified**: it sets the timeout / read termination for one operation and restores them, "
+"so the rest of the application can keep using the same resource."
+msgstr ""
+"Predefiniti: `\\n` in invio, `\\n` atteso (un `\\r` prima si toglie). Si cambiano con "
+"`set_terminators(write_term, read_term)`. Quando avvolgi una risorsa pyvisa già esistente con "
+"`VisaConnection(resource, peer, timeout_ms, pyvisa)`, l'adattatore **adotta i terminatori della "
+"risorsa** (il terminatore di scrittura predefinito di pyvisa è `\"\\r\\n\"`) e **non lascia mai "
+"la risorsa modificata**: imposta il timeout / il terminatore di lettura per una sola operazione e"
+" li ripristina, così il resto dell'applicazione può continuare a usare la stessa risorsa."
+
+msgid "RS-232 checklist"
+msgstr "Lista di controllo per RS-232"
+
+msgid ""
+"What worked on a real HP/Agilent 34970A (57600 baud, 8N, XON/XOFF, null-modem cable, `pyvisa-"
+"py`), and what to check when the first query times out:"
+msgstr ""
+"Che cosa ha funzionato su un vero HP/Agilent 34970A (57600 baud, 8N, XON/XOFF, cavo null-modem, "
+"`pyvisa-py`), e che cosa controllare quando la prima interrogazione va in timeout:"
+
+msgid "**Cable.** A straight cable instead of a null-modem cable makes *every* query time out."
+msgstr "**Cavo.** Con un cavo dritto al posto di uno null-modem va in timeout *ogni* interrogazione."
+
+msgid ""
+"**Line settings are the application's job.** The adapter does not set baud / data bits / parity /"
+" stop bits / flow control: set them on the pyvisa resource before the first call. A plain "
+"`open_resource` gives 9600 8N1 without flow control, which is right only if the instrument is set"
+" that way."
+msgstr ""
+"**Le impostazioni della linea sono compito dell'applicazione.** L'adattatore non imposta baud / "
+"bit di dati / parità / bit di stop / controllo di flusso: impostali sulla risorsa pyvisa prima "
+"della prima chiamata. Un semplice `open_resource` dà 9600 8N1 senza controllo di flusso, che va "
+"bene solo se lo strumento è impostato così."
+
+msgid ""
+"**Terminators.** Set them explicitly from the library (`set_terminators`), do not rely on the "
+"pyvisa default."
+msgstr ""
+"**Terminatori.** Impostali in modo esplicito dalla libreria (`set_terminators`), non contare su "
+"quelli predefiniti di pyvisa."
+
+msgid ""
+"**Backend.** NI-VISA may not know a path such as `ASRL/dev/ttyUSB0::INSTR`; `pyvisa-py` does. "
+"`pyvisa-py` opens raw-socket resources lazily, so a refused connection shows up at the first read"
+" or write (as `TRN-001`), not at `open`."
+msgstr ""
+"**Backend.** NI-VISA può non conoscere un percorso come `ASRL/dev/ttyUSB0::INSTR`; `pyvisa-py` "
+"sì. `pyvisa-py` apre le risorse a socket diretto solo quando servono, quindi una connessione "
+"rifiutata si vede alla prima lettura o scrittura (come `TRN-001`), non all'`open`."
+
+msgid "Some instruments need remote mode on RS-232 (`set_remote`) before they answer."
+msgstr "Alcuni strumenti su RS-232 hanno bisogno del modo remoto (`set_remote`) prima di rispondere."
+
+msgid "Errors"
+msgstr "Errori"
+
+msgid ""
+"Transport exceptions derive from `TransportError`; `TransportTimeout` and `TransportClosed` are "
+"subclasses. Their message starts with the code and the `code` attribute holds it."
+msgstr ""
+"Le eccezioni del trasporto derivano da `TransportError`; `TransportTimeout` e `TransportClosed` "
+"sono sottoclassi. Il loro messaggio comincia con il codice, che è anche nell'attributo `code`."
+
+msgid "Code"
+msgstr "Codice"
+
+msgid "Meaning"
+msgstr "Significato"
+
+msgid "connection failed (also a refused connection on a lazily opened socket)"
+msgstr "connessione fallita (anche una connessione rifiutata su un socket aperto solo quando serve)"
+
+msgid "I/O error"
+msgstr "errore di I/O"
+
+msgid "timeout: no complete answer in time"
+msgstr "timeout: nessuna risposta completa in tempo"
+
+msgid "connection closed"
+msgstr "connessione chiusa"
+
+msgid "protocol error (for example a block that does not start with `#`)"
+msgstr "errore di protocollo (per esempio un blocco che non comincia con `#`)"
+
+msgid "invalid argument"
+msgstr "argomento non valido"
+
+msgid "a step of a call failed; `cause` has the `TRN-xxx`"
+msgstr "un passo di una chiamata è fallito; `cause` contiene il `TRN-xxx`"
+
+msgid "Details and remedies for every code are in [`ERROR_CODES.md`](error-codes.md)."
+msgstr "Dettagli e rimedi per ogni codice sono in [`ERROR_CODES.md`](error-codes.md)."

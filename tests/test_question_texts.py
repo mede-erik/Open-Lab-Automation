@@ -44,6 +44,8 @@ def test_the_setup_questions_are_translated(qtbot, lang):
                                   "text_args": {"input": 1, "output": 2, "amp": "0.1"}}),
         question("English bode", {"text_key": "run_q_bode_nosw",
                                   "text_args": {"input": 1, "output": 2, "amp": "0.1"}}),
+        question("English bode", {"text_key": "run_q_bode_loop",
+                                  "text_args": {"input": 1, "output": 2, "amp": "0.1"}}),
         question("English reg", {"text_key": "run_q_reg_setup_load"}),
         question("English ripple", {"text_key": "run_q_ripple_setup"}),
         question("English zero", {"text_key": "run_q_zero_main_back_offset",
@@ -106,6 +108,8 @@ def test_every_question_key_exists_in_all_languages():
     keys = ["run_q_plan_head", "run_q_plan_open", "run_q_plan_row", "run_q_plan_continue",
             "run_q_load_open", "run_q_load_connect", "run_q_outputs_on_end", "run_q_verify_pct",
             "run_q_verify_zero", "run_q_bode_nosw", "run_q_bode_setup", "run_q_reg_setup",
+            "run_q_bode_loop", "run_q_bode_loop_nosw", "run_fixture_port1", "run_fixture_port2",
+            "run_fixture_both",
             "run_q_reg_setup_load", "run_q_ripple_setup", "run_q_ripple_setup_load",
             "run_q_zero_main_short", "run_q_zero_main_back", "run_q_zero_main_back_offset",
             "run_q_idle"]

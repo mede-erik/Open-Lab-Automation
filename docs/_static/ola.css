@@ -1,0 +1,43 @@
+/* The choice of the language, under the search field */
+.ola-languages {
+  margin: 0.6rem var(--sidebar-item-spacing-horizontal) 0;
+  font-size: var(--sidebar-item-font-size);
+}
+.ola-languages summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-sidebar-search-border);
+  border-radius: 0.3rem;
+  cursor: pointer;
+  list-style: none;
+}
+.ola-languages summary::-webkit-details-marker { display: none; }
+.ola-languages summary::after { content: "▾"; margin-left: auto; }
+.ola-languages[open] summary::after { content: "▴"; }
+.ola-languages ul { list-style: none; margin: 0.2rem 0 0; padding: 0; }
+.ola-languages a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.3rem;
+  text-decoration: none;
+  color: var(--color-sidebar-link-text);
+}
+.ola-languages a:hover { background: var(--color-sidebar-item-background--hover); }
+.ola-languages a[aria-current] { font-weight: 700; }
+
+.admonition.not-translated { padding: 0.5rem 0.8rem; }
+.admonition.not-translated p { margin: 0; }
+
+/* The pictures: drawn on white, they stay readable with the dark theme too */
+article img {
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.4rem;
+}
+article a.ola-picture { display: block; cursor: zoom-in; border: 0; text-decoration: none; }
+/* A picture in a table: small, but not a stamp */
+article td img { min-width: 13rem; }

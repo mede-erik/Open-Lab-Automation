@@ -1,0 +1,565 @@
+# Deutsch: docs/amplifier.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "RF amplifier (`.amp`)"
+msgstr "HF-Verstärker (`.amp`)"
+
+msgid ""
+"Tells the gain of an RF amplifier, its band, its match, its isolation and whether it is "
+"**stable**, and, if you want, its **compression point**. It protects the amplifier from too much "
+"power."
+msgstr ""
+"Sagt die Verstärkung eines HF-Verstärkers, sein Band, seine Anpassung, seine Isolation und ob er "
+"**stabil** ist, und auf Wunsch seinen **Kompressionspunkt**. Schützt den Verstärker vor zu viel "
+"Leistung."
+
+msgid "![How the instruments are connected](../ola/modules/amplifier/amplifier.svg)"
+msgstr "![Wie die Geräte angeschlossen werden](../ola/modules/amplifier/amplifier.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Wie die Geräte angeschlossen werden"
+
+msgid "What you need"
+msgstr "Was gebraucht wird"
+
+msgid ""
+"A **network analyzer (VNA)** in the project, with two ports. The stability needs a VNA that "
+"measures in both directions, or that you [turn the amplifier round](#a-vna-that-drives-"
+"port-1-only) once."
+msgstr ""
+"Ein **Netzwerkanalysator (VNA)** im Projekt, mit zwei Toren. Die Stabilität braucht einen VNA, "
+"der in beiden Richtungen misst, oder der Verstärker wird einmal [umgedreht](#a-vna-that-drives-"
+"port-1-only)."
+
+msgid "Two **test leads**, and a calibration kit with a **thru** for their connectors."
+msgstr "Zwei **Messkabel** und ein Kalibriersatz mit einem **Thru** für ihre Stecker."
+
+msgid "The power supply of the amplifier."
+msgstr "Das Netzteil des Verstärkers."
+
+msgid ""
+"**Attenuators**, if the source of the VNA is too strong for the amplifier or the amplifier for "
+"the VNA."
+msgstr ""
+"**Dämpfungsglieder**, wenn die Quelle des VNA zu stark für den Verstärker ist oder der Verstärker"
+" zu stark für den VNA."
+
+msgid "Protect the amplifier and the VNA"
+msgstr "Den Verstärker und den VNA schützen"
+
+msgid ""
+"A VNA can overdrive an amplifier, and an amplifier can damage a port of the VNA. Before you "
+"connect:"
+msgstr ""
+"Ein VNA kann einen Verstärker übersteuern, und ein Verstärker kann ein Tor des VNA beschädigen. "
+"Vor dem Anschließen:"
+
+msgid ""
+"**Input**: write in *Maximum input power of the amplifier* the most it can take, and keep the "
+"*Power* of the sweep low (for example -30 dBm). A sweep or a compression test that would go above"
+" the maximum is an **error, and nothing is sent to the instrument**."
+msgstr ""
+"**Eingang**: In *Maximale Eingangsleistung des Verstärkers* eintragen, was er höchstens verträgt,"
+" und die *Leistung* des Sweeps niedrig halten (zum Beispiel -30 dBm). Ein Sweep oder "
+"Kompressionstest, der über das Maximum ginge, ist ein **Fehler, und an das Gerät wird nichts "
+"gesendet**."
+
+msgid ""
+"**Attenuator at the input**: if you need one, put it before the calibration and write its value "
+"in *Attenuator at the input*. The power that reaches the amplifier is lower by that much."
+msgstr ""
+"**Dämpfungsglied am Eingang**: Wird eines gebraucht, vor der Kalibrierung einsetzen und seinen "
+"Wert in *Dämpfungsglied am Eingang* eintragen. Die Leistung am Verstärker ist um diesen Betrag "
+"niedriger."
+
+msgid ""
+"**Output**: the program does not know the output power in advance. Check that it cannot exceed "
+"the maximum input of the VNA; if it can, put an attenuator at the output, before the calibration."
+" The question at the start reminds you."
+msgstr ""
+"**Ausgang**: Das Programm kennt die Ausgangsleistung nicht im Voraus. Prüfen, dass sie den "
+"maximalen Eingang des VNA nicht überschreiten kann; wenn doch, vor der Kalibrierung ein "
+"Dämpfungsglied an den Ausgang setzen. Die Frage am Anfang erinnert daran."
+
+msgid ""
+"![An attenuator before the input of the amplifier, inside the "
+"calibration](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
+msgstr ""
+"![Ein Dämpfungsglied vor dem Eingang des Verstärkers, innerhalb der "
+"Kalibrierung](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
+
+msgid "An attenuator before the input of the amplifier, inside the calibration"
+msgstr "Ein Dämpfungsglied vor dem Eingang des Verstärkers, innerhalb der Kalibrierung"
+
+msgid "How to measure"
+msgstr "Wie gemessen wird"
+
+msgid ""
+"**Calibrate the VNA** at the ends of the two test leads, **with the attenuators that will be in "
+"the test**, over the same frequencies and with the same points that you will use. You can do it "
+"on the analyzer or with *Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-"
+"before-you-measure)). The measurement does not touch the calibration."
+msgstr ""
+"**Den VNA kalibrieren**: am Ende der beiden Messkabel, **mit den Dämpfungsgliedern, die im Test "
+"sein werden**, über dieselben Frequenzen und mit denselben Punkten wie in der Messung. Das geht "
+"am Analysator oder mit *VNA kalibrieren...* in der Registerkarte *Messungen* ([wie](vna.md"
+"#calibrate-before-you-measure)). Die Messung ändert die Kalibrierung nicht."
+
+msgid "**Create the measurement**: *New measurement...*, type *RF amplifier*."
+msgstr "**Die Messung anlegen**: *Neue Messung...*, Typ *HF-Verstärker*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, *Maximum input power of the amplifier*, *Start frequency*, "
+"*Stop frequency*, *Points* and *Power*. The rest can stay as it is."
+msgstr ""
+"**Den Editor ausfüllen**: *VNA*, *Maximale Eingangsleistung des Verstärkers*, *Startfrequenz*, "
+"*Stoppfrequenz*, *Punkte* und *Leistung*. Der Rest kann bleiben, wie er ist."
+
+msgid "![The editor of an amplifier measurement](images/editor-amplifier.png)"
+msgstr "![Der Editor einer Verstärkermessung](images/editor-amplifier.png)"
+
+msgid "The editor of an amplifier measurement"
+msgstr "Der Editor einer Verstärkermessung"
+
+msgid "Without *Power* the VNA keeps whatever it had, and the editor warns."
+msgstr "Ohne *Leistung* behält der VNA die eingestellte, und der Editor warnt."
+
+msgid ""
+"**Connect the amplifier**: its input on port 1, its output on port 2, then switch its supply on. "
+"The tab *Connections* shows how."
+msgstr ""
+"**Den Verstärker anschließen**: seinen Eingang an Tor 1, seinen Ausgang an Tor 2, dann seine "
+"Versorgung einschalten. Die Registerkarte *Verbindungen* zeigt, wie."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the amplifier connected, and reminds you of the two limits of power."
+msgstr ""
+"**Speichern** und *Messung starten* drücken. Das Programm fragt einmal, ob der VNA kalibriert und"
+" der Verstärker angeschlossen ist, und erinnert an die beiden Leistungsgrenzen."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Die Ergebnisse lesen**, im Fenster des Laufs."
+
+msgid "What you get"
+msgstr "Was herauskommt"
+
+msgid "![The window of a run: the gain of an amplifier against the frequency](images/run-amplifier.png)"
+msgstr ""
+"![Das Fenster eines Laufs: die Verstärkung eines Verstärkers über der Frequenz](images/run-"
+"amplifier.png)"
+
+msgid "The window of a run: the gain of an amplifier against the frequency"
+msgstr "Das Fenster eines Laufs: die Verstärkung eines Verstärkers über der Frequenz"
+
+msgid ""
+"The figures are in the tab *Results*. The band is the whole sweep, or the one you give in *Band "
+"from* and *Band to*:"
+msgstr ""
+"Die Werte stehen in der Registerkarte *Ergebnisse*. Das Band ist der ganze Sweep oder das in "
+"*Band von* und *Band bis* angegebene:"
+
+msgid "Figure"
+msgstr "Wert"
+
+msgid "What it says"
+msgstr "Was er sagt"
+
+msgid "**gain**"
+msgstr "**Verstärkung**"
+
+msgid ""
+"the peak and where it is, the gain at the frequencies you ask for, the **flatness** (highest "
+"minus lowest) in the band"
+msgstr ""
+"das Maximum und wo es liegt, die Verstärkung bei den gewünschten Frequenzen, die **Ebenheit** "
+"(höchster minus niedrigster Wert) im Band"
+
+msgid "**edges and bandwidth**"
+msgstr "**Bandgrenzen und Bandbreite**"
+
+msgid "where the gain is 3 dB below its peak"
+msgstr "wo die Verstärkung 3 dB unter ihrem Maximum liegt"
+
+msgid "**input and output return loss**"
+msgstr "**Rückflussdämpfung am Eingang und Ausgang**"
+
+msgid "the worst value in the band"
+msgstr "der schlechteste Wert im Band"
+
+msgid "**reverse isolation**"
+msgstr "**Rückwärtsisolation**"
+
+msgid "the worst (smallest) value in the band"
+msgstr "der schlechteste (kleinste) Wert im Band"
+
+msgid "**stability**"
+msgstr "**Stabilität**"
+
+msgid ""
+"yes or no, the smallest `K` and `mu`, and the **frequencies where it can oscillate** "
+"([below](#stability))"
+msgstr ""
+"ja oder nein, die kleinsten `K` und `mu`, und die **Frequenzen, bei denen er schwingen kann** "
+"([unten](#stability))"
+
+msgid "**compression point**"
+msgstr "**Kompressionspunkt**"
+
+msgid "the input and the output power there, if you ask for it ([below](#the-compression-point))"
+msgstr "Eingangs- und Ausgangsleistung an dieser Stelle, wenn gewünscht ([unten](#the-compression-point))"
+
+msgid "**verdict**"
+msgstr "**Urteil**"
+
+msgid "`PASS` or `FAIL` against your mask on the gain, with the margin in dB"
+msgstr "`PASS` oder `FAIL` gegen die eigene Maske für die Verstärkung, mit dem Abstand in dB"
+
+msgid ""
+"The tab *Curves* has the gain, with the **mask dashed in red**; the other S-parameters (also on "
+"the Smith chart), `stability_mu`, `stability_k` and the curves of the compression can be chosen "
+"there. Those of the compression are against the input power: select them alone. The S-parameters "
+"are exported as a Touchstone file (`.s2p`)."
+msgstr ""
+"Die Registerkarte *Kurven* zeigt die Verstärkung, mit der **Maske rot gestrichelt**; dort lassen "
+"sich die übrigen S-Parameter (auch im Smith-Diagramm), `stability_mu`, `stability_k` und die "
+"Kurven der Kompression wählen. Die der Kompression sind über der Eingangsleistung aufgetragen: "
+"allein auswählen. Die S-Parameter werden als Touchstone-Datei exportiert (`.s2p`)."
+
+msgid ""
+"A gain below the mask, or an amplifier that can oscillate, is a **result**, not an error: the run"
+" ends as *finished*, with `FAIL` or `unconditionally_stable: no` and a warning in the log."
+msgstr ""
+"Eine Verstärkung unter der Maske oder ein Verstärker, der schwingen kann, ist ein **Ergebnis**, "
+"kein Fehler: Der Lauf endet als *abgeschlossen*, mit `FAIL` oder `unconditionally_stable: no` und"
+" einer Warnung im Protokoll."
+
+msgid "If something is not right"
+msgstr "Wenn etwas nicht stimmt"
+
+msgid "What you see"
+msgstr "Was zu sehen ist"
+
+msgid "What to do"
+msgstr "Was zu tun ist"
+
+msgid "*the amplifier is not unconditionally stable ...: it could oscillate*"
+msgstr "*der Verstärker ist nicht unbedingt stabil ...: er könnte schwingen*"
+
+msgid ""
+"with some sources and loads, at those frequencies, it can oscillate. It is a figure of the "
+"amplifier, not a problem of the measurement"
+msgstr ""
+"mit manchen Quellen und Lasten kann er bei diesen Frequenzen schwingen. Das ist eine Eigenschaft "
+"des Verstärkers, kein Problem der Messung"
+
+msgid "*could not find ... of the band: widen the sweep*"
+msgstr "*... des Bandes nicht gefunden: den Sweep verbreitern*"
+
+msgid "an edge of the band is outside the sweep"
+msgstr "eine Bandgrenze liegt außerhalb des Sweeps"
+
+msgid "*the gain did not fall ... dB: raise stop_dbm (compression not reached)*"
+msgstr "*die Verstärkung ist nicht um ... dB gefallen: stop_dbm erhöhen (Kompression nicht erreicht)*"
+
+msgid "raise *Source power to*, within the maximum input of the amplifier"
+msgstr "*Quellleistung bis* erhöhen, höchstens bis zum maximalen Eingang des Verstärkers"
+
+msgid "*the gain already falls at the lowest powers: start lower*"
+msgstr "*die Verstärkung fällt schon bei den kleinsten Leistungen: tiefer beginnen*"
+
+msgid "lower *Source power from*: the first point must be in the linear range"
+msgstr "*Quellleistung von* senken: Der erste Punkt muss im linearen Bereich liegen"
+
+msgid "*the compression test steps the source power of the VNA, and this VNA has no call to set it*"
+msgstr "*der Kompressionstest verändert die Quellleistung des VNA, und dieser VNA hat keinen Aufruf dafür*"
+
+msgid "leave the compression out, or use another VNA"
+msgstr "die Kompression weglassen oder einen anderen VNA verwenden"
+
+msgid "a message about the calibration"
+msgstr "eine Meldung zur Kalibrierung"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "siehe [Messen mit einem VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Alle Einstellungen"
+
+msgid "In the editor"
+msgstr "Im Editor"
+
+msgid "In the file"
+msgstr "In der Datei"
+
+msgid "What it does"
+msgstr "Was sie macht"
+
+msgid "*Amplifier from the registry*"
+msgstr "*Verstärker aus dem Register*"
+
+msgid "its code in the registry ([Cables and devices](assets.md))"
+msgstr "sein Code im Register ([Kabel und Geräte](assets.md))"
+
+msgid "*Amplifier name*"
+msgstr "*Verstärkername*"
+
+msgid "identifies the amplifier; it is saved with every run"
+msgstr "bezeichnet den Verstärker; wird mit jedem Lauf gespeichert"
+
+msgid "*Attenuator at the input*"
+msgstr "*Dämpfungsglied am Eingang*"
+
+msgid "the attenuator between the source and the amplifier, as in the calibration"
+msgstr "das Dämpfungsglied zwischen Quelle und Verstärker, wie in der Kalibrierung"
+
+msgid "*Maximum input power of the amplifier*"
+msgstr "*Maximale Eingangsleistung des Verstärkers*"
+
+msgid "the most the input can take, after the attenuator. Above it nothing is sent"
+msgstr "was der Eingang höchstens verträgt, nach dem Dämpfungsglied. Darüber wird nichts gesendet"
+
+msgid "*Also measure in reverse (S12, S22): isolation, output match, stability*"
+msgstr "*Auch rückwärts messen (S12, S22): Isolation, Ausgangsanpassung, Stabilität*"
+
+msgid "untick it for a VNA that measures in one direction only"
+msgstr "für einen VNA, der nur in einer Richtung misst, das Häkchen entfernen"
+
+msgid "*Power*"
+msgstr "*Leistung*"
+
+msgid "the power of the source of the VNA"
+msgstr "die Leistung der Quelle des VNA"
+
+msgid "*Band from*, *Band to*"
+msgstr "*Band von*, *Band bis*"
+
+msgid "where the flatness, the worst return loss and the isolation are taken (the whole sweep by default)"
+msgstr ""
+"wo Ebenheit, schlechteste Rückflussdämpfung und Isolation genommen werden (Vorgabe: der ganze "
+"Sweep)"
+
+msgid "*Band edges at*"
+msgstr "*Bandkanten bei*"
+
+msgid "how far below the peak the edges are (3 dB by default)"
+msgstr "wie weit unter dem Maximum die Bandgrenzen liegen (Vorgabe 3 dB)"
+
+msgid "*Report the gain at*"
+msgstr "*Verstärkung angeben bei*"
+
+msgid "the gain at these frequencies, inside the sweep"
+msgstr "die Verstärkung bei diesen Frequenzen, innerhalb des Sweeps"
+
+msgid "*Frequency*, *Source power from*, *Source power to*, *Step*, *Compression*"
+msgstr "*Frequenz*, *Quellleistung von*, *Quellleistung bis*, *Schritt*, *Kompression*"
+
+msgid "the test of the compression point ([below](#the-compression-point))"
+msgstr "der Test des Kompressionspunkts ([unten](#the-compression-point))"
+
+msgid "*Mask on the gain (dB)*"
+msgstr "*Maske für die Verstärkung (dB)*"
+
+msgid "the mask of the verdict, for example a minimum: `min: 18`. Constants, lines and bands can be mixed"
+msgstr ""
+"die Maske des Urteils, zum Beispiel ein Minimum: `min: 18`. Konstanten, Geraden und Bänder lassen"
+" sich mischen"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Referenzmuster*, *Toleranzen gegenüber dem Referenzmuster*"
+
+msgid ""
+"check the result against a good amplifier of the same kind, for example the gain `S21` within 1 "
+"dB ([golden samples](golden.md#as-a-step-of-a-measurement))"
+msgstr ""
+"vergleicht das Ergebnis mit einem guten Verstärker derselben Art, zum Beispiel die Verstärkung "
+"`S21` auf 1 dB genau ([Referenzmuster](golden.md#as-a-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"Der Sweep, die Mittelungen, die Bezugsimpedanz und die Fragen sind in jeder Messung mit einem VNA"
+" gleich: [Messen mit einem VNA](vna.md#common-parameters-of-the-vna-measurements). Eine Frequenz "
+"lässt sich als `868M` oder `2.4 GHz` schreiben."
+
+msgid "Special cases"
+msgstr "Sonderfälle"
+
+msgid "Stability"
+msgstr "Stabilität"
+
+msgid ""
+"`mu` is a number for each frequency. If it is **above 1 at every frequency** the amplifier is "
+"*unconditionally stable*: it cannot oscillate with any passive source and load. It is the same as"
+" `K > 1` and `|delta| < 1`."
+msgstr ""
+"`mu` ist eine Zahl für jede Frequenz. Liegt sie **bei jeder Frequenz über 1**, ist der Verstärker"
+" *unbedingt stabil*: Er kann mit keiner passiven Quelle und Last schwingen. Das ist dasselbe wie "
+"`K > 1` und `|delta| < 1`."
+
+msgid ""
+"It is **only checked inside the sweep**: an amplifier can oscillate where you did not measure. "
+"For the stability sweep wider than the band you use, down to a few MHz and up to well above it."
+msgstr ""
+"Es wird **nur innerhalb des Sweeps geprüft**: Ein Verstärker kann dort schwingen, wo nicht "
+"gemessen wurde. Für die Stabilität breiter messen als das genutzte Band, von wenigen MHz bis "
+"deutlich darüber."
+
+msgid "The compression point"
+msgstr "Der Kompressionspunkt"
+
+msgid ""
+"Fill in the section *Compression point (optional)*. The program steps the power of the source at "
+"one frequency and reads the gain at every step. The gain at the lowest power is the **small-"
+"signal gain**; the compression point is where the gain has fallen 1 dB (*Compression*) below it."
+msgstr ""
+"Den Abschnitt *Kompressionspunkt (optional)* ausfüllen. Das Programm erhöht bei einer Frequenz "
+"schrittweise die Leistung der Quelle und liest bei jedem Schritt die Verstärkung. Die Verstärkung"
+" bei der kleinsten Leistung ist die **Kleinsignalverstärkung**; der Kompressionspunkt liegt dort,"
+" wo die Verstärkung 1 dB (*Kompression*) darunter gefallen ist."
+
+msgid ""
+"![The 1 dB compression point: the output power is 1 dB below the line of a constant "
+"gain](images/compression.svg)"
+msgstr ""
+"![Der 1-dB-Kompressionspunkt: Die Ausgangsleistung liegt 1 dB unter der Geraden einer konstanten "
+"Verstärkung](images/compression.svg)"
+
+msgid "The 1 dB compression point: the output power is 1 dB below the line of a constant gain"
+msgstr ""
+"Der 1-dB-Kompressionspunkt: Die Ausgangsleistung liegt 1 dB unter der Geraden einer konstanten "
+"Verstärkung"
+
+msgid ""
+"The powers you write are those of the source; the input power of the result is at the amplifier, "
+"after the attenuator. At the end the power goes **back** to the *Power* of the sweep, also if you"
+" stop the test or it fails. If you gave no *Power* there is nothing to go back to: the source "
+"stays at the lowest power of the test, and the log says so."
+msgstr ""
+"Die eingetragenen Leistungen sind die der Quelle; die Eingangsleistung im Ergebnis ist die am "
+"Verstärker, nach dem Dämpfungsglied. Am Ende geht die Leistung auf die *Leistung* des Sweeps "
+"**zurück**, auch wenn der Test angehalten wird oder scheitert. Wurde keine *Leistung* angegeben, "
+"gibt es keinen Wert zum Zurückstellen: Die Quelle bleibt auf der kleinsten Leistung des Tests, "
+"und das Protokoll sagt es."
+
+msgid "A cable or a pad that is not in the calibration"
+msgstr "Ein Kabel oder Dämpfungsglied, das nicht in der Kalibrierung ist"
+
+msgid ""
+"If you have measured it, give it in the section *Take a cable or a pad out* of the editor "
+"(`correction` in the file): the result is of the amplifier alone, and the compression test takes "
+"it out as a loss at its frequency. See [De-embedding](deembedding.md#in-the-amplifier-and-the-"
+"cable-measurements)."
+msgstr ""
+"Wurde es gemessen, im Abschnitt *Kabel oder Dämpfungsglied herausrechnen* des Editors angeben "
+"(`correction` in der Datei): Das Ergebnis gilt für den Verstärker allein, und der "
+"Kompressionstest rechnet es als Verlust bei seiner Frequenz heraus. Siehe [De-"
+"Embedding](deembedding.md#in-the-amplifier-and-the-cable-measurements)."
+
+msgid ""
+"![A measured cable or pad on each port of the amplifier, after the calibration "
+"plane](../ola/modules/amplifier/amplifier_with_fixtures.svg)"
+msgstr ""
+"![Ein gemessenes Kabel oder Dämpfungsglied an jedem Tor des Verstärkers, hinter der "
+"Kalibrierebene](../ola/modules/amplifier/amplifier_with_fixtures.svg)"
+
+msgid "A measured cable or pad on each port of the amplifier, after the calibration plane"
+msgstr "Ein gemessenes Kabel oder Dämpfungsglied an jedem Tor des Verstärkers, hinter der Kalibrierebene"
+
+msgid "A VNA that drives port 1 only"
+msgstr "Ein VNA, der nur Tor 1 speist"
+
+msgid ""
+"The stability, the output return loss and the isolation need `S12` and `S22`, which such an "
+"analyzer (the LiteVNA) cannot read. Two ways:"
+msgstr ""
+"Stabilität, Rückflussdämpfung am Ausgang und Isolation brauchen `S12` und `S22`, die ein solcher "
+"Analysator (der LiteVNA) nicht lesen kann. Zwei Wege:"
+
+msgid ""
+"**Turn the amplifier round**: tick *VNA in one direction only: turn the device round for S12 and "
+"S22* (`manual_reversal`) and leave *Also measure in reverse* ticked. The program asks you to turn"
+" the amplifier round once, and to put it back before a compression test. See [Measuring with a "
+"VNA](vna.md#a-vna-that-measures-in-one-direction-manual-reversal)."
+msgstr ""
+"**Den Verstärker umdrehen**: *VNA nur in einer Richtung: Prüfling für S12 und S22 umdrehen* "
+"(`manual_reversal`) ankreuzen und *Auch rückwärts messen* angekreuzt lassen. Das Programm bittet "
+"einmal, den Verstärker umzudrehen, und vor einem Kompressionstest, ihn zurückzudrehen. Siehe "
+"[Messen mit einem VNA](vna.md#a-vna-that-measures-in-one-direction-manual-reversal)."
+
+msgid ""
+"**Leave them out**: untick *Also measure in reverse*. The gain, the band, the flatness and the "
+"input return loss are measured as usual."
+msgstr ""
+"**Weglassen**: das Häkchen bei *Auch rückwärts messen* entfernen. Verstärkung, Band, Ebenheit und"
+" Rückflussdämpfung am Eingang werden wie gewohnt gemessen."
+
+msgid ""
+"With neither, such a VNA cannot run the measurement: the check of the instrument says which "
+"parameters it lacks."
+msgstr ""
+"Ohne beides kann ein solcher VNA die Messung nicht ausführen: Die Prüfung des Geräts sagt, welche"
+" Parameter ihm fehlen."
+
+msgid "Technical details"
+msgstr "Technische Einzelheiten"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr ""
+"Zum Messen wird das nicht gebraucht: Es ist für alle, die die Datei von Hand schreiben oder ein "
+"Gerät hinzufügen."
+
+msgid "The file"
+msgstr "Die Datei"
+
+msgid ""
+"`compression` also takes `compression_db` (1 by default). The format of the mask is in "
+"[`ola/limits.py`](api/generated/ola.limits.rst)."
+msgstr ""
+"`compression` nimmt auch `compression_db` (Vorgabe 1). Das Format der Maske steht in "
+"[`ola/limits.py`](api/generated/ola.limits.rst)."
+
+msgid "The tables of a run"
+msgstr "Die Tabellen eines Laufs"
+
+msgid ""
+"`points` has one row with the figures above; `sweep` has a row for each frequency, with the gain,"
+" the return losses, the isolation, `K` and `mu`; `compression` has a row for each power, with the"
+" input power, the gain and the output power."
+msgstr ""
+"`points` hat eine Zeile mit den Werten oben; `sweep` hat eine Zeile je Frequenz, mit Verstärkung,"
+" Rückflussdämpfungen, Isolation, `K` und `mu`; `compression` hat eine Zeile je Leistung, mit "
+"Eingangsleistung, Verstärkung und Ausgangsleistung."
+
+msgid "What the VNA must provide"
+msgstr "Was der VNA bieten muss"
+
+msgid ""
+"The calls of the network analyzer category, `set_frequency_sweep`, `run_sweep` and "
+"`read_sparameters`, for all four parameters `S11`, `S21`, `S12`, `S22`, read in one sweep ([`vna-"
+"calls.md`](vna-calls.md)). The compression test needs `set_source_power` too: it sets **every "
+"power** in turn, with a sweep of 3 points around the frequency, and reads `S21`. `ola/sim_vna.py`"
+" (`SimAmplifier`) is a simulated VNA with an amplifier that compresses (its 1 dB point is known),"
+" used by the tests."
+msgstr ""
+"Die Aufrufe der Kategorie Netzwerkanalysatoren, `set_frequency_sweep`, `run_sweep` und "
+"`read_sparameters`, für alle vier Parameter `S11`, `S21`, `S12`, `S22`, in einem Sweep gelesen "
+"([`vna-calls.md`](vna-calls.md)). Der Kompressionstest braucht auch `set_source_power`: Er stellt"
+" **jede Leistung** nacheinander ein, mit einem Sweep von 3 Punkten um die Frequenz, und liest "
+"`S21`. `ola/sim_vna.py` (`SimAmplifier`) ist ein simulierter VNA mit einem Verstärker, der "
+"komprimiert (sein 1-dB-Punkt ist bekannt), den die Tests verwenden."
+
+msgid "Not done yet"
+msgstr "Noch nicht gemacht"
+
+msgid ""
+"Tried only with the simulated VNA. Not measured: the noise figure (it needs a different method), "
+"the intermodulation (IP3, two tones), the harmonics, and the gain at several temperatures. The "
+"compression point is found at one frequency for each run."
+msgstr ""
+"Nur mit dem simulierten VNA probiert. Nicht gemessen: die Rauschzahl (sie braucht ein anderes "
+"Verfahren), die Intermodulation (IP3, zwei Töne), die Oberwellen und die Verstärkung bei mehreren"
+" Temperaturen. Der Kompressionspunkt wird je Lauf bei einer Frequenz gefunden."

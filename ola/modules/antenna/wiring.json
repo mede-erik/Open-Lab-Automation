@@ -1,4 +1,7 @@
 {
+  "aliases": {
+    "correction.cable": "correction.port1"
+  },
   "nodes": [
     {
       "id": "vna",

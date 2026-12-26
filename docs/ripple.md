@@ -1,25 +1,105 @@
 # Ripple and noise (`.rpl`)
 
-The ripple and the noise on the output of a supply (a rail of a converter, a linear regulator, a battery charger),
-measured with an oscilloscope. The scope channel is put across the output, **AC coupled** and limited to **20 MHz**, the
-usual way to quote ripple and noise, and the whole acquisition memory is read and analysed.
+Tells how much ripple and noise there is on the output of a supply (a converter, a linear regulator, a battery charger), peak-to-peak and
+rms, at which frequency, and how it grows with the load, with a `PASS` / `FAIL` verdict.
 
-## What it measures
+![How the instruments are connected](../ola/modules/ripple/ripple.svg)
 
-From the volts at the probe tip:
+## What you need
 
-* the **peak-to-peak** value, the positive and negative peaks (from the mean) and the **rms** of the AC part;
-* the DC level (the mean: meaningful with DC coupling, about 0 with AC coupling) and, with `device.nominal_v`, the
-  peak-to-peak as a percentage of the nominal voltage;
-* from the **spectrum** (Hann window): the **frequency of the ripple**, the highest peaks (the fundamental and its
-  harmonics, with their amplitudes) and the **noise**: the rms of what is left once the peaks are taken away. The
-  amplitude of a peak is good to about 3 %;
-* with `captures` above 1 the capture is repeated, and the **worst** peak-to-peak and the mean of them are also given;
-* with `conditions` (a list of load currents and an electronic load) one row for each current: **ripple against load**;
-* a **verdict** against `limits` (`max_pp_v`, `max_rms_v`). Too much ripple is a **result**, the run still ends as
-  *finished*, with `FAIL` and a warning in the log.
+- An **oscilloscope** in the project, of a model that gives its whole memory ([which ones](#what-the-oscilloscope-must-provide)).
+- A **probe with its ground spring**, or a coax connection.
+- An **electronic load**, only if you want the ripple [at several load currents](#ripple-against-the-load-current).
 
-## The file
+## How to measure
+
+1. **Create the measurement**: *New measurement...*, type *Ripple and noise*.
+2. **Fill in the editor**: the *Oscilloscope*, the *Channel* and the *Probe attenuation* (1 for a coax or a 1:1 probe, 10 for a 10:1 probe:
+   set the same on the probe). The rest can stay as it is: **AC** coupling and a limit of **20 MHz** are the usual way to quote ripple and noise.
+
+   ![The editor of a ripple measurement](images/editor-ripple.png)
+
+   For a ripple of some tens of millivolts choose a small *Vertical scale* (10 mV per division). Choose *Time per division* so that at least
+   5 periods of the ripple fit in the record.
+3. **Connect the probe across the output capacitor, with the ground spring and not a long ground lead**. A long lead picks up the switching
+   spikes and shows them as ripple: it is the most common mistake. The tab *Connections* shows how.
+4. **Switch the supply on**, with its load.
+5. **Save** and press *Start measurement*. The program asks once whether the probe is connected.
+6. **Read the results** in the window of the run.
+
+## What you get
+
+![The window of a run: the waveform of the ripple](images/run-ripple.png)
+
+The tab *Curves* has the waveform; the **spectrum** can be chosen there. The figures are in the tab *Results*:
+
+| Figure | What it says |
+|---|---|
+| **peak-to-peak** | the ripple with its spikes, and the positive and negative peaks from the mean; in percent too, if you give the nominal voltage |
+| **rms** | of the AC part |
+| **frequency of the ripple** | from the spectrum, with its highest peaks (the fundamental and its harmonics) |
+| **noise** | the rms of what is left once those peaks are taken away |
+| **DC level** | the mean: meaningful with DC coupling, about 0 with AC |
+| **worst and mean peak-to-peak** | with more than one capture |
+| **verdict** | `PASS` or `FAIL` against your limits |
+
+![The ripple of an output: its peak-to-peak value, its period and the spikes of the switching](images/ripple.svg)
+
+Too much ripple is a **result**, not an error: the run ends as *finished*, with `FAIL` and a warning in the log.
+
+## If something is not right
+
+The log says when the figures cannot be trusted:
+
+| What you see | What to do |
+|---|---|
+| *the signal touches the edge of the screen: the peaks are cut* | use a larger *Vertical scale*, or move the *Vertical offset* |
+| *only ... different levels in the record* | the ripple is too small for the scale: use a smaller *Vertical scale* |
+| *fewer than 5 periods of the ripple in the record* | use a longer *Time per division*, or a larger *Memory depth* |
+| *the sample rate is below 5 times the ripple frequency* | use a shorter *Time per division* |
+| *the record is short, ... of the screen: raise capture_wait_s* | raise *Wait before reading* |
+| *the oscilloscope does not tell its V/div ...* | give the *Vertical scale*: without it the program cannot check whether the peaks are cut |
+| spikes much larger than the ripple | first look at the ground of the probe. If they are real, remember that the 20 MHz limit makes them smaller: 0 is the full bandwidth |
+| the *Memory depth* is refused | most oscilloscopes accept only some values (`10000`, `100000`, `1000000`...): the message says so |
+
+## All the settings
+
+| In the editor | In the file | What it does |
+|---|---|---|
+| *Supply or rail name* | `device.label` | what is measured; it is saved with every run |
+| *Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run* | `device.dut_id`, `device.version`, `device.variant` | the device as a [DUT](duts.md) of the archive, its version and what you changed for this run |
+| *Nominal output voltage* | `device.nominal_v` | gives the ripple in percent |
+| *Channel* | `scope.channel` | the channel of the oscilloscope |
+| *Probe attenuation* | `scope.probe_attenuation` | 1 for a coax or a 1:1 probe, 10 for a 10:1 probe |
+| *Coupling* | `scope.coupling` | `AC` (the ripple only) or `DC` |
+| *Bandwidth limit* | `scope.bandwidth_limit_hz` | 20 MHz is usual; 0 is the full bandwidth |
+| *Vertical scale*, *Vertical offset* | `scope.volts_per_div`, `scope.offset_v` | without them the oscilloscope keeps its settings |
+| *Time per division*, *Memory depth* | `scope.time_per_div`, `scope.memory_depth` | the length of the record and its points |
+| *Trigger level*, *Trigger slope*, *Trigger mode* | `trigger` | with AC coupling 0 V is the middle of the ripple |
+| *Captures* | `captures` | how many times it is measured (1 to 100) |
+| *Wait before reading* | `capture_wait_s` | after starting an acquisition (0.5 s by default). It is never less than one screen and a half: 1.5 s at 100 ms per division |
+| *Load currents* | `conditions` | [below](#ripple-against-the-load-current) |
+| *Compute the spectrum (ripple frequency, noise)*, *Peaks to report* | `spectrum`, `peaks` | the frequency of the ripple and the noise need it; how many peaks are given (5 by default) |
+| *Limits* | `limits` | `max_pp_v` and `max_rms_v`, in volts |
+| *Golden sample*, *Tolerances against the golden sample* | `golden` | check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-of-a-measurement)) |
+| *Ask to connect the probe before measuring* | `confirm_setup` | untick it for a script |
+
+## Special cases
+
+### Ripple against the load current
+
+Choose the *Electronic load* and give the *Load currents* (at most 50), and how long to wait after each change (`settle_s`). The load goes on the terminals of the output, while the probe stays on
+the capacitor. There is one row and one curve for each current.
+
+![The probe on the output capacitor and the electronic load on the terminals of the output](../ola/modules/ripple/ripple_with_load.svg)
+
+The load is set to constant current, switched on at the first current and **switched off at the end, also after an error or a stop**.
+
+## Technical details
+
+You do not need this to measure: it is for who writes the file by hand, or adds an instrument.
+
+### The file
 
 ```json ripple.rpl
 {
@@ -35,59 +115,37 @@ From the volts at the probe tip:
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `device.label`, `device.dut_id`, `device.version` | what is measured, and its code and version in the DUT archive ([`duts.md`](duts.md)); the name is filled from the card |
-| `device.nominal_v` | the output voltage, to give the ripple as a percentage (optional) |
-| `scope.channel` | the channel of the oscilloscope |
-| `scope.probe_attenuation` | 1 for a coax connection or a 1:1 probe, 10 for a 10:1 probe. Set the same on the probe |
-| `scope.coupling` | `AC` (the ripple only, the default in the editor) or `DC` |
-| `scope.bandwidth_limit_hz` | 20 MHz is the usual way to quote ripple and noise; 0 = full bandwidth (the spikes too) |
-| `scope.volts_per_div`, `scope.offset_v` | optional; without them the scope keeps its settings. Use a small scale (10 mV/div) for ripple of some tens of millivolts, so that the converter has enough levels |
-| `scope.time_per_div`, `scope.memory_depth` | optional. At least 5 periods of the ripple must fit in the record. Most oscilloscopes accept only some memory depths (`10000`, `100000`, `1000000`...): another value is refused with a message that says so |
-| `scope.acquisition` | `NORMAL`, `AVERAGE` or `HIRES` (optional) |
-| `scope.bits` | 8 (the default) to 16: the resolution of the transfer |
-| `trigger` | `level_v`, `slope` (`RISE`, `FALL`, `EITHER`) and `mode` (`AUTO`, `NORMAL`); optional. With AC coupling 0 V is the middle of the ripple |
-| `captures` | number of captures (1 to 100) |
-| `capture_wait_s` | seconds to wait after starting an acquisition before reading it (0.5 by default). It is never less than **one screen and a half** at the time base the oscilloscope says it uses (at 100 ms/div: 1.5 s): the time to fill the screen and for the trigger to arrive |
-| `conditions` | `currents_a` (load currents, at most 50) and `settle_s`: needs an electronic load bound to the role `load`. It is set to constant current, switched on at the first current and **switched off at the end, also after an error or a stop** |
-| `spectrum`, `peaks` | compute the spectrum (the frequency of the ripple and the noise need it) and how many peaks to report (5 by default) |
-| `limits` | `max_pp_v` and `max_rms_v`, in volts |
-| `confirm_setup` | `false` skips the question |
-| `golden` | optional: check the result against a **golden sample** of the project: `name` and `tolerances` ([`golden.md`](golden.md#as-a-step-of-a-measurement)) |
+Two fields are only in the file: `scope.acquisition` (`NORMAL`, `AVERAGE` or `HIRES`) and `scope.bits`, the resolution of the transfer (8, the default,
+to 16). The `slope` of the trigger is `RISE`, `FALL` or `EITHER`, its `mode` `AUTO` or `NORMAL`.
 
-The measurement asks once to connect the probe: **across the output capacitor, with the ground spring and not a long
-ground lead**. A long lead picks up the switching spikes and shows them as ripple, which is the most common mistake.
+### How it is computed
 
-## Results
+The whole acquisition memory is read. The spectrum has a Hann window ([`ola/spectrum.py`](../ola/spectrum.py)); the amplitude of a peak is good to
+about 3 %. The edge of the screen is found with the scale and the offset that the oscilloscope says it uses, so the check works also without a scale
+in the file.
 
-* **Curves**: `waveform` (the signal against time, thinned to at most 4000 points but keeping every peak), and `spectrum_dbv`
-  (dBV rms against frequency on a logarithmic axis), hidden at first. With `conditions` one pair for each current:
-  `waveform @ 1 A`.
-* **Table `points`**: one row (one per load current with `conditions`) with the figures above, the number of samples and
-  the sample rate, the coupling and the bandwidth limit used, and the verdict with the reasons in the log.
+### The tables of a run
 
-**Warnings** in the log say when the figures cannot be trusted: the signal touches the edge of the screen (the peaks are
-cut), only a few different levels are in the record (the resolution of the oscilloscope is the limit: use a smaller V/div),
-a record shorter than the screen (the oscilloscope was read too early), fewer than 5 periods of the ripple in it, or a sample rate below 5 times the ripple frequency. The edge of the screen is
-found with the scale and the offset that the oscilloscope says it uses, so the check works also without `volts_per_div` in the
-file; if the oscilloscope does not tell them and the file has no `volts_per_div`, the log says that the check was not made.
+`points` has one row (one for each load current) with the figures above, the number of samples and the sample rate, the coupling and the bandwidth limit
+used. The curves are `waveform`, thinned to at most 4000 points but keeping every peak, and `spectrum_dbv` (dBV rms against frequency on a logarithmic
+axis); with load currents, one pair for each: `waveform @ 1 A`.
 
-## What the oscilloscope must provide
+### What the oscilloscope must provide
 
-The logical calls of the oscilloscope category ([`Instruments_LIB/COMMAND_NAMES.md`](../Instruments_LIB/COMMAND_NAMES.md)):
-`set_channel_state`, `set_probe_attenuation`, `set_channel_coupling`, `set_channel_bandwidth_limit`, `set_channel_scale`,
-`set_channel_offset`, `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, the trigger calls,
-`run_acquisition`, and the transfer of the whole memory (`handle.read_waveform_full`, which stops the acquisition and
-reads it in blocks). A test plans every one of them for the Siglent SDS824X HD, the Rigol DS1054Z and the Tektronix MSO54.
-All of them, and those of the load, are **checked before the question** for the model that is bound: a call it does not have or a
-value it does not take refuses the run, naming the field. The Rigol and the Tektronix models are refused for now: their entry in
-the library has no `read_waveform` yet.
-`ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, used by the tests; the figures
-the module finds are checked against what the simulation contains. The spectrum is computed by [`ola/spectrum.py`](../ola/spectrum.py).
+The logical calls of the oscilloscope category ([`Instruments_LIB/COMMAND_NAMES.md`](../Instruments_LIB/COMMAND_NAMES.md)): `set_channel_state`,
+`set_probe_attenuation`, `set_channel_coupling`, `set_channel_bandwidth_limit`, `set_channel_scale`, `set_channel_offset`, `set_timebase_scale`,
+`set_acquisition_type`, `set_acquisition_depth`, the trigger calls, `run_acquisition`, and the transfer of the whole memory
+(`handle.read_waveform_full`, which stops the acquisition and reads it in blocks). A test plans every one of them for the Siglent SDS824X HD, the Rigol
+DS1054Z and the Tektronix MSO54.
 
-## Not done yet
+All of them, and those of the load, are **checked before the question** for the model that is bound: a call it does not have, or a value it does not take,
+refuses the run and names the field. The Rigol and the Tektronix models are refused for now: their entry in the library has no `read_waveform` yet.
 
-Tried only with the simulated oscilloscope. Not measured yet: ripple against input voltage (a power supply on the input
-could be swept as the load is), the spikes at the switching edges as figures of their own (the full-bandwidth waveform shows
-them), and the check of the scope bandwidth itself.
+`ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, used by the tests; the figures the module finds are checked
+against what the simulation contains.
+
+### Not done yet
+
+Tried only with the simulated oscilloscope. Not measured yet: the ripple against the input voltage (a power supply on the input could be swept as the load
+is), the spikes at the switching edges as figures of their own (the waveform at full bandwidth shows them), and the check of the bandwidth of the
+oscilloscope itself.

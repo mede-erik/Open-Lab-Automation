@@ -1,34 +1,112 @@
 # Cable characterization (`.cbl`)
 
-The loss of an RF cable against frequency, measured with a vector network analyzer (VNA). The VNA is
-calibrated by the user beforehand, at the ends of the test leads, as for any VNA measurement; the program does not
-touch the calibration. It asks once, before measuring, whether the VNA is calibrated and how to connect the cable.
+Tells the loss of an RF cable at every frequency, per metre too, its delay and its velocity factor, with a `PASS` / `FAIL` verdict
+against a limit. A cable that was measured can then be [taken out](deembedding.md) of the other measurements.
 
-## What it measures
+![How the instruments are connected](../ola/modules/cable/cable_transmission.svg)
 
-| Mode | Connection | Parameter | Loss of the cable |
-|---|---|---|---|
-| `transmission` (default) | cable between port 1 and port 2 | S21 | `-20 log10 |S21|` |
-| `reflection` | one end on port 1, an **open** or **short** on the other end | S11 | `-20 log10 |S11| / 2` (the signal goes to the end and back) |
+## What you need
 
-With `"also_s11": true` in transmission mode the return loss and the VSWR of the cable are reported too.
+- A **network analyzer (VNA)** in the project. With two ports you measure the cable *in transmission*; with one port, or if you have
+  no thru that fits, *in reflection* ([below](#only-one-port-or-no-thru-reflection)).
+- The **test leads**, and a calibration kit with an **open, a short, a load** and, for the transmission, a **thru**.
+- The cable, and its **length** if you want the loss per metre and the velocity factor.
 
-## Calibration
+## How to measure
 
-The VNA is calibrated before the measurement, with the same sweep (same range and points) and at the plane where the cable will be connected.
+1. **Calibrate the VNA** at the plane where the cable will be connected, over the same frequencies and with the same points that you will
+   use: open, short, load **and a thru** (port 1 connected to port 2 without the cable, by a short jumper or by adapters with the
+   connectors of the cable). The thru gives the 0 dB of the loss; the cable you measure cannot be its own thru. You can do it on the
+   analyzer or with *Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The measurement does not
+   touch the calibration.
+2. **Create the measurement**: *New measurement...*, type *Cable characterization*.
+3. **Fill in the editor**: the *VNA*, the *Length*, *Start frequency*, *Stop frequency* and *Points*. The rest can stay as it is.
 
-| Mode | Calibration needed |
+   ![The editor of a cable measurement](images/editor-cable.png)
+
+   If you give the cable its code in the registry (*Cable from the registry*), the other measurements find this run by themselves.
+4. **Connect the cable** between port 1 and port 2. The tab *Connections* shows how.
+5. **Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and the cable connected.
+6. **Read the results** in the window of the run.
+
+## What you get
+
+![The window of a run: the loss of a cable against the frequency](images/run-cable.png)
+
+The figures are in the tab *Results*:
+
+| Figure | What it says |
 |---|---|
-| `reflection` | **One port** on port 1: open, short, load. The cable is connected straight to the VNA connector, with no other cable in between; this moves the reference plane to the connector. |
-| `transmission` | One port (open, short, load) **and** a **thru**: port 1 connected to port 2 without the cable (a short jumper or adapters with the connectors of the cable under test). The thru gives the 0 dB of S21. |
+| **loss** | in dB, a positive number: at the frequencies you ask for (per metre too, if you give the length), and the worst value and where it is |
+| **delay** and **velocity factor** | how long the signal takes, in ns, and its speed as a part of the speed of light |
+| **return loss** and VSWR | how well the cable is matched, if you ask for them |
+| **verdict** | `PASS` or `FAIL` against your limit, with the margin in dB |
 
-A one-port calibration corrects S11 only. If the VNA says that S21 is not corrected, the *transmission* measurement does not run and the error explains why: the loss would include the cables, the connectors and the band changes of the VNA and the numbers would be wrong. Make the thru calibration or use the *reflection* mode.
+The tab *Curves* has the loss, with the **limit dashed in red**; the loss per metre, the group delay, the return loss, `S21` and `S11` can
+be chosen there. The curves are exported as CSV or as a Touchstone file (`.s1p`, `.s2p`).
 
-A thru needs two ends that fit the ports: with two male ports, a jumper or a chain of adapters with two female ends. The cable under test cannot be its own thru. Without that accessory use the *reflection* mode, which needs no thru.
+A cable that fails its limit is a **result**, not an error: the run ends as *finished*, with `FAIL` and a warning in the log.
 
-Check the calibration before measuring a cable: the thru alone must read about 0 dB loss over the whole band; an open or a short on port 1 must give about 0 dB return loss.
+## If something is not right
 
-## The file
+| What you see | What to do |
+|---|---|
+| *S21 is not corrected by the calibration of the VNA: a one-port calibration (open, short, load) corrects S11 only* | the measurement does not run, because the loss would include the leads and the VNA. Make the thru calibration, or measure [in reflection](#only-one-port-or-no-thru-reflection) |
+| the thru alone does not read about 0 dB, or an open does not give a return loss of about 0 dB | the calibration is not good: make it again before measuring the cable |
+| *the step between points ... is too large for a cable of ... m* | the phase turns too much between two points: use at least the points that the message says. The loss is right anyway; the delay and the velocity factor are left out ([why](#the-frequency-step)) |
+| another message about the calibration | see [Measuring with a VNA](vna.md#if-something-is-not-right) |
+
+## All the settings
+
+| In the editor | In the file | What it does |
+|---|---|---|
+| *Cable from the registry* | `cable.asset_id` | its code in the registry ([Cables and devices](assets.md)): the other measurements find the run with it |
+| *Cable name* | `cable.label` | identifies the cable; it is saved with every run |
+| *Length* | `cable.length_m` | gives the loss in dB/m and the velocity factor |
+| *Measurement* | `mode` | `transmission` or `reflection` |
+| *Far end* | `termination` | in reflection: `open` (the default) or `short` |
+| *Also measure the return loss of the cable (S11)* | `also_s11` | the return loss and the VSWR too, in transmission |
+| *Report the loss at* | `frequencies_of_interest` | the loss at these frequencies, inside the sweep |
+| *Group delay: points on each side* | `group_delay_aperture` | more points smooth the noise of the delay and of the velocity factor (1 by default) |
+| *Limit on the loss (dB)* | `limits` | the limit of the verdict, normally a maximum: a constant, a line, or one for each band |
+| *Golden sample*, *Tolerances against the golden sample* | `golden` | check the result against a good cable of the same kind ([golden samples](golden.md#as-a-step-of-a-measurement)) |
+
+The sweep, the averages, the reference impedance and the questions are the same in every measurement with a VNA:
+[Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements). A frequency can be written as `868M` or `2.4 GHz`.
+
+## Special cases
+
+### Only one port, or no thru: reflection
+
+Choose *Reflection* in *Measurement*. One end of the cable goes on port 1 and the other end stays **open**, or takes a **short**: the signal
+goes to the end and back, and the program halves the loss. Port 2 is not used, and a **one-port** calibration (open, short, load) is enough.
+The cable goes straight on the calibrated plane, with nothing in between.
+
+![Reflection with the other end open: nothing on it, port 2 is not used](../ola/modules/cable/cable_reflection_open.svg)
+
+![Reflection with a short on the other end: port 2 is not used](../ola/modules/cable/cable_reflection_short.svg)
+
+It is the way when the two ends of the thru do not fit: with two male ports you need a jumper or adapters with two female ends.
+
+### An adapter in front of the cable
+
+What is between the calibrated plane and the cable (an adapter, a short cable) can be taken out if you have measured it: give it in the
+section *Take a cable or a pad out* of the editor (`correction` in the file). In reflection only port 1 counts. See
+[De-embedding](deembedding.md#in-the-amplifier-and-the-cable-measurements).
+
+![A measured adapter or short cable on each port, between the calibration plane and the cable under test](../ola/modules/cable/cable_transmission_with_fixtures.svg)
+
+### The frequency step
+
+The delay is found from how fast the **phase** changes with the frequency. If it turns by more than half a turn between two points, the
+delay and the velocity factor cannot be found; the loss is not affected. The largest useful step is `1 / (2 x delay)`: about **45 MHz for a
+cable of 1 m, 4.5 MHz for 10 m**. The editor warns when the sweep is too coarse for the length you gave.
+
+## Technical details
+
+You do not need this to measure: it is for who writes the file by hand, or adds an instrument.
+
+### The file
 
 ```json cable.cbl
 {
@@ -45,65 +123,35 @@ Check the calibration before measuring a cable: the thru alone must read about 0
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `mode`, `termination` | `transmission` or `reflection`; for reflection `open` (default) or `short` |
-| `sweep` | `start_hz`, `stop_hz`, `points`, `scale` (`linear` or `log`); optional `if_bandwidth_hz`, `power_dbm` |
-| `cable.label` | identifies the cable; it is saved in the run, so a result can be tied to its cable |
-| `cable.length_m` | gives the loss in dB/m and the velocity factor |
-| `frequencies_of_interest` | the loss is reported at these frequencies (read from the curve; they must be inside the sweep) |
-| `limits` | pass / fail limit on the loss in dB: a constant, a line, or one limit per band ([`ola/limits.py`](../ola/limits.py)) |
-| `group_delay_aperture` | the delay (and the velocity factor) is the slope of the phase over this many points on each side (1 by default); more points smooth the noise |
-| `averages` | number of sweeps averaged (reduces noise) |
-| `golden` | optional: check the result against a **golden sample** of the project, a good cable of the same kind: `name` and `tolerances` ([`golden.md`](golden.md#as-a-step-of-a-measurement)) |
-| `confirm_setup` | `false` skips the question (for scripts) |
+The format of the limit is in [`ola/limits.py`](../ola/limits.py).
 
-The editor (*Edit* in the project window, built from the module's `form.json`) checks the file while it is filled in: every problem is shown at its field, a number can be typed as `433M` or `2.4 GHz`, and the VNA is chosen from the instruments of the project.
+### How it is computed
 
-The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
+| Mode | Parameter | Loss of the cable |
+|---|---|---|
+| `transmission` | `S21` | `-20 log10 \|S21\|` |
+| `reflection` | `S11` | `-20 log10 \|S11\| / 2`: the signal goes to the end and back |
 
-**Adapters in front of the cable.** What is between the calibrated plane and the cable under test (an adapter, a short
-cable that was measured) can be taken out with `correction.port1` / `correction.port2` in transmission, `correction.port1`
-in reflection. See [`deembedding.md`](deembedding.md#in-the-amplifier-and-the-cable-measurements).
+### The tables of a run
 
-## Results
+`points` has one row with the figures above; `sweep` has a row for each frequency
+(`ola.runs.export_points_csv(run, csv, table="sweep")`). The curves are `loss_db`, `loss_db_per_m`, `group_delay_ns`, `return_loss_db`,
+`S21` and `S11`.
 
-* **Curves** (*Curves* tab): `loss_db` (positive = loss, with the limit drawn dashed in red), and, hidden at first
-  and selectable in the list: `loss_db_per_m`, `group_delay_ns`, `return_loss_db` and the raw `S21` / `S11`
-  (what the Smith chart, the phase and the Touchstone export use).
-* **Table `points`** (one row, *Results* tab): the cable label, the loss at each frequency of interest (and per
-  metre), the worst loss and where it is, the mean delay in ns, the velocity factor, the return loss, and the
-  **verdict** `PASS` / `FAIL` with its margin in dB.
-* **Table `sweep`**: a row per frequency, for the CSV export (`ola.runs.export_points_csv(run, csv, table="sweep")`).
-* The S-parameters go to a Touchstone file (`.s1p` / `.s2p`) from the *Curves* tab.
+### What the VNA must provide
 
-A cable that fails its limit is a **result**: the run still ends as *finished*, with `FAIL` and a warning in the log.
-
-## What the VNA must provide
-
-The measurement asks for two *logical calls*, the same for every VNA; the instrument library translates them for
-the model (this is the contract of the network analyzer category (`network_analyzers_series`), written in full in [`vna-calls.md`](vna-calls.md)):
+The measurement asks for *logical calls*, the same for every VNA; the instrument library translates them for the model. They are the ones of
+the network analyzer category (`network_analyzers_series`), written in full in [`vna-calls.md`](vna-calls.md):
 
 | Call | Arguments | Gives |
 |---|---|---|
-| `set_sweep` | `start_frequency`, `stop_frequency`, `points`, `sweep_type` (`linear`/`log`), optional `if_bandwidth`, `power` | nothing |
-| `read_sparameter` | `parameter` (`"S11"` or `"S21"`) | `{"frequency": [...], "values": [[re, im], ...]}`, or a plain list of complex numbers (then the frequencies are those of the sweep) |
+| `set_frequency_sweep` | `start_frequency`, `stop_frequency`, `points` | nothing: the sweep is linear; `set_sweep_type`, for a model that has it, makes it logarithmic |
+| `run_sweep` | none | nothing: it starts a new sweep |
+| `read_sparameters` | `sparameters` (`["S11", "S21"]`) | the frequencies, the complex values of each parameter, and whether they are calibrated |
 
-`ola/sim_vna.py` (`SimVna`) is a simulated VNA with a cable of a given length, loss and velocity factor, used by
-the tests and to try the measurement without hardware.
+`ola/sim_vna.py` (`SimVna`) is a simulated VNA with a cable of a given length, loss and velocity factor, used by the tests and to try the
+measurement without hardware.
 
-## A limit of every VNA: the frequency step
+### Not done yet
 
-The delay of the cable is found from how fast the **phase** changes with frequency. If two neighbouring points
-are so far apart that the phase turns by more than half a turn between them, the phase wraps and the delay (and
-so the velocity factor) cannot be found. The loss is not affected. The largest useful step is `1 / (2 x delay)`:
-about **45 MHz for a 1 m cable, 4.5 MHz for 10 m**. The editor shows a warning (*"the step between points is too
-large ... use at least N points"*) when the sweep is too coarse for the length of the cable, and if the
-measurement is run anyway the delay and velocity factor are left out, with a warning in the log, instead of
-showing a wrong number.
-
-## Not done yet
-
-Tried only with the simulated VNA: no real instrument has been used yet. The library now has the network analyzer
-category and the LiteVNA, and the measurement speaks its calls ([`vna-calls.md`](vna-calls.md)), but it has not been
-tried on one.
+Tried only with the simulated VNA: no real instrument has been used yet, not even a LiteVNA.

@@ -1,0 +1,7 @@
+# The documentation site: see docs/documentation.md
+sphinx>=8.2
+myst-parser>=5.1
+furo>=2025.12.19
+sphinx-copybutton>=0.5.2
+# The API reference imports ola/, which needs only this
+numpy>=2.0

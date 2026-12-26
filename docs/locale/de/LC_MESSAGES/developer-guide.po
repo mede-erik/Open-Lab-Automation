@@ -1,0 +1,326 @@
+# Deutsch: docs/developer-guide.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "The engine"
+msgstr "Die Engine"
+
+msgid "What is asked of a VNA"
+msgstr "Was ein VNA können muss"
+
+msgid "Connection diagrams"
+msgstr "Anschlusspläne"
+
+msgid "Wiring diagram images"
+msgstr "Bilder der Anschlusspläne"
+
+msgid "Testing the GPIB adapters"
+msgstr "Test der GPIB-Adapter"
+
+msgid "Latency test"
+msgstr "Latenztest"
+
+msgid "Trying the waveforms"
+msgstr "Die Wellenformen ausprobieren"
+
+msgid "Continuous integration"
+msgstr "Continuous Integration"
+
+msgid "Developer guide"
+msgstr "Entwicklerhandbuch"
+
+msgid "Layers"
+msgstr "Schichten"
+
+msgid ""
+"![The layers of the program: the windows, the core helpers, the engine, the transport and the "
+"instruments](images/layers.svg)"
+msgstr ""
+"![Die Schichten des Programms: die Fenster, die Grundfunktionen, die Engine, der Transport und "
+"die Geräte](images/layers.svg)"
+
+msgid ""
+"The layers of the program: the windows, the core helpers, the engine, the transport and the "
+"instruments"
+msgstr ""
+"Die Schichten des Programms: die Fenster, die Grundfunktionen, die Engine, der Transport und die "
+"Geräte"
+
+msgid "Layer"
+msgstr "Schicht"
+
+msgid "Location"
+msgstr "Ort"
+
+msgid "Depends on Qt?"
+msgstr "Hängt von Qt ab?"
+
+msgid "Role"
+msgstr "Aufgabe"
+
+msgid "GUI"
+msgstr "Oberfläche"
+
+msgid "yes"
+msgstr "ja"
+
+msgid "One file per window or dialog. Layout and signal wiring only."
+msgstr "Eine Datei je Fenster oder Dialog. Nur Anordnung und Verbinden der Signale."
+
+msgid "Core helpers"
+msgstr "Grundfunktionen"
+
+msgid "partly"
+msgstr "teilweise"
+
+msgid ""
+"Validation, error handling (`errorhandler.py`), translations, logging, network diagnostics, saved"
+" settings."
+msgstr ""
+"Prüfung der Eingaben, Fehlerbehandlung (`errorhandler.py`), Übersetzungen, Protokoll, "
+"Netzwerkdiagnose, gespeicherte Einstellungen."
+
+msgid "**Engine**"
+msgstr "**Engine**"
+
+msgid "**no**"
+msgstr "**nein**"
+
+msgid ""
+"Transport, steps, call planner, instrument handles, measurement runner, measurement modules, RF "
+"maths, registries."
+msgstr ""
+"Transport, Schritte, Aufrufplaner, Gerätezugriff, Ausführung der Messungen, Messmodule, HF-"
+"Mathematik, Register."
+
+msgid "Native transport"
+msgstr "Nativer Transport"
+
+msgid "`native/` (Rust, PyO3)"
+msgstr "`native/` (Rust, PyO3)"
+
+msgid "no"
+msgstr "nein"
+
+msgid "TCP and serial with the GIL released. Optional."
+msgstr "TCP und seriell bei freigegebenem GIL. Optional."
+
+msgid "Instrument library"
+msgstr "Gerätebibliothek"
+
+msgid "`Instruments_LIB/` (submodule)"
+msgstr "`Instruments_LIB/` (Submodul)"
+
+msgid "Data only: models, call schemas and how each model implements them. A separate repository."
+msgstr "Nur Daten: Modelle, Schemata der Aufrufe und wie jedes Modell sie umsetzt. Ein eigenes Repository."
+
+msgid ""
+"`import ola` works without PyQt6, so the engine runs from the GUI, scripts and tests alike. The "
+"legacy C backend and the PostgreSQL storage were removed in November 2026: results are the run "
+"files in `runs/`."
+msgstr ""
+"`import ola` funktioniert ohne PyQt6, die Engine läuft also aus der Oberfläche, aus Skripten und "
+"aus Tests gleich. Das alte C-Backend und die Speicherung in PostgreSQL wurden im November 2026 "
+"entfernt: Die Ergebnisse sind die Laufdateien in `runs/`."
+
+msgid "How a measurement runs"
+msgstr "Wie eine Messung abläuft"
+
+msgid ""
+"A **measurement module** (a folder in `ola/modules/` with a `module.json`) describes what to "
+"measure."
+msgstr ""
+"Ein **Messmodul** (ein Ordner in `ola/modules/` mit einer `module.json`) beschreibt, was zu "
+"messen ist."
+
+msgid ""
+"The *Measurements* tab goes `ProjectWindow` → `ProjectSession` → `Runner` (a thread: `setup`, "
+"`run`, and **always** `teardown`)."
+msgstr ""
+"Die Registerkarte *Messungen* geht über `ProjectWindow` → `ProjectSession` → `Runner` (ein "
+"Thread: `setup`, `run` und **immer** `teardown`)."
+
+msgid ""
+"The module calls instruments only through logical calls: "
+"`ctx.instrument(role).call(\"set_voltage\", value=5)`."
+msgstr ""
+"Das Modul ruft Geräte nur über logische Aufrufe auf: `ctx.instrument(role).call(\"set_voltage\", "
+"value=5)`."
+
+msgid ""
+"The **call planner** turns the call and its arguments into a plan of steps using the library "
+"entry of the model."
+msgstr ""
+"Der **Aufrufplaner** macht aus dem Aufruf und seinen Argumenten mit dem Eintrag des Modells in "
+"der Bibliothek einen Plan von Schritten."
+
+msgid ""
+"The **instrument layer** runs the steps (`write`, `query`, `read`, `delay`) under one lock per "
+"instrument, or hands the call to a driver."
+msgstr ""
+"Die **Geräteschicht** führt die Schritte (`write`, `query`, `read`, `delay`) unter einer Sperre "
+"je Gerät aus oder übergibt den Aufruf an einen Treiber."
+
+msgid "Results are written to `runs/` while the run is going (JSON Lines)."
+msgstr "Die Ergebnisse werden während des Laufs nach `runs/` geschrieben (JSON Lines)."
+
+msgid ""
+"Full description: [The engine: how a measurement runs](engine.md). Calls and steps: [Instrument "
+"calls, steps and transports](instrument-calls.md)."
+msgstr ""
+"Vollständige Beschreibung: [Die Engine: wie eine Messung läuft](engine.md). Aufrufe und Schritte:"
+" [Geräteaufrufe, Schritte und Transporte](instrument-calls.md)."
+
+msgid "Rules for contributors"
+msgstr "Regeln für Beiträge"
+
+msgid ""
+"**No SCPI strings** in the GUI or in modules: use the library's logical calls. A call missing "
+"from the library means \"not supported\" (`CALL-001`), never a guessed command."
+msgstr ""
+"**Keine SCPI-Zeichenketten** in der Oberfläche oder in Modulen: die logischen Aufrufe der "
+"Bibliothek verwenden. Ein Aufruf, der in der Bibliothek fehlt, heißt „nicht unterstützt“ "
+"(`CALL-001`), nie ein geratener Befehl."
+
+msgid ""
+"**Error codes**: every error has a code (see [Error codes](error-codes.md)). In the GUI, show "
+"errors through `errorhandler.handle_error(exc, user_message)`. No bare `except:`."
+msgstr ""
+"**Fehlercodes**: Jeder Fehler hat einen Code (siehe [Fehlercodes](error-codes.md)). In der "
+"Oberfläche Fehler mit `errorhandler.handle_error(exc, user_message)` anzeigen. Kein bloßes "
+"`except:`."
+
+msgid ""
+"**Translations**: every user-visible string has a key in all five locale files (`it`, `en`, `fr`,"
+" `es`, `de`); `scripts/check_translations.py` checks it."
+msgstr ""
+"**Übersetzungen**: Jeder für den Benutzer sichtbare Text hat einen Schlüssel in allen fünf "
+"Sprachdateien (`it`, `en`, `fr`, `es`, `de`); `scripts/check_translations.py` prüft es."
+
+msgid "**No `time.sleep()` in the GUI thread**: use `QTimer.singleShot()`."
+msgstr "**Kein `time.sleep()` im Thread der Oberfläche**: stattdessen `QTimer.singleShot()`."
+
+msgid "**Business logic goes to `ola/`** (or `frontend/core/`), not to the dialogs."
+msgstr "**Die Logik gehört nach `ola/`** (oder `frontend/core/`), nicht in die Dialoge."
+
+msgid "**English only** for documentation and code comments; the UI languages are the locale files."
+msgstr ""
+"**Nur Englisch** für Dokumentation und Kommentare im Code; die Sprachen der Oberfläche sind die "
+"Sprachdateien."
+
+msgid ""
+"**Copyright header** on every new source file: `python scripts/add_copyright_headers.py FILE...`."
+" A test fails without it."
+msgstr ""
+"**Copyright-Vermerk** in jeder neuen Quelldatei: `python scripts/add_copyright_headers.py "
+"FILE...`. Ohne ihn schlägt ein Test fehl."
+
+msgid ""
+"**Documentation travels with code**: a new module needs a guide in `docs/` and a row in the "
+"README engine table; public items of `ola/` need a docstring. `tests/test_docs.py` enforces this."
+msgstr ""
+"**Dokumentation gehört zum Code**: Ein neues Modul braucht eine Anleitung in `docs/` und eine "
+"Zeile in der Engine-Tabelle des README; öffentliche Elemente von `ola/` brauchen einen Docstring."
+" `tests/test_docs.py` verlangt es."
+
+msgid ""
+"**Test status list**: a new feature is added unchecked to *Software test status* in the README; "
+"it is checked only after a run on real hardware."
+msgstr ""
+"**Liste des Teststands**: Eine neue Funktion kommt ohne Häkchen zu *Software test status* im "
+"README; abgehakt wird sie erst nach einem Lauf an echter Hardware."
+
+msgid "**Pull requests go to `main`**, not stacked on another branch."
+msgstr "**Pull Requests gehen nach `main`**, nicht auf einen anderen Branch gestapelt."
+
+msgid ""
+"**Safety in measurements**: `teardown` always puts the instruments in a safe state, and limits "
+"come from the library and are checked before anything is sent."
+msgstr ""
+"**Sicherheit in Messungen**: `teardown` bringt die Geräte immer in einen sicheren Zustand, und "
+"die Grenzen kommen aus der Bibliothek und werden geprüft, bevor etwas gesendet wird."
+
+msgid "Transport"
+msgstr "Transport"
+
+msgid ""
+"`ola/transport.py` uses the Rust module when installed, otherwise the pure-Python one (same "
+"behaviour; `OLA_TRANSPORT=python` forces the latter)."
+msgstr ""
+"`ola/transport.py` verwendet das Rust-Modul, wenn es installiert ist, sonst das in reinem Python "
+"(gleiches Verhalten; `OLA_TRANSPORT=python` erzwingt letzteres)."
+
+msgid "`ola/_visa.py` wraps pyvisa for USB-TMC, GPIB and VXI-11."
+msgstr "`ola/_visa.py` kapselt pyvisa für USB-TMC, GPIB und VXI-11."
+
+msgid "`ola/prologix.py` drives Prologix-compatible GPIB adapters."
+msgstr "`ola/prologix.py` steuert Prologix-kompatible GPIB-Adapter."
+
+msgid "`ola/drivers/` holds drivers for instruments without text commands (LiteVNA, Analog Discovery)."
+msgstr "`ola/drivers/` enthält Treiber für Geräte ohne Textbefehle (LiteVNA, Analog Discovery)."
+
+msgid ""
+"Benchmark: `python benchmarks/bench_transport.py`. On loopback a query costs about 35 µs (Rust) "
+"or 55 µs (pure Python). The *benchmark mode* ([Benchmark mode](benchmark.md)) tells where the "
+"time goes during a real run."
+msgstr ""
+"Benchmark: `python benchmarks/bench_transport.py`. Über Loopback kostet eine Abfrage etwa 35 µs "
+"(Rust) oder 55 µs (reines Python). Der *Benchmark-Modus* ([Benchmark-Modus](benchmark.md)) sagt, "
+"wo in einem echten Lauf die Zeit bleibt."
+
+msgid "Packaging"
+msgstr "Pakete"
+
+msgid ""
+"Packages are built by `.github/workflows/package.yml`: the `nightly` pre-release at every commit "
+"on `main`, a fixed release for every tag `vX.Y.Z`. The version lives in three places "
+"(`pyproject.toml`, `frontend/appinfo.json` and `pkgver` in `packaging/arch/PKGBUILD`) that must "
+"agree; a new data folder read at run time must also be listed in "
+"`packaging/pyinstaller/ola.spec`. Read `packaging/README.md` first."
+msgstr ""
+"Die Pakete baut `.github/workflows/package.yml`: die Vorabversion `nightly` bei jedem Commit auf "
+"`main`, eine feste Version für jeden Tag `vX.Y.Z`. Die Versionsnummer steht an drei Stellen "
+"(`pyproject.toml`, `frontend/appinfo.json` und `pkgver` in `packaging/arch/PKGBUILD`), die "
+"übereinstimmen müssen; ein neuer, zur Laufzeit gelesener Datenordner muss auch in "
+"`packaging/pyinstaller/ola.spec` stehen. Zuerst `packaging/README.md` lesen."
+
+msgid "Repository layout to know"
+msgstr "Was vom Repository zu kennen ist"
+
+msgid "`ola/modules/` built-in measurements; `ola/registry.py` finds them."
+msgstr "`ola/modules/` die eingebauten Messungen; `ola/registry.py` findet sie."
+
+msgid "`ola/project*.py`, `ola/runs.py` project and run files."
+msgstr "`ola/project*.py`, `ola/runs.py` Projekt- und Laufdateien."
+
+msgid ""
+"`ola/identity.py`, `ola/compat.py`, `ola/role_mapping.py` instrument identity, compatibility and "
+"role mapping between projects."
+msgstr ""
+"`ola/identity.py`, `ola/compat.py`, `ola/role_mapping.py` Identität der Geräte, Kompatibilität "
+"und Zuordnung der Rollen zwischen Projekten."
+
+msgid ""
+"`ola/golden.py`, `ola/trend.py`, `ola/compare.py`, `ola/assets.py`, `ola/labels.py` the tools of "
+"the *Tools* menu, without Qt."
+msgstr ""
+"`ola/golden.py`, `ola/trend.py`, `ola/compare.py`, `ola/assets.py`, `ola/labels.py` die Werkzeuge"
+" des Menüs *Werkzeuge*, ohne Qt."
+
+msgid ""
+"`scripts/` command-line tools, `examples/` example projects, `tests/` the test suite, "
+"`packaging/` the package recipes."
+msgstr ""
+"`scripts/` Werkzeuge für die Kommandozeile, `examples/` Beispielprojekte, `tests/` die Tests, "
+"`packaging/` die Rezepte der Pakete."
+
+msgid ""
+"Next: [Engine](engine.md) (how a run works and how a call becomes bytes), [Writing a measurement "
+"module](measurement-modules.md), [What the measurements ask of a VNA](vna-calls.md), [Testing and"
+" CI](CI.md), the design proposals ([instrument identity](proposals/instrument-identity.md), "
+"[shared archive](proposals/shared-archive.md))."
+msgstr ""
+"Weiter: [Engine](engine.md) (wie ein Lauf funktioniert und wie ein Aufruf zu Bytes wird), [Ein "
+"Messmodul schreiben](measurement-modules.md), [Was die Messungen von einem VNA verlangen](vna-"
+"calls.md), [Tests und CI](CI.md), die Entwurfsvorschläge ([Identität der Geräte](proposals"
+"/instrument-identity.md), [gemeinsames Archiv](proposals/shared-archive.md))."

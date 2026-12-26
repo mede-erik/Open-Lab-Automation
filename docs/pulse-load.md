@@ -1,28 +1,81 @@
 # Pulse on an electronic load (`.pls`)
 
-A current pulse on an electronic load, as a measurement of the project: the load makes the pulse in its **dynamic mode**
-(a high and a low current, a width and a repetition frequency) while the program reads its voltage and current and
-records them. It replaces the *Pulse Generator* tool of the *Tools* menu, which is gone: the pulse is created from *New
-measurement*, its parameters are saved in a file, and it runs from the project window like the other measurements.
+Makes a **current pulse** on an electronic load, to see how a supply reacts to a load that jumps up and down, while it records the voltage and
+the current. The load makes the pulse by itself, in its dynamic mode; the program checks before that the load can stand it.
 
-## What it does
+![How the instruments are connected](../ola/modules/pulse_load/pulse_load.svg)
 
-1. **Checks before anything is switched on.** The parameters must be valid (the width must fit in the period). The peak
-   and the average power of the pulse (power = current × voltage) are compared with the maximum power the library gives
-   for the load. The voltage is the larger of the *working voltage* of the file and the voltage the load reads at that
-   moment. A pulse above the limit, a current above the maximum of the load, a power limit with no known voltage, or a
-   voltage in overload (the load answers `9.9E+37`) is **refused**, with the powers and the limit in the message, and nothing is switched on.
-2. **Starts the pulse** with logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`,
-   `set_dynamic_timing` (frequency and duty cycle), `enable_dynamic_mode`, `load_on`. A load model that lacks one of
-   them (or `disable_dynamic_mode`, `load_off`) is refused, naming the calls.
-3. **Reads** `read_voltage` and `read_current` every `read_interval_s` until `duration_s` has passed or you press *Stop*,
-   and records the time, the voltage, the current and their product (table `points`, shown as curves in the run window).
-   The run window also draws **the shape of the pulse** that was asked for (the curve `profile`).
-4. **Switches the load off at the end**, also after an error or a stop: the load input first, then the dynamic mode. In the
-   other order the load would draw, for a moment, the static current that was set before the measurement. If a call fails
-   the others are still sent, `load_off` a second time, and the failure is written in the log.
+## What you need
 
-## The file
+- An **electronic load** with a dynamic mode, in the project.
+- The supply or the circuit to test.
+- An **oscilloscope** on the output, if you want to see the edges: the load reads its voltage and current only a few times a second.
+
+## How to measure
+
+1. **Create the measurement**: *New measurement...*, type *Electronic load pulse*.
+2. **Fill in the editor**: the *Load*, *Amplitude (high level)* and *Base level (low level)*, the *Pulse width* and the *Frequency*, and the
+   *Working voltage* that will be across the load.
+
+   ![The editor of a pulse, with its preview](images/editor-pulse-load.png)
+
+   The preview is redrawn at every change. With the load chosen, the editor keeps the pulse inside its limits: a current above the maximum is
+   brought back to it, and when the power is too high the parameter that you changed last is corrected. A message says what was changed.
+3. **Connect the load** to the output. The tab *Connections* shows how.
+4. **Save** and press *Start measurement*. With no *Duration* the pulse runs until you press *Stop*.
+5. **Read the results** in the window of the run. The load is off again.
+
+![The shape of the pulse, with the names of its parameters](images/pulse.svg)
+
+## What you get
+
+The tab *Results* has a row for every reading: the time, the voltage, the current and the power. The tab *Curves* draws them, and `profile`,
+**the shape of the pulse** that you asked for.
+
+## If something is not right
+
+The pulse is refused, and **nothing is switched on**, when the program is not sure that the load can stand it:
+
+| What you see | What to do |
+|---|---|
+| *the pulse needs ... W: the load is limited to ... W* | lower the current, the width or the frequency |
+| *the voltage across the load is not known: enter the working voltage* | write the *Working voltage*: the load cannot read it |
+| *the voltage across the load is in overload* | the voltage is beyond the range of the load: check the circuit |
+| *the load does not have the calls the pulse needs* | this model has no dynamic mode in the library |
+| *Rise time* or *Fall time* is marked | the library does not know how fast this load is: write the time of the edges |
+| *the load cannot be read: the pulse runs without readings* | the pulse runs, but there is nothing in the results: look at it with an oscilloscope |
+
+## All the settings
+
+| In the editor | In the file | What it does |
+|---|---|---|
+| *Amplitude (high level)*, *Base level (low level)* | `amplitude_a`, `base_level_a` | the high and the low current, 0 A or more |
+| *Pulse width* | `width_us` | the time at the high level in every period, in microseconds (1 or more). It must fit in the period |
+| *Frequency* | `frequency_hz` | how often the pulse repeats |
+| *Rise time*, *Fall time* | `rise_time_us`, `fall_time_us` | the edges of the **drawing** only: the load makes its own. Left empty, they are the fastest the load can make |
+| *Working voltage* | `voltage_v` | the voltage across the load, which the circuit decides. Needed when the load has a power limit and cannot read the voltage |
+| *Duration* | `duration_s` | how long the pulse runs; left empty, until *Stop* |
+| *Reading interval* | `read_interval_s` | the time between two readings, 0.05 s or more (0.5 s by default) |
+
+## Special cases
+
+### What is checked before the load is switched on
+
+The peak and the average power of the pulse (current × voltage) are compared with the maximum power that the library gives for the load. The voltage is
+the larger of the *Working voltage* and the one that the load reads at that moment. The current is compared with the maximum current. Nothing is
+checked when the library gives no limit for that model.
+
+### What happens at the end
+
+The load is switched off, **also after an error or a stop**: its input first, then the dynamic mode. In the other order it would draw, for a moment, the
+static current that was set before the measurement. If a call fails the others are still sent, the one that switches the load off a second time, and the
+failure is written in the log.
+
+## Technical details
+
+You do not need this to measure: it is for who writes the file by hand, or adds an instrument.
+
+### The file
 
 ```json pulse.pls
 {
@@ -38,36 +91,18 @@ measurement*, its parameters are saved in a file, and it runs from the project w
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `amplitude_a`, `base_level_a` | the high and the low current in A, 0 or more |
-| `width_us` | the time at the high level in every period, in microseconds (1 or more); it must fit in the period of `frequency_hz` |
-| `frequency_hz` | the repetition frequency; with the width it gives the duty cycle sent to the load (`width × frequency / 10000` %) |
-| `rise_time_us`, `fall_time_us` | the edges of the **drawing** only; the load makes its own edges. An edge that is not in the file is the **fastest the load can make**: the difference between the two levels divided by the slew rate that the library gives for the model (`current_slew_rate_a_per_ms`). If the library does not give it the value is **required**: the editor marks the field and the run is refused before anything is switched on |
-| `voltage_v` | the voltage across the load, which the circuit under test decides. Needed when the load has a power limit and the load cannot read it |
-| `duration_s` | optional: how long the pulse runs; without it, until *Stop* |
-| `read_interval_s` | the time between two readings, 0.05 s or more (0.5 s by default) |
+The duty cycle sent to the load is `width × frequency / 10000` %. An edge that is not in the file is the difference between the two levels divided by
+the slew rate that the library gives for the model (`current_slew_rate_a_per_ms`).
 
-The role is `load` (category electronic load); the instrument is chosen in the editor.
+### What the load must provide
 
-## The editor
+Logical calls only: `set_dynamic_level_high`, `set_dynamic_level_low`, `set_dynamic_timing` (frequency and duty cycle), `enable_dynamic_mode`,
+`disable_dynamic_mode`, `load_on` and `load_off`. A model that lacks one of them is refused, naming the calls. The readings are `read_voltage` and
+`read_current`, in the table `points`.
 
-*Edit* in the project window opens the form of the module with the **preview** of the pulse (the trapezoid, two periods)
-above it, redrawn at every change; with the values not valid nothing is drawn. The same limits of the old tool act while
-you type, using the model of the load chosen in the file:
+### Not done yet
 
-* a current above the **maximum current** of the load is brought back to it, with a message;
-* a pulse whose peak or average power is above the **power limit** has the **parameter changed last** corrected to the
-  largest value that keeps it within the limit, and the message says which one and to what (changing the working
-  voltage lowers the amplitude, since the voltage comes from the circuit).
-
-Nothing is checked until a load is chosen or when the library gives no limit. The same checks run again when the pulse
-starts, with the voltage read from the load.
-
-## What is not done
-
-* The rise and fall times are not sent to the load: the library has current slew rate calls
-  (`set_current_slew_rate_rise` / `_fall`), but the old tool never used them and they were not tried on a real load.
-* The operating mode (CC, CV, CP) of the old tool was never sent to the load and is not in the file: the pulse is a
-  constant-current dynamic mode.
+* The rise and fall times are not sent to the load: the library has calls for the slew rate (`set_current_slew_rate_rise` / `_fall`), but they were not
+  tried on a real load.
+* The pulse is always a constant-current one (no CV or CP).
 * Not tried on a real electronic load, only with a simulated one.

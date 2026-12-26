@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c96a00"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<text x="235" y="28.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Line regulation</text>
+<polyline points="70.0,90.0 70.0,270.0 400.0,270.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="400" y="290.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#566573">input voltage</text>
+<text x="66" y="80.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">output voltage</text>
+<polyline points="70.0,180.0 400.0,180.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="675" y="28.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Load regulation</text>
+<polyline points="510.0,90.0 510.0,270.0 840.0,270.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="840" y="290.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#566573">load current</text>
+<text x="506" y="80.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#566573">output voltage</text>
+<polyline points="510.0,180.0 840.0,180.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="80.0,205.0 390.0,155.0" fill="none" stroke="#1f6fb5" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="420.0,155.0 420.0,205.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<text x="428" y="184.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#c96a00">spread</text>
+<polyline points="515.0,140.0 835.0,225.0" fill="none" stroke="#1f6fb5" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="860.0,140.0 860.0,225.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<text x="852" y="134.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" fill="#c96a00">drop from no load to full load</text>
+<text x="235" y="312.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">the load does not change</text>
+<text x="675" y="312.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">its slope is the output resistance</text>
+</svg>

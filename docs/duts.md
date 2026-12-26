@@ -30,6 +30,8 @@ retired DUT can be hidden.
 * **Scan or type a code**: a USB barcode scanner types `OLA:DUT-0001` in the box and the DUT is selected. The code a card had
   before the move from the components (`ANT-0003`) finds it too.
 
+![The archive of the devices under test](images/duts.png)
+
 ## The card
 
 * **Code**: `DUT-0001`, one sequence for every category, never used again, not even after a deletion.

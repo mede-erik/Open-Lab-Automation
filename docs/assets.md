@@ -7,6 +7,8 @@ code, and is saved in every measurement made on it, so a result always says **wh
 cable has a history. Open it from **Tools > Cables and devices**; from the command line:
 `python -m frontend.ui.AssetsDialog [runs folder ...]`.
 
+![The code of a cable: its card, its label, the measurement, the results file and its history](images/codes.svg)
+
 The logic is in [`ola/assets.py`](../ola/assets.py) (the registry), [`ola/labels.py`](../ola/labels.py) (layout, QR code,
 SVG) and `frontend/ui/label_paint.py` (PDF and images); the windows are `AssetsDialog`, `AssetEditDialog` and
 `LabelDialog` in `frontend/ui/`. All of it is tested without a screen, including every module of the QR code in a
@@ -31,6 +33,8 @@ the environment variable `OLA_ASSETS_FILE` (for example in a shared folder). It 
   **never overwritten**, so it can be repaired by hand. Keys the program does not know are kept.
 * **Scan or type a code** in the box at the top: a USB barcode scanner types the code (`OLA:CBL-0042`) like a keyboard, in
   any case and with or without `OLA:`, and the card is selected. A code that is not in the registry says so.
+
+![The registry of the cables and devices](images/assets.png)
 
 ## In the measurements
 
@@ -221,6 +225,5 @@ off, and the **lines**: one text per row with the data of the card between brace
 
 ## Not done yet
 
-Reading a QR code with a camera (a USB scanner that types the code works). The trend of a cable's loss is in [trend.md](trend.md); an efficiency run
-names its converter under test as a name typed by hand (see [efficiency.md](efficiency.md)); the devices under
-test have their own archive, not this registry ([duts.md](duts.md)).
+Reading a QR code with a camera (a USB scanner that types the code works). The trend of a cable's loss is in [trend.md](trend.md); the devices under
+test, such as the converter of an efficiency measurement, have their own archive, not this registry ([duts.md](duts.md)).

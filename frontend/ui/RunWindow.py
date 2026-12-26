@@ -209,7 +209,8 @@ class QuestionDialog(QDialog):
     @staticmethod
     def _connect_sentence(data: Dict[str, Any], t) -> str:
         """How to connect the device for a VNA sweep, translated from the key the measurement
-        gives (``data["connect_key"]``, with its arguments); '' if it gives none."""
+        gives (``data["connect_key"]``, with its arguments), and what stays in between
+        (``data["fixture_key"]``); '' if it gives none."""
         key = data.get("connect_key") or ""
         if not key:
             return ""
@@ -220,9 +221,11 @@ class QuestionDialog(QDialog):
         if text == key:  # no translation: nothing to show rather than a key
             return ""
         try:
-            return text.format(**args)
+            text = text.format(**args)
         except (KeyError, IndexError, ValueError):
-            return text
+            pass
+        fixture = data.get("fixture_key") or ""  # the cables or pads that the correction takes out
+        return f"{text} {t(fixture)}" if fixture else text
 
     @staticmethod
     def _details(kind: str, data: Dict[str, Any], t) -> str:

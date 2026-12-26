@@ -1,0 +1,498 @@
+# Italiano: docs/ripple.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Ripple and noise (`.rpl`)"
+msgstr "Ripple e rumore (`.rpl`)"
+
+msgid ""
+"Tells how much ripple and noise there is on the output of a supply (a converter, a linear "
+"regulator, a battery charger), peak-to-peak and rms, at which frequency, and how it grows with "
+"the load, with a `PASS` / `FAIL` verdict."
+msgstr ""
+"Dice quanto ripple e quanto rumore ci sono sull'uscita di un alimentatore (un convertitore, un "
+"regolatore lineare, un caricabatterie), picco-picco e rms, a che frequenza, e come crescono con "
+"il carico, con un verdetto `PASS` / `FAIL`."
+
+msgid "![How the instruments are connected](../ola/modules/ripple/ripple.svg)"
+msgstr "![Come sono collegati gli strumenti](../ola/modules/ripple/ripple.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Come sono collegati gli strumenti"
+
+msgid "What you need"
+msgstr "Che cosa serve"
+
+msgid ""
+"An **oscilloscope** in the project, of a model that gives its whole memory ([which ones](#what-"
+"the-oscilloscope-must-provide))."
+msgstr ""
+"Un **oscilloscopio** nel progetto, di un modello che dà tutta la sua memoria ([quali](#what-the-"
+"oscilloscope-must-provide))."
+
+msgid "A **probe with its ground spring**, or a coax connection."
+msgstr "Una **sonda con la sua molla di massa**, o un collegamento coassiale."
+
+msgid ""
+"An **electronic load**, only if you want the ripple [at several load currents](#ripple-against-"
+"the-load-current)."
+msgstr ""
+"Un **carico elettronico**, solo se vuoi il ripple [a più correnti di carico](#ripple-against-the-"
+"load-current)."
+
+msgid "How to measure"
+msgstr "Come si misura"
+
+msgid "**Create the measurement**: *New measurement...*, type *Ripple and noise*."
+msgstr "**Crea la misura**: *Nuova misura...*, tipo *Ripple e rumore*."
+
+msgid ""
+"**Fill in the editor**: the *Oscilloscope*, the *Channel* and the *Probe attenuation* (1 for a "
+"coax or a 1:1 probe, 10 for a 10:1 probe: set the same on the probe). The rest can stay as it is:"
+" **AC** coupling and a limit of **20 MHz** are the usual way to quote ripple and noise."
+msgstr ""
+"**Compila l'editor**: l'*Oscilloscopio*, il *Canale* e l'*Attenuazione della sonda* (1 per un "
+"coassiale o una sonda 1:1, 10 per una sonda 10:1: metti la stessa sulla sonda). Il resto può "
+"restare com'è: accoppiamento **AC** e un limite di **20 MHz** sono il modo abituale di dichiarare"
+" ripple e rumore."
+
+msgid "![The editor of a ripple measurement](images/editor-ripple.png)"
+msgstr "![L'editor di una misura di ripple](images/editor-ripple.png)"
+
+msgid "The editor of a ripple measurement"
+msgstr "L'editor di una misura di ripple"
+
+msgid ""
+"For a ripple of some tens of millivolts choose a small *Vertical scale* (10 mV per division). "
+"Choose *Time per division* so that at least 5 periods of the ripple fit in the record."
+msgstr ""
+"Per un ripple di qualche decina di millivolt scegli una *Scala verticale* piccola (10 mV per "
+"divisione). Scegli *Tempo per divisione* in modo che nella registrazione ci stiano almeno 5 "
+"periodi del ripple."
+
+msgid ""
+"**Connect the probe across the output capacitor, with the ground spring and not a long ground "
+"lead**. A long lead picks up the switching spikes and shows them as ripple: it is the most common"
+" mistake. The tab *Connections* shows how."
+msgstr ""
+"**Collega la sonda ai capi del condensatore d'uscita, con la molla di massa e non con un filo di "
+"massa lungo**. Un filo lungo raccoglie i picchi di commutazione e li mostra come ripple: è "
+"l'errore più comune. La scheda *Collegamenti* mostra come."
+
+msgid "**Switch the supply on**, with its load."
+msgstr "**Accendi l'alimentatore**, con il suo carico."
+
+msgid "**Save** and press *Start measurement*. The program asks once whether the probe is connected."
+msgstr "**Salva** e premi *Avvia misura*. Il programma chiede una volta se la sonda è collegata."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Leggi i risultati** nella finestra dell'esecuzione."
+
+msgid "What you get"
+msgstr "Che cosa si ottiene"
+
+msgid "![The window of a run: the waveform of the ripple](images/run-ripple.png)"
+msgstr "![La finestra di un'esecuzione: la forma d'onda del ripple](images/run-ripple.png)"
+
+msgid "The window of a run: the waveform of the ripple"
+msgstr "La finestra di un'esecuzione: la forma d'onda del ripple"
+
+msgid ""
+"The tab *Curves* has the waveform; the **spectrum** can be chosen there. The figures are in the "
+"tab *Results*:"
+msgstr ""
+"La scheda *Curve* ha la forma d'onda; lì si può scegliere lo **spettro**. I valori sono nella "
+"scheda *Risultati*:"
+
+msgid "Figure"
+msgstr "Valore"
+
+msgid "What it says"
+msgstr "Che cosa dice"
+
+msgid "**peak-to-peak**"
+msgstr "**picco-picco**"
+
+msgid ""
+"the ripple with its spikes, and the positive and negative peaks from the mean; in percent too, if"
+" you give the nominal voltage"
+msgstr ""
+"il ripple con i suoi picchi, e i picchi positivo e negativo rispetto alla media; anche in "
+"percentuale, se dai la tensione nominale"
+
+msgid "**rms**"
+msgstr "**rms**"
+
+msgid "of the AC part"
+msgstr "della parte AC"
+
+msgid "**frequency of the ripple**"
+msgstr "**frequenza del ripple**"
+
+msgid "from the spectrum, with its highest peaks (the fundamental and its harmonics)"
+msgstr "dallo spettro, con i suoi picchi più alti (la fondamentale e le armoniche)"
+
+msgid "**noise**"
+msgstr "**rumore**"
+
+msgid "the rms of what is left once those peaks are taken away"
+msgstr "il valore rms di quello che resta tolti quei picchi"
+
+msgid "**DC level**"
+msgstr "**livello DC**"
+
+msgid "the mean: meaningful with DC coupling, about 0 with AC"
+msgstr "la media: ha senso con accoppiamento DC, circa 0 con AC"
+
+msgid "**worst and mean peak-to-peak**"
+msgstr "**picco-picco peggiore e medio**"
+
+msgid "with more than one capture"
+msgstr "con più di un'acquisizione"
+
+msgid "**verdict**"
+msgstr "**verdetto**"
+
+msgid "`PASS` or `FAIL` against your limits"
+msgstr "`PASS` o `FAIL` rispetto ai tuoi limiti"
+
+msgid ""
+"![The ripple of an output: its peak-to-peak value, its period and the spikes of the "
+"switching](images/ripple.svg)"
+msgstr ""
+"![Il ripple di un'uscita: il valore picco-picco, il periodo e i picchi di "
+"commutazione](images/ripple.svg)"
+
+msgid "The ripple of an output: its peak-to-peak value, its period and the spikes of the switching"
+msgstr "Il ripple di un'uscita: il valore picco-picco, il periodo e i picchi di commutazione"
+
+msgid ""
+"Too much ripple is a **result**, not an error: the run ends as *finished*, with `FAIL` and a "
+"warning in the log."
+msgstr ""
+"Troppo ripple è un **risultato**, non un errore: l'esecuzione finisce come *finita*, con `FAIL` e"
+" un avviso nel registro."
+
+msgid "If something is not right"
+msgstr "Se qualcosa non torna"
+
+msgid "The log says when the figures cannot be trusted:"
+msgstr "Il registro dice quando dei valori non ci si può fidare:"
+
+msgid "What you see"
+msgstr "Che cosa vedi"
+
+msgid "What to do"
+msgstr "Che cosa fare"
+
+msgid "*the signal touches the edge of the screen: the peaks are cut*"
+msgstr "*il segnale tocca il bordo dello schermo: i picchi sono tagliati*"
+
+msgid "use a larger *Vertical scale*, or move the *Vertical offset*"
+msgstr "usa una *Scala verticale* più grande, o sposta l'*Offset verticale*"
+
+msgid "*only ... different levels in the record*"
+msgstr "*solo ... livelli diversi nella registrazione*"
+
+msgid "the ripple is too small for the scale: use a smaller *Vertical scale*"
+msgstr "il ripple è troppo piccolo per la scala: usa una *Scala verticale* più piccola"
+
+msgid "*fewer than 5 periods of the ripple in the record*"
+msgstr "*meno di 5 periodi del ripple nella registrazione*"
+
+msgid "use a longer *Time per division*, or a larger *Memory depth*"
+msgstr "usa un *Tempo per divisione* più lungo, o una *Profondità di memoria* più grande"
+
+msgid "*the sample rate is below 5 times the ripple frequency*"
+msgstr "*la frequenza di campionamento è sotto 5 volte la frequenza del ripple*"
+
+msgid "use a shorter *Time per division*"
+msgstr "usa un *Tempo per divisione* più corto"
+
+msgid "*the record is short, ... of the screen: raise capture_wait_s*"
+msgstr "*la registrazione è corta, ... dello schermo: aumenta capture_wait_s*"
+
+msgid "raise *Wait before reading*"
+msgstr "aumenta *Attesa prima della lettura*"
+
+msgid "*the oscilloscope does not tell its V/div ...*"
+msgstr "*l'oscilloscopio non dice i suoi V/div ...*"
+
+msgid "give the *Vertical scale*: without it the program cannot check whether the peaks are cut"
+msgstr "dai la *Scala verticale*: senza, il programma non può controllare se i picchi sono tagliati"
+
+msgid "spikes much larger than the ripple"
+msgstr "picchi molto più grandi del ripple"
+
+msgid ""
+"first look at the ground of the probe. If they are real, remember that the 20 MHz limit makes "
+"them smaller: 0 is the full bandwidth"
+msgstr ""
+"guarda prima la massa della sonda. Se sono veri, ricorda che il limite di 20 MHz li "
+"rimpicciolisce: 0 è la banda piena"
+
+msgid "the *Memory depth* is refused"
+msgstr "la *Profondità di memoria* viene rifiutata"
+
+msgid "most oscilloscopes accept only some values (`10000`, `100000`, `1000000`...): the message says so"
+msgstr ""
+"quasi tutti gli oscilloscopi accettano solo certi valori (`10000`, `100000`, `1000000`...): il "
+"messaggio lo dice"
+
+msgid "All the settings"
+msgstr "Tutte le impostazioni"
+
+msgid "In the editor"
+msgstr "Nell'editor"
+
+msgid "In the file"
+msgstr "Nel file"
+
+msgid "What it does"
+msgstr "Che cosa fa"
+
+msgid "*Supply or rail name*"
+msgstr "*Nome dell'alimentatore o della linea*"
+
+msgid "what is measured; it is saved with every run"
+msgstr "che cosa si misura; si salva con ogni esecuzione"
+
+msgid "*Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run*"
+msgstr "*Dispositivo in prova (archivio DUT)*, *Versione del DUT*, *Variante di questa misura*"
+
+msgid "the device as a [DUT](duts.md) of the archive, its version and what you changed for this run"
+msgstr ""
+"il dispositivo come [DUT](duts.md) dell'archivio, la sua versione e che cosa hai cambiato per "
+"questa esecuzione"
+
+msgid "*Nominal output voltage*"
+msgstr "*Tensione di uscita nominale*"
+
+msgid "gives the ripple in percent"
+msgstr "dà il ripple in percentuale"
+
+msgid "*Channel*"
+msgstr "*Canale*"
+
+msgid "the channel of the oscilloscope"
+msgstr "il canale dell'oscilloscopio"
+
+msgid "*Probe attenuation*"
+msgstr "*Attenuazione della sonda*"
+
+msgid "1 for a coax or a 1:1 probe, 10 for a 10:1 probe"
+msgstr "1 per un coassiale o una sonda 1:1, 10 per una sonda 10:1"
+
+msgid "*Coupling*"
+msgstr "*Accoppiamento*"
+
+msgid "`AC` (the ripple only) or `DC`"
+msgstr "`AC` (solo il ripple) o `DC`"
+
+msgid "*Bandwidth limit*"
+msgstr "*Limite di banda*"
+
+msgid "20 MHz is usual; 0 is the full bandwidth"
+msgstr "20 MHz è il valore abituale; 0 è la banda piena"
+
+msgid "*Vertical scale*, *Vertical offset*"
+msgstr "*Scala verticale*, *Offset verticale*"
+
+msgid "without them the oscilloscope keeps its settings"
+msgstr "senza, l'oscilloscopio tiene le sue impostazioni"
+
+msgid "*Time per division*, *Memory depth*"
+msgstr "*Tempo per divisione*, *Profondità di memoria*"
+
+msgid "the length of the record and its points"
+msgstr "la durata della registrazione e i suoi punti"
+
+msgid "*Trigger level*, *Trigger slope*, *Trigger mode*"
+msgstr "*Livello del trigger*, *Fronte del trigger*, *Modo del trigger*"
+
+msgid "with AC coupling 0 V is the middle of the ripple"
+msgstr "con accoppiamento AC 0 V è la metà del ripple"
+
+msgid "*Captures*"
+msgstr "*Acquisizioni*"
+
+msgid "how many times it is measured (1 to 100)"
+msgstr "quante volte si misura (da 1 a 100)"
+
+msgid "*Wait before reading*"
+msgstr "*Attesa prima della lettura*"
+
+msgid ""
+"after starting an acquisition (0.5 s by default). It is never less than one screen and a half: "
+"1.5 s at 100 ms per division"
+msgstr ""
+"dopo l'avvio di un'acquisizione (0.5 s di norma). Non è mai meno di uno schermo e mezzo: 1.5 s a "
+"100 ms per divisione"
+
+msgid "*Load currents*"
+msgstr "*Correnti di carico*"
+
+msgid "[below](#ripple-against-the-load-current)"
+msgstr "[sotto](#ripple-against-the-load-current)"
+
+msgid "*Compute the spectrum (ripple frequency, noise)*, *Peaks to report*"
+msgstr "*Calcola lo spettro (frequenza del ripple, rumore)*, *Picchi da riportare*"
+
+msgid "the frequency of the ripple and the noise need it; how many peaks are given (5 by default)"
+msgstr "serve alla frequenza del ripple e al rumore; quanti picchi si danno (5 di norma)"
+
+msgid "*Limits*"
+msgstr "*Limiti*"
+
+msgid "`max_pp_v` and `max_rms_v`, in volts"
+msgstr "`max_pp_v` e `max_rms_v`, in volt"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Campione di riferimento*, *Tolleranze rispetto al campione*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"confronta il risultato con un esemplare buono dello stesso tipo ([campioni di "
+"riferimento](golden.md#as-a-step-of-a-measurement))"
+
+msgid "*Ask to connect the probe before measuring*"
+msgstr "*Chiedi di collegare la sonda prima di misurare*"
+
+msgid "untick it for a script"
+msgstr "toglilo per uno script"
+
+msgid "Special cases"
+msgstr "Casi particolari"
+
+msgid "Ripple against the load current"
+msgstr "Il ripple rispetto alla corrente di carico"
+
+msgid ""
+"Choose the *Electronic load* and give the *Load currents* (at most 50), and how long to wait "
+"after each change (`settle_s`). The load goes on the terminals of the output, while the probe "
+"stays on the capacitor. There is one row and one curve for each current."
+msgstr ""
+"Scegli il *Carico elettronico* e dai le *Correnti di carico* (al massimo 50), e quanto aspettare "
+"dopo ogni cambio (`settle_s`). Il carico va sui morsetti d'uscita, mentre la sonda resta sul "
+"condensatore. Ci sono una riga e una curva per ogni corrente."
+
+msgid ""
+"![The probe on the output capacitor and the electronic load on the terminals of the "
+"output](../ola/modules/ripple/ripple_with_load.svg)"
+msgstr ""
+"![La sonda sul condensatore di uscita e il carico elettronico sui morsetti "
+"dell'uscita](../ola/modules/ripple/ripple_with_load.svg)"
+
+msgid "The probe on the output capacitor and the electronic load on the terminals of the output"
+msgstr "La sonda sul condensatore di uscita e il carico elettronico sui morsetti dell'uscita"
+
+msgid ""
+"The load is set to constant current, switched on at the first current and **switched off at the "
+"end, also after an error or a stop**."
+msgstr ""
+"Il carico si imposta a corrente costante, si accende alla prima corrente e **si spegne alla fine,"
+" anche dopo un errore o uno stop**."
+
+msgid "Technical details"
+msgstr "Dettagli tecnici"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "Per misurare non serve: è per chi scrive il file a mano, o aggiunge uno strumento."
+
+msgid "The file"
+msgstr "Il file"
+
+msgid ""
+"Two fields are only in the file: `scope.acquisition` (`NORMAL`, `AVERAGE` or `HIRES`) and "
+"`scope.bits`, the resolution of the transfer (8, the default, to 16). The `slope` of the trigger "
+"is `RISE`, `FALL` or `EITHER`, its `mode` `AUTO` or `NORMAL`."
+msgstr ""
+"Due campi sono solo nel file: `scope.acquisition` (`NORMAL`, `AVERAGE` o `HIRES`) e `scope.bits`,"
+" la risoluzione del trasferimento (da 8, di norma, a 16). Lo `slope` del trigger è `RISE`, `FALL`"
+" o `EITHER`, il suo `mode` `AUTO` o `NORMAL`."
+
+msgid "How it is computed"
+msgstr "Come si calcola"
+
+msgid ""
+"The whole acquisition memory is read. The spectrum has a Hann window "
+"([`ola/spectrum.py`](api/generated/ola.spectrum.rst)); the amplitude of a peak is good to about 3"
+" %. The edge of the screen is found with the scale and the offset that the oscilloscope says it "
+"uses, so the check works also without a scale in the file."
+msgstr ""
+"Si legge tutta la memoria di acquisizione. Lo spettro ha una finestra di Hann "
+"([`ola/spectrum.py`](api/generated/ola.spectrum.rst)); l'ampiezza di un picco è giusta entro "
+"circa il 3 %. Il bordo dello schermo si trova con la scala e l'offset che l'oscilloscopio dice di"
+" usare, quindi il controllo funziona anche senza una scala nel file."
+
+msgid "The tables of a run"
+msgstr "Le tabelle di un'esecuzione"
+
+msgid ""
+"`points` has one row (one for each load current) with the figures above, the number of samples "
+"and the sample rate, the coupling and the bandwidth limit used. The curves are `waveform`, "
+"thinned to at most 4000 points but keeping every peak, and `spectrum_dbv` (dBV rms against "
+"frequency on a logarithmic axis); with load currents, one pair for each: `waveform @ 1 A`."
+msgstr ""
+"`points` ha una riga (una per ogni corrente di carico) con i valori qui sopra, il numero di "
+"campioni e la frequenza di campionamento, l'accoppiamento e il limite di banda usati. Le curve "
+"sono `waveform`, ridotta al massimo a 4000 punti ma conservando ogni picco, e `spectrum_dbv` (dBV"
+" rms rispetto alla frequenza su un asse logaritmico); con le correnti di carico, una coppia per "
+"ognuna: `waveform @ 1 A`."
+
+msgid "What the oscilloscope must provide"
+msgstr "Che cosa deve avere l'oscilloscopio"
+
+msgid ""
+"The logical calls of the oscilloscope category "
+"([`Instruments_LIB/COMMAND_NAMES.md`](https://github.com/mede-"
+"erik/Instruments_LIB/blob/main/COMMAND_NAMES.md)): `set_channel_state`, `set_probe_attenuation`, "
+"`set_channel_coupling`, `set_channel_bandwidth_limit`, `set_channel_scale`, `set_channel_offset`,"
+" `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, the trigger calls, "
+"`run_acquisition`, and the transfer of the whole memory (`handle.read_waveform_full`, which stops"
+" the acquisition and reads it in blocks). A test plans every one of them for the Siglent SDS824X "
+"HD, the Rigol DS1054Z and the Tektronix MSO54."
+msgstr ""
+"Le chiamate logiche della categoria oscilloscopi "
+"([`Instruments_LIB/COMMAND_NAMES.md`](https://github.com/mede-"
+"erik/Instruments_LIB/blob/main/COMMAND_NAMES.md)): `set_channel_state`, `set_probe_attenuation`, "
+"`set_channel_coupling`, `set_channel_bandwidth_limit`, `set_channel_scale`, `set_channel_offset`,"
+" `set_timebase_scale`, `set_acquisition_type`, `set_acquisition_depth`, le chiamate del trigger, "
+"`run_acquisition`, e il trasferimento di tutta la memoria (`handle.read_waveform_full`, che ferma"
+" l'acquisizione e la legge a blocchi). Un test le pianifica tutte per il Siglent SDS824X HD, il "
+"Rigol DS1054Z e il Tektronix MSO54."
+
+msgid ""
+"All of them, and those of the load, are **checked before the question** for the model that is "
+"bound: a call it does not have, or a value it does not take, refuses the run and names the field."
+" The Rigol and the Tektronix models are refused for now: their entry in the library has no "
+"`read_waveform` yet."
+msgstr ""
+"Tutte queste, e quelle del carico, si **controllano prima della domanda** per il modello "
+"assegnato: una chiamata che non ha, o un valore che non accetta, rifiuta l'esecuzione e indica il"
+" campo. I modelli Rigol e Tektronix per ora si rifiutano: la loro voce nella libreria non ha "
+"ancora `read_waveform`."
+
+msgid ""
+"`ola/sim_scope.py` (`SimScope`, `SimLoad`) is a simulated oscilloscope on a switching supply, "
+"used by the tests; the figures the module finds are checked against what the simulation contains."
+msgstr ""
+"`ola/sim_scope.py` (`SimScope`, `SimLoad`) è un oscilloscopio simulato su un alimentatore "
+"switching, usato dai test; i valori che il modulo trova sono confrontati con quello che la "
+"simulazione contiene."
+
+msgid "Not done yet"
+msgstr "Non ancora fatto"
+
+msgid ""
+"Tried only with the simulated oscilloscope. Not measured yet: the ripple against the input "
+"voltage (a power supply on the input could be swept as the load is), the spikes at the switching "
+"edges as figures of their own (the waveform at full bandwidth shows them), and the check of the "
+"bandwidth of the oscilloscope itself."
+msgstr ""
+"Provato solo con l'oscilloscopio simulato. Non ancora misurati: il ripple rispetto alla tensione "
+"d'ingresso (un alimentatore in ingresso si potrebbe far variare come il carico), i picchi ai "
+"fronti di commutazione come valori a sé (la forma d'onda a banda piena li mostra), e il controllo"
+" della banda dell'oscilloscopio stesso."

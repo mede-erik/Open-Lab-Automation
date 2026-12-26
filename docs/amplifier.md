@@ -1,65 +1,148 @@
 # RF amplifier (`.amp`)
 
-An RF amplifier measured with a vector network analyzer (VNA) with two ports: **gain**, **match**, **isolation**,
-**stability** and, optionally, the **compression point**. The VNA is calibrated by the user beforehand, **with the
-attenuators that will be in the test**; the program does not touch the calibration, it asks once whether it is done,
-how to connect the amplifier, and reminds of the two power limits (below).
+Tells the gain of an RF amplifier, its band, its match, its isolation and whether it is **stable**, and, if you want, its
+**compression point**. It protects the amplifier from too much power.
+
+![How the instruments are connected](../ola/modules/amplifier/amplifier.svg)
+
+## What you need
+
+- A **network analyzer (VNA)** in the project, with two ports. The stability needs a VNA that measures in both directions, or that you
+  [turn the amplifier round](#a-vna-that-drives-port-1-only) once.
+- Two **test leads**, and a calibration kit with a **thru** for their connectors.
+- The power supply of the amplifier.
+- **Attenuators**, if the source of the VNA is too strong for the amplifier or the amplifier for the VNA.
 
 ## Protect the amplifier and the VNA
 
-A VNA source can overdrive an amplifier, and an amplifier can overdrive a VNA port. The measurement helps:
+A VNA can overdrive an amplifier, and an amplifier can damage a port of the VNA. Before you connect:
 
-* `sweep.power_dbm` is the VNA **source power**: keep it low (for example -30 dBm). Without it the VNA keeps whatever
-  it had and the editor warns.
-* `input_attenuation_db`: an attenuator between the source and the amplifier (as in the calibration). The power that
-  reaches the amplifier is lower by that much.
-* `max_input_dbm`: the largest power the amplifier input can take. A sweep or a compression test that would go above
-  it (**after** the attenuator) is an **error, and nothing is sent to the instrument**.
-* **Output**: the amplifier output power is not known in advance; the set-up question reminds the user to check that
-  it cannot exceed the maximum input of the VNA (put an attenuator at the output, calibrated in).
-* After a compression test the source power is **put back** to `sweep.power_dbm`, also if the test is stopped or
-  fails, so the amplifier is not left at a high drive. Without `sweep.power_dbm` there is nothing to go back to (no
-  VNA of the library tells the power it had before): the source is left at `compression.start_dbm`, the **lowest power of
-  the test**, and the log says so.
+1. **Input**: write in *Maximum input power of the amplifier* the most it can take, and keep the *Power* of the sweep low (for example
+   -30 dBm). A sweep or a compression test that would go above the maximum is an **error, and nothing is sent to the instrument**.
+2. **Attenuator at the input**: if you need one, put it before the calibration and write its value in *Attenuator at the input*. The
+   power that reaches the amplifier is lower by that much.
+3. **Output**: the program does not know the output power in advance. Check that it cannot exceed the maximum input of the VNA; if it can,
+   put an attenuator at the output, before the calibration. The question at the start reminds you.
 
-## What it gives
+![An attenuator before the input of the amplifier, inside the calibration](../ola/modules/amplifier/amplifier_with_attenuator.svg)
 
-From the four S-parameters, read in one sweep (the amplifier is not reciprocal, so `S12` and `S22` are needed):
+## How to measure
 
-| Quantity | From | Notes |
+1. **Calibrate the VNA** at the ends of the two test leads, **with the attenuators that will be in the test**, over the same frequencies
+   and with the same points that you will use. You can do it on the analyzer or with *Calibrate VNA...* in the *Measurements* tab
+   ([how](vna.md#calibrate-before-you-measure)). The measurement does not touch the calibration.
+2. **Create the measurement**: *New measurement...*, type *RF amplifier*.
+3. **Fill in the editor**: the *VNA*, *Maximum input power of the amplifier*, *Start frequency*, *Stop frequency*, *Points* and *Power*.
+   The rest can stay as it is.
+
+   ![The editor of an amplifier measurement](images/editor-amplifier.png)
+
+   Without *Power* the VNA keeps whatever it had, and the editor warns.
+4. **Connect the amplifier**: its input on port 1, its output on port 2, then switch its supply on. The tab *Connections* shows how.
+5. **Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and the amplifier connected, and reminds
+   you of the two limits of power.
+6. **Read the results** in the window of the run.
+
+## What you get
+
+![The window of a run: the gain of an amplifier against the frequency](images/run-amplifier.png)
+
+The figures are in the tab *Results*. The band is the whole sweep, or the one you give in *Band from* and *Band to*:
+
+| Figure | What it says |
+|---|---|
+| **gain** | the peak and where it is, the gain at the frequencies you ask for, the **flatness** (highest minus lowest) in the band |
+| **edges and bandwidth** | where the gain is 3 dB below its peak |
+| **input and output return loss** | the worst value in the band |
+| **reverse isolation** | the worst (smallest) value in the band |
+| **stability** | yes or no, the smallest `K` and `mu`, and the **frequencies where it can oscillate** ([below](#stability)) |
+| **compression point** | the input and the output power there, if you ask for it ([below](#the-compression-point)) |
+| **verdict** | `PASS` or `FAIL` against your mask on the gain, with the margin in dB |
+
+The tab *Curves* has the gain, with the **mask dashed in red**; the other S-parameters (also on the Smith chart), `stability_mu`,
+`stability_k` and the curves of the compression can be chosen there. Those of the compression are against the input power: select them
+alone. The S-parameters are exported as a Touchstone file (`.s2p`).
+
+A gain below the mask, or an amplifier that can oscillate, is a **result**, not an error: the run ends as *finished*, with `FAIL` or
+`unconditionally_stable: no` and a warning in the log.
+
+## If something is not right
+
+| What you see | What to do |
+|---|---|
+| *the amplifier is not unconditionally stable ...: it could oscillate* | with some sources and loads, at those frequencies, it can oscillate. It is a figure of the amplifier, not a problem of the measurement |
+| *could not find ... of the band: widen the sweep* | an edge of the band is outside the sweep |
+| *the gain did not fall ... dB: raise stop_dbm (compression not reached)* | raise *Source power to*, within the maximum input of the amplifier |
+| *the gain already falls at the lowest powers: start lower* | lower *Source power from*: the first point must be in the linear range |
+| *the compression test steps the source power of the VNA, and this VNA has no call to set it* | leave the compression out, or use another VNA |
+| a message about the calibration | see [Measuring with a VNA](vna.md#if-something-is-not-right) |
+
+## All the settings
+
+| In the editor | In the file | What it does |
 |---|---|---|
-| **gain** | `S21` in dB | peak gain and where, gain at chosen frequencies, **flatness** (max - min) in the band |
-| **band** | the gain curve | the **edges** where the gain is `edge_db` (3) below its peak, and the bandwidth; if an edge is outside the sweep the log says so |
-| **input / output return loss** | `S11` / `S22` | the worst value in the band |
-| **reverse isolation** | `-S12` in dB | the smallest (worst) value in the band |
-| **stability** | all four | the Rollett factor **K**, `|delta|` and the factor **mu** (see below), at every frequency |
-| **compression point** | a power sweep | optional, see below |
-| **verdict** | `limits` | a mask on the gain in dB |
+| *Amplifier from the registry* | `device.asset_id` | its code in the registry ([Cables and devices](assets.md)) |
+| *Amplifier name* | `device.label` | identifies the amplifier; it is saved with every run |
+| *Attenuator at the input* | `input_attenuation_db` | the attenuator between the source and the amplifier, as in the calibration |
+| *Maximum input power of the amplifier* | `max_input_dbm` | the most the input can take, after the attenuator. Above it nothing is sent |
+| *Also measure in reverse (S12, S22): isolation, output match, stability* | `also_reverse` | untick it for a VNA that measures in one direction only |
+| *Power* | `sweep.power_dbm` | the power of the source of the VNA |
+| *Band from*, *Band to* | `passband.from_hz`, `passband.to_hz` | where the flatness, the worst return loss and the isolation are taken (the whole sweep by default) |
+| *Band edges at* | `edge_db` | how far below the peak the edges are (3 dB by default) |
+| *Report the gain at* | `frequencies_of_interest` | the gain at these frequencies, inside the sweep |
+| *Frequency*, *Source power from*, *Source power to*, *Step*, *Compression* | `compression` | the test of the compression point ([below](#the-compression-point)) |
+| *Mask on the gain (dB)* | `limits` | the mask of the verdict, for example a minimum: `min: 18`. Constants, lines and bands can be mixed |
+| *Golden sample*, *Tolerances against the golden sample* | `golden` | check the result against a good amplifier of the same kind, for example the gain `S21` within 1 dB ([golden samples](golden.md#as-a-step-of-a-measurement)) |
+
+The sweep, the averages, the reference impedance and the questions are the same in every measurement with a VNA:
+[Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements). A frequency can be written as `868M` or `2.4 GHz`.
+
+## Special cases
 
 ### Stability
 
-`mu` is a number per frequency. If it is **above 1 at every frequency**, the amplifier is *unconditionally stable*
-(it cannot oscillate with any passive source and load); this is the same as `K > 1` and `|delta| < 1`. The summary says
-`unconditionally_stable` yes or no, the smallest `K` and `mu`, and, if not stable, the **frequency bands** where it can
-oscillate (also a warning in the log). **It is only checked inside the sweep**: an amplifier can oscillate where you did not
-measure; sweep wider than the band you use, down to a few MHz and up to well above it.
+`mu` is a number for each frequency. If it is **above 1 at every frequency** the amplifier is *unconditionally stable*: it cannot
+oscillate with any passive source and load. It is the same as `K > 1` and `|delta| < 1`.
 
-### Compression point
+It is **only checked inside the sweep**: an amplifier can oscillate where you did not measure. For the stability sweep wider than the band
+you use, down to a few MHz and up to well above it.
 
-With `compression` the source power is stepped at one frequency and the gain read at every step:
+### The compression point
 
-```json
-"compression": {"frequency_hz": 868000000, "start_dbm": -40, "stop_dbm": -5, "step_db": 1, "compression_db": 1}
-```
+Fill in the section *Compression point (optional)*. The program steps the power of the source at one frequency and reads the gain at every
+step. The gain at the lowest power is the **small-signal gain**; the compression point is where the gain has fallen 1 dB (*Compression*)
+below it.
 
-The powers are VNA source powers; the **small-signal gain** is the one at the lowest power, and the compression point is where
-the gain has fallen `compression_db` (1 by default) below it. Reported: the input and output power there. The input
-power is at the amplifier input (the source power minus `input_attenuation_db`). If the gain never falls that far the log
-says *"compression not reached: raise stop_dbm"*. Start low enough to be in the linear range: if the gain already
-falls at the lowest powers the log says so.
+![The 1 dB compression point: the output power is 1 dB below the line of a constant gain](images/compression.svg)
 
+The powers you write are those of the source; the input power of the result is at the amplifier, after the attenuator. At the end the
+power goes **back** to the *Power* of the sweep, also if you stop the test or it fails. If you gave no *Power* there is nothing to go back
+to: the source stays at the lowest power of the test, and the log says so.
 
-## The file
+### A cable or a pad that is not in the calibration
+
+If you have measured it, give it in the section *Take a cable or a pad out* of the editor (`correction` in the file): the result is of the
+amplifier alone, and the compression test takes it out as a loss at its frequency. See
+[De-embedding](deembedding.md#in-the-amplifier-and-the-cable-measurements).
+
+![A measured cable or pad on each port of the amplifier, after the calibration plane](../ola/modules/amplifier/amplifier_with_fixtures.svg)
+
+### A VNA that drives port 1 only
+
+The stability, the output return loss and the isolation need `S12` and `S22`, which such an analyzer (the LiteVNA) cannot read. Two ways:
+
+- **Turn the amplifier round**: tick *VNA in one direction only: turn the device round for S12 and S22* (`manual_reversal`) and leave
+  *Also measure in reverse* ticked. The program asks you to turn the amplifier round once, and to put it back before a compression test.
+  See [Measuring with a VNA](vna.md#a-vna-that-measures-in-one-direction-manual-reversal).
+- **Leave them out**: untick *Also measure in reverse*. The gain, the band, the flatness and the input return loss are measured as usual.
+
+With neither, such a VNA cannot run the measurement: the check of the instrument says which parameters it lacks.
+
+## Technical details
+
+You do not need this to measure: it is for who writes the file by hand, or adds an instrument.
+
+### The file
 
 ```json amplifier.amp
 {
@@ -78,57 +161,21 @@ falls at the lowest powers the log says so.
 }
 ```
 
-`device.label` identifies the amplifier; `passband` (optional) is where the flatness, the worst return loss and the
-isolation are taken (the whole sweep by default); `limits` is a mask on the **gain in dB** ([`ola/limits.py`](../ola/limits.py)),
-for example `{"min": 18}`. The editor (*Edit* in the project window, from the module's `form.json`) shows every
-problem at its field, including the protection errors.
-`golden` (optional) checks the result against a **golden sample** of the project, a good amplifier of the same kind, for
-example the gain `S21` in `magnitude_db` within 1 dB ([`golden.md`](golden.md#as-a-step-of-a-measurement)).
+`compression` also takes `compression_db` (1 by default). The format of the mask is in [`ola/limits.py`](../ola/limits.py).
 
-The fields that every VNA measurement has (`z0`, `require_calibration`, `averages`, `confirm_setup`, and the old names that are still read) are described once in [`vna-calls.md`](vna-calls.md), section *Common parameters of the VNA measurements*.
+### The tables of a run
 
-**Cables and pads in front of the amplifier.** An attenuator or a cable that was measured (a cable or attenuator run, or a
-`.s2p`) can be taken out with `correction.port1` / `correction.port2`, as in the filter; the compression test takes them out
-as losses at its frequency. See [`deembedding.md`](deembedding.md#in-the-amplifier-and-the-cable-measurements).
+`points` has one row with the figures above; `sweep` has a row for each frequency, with the gain, the return losses, the isolation, `K` and
+`mu`; `compression` has a row for each power, with the input power, the gain and the output power.
 
-## A VNA that measures in one direction
+### What the VNA must provide
 
-The stability, the output return loss and the isolation need `S12` and `S22`. A VNA with a source on port 1 only (the
-LiteVNA measures `S11` and `S21`) cannot read them directly. Two ways:
+The calls of the network analyzer category, `set_frequency_sweep`, `run_sweep` and `read_sparameters`, for all four parameters `S11`,
+`S21`, `S12`, `S22`, read in one sweep ([`vna-calls.md`](vna-calls.md)). The compression test needs `set_source_power` too: it sets **every
+power** in turn, with a sweep of 3 points around the frequency, and reads `S21`. `ola/sim_vna.py` (`SimAmplifier`) is a simulated VNA with
+an amplifier that compresses (its 1 dB point is known), used by the tests.
 
-* **Leave them out**: set `also_reverse` to `false` (in the editor: untick *Also measure in reverse*). Only `S21` and `S11`
-  are then read, and the gain, the band, the flatness and the input return loss are measured as usual; the curves, the table
-  and the summary have no stability, output return loss or isolation, and the log says so.
-* **Turn the amplifier round**: set `manual_reversal` to `true`. `S11` and `S21` are read, the program asks you to turn the
-  amplifier round once (its input on port 2, its output on port 1) and reads `S22` and `S12`; the stability, output match
-  and isolation are then measured too. The program asks to put it back before a compression test. See
-  [`vna-calls.md`](vna-calls.md#a-vna-that-measures-in-one-direction-manual-reversal). It needs `also_reverse` on: with
-  `also_reverse` off there is nothing to turn round for, and the editor says so.
+### Not done yet
 
-With neither, such a VNA cannot run the measurement (the check of the instrument says which parameters it lacks).
-
-## Results
-
-* **Curves** (*Curves* tab): `S21` in dB with the mask drawn dashed in red; hidden at first and selectable: `S11`, `S22`,
-  `S12` (their Smith chart and the Touchstone `.s2p` export use them), `stability_mu`, `stability_k`, and, with a
-  compression test, `gain_vs_power_db` and `pout_dbm` against the **input power**. Those two share no axis with
-  the frequency curves: select them alone.
-* **Table `points`** (one row): everything above; **`sweep`**: a row per frequency (gain, return losses, isolation,
-  K, mu); **`compression`**: a row per power (input power, gain, output power).
-
-A gain below the mask, or an amplifier that can oscillate, is a **result**: the run ends as *finished*, with
-`FAIL` / `unconditionally_stable: no` and a warning in the log.
-
-## What the VNA must provide
-
-The two logical calls `set_sweep` and `read_sparameter`, for all four parameters `S11`, `S21`, `S12`, `S22`
-([`vna-calls.md`](vna-calls.md)). The compression test calls `set_sweep` again for **every power** (a 3-point sweep
-around the frequency with that source power) and reads `S21`, so a library entry should make `set_sweep` with `power`
-quick. `ola/sim_vna.py` (`SimAmplifier`) is a simulated VNA with an amplifier that compresses (its 1 dB point is known),
-used by the tests.
-
-## Not done yet
-
-Tried only with the simulated VNA. Not measured: noise figure (needs a different method), the intermodulation
-(IP3, two tones), the harmonics, and the gain at several temperatures; and the compression point is found at one
-frequency per run.
+Tried only with the simulated VNA. Not measured: the noise figure (it needs a different method), the intermodulation (IP3, two tones), the
+harmonics, and the gain at several temperatures. The compression point is found at one frequency for each run.

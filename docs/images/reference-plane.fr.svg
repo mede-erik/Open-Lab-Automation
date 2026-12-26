@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#1f6fb5"/></marker><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#c96a00"/></marker></defs>
+<rect width="900" height="330" fill="#ffffff"/>
+<rect x="20" y="110" width="120" height="80" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="80" y="154.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Analyseur</text>
+<rect x="156" y="110" width="130" height="80" rx="8" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="221" y="154.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Câble de test</text>
+<rect x="302" y="110" width="130" height="80" rx="8" fill="#fdeaea" stroke="#b83232" stroke-width="1.6"/>
+<text x="367" y="145.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Câble ou</text>
+<text x="367" y="164.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">adaptateur</text>
+<rect x="448" y="110" width="140" height="80" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="518" y="154.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Dispositif</text>
+<rect x="604" y="110" width="130" height="80" rx="8" fill="#fdeaea" stroke="#b83232" stroke-width="1.6"/>
+<text x="669" y="145.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Câble ou</text>
+<text x="669" y="164.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">adaptateur</text>
+<rect x="750" y="110" width="130" height="80" rx="8" fill="#f2f4f6" stroke="#8a99a8" stroke-width="1.6"/>
+<text x="815" y="154.9" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="600">Câble de test</text>
+<polyline points="294.0,80.0 294.0,291.0" fill="none" stroke="#1f6fb5" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="742.0,80.0 742.0,291.0" fill="none" stroke="#1f6fb5" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="294.0,285.0 742.0,285.0" fill="none" stroke="#1f6fb5" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#blue)" marker-start="url(#blue)"/>
+<text x="518" y="309.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1f6fb5" font-weight="600">après l'étalonnage : du bout des câbles de test</text>
+<polyline points="440.0,80.0 440.0,231.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="596.0,80.0 596.0,231.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="440.0,225.0 596.0,225.0" fill="none" stroke="#c96a00" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<text x="518" y="249.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" fill="#c96a00" font-weight="600">après le de-embedding : le dispositif seul</text>
+<text x="450" y="40.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">La mesure part d'un plan, et ce plan peut être déplacé</text>
+</svg>

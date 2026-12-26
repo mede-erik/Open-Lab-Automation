@@ -50,12 +50,11 @@ SCREEN = (1920, 1080)
 # The steps that fail for a defect of the program: ``{step: (issue, a text of the failure)}``
 KNOWN = {}
 # The message boxes that are right, with a text they have in every language: a VNA with no
-# calibration, a measurement with no diagram
+# calibration
 RF = ("cable", "return_loss", "antenna", "filter", "attenuator", "amplifier", "component",
       "crystal", "tdr", "sparameters")  # fmt: skip
 EXPECTED = {
     **{f"run_{kind}": ("warning", "[MEAS-003]") for kind in RF},
-    **{f"wiring_{kind}": ("information", "") for kind in ("component", "crystal", "sparameters")},
 }
 
 
@@ -157,6 +156,8 @@ def bench(scenarios):
     lab.add("DMM1", "MTR_Agilent_34401A", source=converter.vout)
     scope.signals[1] = converter.ripple
     lab.rack.enable_channels()
+    for number, channel in enumerate(lab.rack.entry("PSU1")["channels"], start=1):
+        channel["channel_id"] = f"CH{number}"  # as the program writes it
     for channel in lab.rack.entry("PSU1")["channels"][1:]:  # the program gives those of CH1
         channel.update(max_voltage=25.0, max_current=1.0)
     lab.rack.entry("PSU1")["channels"][2]["enabled"] = False
@@ -368,6 +369,8 @@ class Studio:
 class Tour:
     """Goes through the windows of the program."""
 
+    window_size, run_size = (1440, 900), (1100, 720)
+
     def __init__(self, studio: Studio, language: str, theme: str, only=()):
         import simulated_campaign as scenarios
 
@@ -412,7 +415,7 @@ class Tour:
 
         self.window = MainWindow()
         self.window.showNormal()
-        self.window.resize(1440, 900)
+        self.window.resize(*self.window_size)
         self.tab = self.window.project_tab
         studio.pump(0.3)
 
@@ -461,6 +464,7 @@ class Tour:
                     if tabs.isVisible():
                         tabs.setCurrentIndex(number)
                         self.studio.shot(dialog, f"{name}_tab{number}")
+                tabs.setCurrentIndex(0)
             for area in dialog.findChildren(self.studio.widgets.QScrollArea):
                 bar = area.verticalScrollBar()
                 if area.isVisible() and bar.maximum() > 0:
@@ -492,7 +496,7 @@ class Tour:
                 self._follow(kind, self.tab.run_windows[-1])
 
     def _follow(self, kind, window):
-        window.resize(1100, 720)
+        window.resize(*self.run_size)
         asked = 0
         end = time.monotonic() + 90
         done = ("finished", "failed", "stopped")

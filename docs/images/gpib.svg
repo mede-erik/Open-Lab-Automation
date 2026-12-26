@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+<defs><marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a99a8"/></marker></defs>
+<rect width="900" height="300" fill="#ffffff"/>
+<rect x="20" y="95" width="140" height="90" rx="8" fill="#e8f1fb" stroke="#1f6fb5" stroke-width="1.6"/>
+<text x="90" y="145.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Computer</text>
+<rect x="230" y="95" width="150" height="90" rx="8" fill="#fdf0e0" stroke="#c96a00" stroke-width="1.6"/>
+<text x="305" y="126.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">GPIB adapter</text>
+<text x="305" y="145.2" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">GPIB0</text>
+<text x="305" y="164.1" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#566573">USB, serial or LAN</text>
+<polyline points="160.0,140.0 228.0,140.0" fill="none" stroke="#8a99a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#grey)" marker-start="url(#grey)"/>
+<polyline points="380.0,140.0 870.0,140.0" fill="none" stroke="#2b7a3d" stroke-width="5" stroke-linejoin="round"/>
+<text x="625" y="128.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#2b7a3d">one cable from instrument to instrument</text>
+<polyline points="490.0,140.0 490.0,188.0" fill="none" stroke="#2b7a3d" stroke-width="3" stroke-linejoin="round"/>
+<rect x="420" y="190" width="140" height="80" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="490" y="225.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Supply</text>
+<text x="490" y="244.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">GPIB0::5</text>
+<polyline points="645.0,140.0 645.0,188.0" fill="none" stroke="#2b7a3d" stroke-width="3" stroke-linejoin="round"/>
+<rect x="575" y="190" width="140" height="80" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="645" y="225.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Multimeter</text>
+<text x="645" y="244.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">GPIB0::22</text>
+<polyline points="800.0,140.0 800.0,188.0" fill="none" stroke="#2b7a3d" stroke-width="3" stroke-linejoin="round"/>
+<rect x="730" y="190" width="140" height="80" rx="8" fill="#e7f5ea" stroke="#2b7a3d" stroke-width="1.6"/>
+<text x="800" y="225.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#1c2733" font-weight="600">Datalogger</text>
+<text x="800" y="244.0" font-family="'DejaVu Sans Mono', Consolas, Menlo, monospace" font-size="13" text-anchor="middle" fill="#1c2733">GPIB0::9</text>
+<text x="450" y="45.0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="600">Each instrument has its own address on the bus</text>
+</svg>

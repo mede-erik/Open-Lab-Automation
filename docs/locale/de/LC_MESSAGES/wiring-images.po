@@ -1,0 +1,1266 @@
+# Deutsch: docs/wiring-images.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Wiring diagram images: the set-ups of the measurements"
+msgstr "Bilder der Anschlussschemata: die Aufbauten der Messungen"
+
+msgid ""
+"The pictures that the connection window shows before a measurement: which instrument goes where. "
+"There are **39**, and all of them are drawn by a script:"
+msgstr ""
+"Die Bilder, die das Anschlussfenster vor einer Messung zeigt: welches Gerät wohin gehört. Es sind"
+" **39**, und alle zeichnet ein Skript:"
+
+msgid "How the window works is explained in [`wiring.md`](wiring.md)."
+msgstr "Wie das Fenster funktioniert, steht in [`wiring.md`](wiring.md)."
+
+msgid "How to change one"
+msgstr "So lässt sich eines ändern"
+
+msgid ""
+"**A detail of the drawing**: change its function in `scripts/draw_setups.py` (the name of the "
+"function is the name of the picture) and run the script. `tests/test_draw_setups.py` checks that "
+"the files are up to date."
+msgstr ""
+"**Eine Einzelheit der Zeichnung**: ihre Funktion in `scripts/draw_setups.py` ändern (der Name der"
+" Funktion ist der des Bildes) und das Skript ausführen. `tests/test_draw_setups.py` prüft, dass "
+"die Dateien aktuell sind."
+
+msgid ""
+"**A drawing of your own**: save it **with the same name** over the file (`filter.svg`). The "
+"script sees that the file is not as it wrote it, also if you only changed a detail, and does not "
+"touch it any more. To use a `.png`, `.jpg` or `.webp`, delete the `.svg` too, because the `.svg` "
+"comes first: the script does not write it again while the other is there."
+msgstr ""
+"**Eine eigene Zeichnung**: **unter demselben Namen** anstelle der Datei speichern (`filter.svg`)."
+" Das Skript sieht, dass die Datei nicht so ist, wie es sie geschrieben hat, auch wenn nur eine "
+"Einzelheit geändert wurde, und rührt sie nicht mehr an. Um ein `.png`, `.jpg` oder `.webp` zu "
+"verwenden, auch das `.svg` löschen, weil das `.svg` Vorrang hat: Das Skript schreibt es nicht "
+"neu, solange das andere da ist."
+
+msgid ""
+"**To see it** without starting any measurement, `python -m frontend.ui.WiringDialog filter` (the "
+"name of the module). With other parameters, for example the amplifier **with** an attenuator, "
+"give a measurement file and the language too: `python -m frontend.ui.WiringDialog amplifier "
+"my_measurement.amp it`."
+msgstr ""
+"**Zum Ansehen**, ohne eine Messung zu starten, `python -m frontend.ui.WiringDialog filter` (der "
+"Name des Moduls). Mit anderen Parametern, zum Beispiel für den Verstärker **mit** Dämpfungsglied,"
+" auch eine Messungsdatei und die Sprache angeben: `python -m frontend.ui.WiringDialog amplifier "
+"my_measurement.amp it`."
+
+msgid "What"
+msgstr "Was"
+
+msgid "Rule"
+msgstr "Regel"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "**SVG** (stays sharp at any size); a PNG at least **1500 px wide**"
+msgstr "**SVG** (bleibt in jeder Größe scharf); ein PNG mindestens **1500 px breit**"
+
+msgid "Proportions"
+msgstr "Seitenverhältnis"
+
+msgid "**Landscape**, about 2:1 or 16:9, on white: the window shows it on white with the dark theme too"
+msgstr "**Querformat**, etwa 2:1 oder 16:9, auf Weiß: Das Fenster zeigt es auch im dunklen Design auf Weiß"
+
+msgid "Words"
+msgstr "Wörter"
+
+msgid ""
+"None: the numbered list under the picture has them, in the right language. Only short labels that"
+" are the same in every language (`P1`, `CH1`, `CAL`, `GND`). With words, one file for each "
+"language: `filter_it.svg`, `filter_en.svg`... They come before `filter.svg`"
+msgstr ""
+"Keine: Die nummerierte Liste unter dem Bild enthält sie, in der richtigen Sprache. Nur kurze "
+"Kürzel, die in jeder Sprache gleich sind (`P1`, `CH1`, `CAL`, `GND`). Mit Wörtern eine Datei je "
+"Sprache: `filter_it.svg`, `filter_en.svg`... Sie haben Vorrang vor `filter.svg`"
+
+msgid "Colours"
+msgstr "Farben"
+
+msgid ""
+"**Black** = signal, coaxial cable; **red** = positive; **blue** = negative, ground (the second "
+"wire of a shunt is black: it is not on the ground); **green** and a double frame = the device "
+"under test; **orange** = the calibration plane, a warning"
+msgstr ""
+"**Schwarz** = Signal, Koaxialkabel; **Rot** = Plus; **Blau** = Minus, Masse (der zweite Draht "
+"eines Shunts ist schwarz: er liegt nicht an Masse); **Grün** und ein doppelter Rahmen = der "
+"Prüfling; **Orange** = die Kalibrierebene, eine Warnung"
+
+msgid "Dashed"
+msgstr "Gestrichelt"
+
+msgid "What is not always there"
+msgstr "Was nicht immer da ist"
+
+msgid "Test leads"
+msgstr "Messkabel"
+
+msgid ""
+"Short and black, inside the calibration. A cable **measured before** is grey and wavy, a cable "
+"**under test** is green"
+msgstr ""
+"Kurz und schwarz, innerhalb der Kalibrierung. Ein **vorher gemessenes** Kabel ist grau und "
+"gewellt, ein Kabel **als Prüfling** ist grün"
+
+msgid "When a new measurement needs one"
+msgstr "Wenn eine neue Messung eines braucht"
+
+msgid ""
+"List it in the `images` of the module's `wiring.json`, and write its card here, with the next "
+"number."
+msgstr ""
+"In `images` der `wiring.json` des Moduls aufführen und hier seine Karte schreiben, mit der "
+"nächsten Nummer."
+
+msgid "Write its function in `scripts/draw_setups.py` and run the script."
+msgstr "Seine Funktion in `scripts/draw_setups.py` schreiben und das Skript ausführen."
+
+msgid ""
+"Until it is drawn, `python scripts/make_picture_placeholders.py` can write a **placeholder**: a "
+"grey `.svg` file with the text of the card. It has the mark `OLA-PLACEHOLDER`, so the program "
+"ignores it and shows its own diagram. The script reads this page and never overwrites a drawing; "
+"with `--check` it only says which pictures are drawn (`drawn`), which are placeholders and which "
+"are missing."
+msgstr ""
+"Bis es gezeichnet ist, kann `python scripts/make_picture_placeholders.py` einen **Platzhalter** "
+"schreiben: eine graue `.svg`-Datei mit dem Text der Karte. Sie trägt das Zeichen `OLA-"
+"PLACEHOLDER`, das Programm übergeht sie also und zeigt sein eigenes Schema. Das Skript liest "
+"diese Seite und überschreibt nie eine Zeichnung; mit `--check` sagt es nur, welche Bilder "
+"gezeichnet sind (`drawn`), welche Platzhalter sind und welche fehlen."
+
+msgid "The 39 images"
+msgstr "Die 39 Bilder"
+
+msgid "1. Cable, transmission"
+msgstr "1\\. Kabel, Transmission"
+
+msgid "![Cable, transmission](../ola/modules/cable/cable_transmission.svg)"
+msgstr "![Kabel, Transmission](../ola/modules/cable/cable_transmission.svg)"
+
+msgid "Cable, transmission"
+msgstr "Kabel, Transmission"
+
+msgid "**File**: `cable_transmission`"
+msgstr "**Datei**: `cable_transmission`"
+
+msgid "**Folder**: `ola/modules/cable/`"
+msgstr "**Ordner**: `ola/modules/cable/`"
+
+msgid ""
+"**When it is seen**: cable measurement in transmission (the normal case, the loss between the two"
+" ports)."
+msgstr ""
+"**Wann es zu sehen ist**: Kabelmessung in Transmission (der Normalfall, der Verlust zwischen den "
+"beiden Ports)."
+
+msgid ""
+"**What it shows**: the VNA with **P1 and P2**, two equal test leads and the **cable under test** "
+"between them, green and coiled."
+msgstr ""
+"**Was es zeigt**: der VNA mit **P1 und P2**, zwei gleiche Messkabel und dazwischen das **Kabel "
+"als Prüfling**, grün und aufgerollt."
+
+msgid ""
+"**Details**: the ends of the cable are **A** (on P1) and **B** (on P2); the calibration planes "
+"are at the ends of the test leads."
+msgstr ""
+"**Einzelheiten**: die Enden des Kabels sind **A** (an P1) und **B** (an P2); die Kalibrierebenen "
+"liegen an den Enden der Messkabel."
+
+msgid "2. Cable, reflection with open end"
+msgstr "2\\. Kabel, Reflexion mit offenem Ende"
+
+msgid "![Cable, reflection with open end](../ola/modules/cable/cable_reflection_open.svg)"
+msgstr "![Kabel, Reflexion mit offenem Ende](../ola/modules/cable/cable_reflection_open.svg)"
+
+msgid "Cable, reflection with open end"
+msgstr "Kabel, Reflexion mit offenem Ende"
+
+msgid "**File**: `cable_reflection_open`"
+msgstr "**Datei**: `cable_reflection_open`"
+
+msgid ""
+"**When it is seen**: measurement in reflection, with the far end **open** (the default case of "
+"reflection)."
+msgstr ""
+"**Wann es zu sehen ist**: Messung in Reflexion, mit **offenem** fernen Ende (der Vorgabefall der "
+"Reflexion)."
+
+msgid "**What it shows**: only **P1** is connected; the cable under test ends in the air: **OPEN**."
+msgstr "**Was es zeigt**: nur **P1** ist angeschlossen; das Kabel endet in der Luft: **OPEN**."
+
+msgid "**Details**: **P2** has its cap: nothing goes on it."
+msgstr "**Einzelheiten**: **P2** trägt seine Kappe: Dort kommt nichts hin."
+
+msgid "3. Cable, reflection with short-circuited end"
+msgstr "3\\. Kabel, Reflexion mit kurzgeschlossenem Ende"
+
+msgid "![Cable, reflection with short-circuited end](../ola/modules/cable/cable_reflection_short.svg)"
+msgstr "![Kabel, Reflexion mit kurzgeschlossenem Ende](../ola/modules/cable/cable_reflection_short.svg)"
+
+msgid "Cable, reflection with short-circuited end"
+msgstr "Kabel, Reflexion mit kurzgeschlossenem Ende"
+
+msgid "**File**: `cable_reflection_short`"
+msgstr "**Datei**: `cable_reflection_short`"
+
+msgid "**When it is seen**: measurement in reflection with the far end **short-circuited**."
+msgstr "**Wann es zu sehen ist**: Messung in Reflexion mit **kurzgeschlossenem** fernen Ende."
+
+msgid "**What it shows**: the same as image 2, with a **short** on the far end: **SHORT**."
+msgstr "**Was es zeigt**: wie Bild 2, mit einem **Kurzschluss** am fernen Ende: **SHORT**."
+
+msgid "**Details**: only the far end changes from image 2."
+msgstr "**Einzelheiten**: gegenüber Bild 2 ändert sich nur das ferne Ende."
+
+msgid "4. Return loss"
+msgstr "4\\. Rückflussdämpfung"
+
+msgid "![Return loss](../ola/modules/return_loss/return_loss.svg)"
+msgstr "![Rückflussdämpfung](../ola/modules/return_loss/return_loss.svg)"
+
+msgid "Return loss"
+msgstr "Rückflussdämpfung"
+
+msgid "**File**: `return_loss`"
+msgstr "**Datei**: `return_loss`"
+
+msgid "**Folder**: `ola/modules/return_loss/`"
+msgstr "**Ordner**: `ola/modules/return_loss/`"
+
+msgid ""
+"**When it is seen**: return loss / VSWR measurement of a device (an input, an adapter, a "
+"connector)."
+msgstr ""
+"**Wann es zu sehen ist**: Messung von Rückflussdämpfung / VSWR eines Bauteils (ein Eingang, ein "
+"Adapter, ein Stecker)."
+
+msgid "**What it shows**: **P1** goes, with a test lead, to the connector of the device under test."
+msgstr "**Was es zeigt**: **P1** geht über ein Messkabel zum Anschluss des Prüflings."
+
+msgid "**Details**: **P2** is not used; the calibration plane is at the end of the test lead."
+msgstr "**Einzelheiten**: **P2** wird nicht verwendet; die Kalibrierebene liegt am Ende des Messkabels."
+
+msgid "5. Antenna"
+msgstr "5\\. Antenne"
+
+msgid "![Antenna](../ola/modules/antenna/antenna.svg)"
+msgstr "![Antenne](../ola/modules/antenna/antenna.svg)"
+
+msgid "Antenna"
+msgstr "Antenne"
+
+msgid "**File**: `antenna`"
+msgstr "**Datei**: `antenna`"
+
+msgid "**Folder**: `ola/modules/antenna/`"
+msgstr "**Ordner**: `ola/modules/antenna/`"
+
+msgid "**When it is seen**: measurement of the impedance and return loss of an antenna."
+msgstr "**Wann es zu sehen ist**: Messung von Impedanz und Rückflussdämpfung einer Antenne."
+
+msgid "**What it shows**: **P1** goes, with a test lead, to the connector of an antenna on its mast."
+msgstr "**Was es zeigt**: **P1** geht über ein Messkabel zum Anschluss einer Antenne an ihrem Mast."
+
+msgid ""
+"**Details**: the antenna is in its position of use, with **no people and no metal** around (the "
+"two signs)."
+msgstr ""
+"**Einzelheiten**: die Antenne ist in ihrer Gebrauchslage, **ohne Personen und Metall** in der "
+"Nähe (die beiden Schilder)."
+
+msgid "6. Filter"
+msgstr "6\\. Filter"
+
+msgid "![Filter](../ola/modules/filter/filter.svg)"
+msgstr "![Filter](../ola/modules/filter/filter.svg)"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "**File**: `filter`"
+msgstr "**Datei**: `filter`"
+
+msgid "**Folder**: `ola/modules/filter/`"
+msgstr "**Ordner**: `ola/modules/filter/`"
+
+msgid ""
+"**When it is seen**: measurement of the response of a filter (low-pass, high-pass, band-pass, "
+"band-stop)."
+msgstr ""
+"**Wann es zu sehen ist**: Messung des Frequenzgangs eines Filters (Tiefpass, Hochpass, Bandpass, "
+"Bandsperre)."
+
+msgid "**What it shows**: the filter between **P1** and **P2**, with two test leads."
+msgstr "**Was es zeigt**: das Filter zwischen **P1** und **P2**, mit zwei Messkabeln."
+
+msgid ""
+"**Details**: **IN** goes to P1 and **OUT** to P2; the symbol (three waves) is good for every type"
+" of filter."
+msgstr ""
+"**Einzelheiten**: **IN** gehört an P1 und **OUT** an P2; das Symbol (drei Wellen) passt für jeden"
+" Filtertyp."
+
+msgid "7. Attenuator"
+msgstr "7\\. Dämpfungsglied"
+
+msgid "![Attenuator](../ola/modules/attenuator/attenuator.svg)"
+msgstr "![Dämpfungsglied](../ola/modules/attenuator/attenuator.svg)"
+
+msgid "Attenuator"
+msgstr "Dämpfungsglied"
+
+msgid "**File**: `attenuator`"
+msgstr "**Datei**: `attenuator`"
+
+msgid "**Folder**: `ola/modules/attenuator/`"
+msgstr "**Ordner**: `ola/modules/attenuator/`"
+
+msgid "**When it is seen**: measurement of an attenuator (fixed, or a step of a stepped one)."
+msgstr "**Wann es zu sehen ist**: Messung eines Dämpfungsglieds (fest oder eine Stufe eines schaltbaren)."
+
+msgid "**What it shows**: the same as image 6, with the symbol of an attenuator (resistors in a pi, dB)."
+msgstr ""
+"**Was es zeigt**: wie Bild 6, mit dem Symbol eines Dämpfungsglieds (Widerstände in Pi-Schaltung, "
+"dB)."
+
+msgid "**Details**: **IN** goes to P1 and **OUT** to P2."
+msgstr "**Einzelheiten**: **IN** gehört an P1 und **OUT** an P2."
+
+msgid "8. Amplifier, direct connection"
+msgstr "8\\. Verstärker, direkter Anschluss"
+
+msgid "![Amplifier, direct connection](../ola/modules/amplifier/amplifier.svg)"
+msgstr "![Verstärker, direkter Anschluss](../ola/modules/amplifier/amplifier.svg)"
+
+msgid "Amplifier, direct connection"
+msgstr "Verstärker, direkter Anschluss"
+
+msgid "**File**: `amplifier`"
+msgstr "**Datei**: `amplifier`"
+
+msgid "**Folder**: `ola/modules/amplifier/`"
+msgstr "**Ordner**: `ola/modules/amplifier/`"
+
+msgid "**When it is seen**: measurement of the amplifier **without** an input attenuator."
+msgstr "**Wann es zu sehen ist**: Messung des Verstärkers **ohne** Dämpfungsglied am Eingang."
+
+msgid ""
+"**What it shows**: the amplifier between **P1** and **P2**, and its **power supply** with + in "
+"red and − in blue."
+msgstr ""
+"**Was es zeigt**: der Verstärker zwischen **P1** und **P2** und seine **Versorgung** mit + in Rot"
+" und − in Blau."
+
+msgid ""
+"**Details**: the warning **P2 MAX**: the output of the amplifier must not exceed the maximum "
+"power of port 2."
+msgstr ""
+"**Einzelheiten**: die Warnung **P2 MAX**: Der Ausgang des Verstärkers darf die höchste Leistung "
+"von Port 2 nicht überschreiten."
+
+msgid "9. Amplifier with an input attenuator"
+msgstr "9\\. Verstärker mit einem Dämpfungsglied am Eingang"
+
+msgid "![Amplifier with an input attenuator](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
+msgstr ""
+"![Verstärker mit einem Dämpfungsglied am "
+"Eingang](../ola/modules/amplifier/amplifier_with_attenuator.svg)"
+
+msgid "Amplifier with an input attenuator"
+msgstr "Verstärker mit einem Dämpfungsglied am Eingang"
+
+msgid "**File**: `amplifier_with_attenuator`"
+msgstr "**Datei**: `amplifier_with_attenuator`"
+
+msgid ""
+"**When it is seen**: when the measurement file has `input_attenuation_db` (an attenuator in front"
+" of the amplifier)."
+msgstr ""
+"**Wann es zu sehen ist**: wenn die Messungsdatei `input_attenuation_db` enthält (ein "
+"Dämpfungsglied vor dem Verstärker)."
+
+msgid ""
+"**What it shows**: the same as image 8, with the attenuator between **P1** and the input of the "
+"amplifier."
+msgstr ""
+"**Was es zeigt**: wie Bild 8, mit dem Dämpfungsglied zwischen **P1** und dem Eingang des "
+"Verstärkers."
+
+msgid "**Details**: the attenuator is **inside the calibration**: the calibration plane is after it."
+msgstr ""
+"**Einzelheiten**: das Dämpfungsglied ist **innerhalb der Kalibrierung**: Die Kalibrierebene liegt"
+" dahinter."
+
+msgid "10. Ripple and noise, probe only"
+msgstr "10\\. Restwelligkeit und Rauschen, nur Tastkopf"
+
+msgid "![Ripple and noise, probe only](../ola/modules/ripple/ripple.svg)"
+msgstr "![Restwelligkeit und Rauschen, nur Tastkopf](../ola/modules/ripple/ripple.svg)"
+
+msgid "Ripple and noise, probe only"
+msgstr "Restwelligkeit und Rauschen, nur Tastkopf"
+
+msgid "**File**: `ripple`"
+msgstr "**Datei**: `ripple`"
+
+msgid "**Folder**: `ola/modules/ripple/`"
+msgstr "**Ordner**: `ola/modules/ripple/`"
+
+msgid ""
+"**When it is seen**: ripple measurement **without** an electronic load (the power supply already "
+"has its load)."
+msgstr ""
+"**Wann es zu sehen ist**: Messung der Restwelligkeit **ohne** elektronische Last (das Netzteil "
+"hat schon seine Last)."
+
+msgid ""
+"**What it shows**: the board under test, with the **oscilloscope probe on its output capacitor**;"
+" the probe goes to **CH1**."
+msgstr ""
+"**Was es zeigt**: die zu prüfende Platine mit dem **Tastkopf des Oszilloskops an ihrem "
+"Ausgangskondensator**; der Tastkopf geht an **CH1**."
+
+msgid ""
+"**Details**: the enlargement shows the **tip on +** and the **ground spring on −**, right beside "
+"it (a long ground lead shows false peaks); the limit of **20 MHz** is on."
+msgstr ""
+"**Einzelheiten**: die Vergrößerung zeigt die **Spitze an +** und die **Massefeder an −**, direkt "
+"daneben (eine lange Masseleitung zeigt falsche Spitzen); die Begrenzung auf **20 MHz** ist "
+"eingeschaltet."
+
+msgid "11. Ripple and noise, with load"
+msgstr "11\\. Restwelligkeit und Rauschen, mit Last"
+
+msgid "![Ripple and noise, with load](../ola/modules/ripple/ripple_with_load.svg)"
+msgstr "![Restwelligkeit und Rauschen, mit Last](../ola/modules/ripple/ripple_with_load.svg)"
+
+msgid "Ripple and noise, with load"
+msgstr "Restwelligkeit und Rauschen, mit Last"
+
+msgid "**File**: `ripple_with_load`"
+msgstr "**Datei**: `ripple_with_load`"
+
+msgid ""
+"**When it is seen**: when the measurement file has the **load currents** (`conditions`): the "
+"program switches on the electronic load."
+msgstr ""
+"**Wann es zu sehen ist**: wenn die Messungsdatei die **Lastströme** enthält (`conditions`): Das "
+"Programm schaltet die elektronische Last ein."
+
+msgid ""
+"**What it shows**: the same as image 10, with the **electronic load** on the output, + to + and −"
+" to −, with short thick cables."
+msgstr ""
+"**Was es zeigt**: wie Bild 10, mit der **elektronischen Last** am Ausgang, + an + und − an −, mit"
+" kurzen dicken Kabeln."
+
+msgid "**Details**: the probe stays **on the capacitor**, not on the load."
+msgstr "**Einzelheiten**: der Tastkopf bleibt **am Kondensator**, nicht an der Last."
+
+msgid "12. Efficiency"
+msgstr "12\\. Wirkungsgrad"
+
+msgid "![Efficiency](../ola/modules/efficiency/efficiency.svg)"
+msgstr "![Wirkungsgrad](../ola/modules/efficiency/efficiency.svg)"
+
+msgid "Efficiency"
+msgstr "Wirkungsgrad"
+
+msgid "**File**: `efficiency`"
+msgstr "**Datei**: `efficiency`"
+
+msgid "**Folder**: `ola/modules/efficiency/`"
+msgstr "**Ordner**: `ola/modules/efficiency/`"
+
+msgid ""
+"**When it is seen**: efficiency measurement (input, output, load, datalogger). One image for all "
+"cases, therefore **generic**."
+msgstr ""
+"**Wann es zu sehen ist**: Wirkungsgradmessung (Eingang, Ausgang, Last, Datenlogger). Ein Bild für"
+" alle Fälle, deshalb **allgemein gehalten**."
+
+msgid ""
+"**What it shows**: the **input supply**, a **shunt** on the positive, the **converter under "
+"test**, the **electronic load**, and the **datalogger** with three pairs of wires: **IIN** (the "
+"ends of the shunt), **VIN** (the input of the converter), **VOUT** (its output)."
+msgstr ""
+"**Was es zeigt**: die **Eingangsversorgung**, ein **Shunt** in der Plusleitung, der **zu prüfende"
+" Wandler**, die **elektronische Last** und der **Datenlogger** mit drei Drahtpaaren: **IIN** (die"
+" Enden des Shunts), **VIN** (der Eingang des Wandlers), **VOUT** (sein Ausgang)."
+
+msgid ""
+"**Details**: both wires of **IIN** are on the positive, so the second one is black and not blue; "
+"**VIN** is read after the shunt, at the converter; the numbers of the channels are in the list, "
+"that is written from the file; the **auxiliary supply** (for the control of the converter) is "
+"dashed, because it is not always there."
+msgstr ""
+"**Einzelheiten**: beide Drähte von **IIN** liegen an Plus, der zweite ist also schwarz und nicht "
+"blau; **VIN** wird hinter dem Shunt gelesen, am Wandler; die Kanalnummern stehen in der Liste, "
+"die aus der Datei geschrieben wird; die **Hilfsversorgung** (für die Steuerung des Wandlers) ist "
+"gestrichelt, weil sie nicht immer da ist."
+
+msgid "13. Line and load regulation"
+msgstr "13\\. Netz- und Lastregelung"
+
+msgid "![Line and load regulation](../ola/modules/regulation/regulation.svg)"
+msgstr "![Netz- und Lastausregelung](../ola/modules/regulation/regulation.svg)"
+
+msgid "Line and load regulation"
+msgstr "Netz- und Lastausregelung"
+
+msgid "**File**: `regulation`"
+msgstr "**Datei**: `regulation`"
+
+msgid "**Folder**: `ola/modules/regulation/`"
+msgstr "**Ordner**: `ola/modules/regulation/`"
+
+msgid ""
+"**When it is seen**: line and load regulation measurement of a converter (one image for all "
+"cases)."
+msgstr ""
+"**Wann es zu sehen ist**: Messung der Netz- und Lastregelung eines Wandlers (ein Bild für alle "
+"Fälle)."
+
+msgid ""
+"**What it shows**: the **supply**, the **converter under test**, the **electronic load** with "
+"short thick cables, and the **voltmeter** (or a channel of the datalogger) with thin wires."
+msgstr ""
+"**Was es zeigt**: die **Versorgung**, der **zu prüfende Wandler**, die **elektronische Last** mit"
+" kurzen dicken Kabeln und das **Voltmeter** (oder ein Kanal des Datenloggers) mit dünnen Drähten."
+
+msgid ""
+"**Details**: the wires of the voltmeter are **on the output terminals of the converter**, not at "
+"the end of the load cables; the pair on the input is dashed: it is needed only if the input is "
+"read too."
+msgstr ""
+"**Einzelheiten**: die Drähte des Voltmeters sitzen **an den Ausgangsklemmen des Wandlers**, nicht"
+" am Ende der Lastkabel; das Paar am Eingang ist gestrichelt: Es ist nur nötig, wenn auch der "
+"Eingang gelesen wird."
+
+msgid "14. Return loss, device behind a measured cable"
+msgstr "14\\. Rückflussdämpfung, Prüfling hinter einem gemessenen Kabel"
+
+msgid ""
+"![Return loss, device behind a measured "
+"cable](../ola/modules/return_loss/return_loss_with_cable.svg)"
+msgstr ""
+"![Rückflussdämpfung, Prüfling hinter einem gemessenen "
+"Kabel](../ola/modules/return_loss/return_loss_with_cable.svg)"
+
+msgid "Return loss, device behind a measured cable"
+msgstr "Rückflussdämpfung, Prüfling hinter einem gemessenen Kabel"
+
+msgid "**File**: `return_loss_with_cable`"
+msgstr "**Datei**: `return_loss_with_cable`"
+
+msgid ""
+"**When it is seen**: when the measurement file has the correction for a cable (`correction`): the"
+" device is at the end of a cable that was measured."
+msgstr ""
+"**Wann es zu sehen ist**: wenn die Messungsdatei die Korrektur für ein Kabel enthält "
+"(`correction`): Der Prüfling sitzt am Ende eines gemessenen Kabels."
+
+msgid ""
+"**What it shows**: the same as image 4, with the **measured cable** (grey, wavy, **A** and **B**)"
+" between the test lead and the device."
+msgstr ""
+"**Was es zeigt**: wie Bild 4, mit dem **gemessenen Kabel** (grau, gewellt, **A** und **B**) "
+"zwischen Messkabel und Prüfling."
+
+msgid "**Details**: the calibration plane is **before the cable**: the cable is not in the calibration."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebene liegt **vor dem Kabel**: Das Kabel ist nicht in der "
+"Kalibrierung."
+
+msgid "15. Antenna behind a measured cable"
+msgstr "15\\. Antenne hinter einem gemessenen Kabel"
+
+msgid "![Antenna behind a measured cable](../ola/modules/antenna/antenna_with_cable.svg)"
+msgstr "![Antenne hinter einem gemessenen Kabel](../ola/modules/antenna/antenna_with_cable.svg)"
+
+msgid "Antenna behind a measured cable"
+msgstr "Antenne hinter einem gemessenen Kabel"
+
+msgid "**File**: `antenna_with_cable`"
+msgstr "**Datei**: `antenna_with_cable`"
+
+msgid "**When it is seen**: like 14, but for the antenna measurement."
+msgstr "**Wann es zu sehen ist**: wie 14, aber für die Antennenmessung."
+
+msgid ""
+"**What it shows**: the same as image 5, with the **measured cable** between the test lead and the"
+" antenna."
+msgstr "**Was es zeigt**: wie Bild 5, mit dem **gemessenen Kabel** zwischen Messkabel und Antenne."
+
+msgid "**Details**: the calibration plane is **before the cable**."
+msgstr "**Einzelheiten**: die Kalibrierebene liegt **vor dem Kabel**."
+
+msgid "16. Filter with accessories (cables or attenuators) on both ports"
+msgstr "16\\. Filter mit Zubehör (Kabel oder Dämpfungsglieder) an beiden Ports"
+
+msgid ""
+"![Filter with accessories (cables or attenuators) on both "
+"ports](../ola/modules/filter/filter_with_fixtures.svg)"
+msgstr ""
+"![Filter mit Zubehör (Kabel oder Dämpfungsglieder) an beiden "
+"Ports](../ola/modules/filter/filter_with_fixtures.svg)"
+
+msgid "Filter with accessories (cables or attenuators) on both ports"
+msgstr "Filter mit Zubehör (Kabel oder Dämpfungsglieder) an beiden Ports"
+
+msgid "**File**: `filter_with_fixtures`"
+msgstr "**Datei**: `filter_with_fixtures`"
+
+msgid ""
+"**When it is seen**: when the measurement file has the correction (`correction`) on both ports: "
+"the filter is behind cables, adapters or attenuators that were measured."
+msgstr ""
+"**Wann es zu sehen ist**: wenn die Messungsdatei die Korrektur (`correction`) an beiden Ports "
+"enthält: Das Filter sitzt hinter gemessenen Kabeln, Adaptern oder Dämpfungsgliedern."
+
+msgid "**What it shows**: the same as image 6, with an **accessory** on each side, grey and wavy."
+msgstr "**Was es zeigt**: wie Bild 6, mit einem **Zubehörteil** auf jeder Seite, grau und gewellt."
+
+msgid "**Details**: the calibration planes are **before the accessories**."
+msgstr "**Einzelheiten**: die Kalibrierebenen liegen **vor dem Zubehör**."
+
+msgid "17. Attenuator with accessories on both ports"
+msgstr "17\\. Dämpfungsglied mit Zubehör an beiden Ports"
+
+msgid ""
+"![Attenuator with accessories on both "
+"ports](../ola/modules/attenuator/attenuator_with_fixtures.svg)"
+msgstr ""
+"![Dämpfungsglied mit Zubehör an beiden "
+"Ports](../ola/modules/attenuator/attenuator_with_fixtures.svg)"
+
+msgid "Attenuator with accessories on both ports"
+msgstr "Dämpfungsglied mit Zubehör an beiden Ports"
+
+msgid "**File**: `attenuator_with_fixtures`"
+msgstr "**Datei**: `attenuator_with_fixtures`"
+
+msgid "**When it is seen**: like 16, for the attenuator measurement."
+msgstr "**Wann es zu sehen ist**: wie 16, für die Messung des Dämpfungsglieds."
+
+msgid "**What it shows**: the same as image 16, with the attenuator in the middle."
+msgstr "**Was es zeigt**: wie Bild 16, mit dem Dämpfungsglied in der Mitte."
+
+msgid "18. Bode plot"
+msgstr "18\\. Bode-Diagramm"
+
+msgid "![Bode plot](../ola/modules/bode/bode.svg)"
+msgstr "![Bode-Diagramm](../ola/modules/bode/bode.svg)"
+
+msgid "Bode plot"
+msgstr "Bode-Diagramm"
+
+msgid "**File**: `bode`"
+msgstr "**Datei**: `bode`"
+
+msgid "**Folder**: `ola/modules/bode/`"
+msgstr "**Ordner**: `ola/modules/bode/`"
+
+msgid ""
+"**When it is seen**: Bode plot measurement (gain and phase of a circuit) with a function "
+"generator and an oscilloscope, when it is not a loop gain (image 27)."
+msgstr ""
+"**Wann es zu sehen ist**: Messung des Bode-Diagramms (Verstärkung und Phase einer Schaltung) mit "
+"Funktionsgenerator und Oszilloskop, wenn es keine Schleifenverstärkung ist (Bild 27)."
+
+msgid ""
+"**What it shows**: the **function generator** into the input of the **circuit under test**, and "
+"two equal probes: **CH1** on the input of the circuit (the reference), **CH2** on its output."
+msgstr ""
+"**Was es zeigt**: der **Funktionsgenerator** am Eingang der **zu prüfenden Schaltung** und zwei "
+"gleiche Tastköpfe: **CH1** am Eingang der Schaltung (die Referenz), **CH2** an ihrem Ausgang."
+
+msgid ""
+"**Details**: **CH1** is on the circuit, not at the output of the generator; the grounds of the "
+"two probes are on the ground of the circuit."
+msgstr ""
+"**Einzelheiten**: **CH1** sitzt an der Schaltung, nicht am Ausgang des Generators; die Massen der"
+" beiden Tastköpfe liegen an der Masse der Schaltung."
+
+msgid "19. Time domain (TDR): where a fault is along a cable"
+msgstr "19\\. Zeitbereich (TDR): wo entlang eines Kabels ein Fehler liegt"
+
+msgid "![Time domain (TDR): where a fault is along a cable](../ola/modules/tdr/tdr.svg)"
+msgstr "![Zeitbereich (TDR): wo entlang eines Kabels ein Fehler liegt](../ola/modules/tdr/tdr.svg)"
+
+msgid "Time domain (TDR): where a fault is along a cable"
+msgstr "Zeitbereich (TDR): wo entlang eines Kabels ein Fehler liegt"
+
+msgid "**File**: `tdr`"
+msgstr "**Datei**: `tdr`"
+
+msgid "**Folder**: `ola/modules/tdr/`"
+msgstr "**Ordner**: `ola/modules/tdr/`"
+
+msgid "**When it is seen**: time-domain measurement of a line (cable) with the VNA."
+msgstr "**Wann es zu sehen ist**: Messung einer Leitung (Kabel) im Zeitbereich mit dem VNA."
+
+msgid ""
+"**What it shows**: **P1** goes, with a test lead, to a long line with a **fault**; its far end is"
+" **OPEN**, **SHORT** or on a device (**Z**)."
+msgstr ""
+"**Was es zeigt**: **P1** geht über ein Messkabel zu einer langen Leitung mit einem **Fehler**; "
+"ihr fernes Ende ist **OPEN**, **SHORT** oder an einem Bauteil (**Z**)."
+
+msgid "**Details**: the distance **d** is measured from the calibration plane."
+msgstr "**Einzelheiten**: die Entfernung **d** wird ab der Kalibrierebene gemessen."
+
+msgid "20. S-parameters"
+msgstr "20\\. S-Parameter"
+
+msgid "![S-parameters](../ola/modules/sparameters/sparameters.svg)"
+msgstr "![S-Parameter](../ola/modules/sparameters/sparameters.svg)"
+
+msgid "S-parameters"
+msgstr "S-Parameter"
+
+msgid "**File**: `sparameters`"
+msgstr "**Datei**: `sparameters`"
+
+msgid "**Folder**: `ola/modules/sparameters/`"
+msgstr "**Ordner**: `ola/modules/sparameters/`"
+
+msgid "**When it is seen**: measurement of the raw S-parameters of any device."
+msgstr "**Wann es zu sehen ist**: Messung der rohen S-Parameter eines beliebigen Bauteils."
+
+msgid "**What it shows**: the device between **P1** and **P2**."
+msgstr "**Was es zeigt**: das Bauteil zwischen **P1** und **P2**."
+
+msgid "**Details**: the lead of **P2** is dashed: it is needed only for **S21**, **S12** and **S22**."
+msgstr ""
+"**Einzelheiten**: das Kabel von **P2** ist gestrichelt: Es ist nur für **S21**, **S12** und "
+"**S22** nötig."
+
+msgid "21. Component in series"
+msgstr "21\\. Bauteil in Reihe"
+
+msgid "![Component in series](../ola/modules/component/component_series.svg)"
+msgstr "![Bauteil in Reihe](../ola/modules/component/component_series.svg)"
+
+msgid "Component in series"
+msgstr "Bauteil in Reihe"
+
+msgid "**File**: `component_series`"
+msgstr "**Datei**: `component_series`"
+
+msgid "**Folder**: `ola/modules/component/`"
+msgstr "**Ordner**: `ola/modules/component/`"
+
+msgid "**When it is seen**: impedance of a component with the `method` `series` (the default)."
+msgstr "**Wann es zu sehen ist**: Impedanz eines Bauteils mit `method` `series` (die Vorgabe)."
+
+msgid ""
+"**What it shows**: a small board between **P1** and **P2**, with the component (**Z**) **in the "
+"line**."
+msgstr ""
+"**Was es zeigt**: eine kleine Platine zwischen **P1** und **P2** mit dem Bauteil (**Z**) **in der"
+" Leitung**."
+
+msgid ""
+"**Details**: the calibration planes are at the **pads of the component**, not at the connectors: "
+"the tracks of the board are inside the calibration, or their length would be measured as "
+"inductance."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebenen liegen an den **Pads des Bauteils**, nicht an den Steckern:"
+" Die Leiterbahnen der Platine sind innerhalb der Kalibrierung, sonst würde ihre Länge als "
+"Induktivität gemessen."
+
+msgid "22. Component in shunt"
+msgstr "22\\. Bauteil parallel"
+
+msgid "![Component in shunt](../ola/modules/component/component_shunt.svg)"
+msgstr "![Bauteil parallel](../ola/modules/component/component_shunt.svg)"
+
+msgid "Component in shunt"
+msgstr "Bauteil parallel"
+
+msgid "**File**: `component_shunt`"
+msgstr "**Datei**: `component_shunt`"
+
+msgid "**When it is seen**: impedance of a component with the `method` `shunt`."
+msgstr "**Wann es zu sehen ist**: Impedanz eines Bauteils mit `method` `shunt`."
+
+msgid ""
+"**What it shows**: the same board: a line from **P1** to **P2**, and the component **from the "
+"line to ground**."
+msgstr ""
+"**Was es zeigt**: dieselbe Platine: eine Leitung von **P1** nach **P2** und das Bauteil **von der"
+" Leitung nach Masse**."
+
+msgid ""
+"**Details**: the calibration plane is at the point of the line where the component goes; short "
+"leads: their inductance is measured too."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebene liegt an der Stelle der Leitung, an die das Bauteil kommt; "
+"kurze Anschlüsse: Ihre Induktivität wird mitgemessen."
+
+msgid "23. Component in reflection"
+msgstr "23\\. Bauteil in Reflexion"
+
+msgid "![Component in reflection](../ola/modules/component/component_reflection.svg)"
+msgstr "![Bauteil in Reflexion](../ola/modules/component/component_reflection.svg)"
+
+msgid "Component in reflection"
+msgstr "Bauteil in Reflexion"
+
+msgid "**File**: `component_reflection`"
+msgstr "**Datei**: `component_reflection`"
+
+msgid "**When it is seen**: impedance of a component with the `method` `reflection`."
+msgstr "**Wann es zu sehen ist**: Impedanz eines Bauteils mit `method` `reflection`."
+
+msgid "**What it shows**: the component from **P1** **to ground**."
+msgstr "**Was es zeigt**: das Bauteil von **P1** **nach Masse**."
+
+msgid "**Details**: the calibration plane is at the pad of the component; **P2** is not used."
+msgstr "**Einzelheiten**: die Kalibrierebene liegt am Pad des Bauteils; **P2** wird nicht verwendet."
+
+msgid "24. Quartz crystal"
+msgstr "24\\. Schwingquarz"
+
+msgid "![Quartz crystal](../ola/modules/crystal/crystal.svg)"
+msgstr "![Schwingquarz](../ola/modules/crystal/crystal.svg)"
+
+msgid "Quartz crystal"
+msgstr "Schwingquarz"
+
+msgid "**File**: `crystal`"
+msgstr "**Datei**: `crystal`"
+
+msgid "**Folder**: `ola/modules/crystal/`"
+msgstr "**Ordner**: `ola/modules/crystal/`"
+
+msgid "**When it is seen**: measurement of the equivalent circuit of a quartz crystal."
+msgstr "**Wann es zu sehen ist**: Messung der Ersatzschaltung eines Schwingquarzes."
+
+msgid "**What it shows**: the same as image 21, with the symbol of a crystal."
+msgstr "**Was es zeigt**: wie Bild 21, mit dem Symbol eines Quarzes."
+
+msgid "**Details**: the calibration planes are at the pads of the crystal; short leads."
+msgstr "**Einzelheiten**: die Kalibrierebenen liegen an den Pads des Quarzes; kurze Anschlüsse."
+
+msgid "25. Efficiency with resistors as the load"
+msgstr "25\\. Wirkungsgrad mit Widerständen als Last"
+
+msgid ""
+"![Efficiency with resistors as the "
+"load](../ola/modules/resistive_efficiency/resistive_efficiency.svg)"
+msgstr ""
+"![Wirkungsgrad mit Widerständen als "
+"Last](../ola/modules/resistive_efficiency/resistive_efficiency.svg)"
+
+msgid "Efficiency with resistors as the load"
+msgstr "Wirkungsgrad mit Widerständen als Last"
+
+msgid "**File**: `resistive_efficiency`"
+msgstr "**Datei**: `resistive_efficiency`"
+
+msgid "**Folder**: `ola/modules/resistive_efficiency/`"
+msgstr "**Ordner**: `ola/modules/resistive_efficiency/`"
+
+msgid "**When it is seen**: efficiency measurement with a kit of resistors."
+msgstr "**Wann es zu sehen ist**: Wirkungsgradmessung mit einem Satz Widerstände."
+
+msgid ""
+"**What it shows**: the same as image 12, with the **resistors of the kit** in place of the "
+"electronic load: one is connected, the others wait."
+msgstr ""
+"**Was es zeigt**: wie Bild 12, mit den **Widerständen des Satzes** statt der elektronischen Last:"
+" Einer ist angeschlossen, die anderen warten."
+
+msgid "**Details**: the arrow: the program asks for the next one, with the supply off."
+msgstr "**Einzelheiten**: der Pfeil: Das Programm verlangt den nächsten, bei ausgeschalteter Versorgung."
+
+msgid "26. Pulse on an electronic load"
+msgstr "26\\. Puls an einer elektronischen Last"
+
+msgid "![Pulse on an electronic load](../ola/modules/pulse_load/pulse_load.svg)"
+msgstr "![Puls an der elektronischen Last](../ola/modules/pulse_load/pulse_load.svg)"
+
+msgid "Pulse on an electronic load"
+msgstr "Puls an der elektronischen Last"
+
+msgid "**File**: `pulse_load`"
+msgstr "**Datei**: `pulse_load`"
+
+msgid "**Folder**: `ola/modules/pulse_load/`"
+msgstr "**Ordner**: `ola/modules/pulse_load/`"
+
+msgid "**When it is seen**: current pulse of an electronic load on a circuit."
+msgstr "**Wann es zu sehen ist**: Strompuls einer elektronischen Last an einer Schaltung."
+
+msgid ""
+"**What it shows**: the output of the circuit under test on the **electronic load**, + to + and − "
+"to −, with short thick cables."
+msgstr ""
+"**Was es zeigt**: der Ausgang der zu prüfenden Schaltung an der **elektronischen Last**, + an + "
+"und − an −, mit kurzen dicken Kabeln."
+
+msgid "**Details**: the shape of the current is over the cables and on the display of the load."
+msgstr "**Einzelheiten**: die Form des Stroms steht über den Kabeln und auf der Anzeige der Last."
+
+msgid "27. Bode plot of a loop gain"
+msgstr "27\\. Bode-Diagramm einer Schleifenverstärkung"
+
+msgid "![Bode plot of a loop gain](../ola/modules/bode/bode_loop.svg)"
+msgstr "![Bode-Diagramm einer Schleifenverstärkung](../ola/modules/bode/bode_loop.svg)"
+
+msgid "Bode plot of a loop gain"
+msgstr "Bode-Diagramm einer Schleifenverstärkung"
+
+msgid "**File**: `bode_loop`"
+msgstr "**Datei**: `bode_loop`"
+
+msgid "**When it is seen**: Bode plot measurement of a loop (`loop`): a converter, a regulator."
+msgstr ""
+"**Wann es zu sehen ist**: Messung des Bode-Diagramms einer Schleife (`loop`): ein Wandler, ein "
+"Regler."
+
+msgid ""
+"**What it shows**: the loop is opened between **VOUT** and the feedback (**FB**) and closed by a "
+"small resistor **R**; the **function generator** goes across it through an **injection "
+"transformer**."
+msgstr ""
+"**Was es zeigt**: die Schleife ist zwischen **VOUT** und der Rückführung (**FB**) geöffnet und "
+"durch einen kleinen Widerstand **R** geschlossen; der **Funktionsgenerator** liegt über einen "
+"**Einspeisetransformator** daran."
+
+msgid ""
+"**Details**: **CH1** is on the side of FB (the signal goes in), **CH2** on the side of VOUT (it "
+"comes back); the generator is never on the loop directly, because its shield is at ground."
+msgstr ""
+"**Einzelheiten**: **CH1** liegt auf der Seite von FB (das Signal geht hinein), **CH2** auf der "
+"Seite von VOUT (es kommt zurück); der Generator liegt nie direkt an der Schleife, weil sein "
+"Schirm an Masse liegt."
+
+msgid "28. Filter with an accessory on port 1"
+msgstr "28\\. Filter mit einem Zubehörteil an Port 1"
+
+msgid "![Filter with an accessory on port 1](../ola/modules/filter/filter_with_fixture_port1.svg)"
+msgstr "![Filter mit einem Zubehörteil an Port 1](../ola/modules/filter/filter_with_fixture_port1.svg)"
+
+msgid "Filter with an accessory on port 1"
+msgstr "Filter mit einem Zubehörteil an Port 1"
+
+msgid "**File**: `filter_with_fixture_port1`"
+msgstr "**Datei**: `filter_with_fixture_port1`"
+
+msgid "**When it is seen**: like 16, with the correction on port 1 only."
+msgstr "**Wann es zu sehen ist**: wie 16, mit der Korrektur nur an Port 1."
+
+msgid "**What it shows**: the same as image 16, with the accessory on **P1** only."
+msgstr "**Was es zeigt**: wie Bild 16, mit dem Zubehörteil nur an **P1**."
+
+msgid ""
+"**Details**: the calibration plane of **P1** is before the accessory, the one of **P2** is at the"
+" device."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebene von **P1** liegt vor dem Zubehörteil, die von **P2** am "
+"Prüfling."
+
+msgid "29. Filter with an accessory on port 2"
+msgstr "29\\. Filter mit einem Zubehörteil an Port 2"
+
+msgid "![Filter with an accessory on port 2](../ola/modules/filter/filter_with_fixture_port2.svg)"
+msgstr "![Filter mit einem Zubehörteil an Port 2](../ola/modules/filter/filter_with_fixture_port2.svg)"
+
+msgid "Filter with an accessory on port 2"
+msgstr "Filter mit einem Zubehörteil an Port 2"
+
+msgid "**File**: `filter_with_fixture_port2`"
+msgstr "**Datei**: `filter_with_fixture_port2`"
+
+msgid "**When it is seen**: like 16, with the correction on port 2 only."
+msgstr "**Wann es zu sehen ist**: wie 16, mit der Korrektur nur an Port 2."
+
+msgid "**What it shows**: the same as image 16, with the accessory on **P2** only."
+msgstr "**Was es zeigt**: wie Bild 16, mit dem Zubehörteil nur an **P2**."
+
+msgid ""
+"**Details**: the calibration plane of **P2** is before the accessory, the one of **P1** is at the"
+" device."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebene von **P2** liegt vor dem Zubehörteil, die von **P1** am "
+"Prüfling."
+
+msgid "30. Attenuator with an accessory on port 1"
+msgstr "30\\. Dämpfungsglied mit einem Zubehörteil an Port 1"
+
+msgid ""
+"![Attenuator with an accessory on port "
+"1](../ola/modules/attenuator/attenuator_with_fixture_port1.svg)"
+msgstr ""
+"![Dämpfungsglied mit einem Zubehörteil an Port "
+"1](../ola/modules/attenuator/attenuator_with_fixture_port1.svg)"
+
+msgid "Attenuator with an accessory on port 1"
+msgstr "Dämpfungsglied mit einem Zubehörteil an Port 1"
+
+msgid "**File**: `attenuator_with_fixture_port1`"
+msgstr "**Datei**: `attenuator_with_fixture_port1`"
+
+msgid "**When it is seen**: like 17, with the correction on port 1 only."
+msgstr "**Wann es zu sehen ist**: wie 17, mit der Korrektur nur an Port 1."
+
+msgid "**What it shows**: the same as image 17, with the accessory on **P1** only."
+msgstr "**Was es zeigt**: wie Bild 17, mit dem Zubehörteil nur an **P1**."
+
+msgid "31. Attenuator with an accessory on port 2"
+msgstr "31\\. Dämpfungsglied mit einem Zubehörteil an Port 2"
+
+msgid ""
+"![Attenuator with an accessory on port "
+"2](../ola/modules/attenuator/attenuator_with_fixture_port2.svg)"
+msgstr ""
+"![Dämpfungsglied mit einem Zubehörteil an Port "
+"2](../ola/modules/attenuator/attenuator_with_fixture_port2.svg)"
+
+msgid "Attenuator with an accessory on port 2"
+msgstr "Dämpfungsglied mit einem Zubehörteil an Port 2"
+
+msgid "**File**: `attenuator_with_fixture_port2`"
+msgstr "**Datei**: `attenuator_with_fixture_port2`"
+
+msgid "**When it is seen**: like 17, with the correction on port 2 only."
+msgstr "**Wann es zu sehen ist**: wie 17, mit der Korrektur nur an Port 2."
+
+msgid "**What it shows**: the same as image 17, with the accessory on **P2** only."
+msgstr "**Was es zeigt**: wie Bild 17, mit dem Zubehörteil nur an **P2**."
+
+msgid "32. Amplifier with accessories on both ports"
+msgstr "32\\. Verstärker mit Zubehör an beiden Ports"
+
+msgid "![Amplifier with accessories on both ports](../ola/modules/amplifier/amplifier_with_fixtures.svg)"
+msgstr "![Verstärker mit Zubehör an beiden Ports](../ola/modules/amplifier/amplifier_with_fixtures.svg)"
+
+msgid "Amplifier with accessories on both ports"
+msgstr "Verstärker mit Zubehör an beiden Ports"
+
+msgid "**File**: `amplifier_with_fixtures`"
+msgstr "**Datei**: `amplifier_with_fixtures`"
+
+msgid ""
+"**When it is seen**: amplifier measurement with the correction (`correction`) on both ports, and "
+"no `input_attenuation_db` (with both there is no image: the program shows its diagram)."
+msgstr ""
+"**Wann es zu sehen ist**: Verstärkermessung mit der Korrektur (`correction`) an beiden Ports und "
+"ohne `input_attenuation_db` (mit beidem gibt es kein Bild: Das Programm zeigt sein Schema)."
+
+msgid "**What it shows**: the same as image 8, with a measured cable or attenuator on each side."
+msgstr "**Was es zeigt**: wie Bild 8, mit einem gemessenen Kabel oder Dämpfungsglied auf jeder Seite."
+
+msgid ""
+"**Details**: the calibration planes are **before the accessories**: the correction takes them "
+"out. Leaving out the one on **P1** can overdrive the amplifier."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebenen liegen **vor dem Zubehör**: Die Korrektur rechnet es "
+"heraus. Das Teil an **P1** wegzulassen kann den Verstärker übersteuern."
+
+msgid "33. Amplifier with an accessory on port 1"
+msgstr "33\\. Verstärker mit einem Zubehörteil an Port 1"
+
+msgid ""
+"![Amplifier with an accessory on port "
+"1](../ola/modules/amplifier/amplifier_with_fixture_port1.svg)"
+msgstr ""
+"![Verstärker mit einem Zubehörteil an Port "
+"1](../ola/modules/amplifier/amplifier_with_fixture_port1.svg)"
+
+msgid "Amplifier with an accessory on port 1"
+msgstr "Verstärker mit einem Zubehörteil an Port 1"
+
+msgid "**File**: `amplifier_with_fixture_port1`"
+msgstr "**Datei**: `amplifier_with_fixture_port1`"
+
+msgid "**When it is seen**: like 32, with the correction on port 1 only."
+msgstr "**Wann es zu sehen ist**: wie 32, mit der Korrektur nur an Port 1."
+
+msgid "**What it shows**: the same as image 32, with the accessory on **P1** only."
+msgstr "**Was es zeigt**: wie Bild 32, mit dem Zubehörteil nur an **P1**."
+
+msgid "34. Amplifier with an accessory on port 2"
+msgstr "34\\. Verstärker mit einem Zubehörteil an Port 2"
+
+msgid ""
+"![Amplifier with an accessory on port "
+"2](../ola/modules/amplifier/amplifier_with_fixture_port2.svg)"
+msgstr ""
+"![Verstärker mit einem Zubehörteil an Port "
+"2](../ola/modules/amplifier/amplifier_with_fixture_port2.svg)"
+
+msgid "Amplifier with an accessory on port 2"
+msgstr "Verstärker mit einem Zubehörteil an Port 2"
+
+msgid "**File**: `amplifier_with_fixture_port2`"
+msgstr "**Datei**: `amplifier_with_fixture_port2`"
+
+msgid "**When it is seen**: like 32, with the correction on port 2 only."
+msgstr "**Wann es zu sehen ist**: wie 32, mit der Korrektur nur an Port 2."
+
+msgid "**What it shows**: the same as image 32, with the accessory on **P2** only."
+msgstr "**Was es zeigt**: wie Bild 32, mit dem Zubehörteil nur an **P2**."
+
+msgid "35. Cable, transmission, with accessories on both ports"
+msgstr "35\\. Kabel, Transmission, mit Zubehör an beiden Ports"
+
+msgid ""
+"![Cable, transmission, with accessories on both "
+"ports](../ola/modules/cable/cable_transmission_with_fixtures.svg)"
+msgstr ""
+"![Kabel, Transmission, mit Zubehör an beiden "
+"Ports](../ola/modules/cable/cable_transmission_with_fixtures.svg)"
+
+msgid "Cable, transmission, with accessories on both ports"
+msgstr "Kabel, Transmission, mit Zubehör an beiden Ports"
+
+msgid "**File**: `cable_transmission_with_fixtures`"
+msgstr "**Datei**: `cable_transmission_with_fixtures`"
+
+msgid ""
+"**When it is seen**: cable measurement in transmission with the correction (`correction`) on both"
+" ports."
+msgstr ""
+"**Wann es zu sehen ist**: Kabelmessung in Transmission mit der Korrektur (`correction`) an beiden"
+" Ports."
+
+msgid ""
+"**What it shows**: the same as image 1, with a measured adapter or short cable (grey) on each "
+"side of the cable under test (green)."
+msgstr ""
+"**Was es zeigt**: wie Bild 1, mit einem gemessenen Adapter oder kurzen Kabel (grau) auf jeder "
+"Seite des zu prüfenden Kabels (grün)."
+
+msgid "**Details**: the calibration planes are **before the accessories**: the correction takes them out."
+msgstr "**Einzelheiten**: die Kalibrierebenen liegen **vor dem Zubehör**: Die Korrektur rechnet es heraus."
+
+msgid "36. Cable, transmission, with an accessory on port 1"
+msgstr "36\\. Kabel, Transmission, mit einem Zubehörteil an Port 1"
+
+msgid ""
+"![Cable, transmission, with an accessory on port "
+"1](../ola/modules/cable/cable_transmission_with_fixture_port1.svg)"
+msgstr ""
+"![Kabel, Transmission, mit einem Zubehörteil an Port "
+"1](../ola/modules/cable/cable_transmission_with_fixture_port1.svg)"
+
+msgid "Cable, transmission, with an accessory on port 1"
+msgstr "Kabel, Transmission, mit einem Zubehörteil an Port 1"
+
+msgid "**File**: `cable_transmission_with_fixture_port1`"
+msgstr "**Datei**: `cable_transmission_with_fixture_port1`"
+
+msgid "**When it is seen**: like 35, with the correction on port 1 only."
+msgstr "**Wann es zu sehen ist**: wie 35, mit der Korrektur nur an Port 1."
+
+msgid "**What it shows**: the same as image 35, with the accessory on **P1** only."
+msgstr "**Was es zeigt**: wie Bild 35, mit dem Zubehörteil nur an **P1**."
+
+msgid ""
+"**Details**: the calibration plane of **P1** is before the accessory, the one of **P2** is at the"
+" cable."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebene von **P1** liegt vor dem Zubehörteil, die von **P2** am "
+"Kabel."
+
+msgid "37. Cable, transmission, with an accessory on port 2"
+msgstr "37\\. Kabel, Transmission, mit einem Zubehörteil an Port 2"
+
+msgid ""
+"![Cable, transmission, with an accessory on port "
+"2](../ola/modules/cable/cable_transmission_with_fixture_port2.svg)"
+msgstr ""
+"![Kabel, Transmission, mit einem Zubehörteil an Port "
+"2](../ola/modules/cable/cable_transmission_with_fixture_port2.svg)"
+
+msgid "Cable, transmission, with an accessory on port 2"
+msgstr "Kabel, Transmission, mit einem Zubehörteil an Port 2"
+
+msgid "**File**: `cable_transmission_with_fixture_port2`"
+msgstr "**Datei**: `cable_transmission_with_fixture_port2`"
+
+msgid "**When it is seen**: like 35, with the correction on port 2 only."
+msgstr "**Wann es zu sehen ist**: wie 35, mit der Korrektur nur an Port 2."
+
+msgid "**What it shows**: the same as image 35, with the accessory on **P2** only."
+msgstr "**Was es zeigt**: wie Bild 35, mit dem Zubehörteil nur an **P2**."
+
+msgid ""
+"**Details**: the calibration plane of **P2** is before the accessory, the one of **P1** is at the"
+" cable."
+msgstr ""
+"**Einzelheiten**: die Kalibrierebene von **P2** liegt vor dem Zubehörteil, die von **P1** am "
+"Kabel."
+
+msgid "38. Cable, reflection with open end, with an accessory"
+msgstr "38\\. Kabel, Reflexion mit offenem Ende, mit einem Zubehörteil"
+
+msgid ""
+"![Cable, reflection with open end, with an "
+"accessory](../ola/modules/cable/cable_reflection_open_with_fixture.svg)"
+msgstr ""
+"![Kabel, Reflexion mit offenem Ende, mit einem "
+"Zubehörteil](../ola/modules/cable/cable_reflection_open_with_fixture.svg)"
+
+msgid "Cable, reflection with open end, with an accessory"
+msgstr "Kabel, Reflexion mit offenem Ende, mit einem Zubehörteil"
+
+msgid "**File**: `cable_reflection_open_with_fixture`"
+msgstr "**Datei**: `cable_reflection_open_with_fixture`"
+
+msgid "**When it is seen**: cable measurement in reflection, open end, with the correction on port 1."
+msgstr "**Wann es zu sehen ist**: Kabelmessung in Reflexion, offenes Ende, mit der Korrektur an Port 1."
+
+msgid ""
+"**What it shows**: the same as image 2, with the measured accessory between the test lead and the"
+" cable."
+msgstr "**Was es zeigt**: wie Bild 2, mit dem gemessenen Zubehörteil zwischen Messkabel und Kabel."
+
+msgid "**Details**: the calibration plane is **before the accessory**."
+msgstr "**Einzelheiten**: die Kalibrierebene liegt **vor dem Zubehörteil**."
+
+msgid "39. Cable, reflection with short-circuited end, with an accessory"
+msgstr "39\\. Kabel, Reflexion mit kurzgeschlossenem Ende, mit einem Zubehörteil"
+
+msgid ""
+"![Cable, reflection with short-circuited end, with an "
+"accessory](../ola/modules/cable/cable_reflection_short_with_fixture.svg)"
+msgstr ""
+"![Kabel, Reflexion mit kurzgeschlossenem Ende, mit einem "
+"Zubehörteil](../ola/modules/cable/cable_reflection_short_with_fixture.svg)"
+
+msgid "Cable, reflection with short-circuited end, with an accessory"
+msgstr "Kabel, Reflexion mit kurzgeschlossenem Ende, mit einem Zubehörteil"
+
+msgid "**File**: `cable_reflection_short_with_fixture`"
+msgstr "**Datei**: `cable_reflection_short_with_fixture`"
+
+msgid ""
+"**When it is seen**: cable measurement in reflection, short-circuited end, with the correction on"
+" port 1."
+msgstr ""
+"**Wann es zu sehen ist**: Kabelmessung in Reflexion, kurzgeschlossenes Ende, mit der Korrektur an"
+" Port 1."
+
+msgid ""
+"**What it shows**: the same as image 3, with the measured accessory between the test lead and the"
+" cable."
+msgstr "**Was es zeigt**: wie Bild 3, mit dem gemessenen Zubehörteil zwischen Messkabel und Kabel."
+
+msgid ""
+"The **time log** has no image: its connections depend on the file (the numbered list says what to"
+" connect)."
+msgstr ""
+"Die **Zeitaufzeichnung** hat kein Bild: Ihre Anschlüsse hängen von der Datei ab (die nummerierte "
+"Liste sagt, was anzuschließen ist)."

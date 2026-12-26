@@ -466,6 +466,26 @@ def test_the_connections_are_asked_before_anything_is_switched_on(registry):
     assert runner.join(10) and runner.state is RunState.STOPPED and lab.log == []
 
 
+@pytest.mark.parametrize("switch", [True, False])
+def test_a_loop_gain_is_asked_with_its_own_connections(registry, switch):
+    lab = SimBodeLab(output_switch=switch)
+    runner = Runner(
+        registry.create("bode", params(confirm_setup=True, loop=True)),
+        {"generator": [lab.generator], "oscilloscope": [lab.scope]},
+    )
+    runner.start()
+    deadline = time.time() + 5
+    while not runner.pending_questions and time.time() < deadline:
+        time.sleep(0.01)
+    q = runner.pending_questions[0]
+    assert "injection transformer" in q["text"] and "input of the circuit" not in q["text"]
+    assert ("WARNING" in q["text"]) is not switch
+    assert q["data"]["text_key"] == ("run_q_bode_loop" if switch else "run_q_bode_loop_nosw")
+    assert lab.log == []
+    runner.answer(q["id"], "abort")
+    assert runner.join(10) and runner.state is RunState.STOPPED and lab.log == []
+
+
 def test_both_channels_are_read_from_the_same_capture(registry):
     runner, lab = run(registry, params(sweep={"points": 3}), plant=lowpass(1e3))
     reads = [(c, a.get("channel_number")) for w, c, a in lab.log

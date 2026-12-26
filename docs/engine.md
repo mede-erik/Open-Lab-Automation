@@ -30,6 +30,8 @@ the tests work without hardware (`ola/sim.py`).
 
 ## Life of a run
 
+![The phases of a run: checks, setup, run, and always teardown at the end](images/run-phases.svg)
+
 ```
 Runner(measurement, {role: handle}, stop_event=...)
   start()                          checks, then starts the thread
@@ -90,7 +92,7 @@ file, so the data says what was decided.
 If the question comes with something switched on, `ctx.ask(..., idle_s=600, on_idle=make_safe)` calls `make_safe()`
 once, in the thread of the measurement, when nobody has answered for that time; the question stays open. What it returns
 (`text_key`, `text_args`) is in the pending question as `idle`, for the interface to show. An exception ends the
-measurement. The efficiency uses it to [switch the outputs off](efficiency.md#when-nobody-answers).
+measurement. The efficiency uses it to [switch the outputs off](efficiency-settings.md#when-nobody-answers).
 
 For scripts and tests without a user: `Runner(..., unattended="skip")` answers every question at once with
 that choice (or with the question's default if it is not offered).
@@ -279,15 +281,12 @@ TCPIP0::...: timed out. Check that it is switched on, connected, and that the ad
 `Instruments_LIB/instruments_lib.json`; if the library or the engine cannot be loaded it gives a function that
 says why, so the window still opens and *Start measurement* explains instead of crashing.
 
-The engine part (`ola.library`, `ola.instrument_handle`, `ola.manual_instrument`) lives on another branch; the
-tests of `ola/connection.py` are skipped where it is missing and run once it is merged.
-
 `python -m frontend.ui.ProjectWindow [project.json]` opens a project; with no argument it creates a demo project
 with simulated instruments in a temporary folder. A project in the old format (`eff_files`) is converted by the main window
 after asking; opened here directly it is refused with a message.
 
 ## Not done yet
 
-The measurement modules other than `time_log` and `efficiency`, trying the connection on real instruments, the driver system
-for Analog Discovery and the serial-text step fields for the LiteVNA67 (`until`, `lines`, `size`, `flush`).
+Trying the connection on real instruments, and the step fields `lines`, `size` and `flush` for instruments that answer with
+text over a serial port (the LiteVNA has a driver instead).
 The old C backend has been retired. The design is in [`PLAN.md`](../PLAN.md) and the status in [`project-status.md`](project-status.md).

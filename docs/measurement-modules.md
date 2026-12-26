@@ -169,7 +169,8 @@ own (`frontend/ui/FormEditorDialog.py`, opened by *Edit* in the project window).
      {"path": "sweep.start_hz", "kind": "number", "unit": "Hz", "label": {"en": "Start frequency", "it": "Frequenza iniziale"}},
      {"path": "sweep.scale", "kind": "choice", "label": "Spacing",
       "choices": [{"value": "linear", "label": "Linear"}, {"value": "log", "label": "Logarithmic"}]},
-     {"path": "termination", "kind": "choice", "visible_if": {"path": "mode", "equals": "reflection"}, "choices": [...]}]}]}
+     {"path": "termination", "kind": "choice", "visible_if": {"path": "mode", "equals": "reflection"},
+      "choices": [{"value": "open", "label": "Open"}, {"value": "short", "label": "Short"}]}]}]}
 ```
 
 * `path`: where the value is in `params` (`sweep.start_hz`); for a field of kind `instrument` it is the name of a
@@ -242,3 +243,4 @@ program asks the user first. Finding modules (`discover()`) never runs any code.
 4. A test with a fake handle (see `tests/test_time_log.py`): normal run, a failing read, and a stop.
 5. Add it to the README table if it is built in (`ola/modules/<id>/`).
 6. A `wiring.json` if the measurement needs instruments connected to something ([`wiring.md`](wiring.md)).
+7. A guide in `docs/`, with the sections of the others ([how](documentation.md#the-guide-of-a-measurement)).

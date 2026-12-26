@@ -1,0 +1,538 @@
+# Español: docs/regulation.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Line and load regulation (`.reg`)"
+msgstr "Regulación de línea y de carga (`.reg`)"
+
+msgid ""
+"Tells how much the output voltage of a converter or a regulator changes when the **input "
+"voltage** changes (line regulation) and when the **load current** changes (load regulation), its "
+"**output resistance**, and a `PASS` / `FAIL` verdict."
+msgstr ""
+"Dice cuánto cambia la tensión de salida de un convertidor o de un regulador cuando cambia la "
+"**tensión de entrada** (regulación de línea) y cuando cambia la **corriente de carga** "
+"(regulación de carga), su **resistencia de salida**, y un veredicto `PASS` / `FAIL`."
+
+msgid "![How the instruments are connected](../ola/modules/regulation/regulation.svg)"
+msgstr "![Cómo se conectan los instrumentos](../ola/modules/regulation/regulation.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Cómo se conectan los instrumentos"
+
+msgid "What you need"
+msgstr "Lo que necesitas"
+
+msgid "A **power supply** for the input of the converter."
+msgstr "Una **fuente de alimentación** para la entrada del convertidor."
+
+msgid "A **multimeter or a datalogger** that reads the output voltage."
+msgstr "Un **multímetro o un registrador de datos** que lea la tensión de salida."
+
+msgid "An **electronic load**, for the load regulation, or for a line regulation with some current."
+msgstr ""
+"Una **carga electrónica**, para la regulación de carga, o para una regulación de línea con algo "
+"de corriente."
+
+msgid "The converter, and what it can take: the program refuses a test above the limits you write."
+msgstr ""
+"El convertidor, y lo que aguanta: el programa rechaza una prueba por encima de los límites que "
+"escribes."
+
+msgid "How to measure"
+msgstr "Cómo medir"
+
+msgid "**Create the measurement**: *New measurement...*, type *Line and load regulation*."
+msgstr "**Crea la medición**: *Nueva medición...*, tipo *Regulación de línea y de carga*."
+
+msgid ""
+"**Choose the instruments** in the editor: *Supply*, *Electronic load*, *Voltmeter (multimeter or "
+"datalogger)*. For a supply with several outputs give the *Supply output channel* too."
+msgstr ""
+"**Elige los instrumentos** en el editor: *Fuente*, *Carga electrónica*, *Voltímetro (multímetro o"
+" registrador)*. Para una fuente con varias salidas da también el *Canal de salida de la fuente*."
+
+msgid "![The editor of a regulation measurement](images/editor-regulation.png)"
+msgstr "![El editor de una medición de regulación](images/editor-regulation.png)"
+
+msgid "The editor of a regulation measurement"
+msgstr "El editor de una medición de regulación"
+
+msgid ""
+"**Say how the voltage is read**, in *Output reading: arguments*. A new file is right for a "
+"multimeter as it is; with a datalogger add the channel ([which values](#the-voltmeter-a"
+"-multimeter-or-a-datalogger))."
+msgstr ""
+"**Di cómo se lee la tensión**, en *Lectura de la salida: argumentos*. Un archivo nuevo sirve tal "
+"cual para un multímetro; con un registrador añade el canal ([qué valores](#the-voltmeter-a"
+"-multimeter-or-a-datalogger))."
+
+msgid "**Choose the tests**, one or both:"
+msgstr "**Elige las pruebas**, una o las dos:"
+
+msgid "*Line test*: the *input voltages* to try, and the *load current* that stays fixed;"
+msgstr ""
+"*Prueba de línea*: las *tensiones de entrada* que se prueban, y la *corriente de carga* que queda"
+" fija;"
+
+msgid "*Load test*: the *load currents* to try, and the *input voltage* that stays fixed."
+msgstr ""
+"*Prueba de carga*: las *corrientes de carga* que se prueban, y la *tensión de entrada* que queda "
+"fija."
+
+msgid ""
+"**Protect the converter**: write *Safety: highest input voltage* and *Safety: highest load "
+"current*. A test that goes above them is refused before anything is switched on."
+msgstr ""
+"**Protege el convertidor**: escribe *Seguridad: tensión de entrada máxima* y *Seguridad: "
+"corriente de carga máxima*. Una prueba que las supere se rechaza antes de encender nada."
+
+msgid "**Connect** the supply, the load and the meter. The tab *Connections* shows how."
+msgstr "**Conecta** la fuente, la carga y el voltímetro. La pestaña *Conexiones* muestra cómo."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether everything is connected; at"
+" the end it switches off the load, then the supply."
+msgstr ""
+"**Guarda** y pulsa *Iniciar medición*. El programa pregunta una vez si todo está conectado; al "
+"final apaga la carga y luego la fuente."
+
+msgid "What you get"
+msgstr "Lo que obtienes"
+
+msgid "![The window of a run: the output voltage against the input voltage](images/run-regulation.png)"
+msgstr ""
+"![La ventana de una ejecución: la tensión de salida según la tensión de entrada](images/run-"
+"regulation.png)"
+
+msgid "The window of a run: the output voltage against the input voltage"
+msgstr "La ventana de una ejecución: la tensión de salida según la tensión de entrada"
+
+msgid ""
+"The tab *Curves* draws the output voltage as the points come in, against the input voltage or "
+"against the load current: choose one of the two, because they have different axes. The tab "
+"*Results* has the points, and the *Summary* with a row for each test:"
+msgstr ""
+"La pestaña *Curvas* dibuja la tensión de salida a medida que llegan los puntos, según la tensión "
+"de entrada o según la corriente de carga: elige una de las dos, porque tienen ejes distintos. La "
+"pestaña *Resultados* tiene los puntos, y el *Resumen* con una fila por cada prueba:"
+
+msgid "Figure"
+msgstr "Valor"
+
+msgid "What it says"
+msgstr "Qué dice"
+
+msgid "**line regulation**"
+msgstr "**regulación de línea**"
+
+msgid "how much the output changes over the input voltages: in mV, in percent, and in **mV per volt**"
+msgstr ""
+"cuánto cambia la salida a lo largo de las tensiones de entrada: en mV, en porcentaje, y en **mV "
+"por voltio**"
+
+msgid "**load regulation**"
+msgstr "**regulación de carga**"
+
+msgid "how much the output falls from the lowest to the highest current, in percent"
+msgstr "cuánto baja la salida de la corriente menor a la mayor, en porcentaje"
+
+msgid "**output resistance**"
+msgstr "**resistencia de salida**"
+
+msgid "the fall of the output for each ampere, in milliohms"
+msgstr "la bajada de la salida por cada amperio, en miliohmios"
+
+msgid "**drop in the input cables**"
+msgstr "**caída en los cables de entrada**"
+
+msgid "the largest one, if you read the [input at the converter](#the-input-at-the-converter)"
+msgstr "la mayor, si lees la [entrada en el convertidor](#the-input-at-the-converter)"
+
+msgid "**verdict**"
+msgstr "**veredicto**"
+
+msgid "`PASS` or `FAIL` against your limits"
+msgstr "`PASS` o `FAIL` frente a tus límites"
+
+msgid ""
+"![Line regulation: the output voltage against the input voltage; load regulation: the output "
+"voltage against the load current](images/regulation.svg)"
+msgstr ""
+"![Regulación de línea: la tensión de salida según la tensión de entrada; regulación de carga: la "
+"tensión de salida según la corriente de carga](images/regulation.svg)"
+
+msgid ""
+"Line regulation: the output voltage against the input voltage; load regulation: the output "
+"voltage against the load current"
+msgstr ""
+"Regulación de línea: la tensión de salida según la tensión de entrada; regulación de carga: la "
+"tensión de salida según la corriente de carga"
+
+msgid ""
+"A regulation beyond the limit is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Una regulación más allá del límite es un **resultado**, no un error: la ejecución acaba como "
+"*terminada*, con `FAIL` y un aviso en el registro."
+
+msgid "If something is not right"
+msgstr "Si algo no va bien"
+
+msgid "What you see"
+msgstr "Lo que ves"
+
+msgid "What to do"
+msgstr "Qué hacer"
+
+msgid "*needs argument 'range'*, or the run is refused naming `output_reading.args`"
+msgstr "*necesita el argumento 'range'*, o la ejecución se rechaza nombrando `output_reading.args`"
+
+msgid ""
+"the arguments of the reading are not those of your meter: [see the table](#the-voltmeter-a"
+"-multimeter-or-a-datalogger)"
+msgstr ""
+"los argumentos de la lectura no son los de tu voltímetro: [mira la tabla](#the-voltmeter-a"
+"-multimeter-or-a-datalogger)"
+
+msgid "*... not computed, the output is ... V: is the converter on and connected?*"
+msgstr "*... no calculada, la salida está a ... V: ¿el convertidor está encendido y conectado?*"
+
+msgid "there is no output at any step: check the converter and the cables. It never passes the limits"
+msgstr "no hay salida en ningún paso: comprueba el convertidor y los cables. Nunca pasa los límites"
+
+msgid ""
+"*no output at ... of ... points ...: did the converter stop, or the supply reach its current "
+"limit?*"
+msgstr ""
+"*sin salida en ... de ... puntos ...: ¿se paró el convertidor, o la fuente llegó a su límite de "
+"corriente?*"
+
+msgid "the converter does not start there, or the current limit of the supply is too low"
+msgstr "el convertidor no arranca ahí, o el límite de corriente de la fuente es demasiado bajo"
+
+msgid "*... points have no voltage (overload of the meter: is its range too low?)*"
+msgstr "*... puntos sin tensión (sobrecarga del medidor: ¿su rango es demasiado bajo?)*"
+
+msgid ""
+"choose a higher range. Nothing is computed from a test with an empty point: the one that is "
+"missing could be the worst"
+msgstr ""
+"elige un rango mayor. No se calcula nada de una prueba con un punto vacío: el que falta podría "
+"ser el peor"
+
+msgid "the input voltage is lower than the one you set"
+msgstr "la tensión de entrada es más baja que la que ajustaste"
+
+msgid "the cables drop some of it: [read it at the converter](#the-input-at-the-converter)"
+msgstr "los cables se quedan con una parte: [léela en el convertidor](#the-input-at-the-converter)"
+
+msgid "the run is refused before the question"
+msgstr "la ejecución se rechaza antes de la pregunta"
+
+msgid ""
+"an instrument does not have a call, or does not take a value of the test: the message names the "
+"instrument, its model and the field"
+msgstr ""
+"un instrumento no tiene una llamada, o no acepta un valor de la prueba: el mensaje nombra el "
+"instrumento, su modelo y el campo"
+
+msgid "All the settings"
+msgstr "Todos los ajustes"
+
+msgid "In the editor"
+msgstr "En el editor"
+
+msgid "In the file"
+msgstr "En el archivo"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "*Converter name*"
+msgstr "*Nombre del convertidor*"
+
+msgid "what is measured; it is saved with every run"
+msgstr "lo que se mide; se guarda con cada ejecución"
+
+msgid "*Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run*"
+msgstr "*Dispositivo bajo prueba (archivo DUT)*, *Versión del DUT*, *Variante de esta medición*"
+
+msgid "the converter as a [DUT](duts.md) of the archive, its version and what you changed for this run"
+msgstr ""
+"el convertidor como [DUT](duts.md) del archivo, su versión y lo que has cambiado para esta "
+"ejecución"
+
+msgid "*Nominal output voltage*"
+msgstr "*Tensión de salida nominal*"
+
+msgid "the regulation in percent refers to it"
+msgstr "la regulación en porcentaje se refiere a ella"
+
+msgid "*Supply output channel*"
+msgstr "*Canal de salida de la fuente*"
+
+msgid "**needed for a supply with several outputs**: only that one is set and switched"
+msgstr "**necesario para una fuente con varias salidas**: solo se ajusta y se conmuta esa"
+
+msgid "*Output reading: call*, *Output reading: arguments*"
+msgstr "*Lectura de la salida: llamada*, *Lectura de la salida: argumentos*"
+
+msgid "how the output voltage is read"
+msgstr "cómo se lee la tensión de salida"
+
+msgid "*Output reading: scale*, *Output reading: offset*"
+msgstr "*Lectura de la salida: escala*, *Lectura de la salida: desplazamiento*"
+
+msgid "the voltage is `reading * scale + offset`: a 1/2 divider has a scale of 2"
+msgstr "la tensión es `reading * scale + offset`: un divisor 1/2 tiene una escala de 2"
+
+msgid ""
+"*Input reading: instrument*, *Input reading: call*, *Input reading: arguments*, *Input reading: "
+"scale*"
+msgstr ""
+"*Lectura de la entrada: instrumento*, *Lectura de la entrada: llamada*, *Lectura de la entrada: "
+"argumentos*, *Lectura de la entrada: escala*"
+
+msgid "the same for the input voltage at the converter"
+msgstr "lo mismo para la tensión de entrada en el convertidor"
+
+msgid "*Line test: input voltages*, *Line test: load current*"
+msgstr "*Prueba de línea: tensiones de entrada*, *Prueba de línea: corriente de carga*"
+
+msgid "the voltages to try, and the fixed current (0 by default: no load is needed)"
+msgstr "las tensiones que se prueban, y la corriente fija (0 por defecto: no hace falta carga)"
+
+msgid "*Load test: load currents*, *Load test: input voltage*"
+msgstr "*Prueba de carga: corrientes de carga*, *Prueba de carga: tensión de entrada*"
+
+msgid "the currents to try, and the fixed voltage"
+msgstr "las corrientes que se prueban, y la tensión fija"
+
+msgid "*Wait after a change*"
+msgstr "*Espera tras un cambio*"
+
+msgid "before reading (1 s by default)"
+msgstr "antes de leer (1 s por defecto)"
+
+msgid "*Readings averaged*, *Interval between readings*"
+msgstr "*Lecturas promediadas*, *Intervalo entre lecturas*"
+
+msgid "3 readings, 0.1 s apart, by default"
+msgstr "3 lecturas, separadas 0.1 s, por defecto"
+
+msgid "*Safety: highest input voltage*, *Safety: highest load current*"
+msgstr "*Seguridad: tensión de entrada máxima*, *Seguridad: corriente de carga máxima*"
+
+msgid "a test above them is refused before anything is switched on"
+msgstr "una prueba por encima se rechaza antes de encender nada"
+
+msgid "*Limits*"
+msgstr "*Límites*"
+
+msgid ""
+"`max_line_pct` and `max_load_pct`, the largest regulation; `vout_min_v` and `vout_max_v`, where "
+"the output must stay"
+msgstr ""
+"`max_line_pct` y `max_load_pct`, la mayor regulación; `vout_min_v` y `vout_max_v`, donde debe "
+"quedarse la salida"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Muestra de referencia*, *Tolerancias frente a la muestra*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compara el resultado con una buena unidad del mismo tipo ([muestras de referencia](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid "*Ask to connect before measuring*"
+msgstr "*Pedir conectar antes de medir*"
+
+msgid "untick it for a script"
+msgstr "desmárcalo para un script"
+
+msgid "Special cases"
+msgstr "Casos especiales"
+
+msgid "The voltmeter: a multimeter or a datalogger"
+msgstr "El voltímetro: un multímetro o un registrador de datos"
+
+msgid "Any instrument that answers `measure_dc_voltage` can read the voltages. The arguments are its own:"
+msgstr ""
+"Cualquier instrumento que responda a `measure_dc_voltage` puede leer las tensiones. Los "
+"argumentos son los suyos:"
+
+msgid "Instrument"
+msgstr "Instrumento"
+
+msgid "Arguments"
+msgstr "Argumentos"
+
+msgid "a **datalogger** (Keysight 34970A / 34972A, DAQ970A / DAQ973A)"
+msgstr "un **registrador de datos** (Keysight 34970A / 34972A, DAQ970A / DAQ973A)"
+
+msgid ""
+"`{\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}`: the channel is the one "
+"wired to the output"
+msgstr ""
+"`{\"range\": \"AUTO\", \"resolution\": \"DEF\", \"channels\": \"103\"}`: el canal es el que está "
+"cableado a la salida"
+
+msgid "a **multimeter** (Agilent 34401A)"
+msgstr "un **multímetro** (Agilent 34401A)"
+
+msgid ""
+"`{\"range\": \"DEF\", \"resolution\": \"DEF\"}` (automatic range) or numbers, `{\"range\": 10, "
+"\"resolution\": 0.001}`: no channels, and `AUTO` is not accepted"
+msgstr ""
+"`{\"range\": \"DEF\", \"resolution\": \"DEF\"}` (rango automático) o números, `{\"range\": 10, "
+"\"resolution\": 0.001}`: sin canales, y `AUTO` no se acepta"
+
+msgid "The HP 3478A does not have this call yet."
+msgstr "El HP 3478A aún no tiene esta llamada."
+
+msgid "The input at the converter"
+msgstr "La entrada en el convertidor"
+
+msgid ""
+"The voltage that you set on the supply is not the one that the converter sees, when the cables "
+"drop some of it. Give the *Input reading*: another channel of the same datalogger, or the supply "
+"itself. The line regulation then uses the measured input, and the drop in the cables is given for"
+" every point."
+msgstr ""
+"La tensión que ajustas en la fuente no es la que ve el convertidor, cuando los cables se quedan "
+"con una parte. Da la *Lectura de la entrada*: otro canal del mismo registrador, o la propia "
+"fuente. La regulación de línea usa entonces la entrada medida, y la caída en los cables se da "
+"para cada punto."
+
+msgid "What protects the converter"
+msgstr "Qué protege el convertidor"
+
+msgid "The load is set to constant current and to **0 A before the supply is switched on**."
+msgstr "La carga se pone en corriente constante y a **0 A antes de encender la fuente**."
+
+msgid ""
+"A test above the *Safety* limits, or that draws current without an electronic load, is refused "
+"**before** anything is switched on."
+msgstr ""
+"Una prueba por encima de los límites de *Seguridad*, o que pide corriente sin una carga "
+"electrónica, se rechaza **antes** de encender nada."
+
+msgid ""
+"A call that one of the instruments does not have, or a value it does not take, refuses the run "
+"before the question."
+msgstr ""
+"Una llamada que uno de los instrumentos no tiene, o un valor que no acepta, hace rechazar la "
+"ejecución antes de la pregunta."
+
+msgid ""
+"At the end, **also after an error or a stop**, the load goes back to 0 A and is switched off, "
+"then the supply is switched off. If one of them cannot be switched off the log says so, and the "
+"other is still switched off."
+msgstr ""
+"Al final, **también después de un error o de una parada**, la carga vuelve a 0 A y se apaga, y "
+"luego se apaga la fuente. Si una de las dos no se puede apagar el registro lo dice, y la otra se "
+"apaga igualmente."
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "No lo necesitas para medir: es para quien escribe el archivo a mano, o añade un instrumento."
+
+msgid "The file"
+msgstr "El archivo"
+
+msgid ""
+"The voltages and the currents to try are `{\"start\", \"stop\", \"points\"}` (or `\"step\"`), or "
+"`{\"values\": [...]}`."
+msgstr ""
+"Las tensiones y las corrientes que se prueban son `{\"start\", \"stop\", \"points\"}` (o "
+"`\"step\"`), o `{\"values\": [...]}`."
+
+msgid "How it is computed"
+msgstr "Cómo se calcula"
+
+msgid ""
+"**Line**: the spread of the output over the sweep, in percent of `device.nominal_v` or, without "
+"it, of the mean output; the slope is a straight-line fit."
+msgstr ""
+"**Línea**: la dispersión de la salida en el barrido, en porcentaje de `device.nominal_v` o, sin "
+"él, de la salida media; la pendiente es el ajuste de una recta."
+
+msgid ""
+"**Load**: `(V at the lowest current - V at the highest current) / reference * 100`, where the "
+"reference is `device.nominal_v` or, without it, the output at the highest current (the usual \"no"
+" load to full load\"). The output resistance is a straight-line fit of the voltage against the "
+"current."
+msgstr ""
+"**Carga**: `(V at the lowest current - V at the highest current) / reference * 100`, donde la "
+"referencia es `device.nominal_v` o, sin él, la salida a la corriente mayor (lo habitual, «de "
+"vacío a plena carga»). La resistencia de salida es el ajuste de una recta de la tensión según la "
+"corriente."
+
+msgid ""
+"**No output** is below 5 % of `device.nominal_v`, or below 10 mV without it. The verdict is then "
+"`FAIL` if the output is below `vout_min_v`, otherwise there is none."
+msgstr ""
+"**Sin salida** es por debajo del 5 % de `device.nominal_v`, o por debajo de 10 mV sin él. El "
+"veredicto es entonces `FAIL` si la salida está por debajo de `vout_min_v`, si no, no hay."
+
+msgid "The tables of a run"
+msgstr "Las tablas de una ejecución"
+
+msgid ""
+"`points` has a row for each step: `test` (`line` or `load`), `vin_set_v`, `vin_v` (measured at "
+"the converter, if asked), `vin_drop_v`, `load_a`, `vout_v` (the mean), `vout_spread_mv` (the "
+"largest minus the smallest reading) and `samples`. An overload of the meter (it answers "
+"`9.9E+37`) leaves the voltage empty, and the log says which instrument and channel."
+msgstr ""
+"`points` tiene una fila por cada paso: `test` (`line` o `load`), `vin_set_v`, `vin_v` (medida en "
+"el convertidor, si se pide), `vin_drop_v`, `load_a`, `vout_v` (la media), `vout_spread_mv` (la "
+"lectura mayor menos la menor) y `samples`. Una sobrecarga del voltímetro (responde `9.9E+37`) "
+"deja la tensión vacía, y el registro dice qué instrumento y qué canal."
+
+msgid ""
+"`summary` has a row for each test. Line: the input range, `span_mv`, `line_regulation_pct`, "
+"`line_regulation_mv_per_v`, the reference and the output range. Load: the current range, the "
+"output at the lowest and at the highest current, `load_regulation_pct`, `output_resistance_mohm`."
+" And `verdict`, and `max_vin_drop_v` with an input reading. The curves are `vout_vs_vin` and "
+"`vout_vs_load`."
+msgstr ""
+"`summary` tiene una fila por cada prueba. Línea: el rango de entrada, `span_mv`, "
+"`line_regulation_pct`, `line_regulation_mv_per_v`, la referencia y el rango de salida. Carga: el "
+"rango de corriente, la salida a la corriente menor y a la mayor, `load_regulation_pct`, "
+"`output_resistance_mohm`. Y `verdict`, y `max_vin_drop_v` con una lectura de la entrada. Las "
+"curvas son `vout_vs_vin` y `vout_vs_load`."
+
+msgid "What the instruments must provide"
+msgstr "Lo que deben ofrecer los instrumentos"
+
+msgid ""
+"The logical calls `set_voltage` and `output_on` / `output_off` of the supply, `set_mode`, "
+"`set_current_level` and `load_on` / `load_off` of the load, and `measure_dc_voltage` of the "
+"meter. A test plans every one of them for models of the library (two supplies, three loads, two "
+"dataloggers and a multimeter). `ola/sim_bench.py` (`SimBench`) is a simulated converter with its "
+"supply, load and meter, used by the tests; the figures the module finds are checked against the "
+"line sensitivity and the output resistance of the simulation."
+msgstr ""
+"Las llamadas lógicas `set_voltage` y `output_on` / `output_off` de la fuente, `set_mode`, "
+"`set_current_level` y `load_on` / `load_off` de la carga, y `measure_dc_voltage` del medidor. Una"
+" prueba las planifica todas para modelos de la biblioteca (dos fuentes, tres cargas, dos "
+"registradores de datos y un multímetro). `ola/sim_bench.py` (`SimBench`) es un convertidor "
+"simulado con su fuente, su carga y su medidor, que usan las pruebas; los valores que encuentra el"
+" módulo se comparan con la sensibilidad de línea y la resistencia de salida de la simulación."
+
+msgid "Not done yet"
+msgstr "Aún no hecho"
+
+msgid ""
+"Tried only with the simulated bench. Not measured yet: the regulation against the temperature, "
+"the settling of the output after a step (a different measurement: the load transient), and the "
+"regulation of a converter with several outputs (cross regulation)."
+msgstr ""
+"Probado solo con el banco simulado. Aún no se miden: la regulación según la temperatura, el "
+"asentamiento de la salida tras un escalón (otra medición: el transitorio de carga), y la "
+"regulación de un convertidor con varias salidas (regulación cruzada)."

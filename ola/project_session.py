@@ -55,7 +55,7 @@ from .variants import (
     variant_of,
     with_variant,
 )
-from .wiring import Diagram, diagram_for, load_wiring
+from .wiring import Diagram, diagram_of_module
 
 log = logging.getLogger(__name__)
 
@@ -659,15 +659,8 @@ class ProjectSession:
         row = next((r for r in self.rows() if r.ref.id == ref.id), None)
         if row is None or row.info is None:
             return None
-        wiring = load_wiring(row.info.path)
-        if wiring is None:
-            return None
-        measurement_file = self.load(ref)
-        names: Dict[str, List[str]] = {}
-        for role, bound in measurement_file.role_bindings.items():
-            names[role] = [bound] if isinstance(bound, str) else [str(n) for n in bound]
-        diagram = diagram_for(wiring, measurement_file.params, names, lang, row.info.path)
-        return None if diagram.empty else diagram
+        file = self.load(ref)
+        return diagram_of_module(row.info.path, file.params, file.role_bindings, lang)
 
     def runs(self, ref: MeasurementRef) -> List[Path]:
         """The run files of this measurement (made from its file), newest first."""

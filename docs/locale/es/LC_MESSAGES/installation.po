@@ -1,0 +1,151 @@
+# Español: docs/installation.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Installation"
+msgstr "Instalación"
+
+msgid "There are two ways: install a **package**, or run from the **source**."
+msgstr "Hay dos maneras: instalar un **paquete** o ejecutar el programa desde el **código fuente**."
+
+msgid "Option 1: a package"
+msgstr "Opción 1: un paquete"
+
+msgid ""
+"Packages are built by the repository's CI and published as GitHub releases on [the Releases "
+"page](https://github.com/mede-erik/Open-Lab-Automation/releases):"
+msgstr ""
+"Los paquetes los produce la CI del repositorio y se publican como versiones de GitHub en [la "
+"página de versiones](https://github.com/mede-erik/Open-Lab-Automation/releases):"
+
+msgid "Release"
+msgstr "Versión"
+
+msgid "What it is"
+msgstr "Qué es"
+
+msgid "`nightly` (pre-release)"
+msgstr "`nightly` (versión preliminar)"
+
+msgid "the newest `main`, replaced at every commit; for testing"
+msgstr "lo último de `main`, sustituido en cada commit; para probar"
+
+msgid "a fixed release, never replaced; a tag such as `vX.Y.Z-rc1` gives a pre-release"
+msgstr "una versión fija, nunca sustituida; una etiqueta como `vX.Y.Z-rc1` da una versión preliminar"
+
+msgid "Files of a release:"
+msgstr "Los archivos de una versión:"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "For"
+msgstr "Para"
+
+msgid "Windows installer (per user by default, all users on request)"
+msgstr "instalador de Windows (para el usuario por defecto, para todos los usuarios si se pide)"
+
+msgid "Windows, no installation: unzip and run `OpenLabAutomation.exe`"
+msgstr "Windows, sin instalación: descomprime y ejecuta `OpenLabAutomation.exe`"
+
+msgid "Debian, Ubuntu and derivatives"
+msgstr "Debian, Ubuntu y derivadas"
+
+msgid "Fedora, openSUSE, RHEL and derivatives"
+msgstr "Fedora, openSUSE, RHEL y derivadas"
+
+msgid "Linux, no installation"
+msgstr "Linux, sin instalación"
+
+msgid "checksums of the files above"
+msgstr "sumas de comprobación de los archivos anteriores"
+
+msgid ""
+"Arch Linux has no binary file: `cd packaging/arch && makepkg -si` builds the release from the "
+"sources."
+msgstr ""
+"Para Arch Linux no hay archivo binario: `cd packaging/arch && makepkg -si` construye la versión "
+"desde el código fuente."
+
+msgid ""
+"Notes: the Windows installer is English only and not signed. The packages have not yet been "
+"tested on a clean machine (see [Software test status](test-status.md)). Details: "
+"[`packaging/README.md`](https://github.com/mede-erik/Open-Lab-"
+"Automation/blob/main/packaging/README.md)."
+msgstr ""
+"Notas: el instalador de Windows está solo en inglés y no está firmado. Los paquetes aún no se han"
+" probado en una máquina limpia (ver [Estado de las pruebas del software](test-status.md)). "
+"Detalles: [`packaging/README.md`](https://github.com/mede-erik/Open-Lab-"
+"Automation/blob/main/packaging/README.md)."
+
+msgid "Option 2: from the source"
+msgstr "Opción 2: desde el código fuente"
+
+msgid "Requirements: Python 3.10 or newer, PyQt6 and the packages in `requirements.txt`, Git."
+msgstr "Requisitos: Python 3.10 o posterior, PyQt6 y los paquetes de `requirements.txt`, Git."
+
+msgid "Already cloned without submodules?"
+msgstr "¿Ya lo has clonado sin los submódulos?"
+
+msgid ""
+"Without the submodule the GUI starts, but no instrument can be configured and the library tests "
+"fail. `python -m frontend.main` also works from the repository root and is handy to debug "
+"imports."
+msgstr ""
+"Sin el submódulo la interfaz arranca, pero no se puede configurar ningún instrumento y las "
+"pruebas de la biblioteca fallan. `python -m frontend.main` también funciona desde la raíz del "
+"repositorio y es útil para los problemas de import."
+
+msgid "Optional: native transport"
+msgstr "Opcional: el transporte nativo"
+
+msgid ""
+"The transport works without it (pure Python, same behaviour, a little slower). To build the Rust "
+"module:"
+msgstr ""
+"El transporte funciona sin él (Python puro, mismo comportamiento, un poco más lento). Para "
+"compilar el módulo de Rust:"
+
+msgid "Optional: a VISA library"
+msgstr "Opcional: una biblioteca VISA"
+
+msgid ""
+"USB-TMC, GPIB and VXI-11 instruments go through VISA: NI-VISA, or the pure-Python `pyvisa-py` "
+"that `requirements.txt` installs."
+msgstr ""
+"Los instrumentos USB-TMC, GPIB y VXI-11 pasan por VISA: NI-VISA, o `pyvisa-py`, en Python puro, "
+"que instala `requirements.txt`."
+
+msgid "Platform notes"
+msgstr "Notas para cada sistema"
+
+msgid ""
+"**Linux, GPIB**: the Keysight 82357B and other adapters need their driver. *Tools > GPIB "
+"adapters* checks the driver and can run the Linux set-up through `pkexec`. See [GPIB adapters"
+"](gpib-adapters.md)."
+msgstr ""
+"**Linux, GPIB**: el Keysight 82357B y los demás adaptadores necesitan su controlador. "
+"*Herramientas > Adaptadores GPIB* comprueba el controlador y puede ejecutar la configuración para"
+" Linux con `pkexec`. Ver [Adaptadores GPIB](gpib-adapters.md)."
+
+msgid "**Linux, USB-TMC**: if the instrument is not listed, see [Troubleshooting](troubleshooting.md)."
+msgstr ""
+"**Linux, USB-TMC**: si el instrumento no aparece en la lista, ver [Solución de "
+"problemas](troubleshooting.md)."
+
+msgid ""
+"**Serial (RS-232)**: the port can be given as a number, as `COM3` or as `/dev/ttyUSB0`. Baud rate"
+" and framing come from the library and can be changed per instrument."
+msgstr ""
+"**Serie (RS-232)**: el puerto se puede dar con un número, como `COM3` o como `/dev/ttyUSB0`. La "
+"velocidad y el formato vienen de la biblioteca y se pueden cambiar para cada instrumento."
+
+msgid ""
+"**Windows**: the instrument shell needs `pyreadline3` for command history (listed in "
+"`requirements.txt`)."
+msgstr ""
+"**Windows**: la consola de instrumentos necesita `pyreadline3` para el historial de comandos "
+"(está en `requirements.txt`)."
+
+msgid "Next: [Quick start](quick-start.md)."
+msgstr "Siguiente: [Guía rápida](quick-start.md)."

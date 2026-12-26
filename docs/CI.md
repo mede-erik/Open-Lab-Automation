@@ -11,6 +11,7 @@ replaced by simulated transports, fake TCP instruments on `localhost` and pseudo
 | Job | What it checks | Fails the build |
 |---|---|---|
 | **Lint and translations** | `scripts/check_translations.py`; `flake8` on `ola/ tests/ scripts/`; syntax errors and undefined names everywhere; style report of the legacy code | yes (the legacy report does not) |
+| **Documentation** | builds the documentation site with Sphinx, every warning is an error (broken link, page in no menu, docstring that cannot be read); the site is uploaded as an artifact. See [Building this documentation](documentation.md) | yes |
 | **Tests (Python 3.12 / 3.13)** | `pytest` with coverage on the whole suite, but the tests marked `campaign` (the long part of the simulated bench, run by its own job); JUnit and coverage XML are uploaded as artifacts | yes |
 | **Simulated bench** | every measurement on simulated instruments in every configuration (`scripts/simulated_campaign.py`) and a tour of every window (`scripts/simulated_screenshots.py`); the report and the pictures are an artifact, the result is in the summary of the run. It fails for a new problem **and** when a known defect is gone | yes |
 | **Native transport (Rust)** | `cargo test`; builds the `ola_native` wheel with maturin and runs `pytest tests` with the native transport (serial/pty tests included); `rustfmt`/`clippy` are reported only | yes (fmt/clippy no) |
@@ -29,6 +30,13 @@ Two workflows keep the queue of the self-hosted runner short:
 - `package.yml` builds a nightly only for the newest commit of `main`: an older commit stops in the
   first job (`meta`), and its tests do not run. A newer push to `main` also cancels the queued build
   of the older one (concurrency).
+
+## Documentation site
+
+The job *Documentation* builds the site in every language with `python scripts/build_docs.py`; every warning is an
+error. The workflow `.github/workflows/docs.yml` publishes the site on GitHub Pages at every commit on `main`; it is
+skipped until Pages is turned on in the settings of the repository. See
+[Building this documentation](documentation.md#publishing-it).
 
 ## Packages
 
@@ -61,6 +69,7 @@ tests the `.deb`/`.rpm` in Docker containers; the Windows job needs Inno Setup 6
 | Translation keys used by the code exist in every locale | `tests/test_core_i18n_logging.py` |
 | Command-line tools (`check_translations`, `dry_run_call`, `instrument_shell --sim`) run as subprocesses | `tests/test_scripts_cli.py` |
 | Documentation stays true to the code: docstrings on public `ola/` items, every `ola/` module in the README engine table, TRN/CALL codes in `ERROR_CODES.md`, relative links of README and `docs/` resolve, the example of `docs/measurement-modules.md` runs | `tests/test_docs.py` |
+| Documentation site: every guide is in a menu, every module of `ola/` in the API reference, the links of the guides go to a page of the site or to a file that exists | `tests/test_docs_site.py` |
 | Packaging files: versions agree (`pyproject.toml`, `appinfo.json`, `PKGBUILD`), the build recipes name files that exist, the version of a release comes from the tag | `tests/test_packaging.py` |
 | Simulated instruments that answer the commands on the wire; every scenario of the simulated campaign (with the list of its known problems) and every part of the tour of the windows, see [Simulated bench](simulated-bench.md) | `tests/test_simulated_instruments.py` |
 | The defects found with the simulated bench that are not in the campaign (run window, theme, limits of the outputs, forms): a guard for each one | `tests/test_known_defects.py` |

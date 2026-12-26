@@ -324,11 +324,17 @@ stay there. The README lists what has still to be tried on real hardware ("Softw
   (`S21_raw`, `attenuation_raw_db`); warnings if the corrected reflection exceeds 1 or the S21 exceeds 0 dB. The tests compare
   both models with exact synthetic networks (the full one recovers the device to 1e-6 with accessories misaligned on
   both ports). `SimVna(fixture1_m, fixture2_m)`. Single guide `docs/deembedding.md` (also for the one-port case).
-  Images 16-17. To do: amplifier and cable with accessories; chains of adapters measured in pieces.
+  Images 16-17. The amplifier and the cable with accessories came later (images 32-39). To do: chains of adapters measured in pieces.
   **Placeholders for the wiring images** (2026-11-06): `docs/wiring-images.md` updated (17 images, section
   on the placeholders) and a placeholder `.svg` file for each one in the module folder, written by
   `scripts/make_picture_placeholders.py` from the list (it never overwrites a real drawing; `--check` says how far it has gone). The program **ignores** a placeholder (it contains `OLA-PLACEHOLDER`) and shows its own
   diagram until the user replaces it with their drawing (same name, or a `.png` next to it).
+  **Pictures of the set-ups** (2026-12-25): the 19 pictures, and 7 more (S-parameters, component in the three connections, crystal,
+  pulse on a load, efficiency with resistors), are drawn by `scripts/draw_setups.py`; the three modules that had no `wiring.json` have
+  one. After a review (2026-12-25) they are 39: a loop gain, and the fixtures of a `correction` on each port of the filter, the
+  attenuator, the amplifier and the cable; the calibration planes of a component are at its pads. A drawing of the user with the same
+  name is never overwritten. The window writes the names of the instruments under the picture,
+  and the editors of the measurements have the same in a tab *Connections*, for the parameters being edited.
   **RF measurements and the real VNA library** (2026-11-06): the library category in `main` is `network_analyzers_series` with
   `set_frequency_sweep`, `run_sweep`, `read_sparameters(sparameters=[...])` (and optional `set_if_bandwidth`, `set_source_power`; linear sweep), while my six measurements used `set_sweep`/`read_sparameter` (scale, IF bandwidth, power): with a real LiteVNA they would have failed.
   Adapter in `ola/vna_common.py` (`uses_library_calls`: checks `set_frequency_sweep` and `read_sparameters`): if the instrument
@@ -387,3 +393,11 @@ stay there. The README lists what has still to be tried on real hardware ("Softw
   value needs measuring again from time to time), a reading of the relays back, and derating of the power with temperature.
 - ⏳ Not done yet: trying the `connect` on real instruments (requires the library/handle branch to be merged),
   module and fields for the LiteVNA67 text serial (`until`/`lines`/`size`/`flush`, awaiting the device data), driver system for AD2/AD3, wheel pipeline and CI.
+
+```{toctree}
+:hidden:
+
+Design plan <plan>
+Proposal: instrument identity <proposals/instrument-identity>
+Proposal: shared archive <proposals/shared-archive>
+```

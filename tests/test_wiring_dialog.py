@@ -81,6 +81,118 @@ def test_save_svg(app, registry, tmp_path):
     assert "Could not save" in d.status.text()
 
 
+# ---- in the editors ----------------------------------------------------------------------------
+def shown(editor):
+    """The panel of the tab of the connections of an editor, opened now."""
+    editor.show()
+    editor.tabs.setCurrentIndex(0)
+    editor.tabs.setCurrentWidget(editor.wiring_tab)
+    return editor.wiring_tab.panel
+
+
+@pytest.mark.parametrize("kind", ["efficiency", "resistive_efficiency"])
+def test_the_editor_of_the_efficiency_has_a_tab_with_the_connections(app, tmp_path, kind):
+    from frontend.ui.EfficiencyEditorDialog import EfficiencyEditorDialog
+    from ola.efficiency_editor import EfficiencyEditor
+
+    path = tmp_path / "x.eff"
+    params = EfficiencyEditor.template(["PSU1", "LOAD1"], kind == "resistive_efficiency")
+    MeasurementFile(type=kind, role_bindings={}, params=params).save(path)
+    editor = EfficiencyEditorDialog(str(path), None, ["PSU1", "LOAD1"])
+    titles = [editor.tabs.tabText(i) for i in range(editor.tabs.count())]
+    assert titles[-2:] == ["Connections", "File preview"]
+    panel = shown(editor)
+    assert panel.picture.path.endswith(f"{kind}.svg") and "PSU1" in panel.connections.text()
+    editor.dirty = False
+    editor.close()
+
+
+def test_the_tab_follows_the_fields_of_the_editor(app, registry, tmp_path):
+    from frontend.ui.FormEditorDialog import FormEditorDialog
+
+    path = tmp_path / "x.amp"
+    MeasurementFile(type="amplifier", role_bindings={"vna": ["VNA1"]}, params={}).save(path)
+    editor = FormEditorDialog(str(path), registry, "amplifier", None, ["VNA1", "VNA2"])
+    panel = shown(editor)
+    assert panel.picture.path.endswith("amplifier.svg") and "VNA1" in panel.instruments.text()
+    editor.rows["input_attenuation_db"].widget.setText("10")
+    editor.rows["vna"].widget.setCurrentText("VNA2")
+    panel = shown(editor)
+    assert panel.picture.path.endswith("amplifier_with_attenuator.svg")
+    assert "VNA2" in panel.instruments.text()
+    editor.navigate("sweep.start_hz")  # a double click on a problem: back to the fields
+    assert editor.tabs.currentIndex() == 0
+    editor.dirty = False
+    editor.close()
+
+
+def test_every_editor_with_a_form_has_the_tab(app, registry, tmp_path):
+    from frontend.ui.FormEditorDialog import FormEditorDialog
+    from ola.form_model import load_form_spec
+
+    kinds = [info.id for info in registry.list() if load_form_spec(info) is not None]
+    assert len(kinds) >= 14
+    for kind in kinds:
+        info = registry.get(kind)
+        editor = FormEditorDialog(str(tmp_path / f"new{info.extension}"), registry, kind)
+        assert shown(editor).picture is not None, kind
+        editor.dirty = False
+        editor.close()
+
+
+def test_a_wrong_wiring_file_does_not_stop_the_editor(app, tmp_path):
+    """A module of the user with a wrong ``wiring.json``: the editor opens, the tab says why."""
+    import shutil
+
+    from frontend.ui.FormEditorDialog import FormEditorDialog
+
+    folder = tmp_path / "modules" / "myfilter"
+    shutil.copytree(default_registry(user_dir="/nonexistent").get("filter").path, folder)
+    manifest = folder / "module.json"
+    text = manifest.read_text(encoding="utf-8")
+    text = text.replace('"id": "filter"', '"id": "myfilter"').replace('".flt"', '".myf"')
+    manifest.write_text(text, encoding="utf-8")
+    registry = default_registry(user_dir=str(tmp_path / "modules"))
+    for wrong in ("{ not json", '{"nodes": "x"}'):
+        (folder / "wiring.json").write_text(wrong, encoding="utf-8")
+        editor = FormEditorDialog(str(tmp_path / "x.myf"), registry, "myfilter")
+        assert shown(editor) is None and editor.wiring_tab.message.text()
+        editor.dirty = False
+        editor.close()
+
+
+def test_the_editor_of_the_time_log_has_the_tab_too(app, tmp_path):
+    from frontend.ui.TimeLogEditorDialog import TimeLogEditorDialog
+
+    path = tmp_path / "x.tlg"
+    sources = [
+        {
+            "name": "oven",
+            "instrument": "dmm1",
+            "interval_s": 5,
+            "readings": [{"name": "t", "call": "read_voltage"}],
+        }
+    ]
+    MeasurementFile(type="time_log", params={"sources": sources}).save(path)
+    editor = TimeLogEditorDialog(str(path), {"dmm1": {}, "dmm2": {}}, lambda p: [], lambda e: [])
+    assert "«oven» to dmm1" in shown(editor).connections.text()
+    editor.instrument_combo.setCurrentIndex(editor.instrument_combo.findData("dmm2"))
+    assert "«oven» to dmm2" in shown(editor).connections.text()
+    assert MeasurementFile.load(path).params["sources"] == sources  # looking changes nothing
+    empty = TimeLogEditorDialog(str(tmp_path / "new.tlg"), {}, lambda p: [], lambda e: [])
+    assert shown(empty) is None and "no connection diagram" in empty.wiring_tab.message.text()
+
+
+def test_the_tab_says_when_there_is_nothing_to_show(app):
+    def broken():
+        raise wiring.WiringError("link a.b -> c.d: no such node or port")
+
+    for source, text in ((lambda: None, "no connection diagram"), (broken, "a.b -> c.d")):
+        tab = dialog_module.WiringTab(source)
+        tab.refresh()
+        assert tab.panel is None and text in tab.message.text()
+
+
 def test_the_strings_exist_in_every_language_with_the_same_fields():
     import re
 
@@ -275,14 +387,21 @@ def write_svg(path, text="drawn"):
 def test_a_picture_replaces_the_drawn_diagram(app, registry, tmp_path):
     write_svg(tmp_path / "mine.svg")
     raw = {
-        "nodes": [{"id": "a", "title": "A"}],
+        "nodes": [{"id": "a", "title": "A <1>", "role": "a"}, {"id": "b", "title": "B"}],
         "steps": ["Do it"],
         "images": [{"file": "mine.svg"}],
     }
-    d = WiringDialog(wiring.diagram_for(raw, {}, None, "en", tmp_path), None, "x")
+    d = WiringDialog(wiring.diagram_for(raw, {}, {"a": ["psu1"]}, "en", tmp_path), None, "x")
     assert d.picture is not None and d.picture.ok and d.view is None
     assert d.picture.natural_size().width() == 200 and d.picture.sizeHint().width() == 200
-    assert not d.save_btn.isVisibleTo(d)  # nothing drawn by the program to save
+    # a picture does not name the instruments of the project: they are written under it
+    assert d.instruments.isVisibleTo(d) and d.instruments.text() == "<b>A &lt;1&gt;</b>: psu1"
+    assert d.save_btn.isVisibleTo(d) and d.save_svg(str(tmp_path / "copy.svg"))
+    assert (tmp_path / "copy.svg").read_bytes() == (tmp_path / "mine.svg").read_bytes()
+    latin = "<?xml version='1.0' encoding='ISO-8859-1'?><!-- perché -->".encode("latin-1")
+    (tmp_path / "mine.svg").write_bytes(latin + (tmp_path / "mine.svg").read_bytes())
+    assert d.save_svg(str(tmp_path / "copy.svg"))  # copied as it is, whatever its encoding
+    assert (tmp_path / "copy.svg").read_bytes().startswith(latin)
     assert "Do it" in d.connections.text()
     image = d.picture.grab()
     assert not image.isNull()

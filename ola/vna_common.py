@@ -667,19 +667,47 @@ def acquire_reversed(
     return rev_freq if not freq else freq, data
 
 
+# Which ports have a fixture: the key of the window and the sentence in English
+FIXTURE_TEXTS = {
+    (True, False): (
+        "run_fixture_port1",
+        "The fixture that was measured stays between the test lead of port 1 (calibrated at its "
+        "end, WITHOUT the fixture) and the device.",
+    ),
+    (False, True): (
+        "run_fixture_port2",
+        "The fixture that was measured stays between the test lead of port 2 (calibrated at its "
+        "end, WITHOUT the fixture) and the device.",
+    ),
+    (True, True): (
+        "run_fixture_both",
+        "The two fixtures that were measured stay between the test leads (calibrated at their "
+        "ends, WITHOUT the fixtures) and the device.",
+    ),
+}
+
+
 def ask_setup(
     ctx: MeasurementContext,
     connect: str,
     sweep: Mapping[str, Any],
     connect_key: str = "",
     connect_args: Optional[Mapping[str, Any]] = None,
+    correction: Any = None,
     **data: Any,
 ) -> None:
     """Ask once whether the VNA is calibrated for this sweep and how to connect the device
     (``connect`` is that sentence, in English: for the log and the text of the question). The
     window translates the question from ``connect_key`` (a key of ``frontend/lang/modules/run``)
-    and ``connect_args``. Raises ``Stopped`` if the user chooses to abort: nothing has been sent to
+    and ``connect_args``. ``correction`` is the one of the parameters: the fixtures on ``port1``
+    and ``port2`` that the measurement takes out must be there, and the question says so. Raises
+    ``Stopped`` if the user chooses to abort: nothing has been sent to
     the instrument yet."""
+    fixtures = correction if isinstance(correction, Mapping) else {}
+    fixture_key, fixture_text = FIXTURE_TEXTS.get(
+        (bool(fixtures.get("port1")), bool(fixtures.get("port2"))), ("", "")
+    )
+    connect = f"{connect} {fixture_text}".rstrip()
     text = (
         "Is the VNA calibrated for this device and this frequency range "
         f"({format_si(sweep['start_hz'], 'Hz')} to {format_si(sweep['stop_hz'], 'Hz')})? "
@@ -692,6 +720,7 @@ def ask_setup(
         "points": sweep["points"],
         "connect_key": connect_key,
         "connect_args": dict(connect_args or {}),
+        "fixture_key": fixture_key,
         **data,
     }
     if ctx.ask(text, ["continue", "abort"], default="abort", data=info) == "abort":

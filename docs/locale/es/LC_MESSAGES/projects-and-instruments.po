@@ -1,0 +1,246 @@
+# Español: docs/projects-and-instruments.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Projects and instruments"
+msgstr "Proyectos e instrumentos"
+
+msgid "Project format (version 2)"
+msgstr "Formato del proyecto (versión 2)"
+
+msgid ""
+"`<project>.json` has `\"format_version\": 2` and a `measurements` list. Each entry has an `id`, a"
+" `type`, a `name` and a `file`. Every measurement lives in **its own file**, and the extension "
+"identifies its type:"
+msgstr ""
+"`<project>.json` contiene `\"format_version\": 2` y una lista `measurements`. Cada entrada tiene "
+"un `id`, un `type`, un `name` y un `file`. Cada medición está en **su propio archivo**, y la "
+"extensión indica su tipo:"
+
+msgid "Extension"
+msgstr "Extensión"
+
+msgid "Measurement"
+msgstr "Medición"
+
+msgid "efficiency sweep"
+msgstr "barrido de eficiencia"
+
+msgid "efficiency with a resistive load"
+msgstr "eficiencia con una carga resistiva"
+
+msgid "line and load regulation"
+msgstr "regulación de línea y de carga"
+
+msgid "ripple and noise"
+msgstr "rizado y ruido"
+
+msgid "current pulse on an electronic load"
+msgstr "pulso de corriente en una carga electrónica"
+
+msgid "time log"
+msgstr "registro en el tiempo"
+
+msgid "S-parameters"
+msgstr "parámetros S"
+
+msgid "return loss / VSWR"
+msgstr "pérdida de retorno / VSWR"
+
+msgid "filter"
+msgstr "filtro"
+
+msgid "RF amplifier"
+msgstr "amplificador de RF"
+
+msgid "attenuator"
+msgstr "atenuador"
+
+msgid "antenna impedance"
+msgstr "impedancia de una antena"
+
+msgid "component impedance (inductor, capacitor, resistor)"
+msgstr "impedancia de un componente (inductor, condensador, resistencia)"
+
+msgid "quartz crystal"
+msgstr "cristal de cuarzo"
+
+msgid "cable characterization"
+msgstr "caracterización de un cable"
+
+msgid "time domain (fault location)"
+msgstr "dominio del tiempo (posición de un fallo)"
+
+msgid "Bode plot"
+msgstr "diagrama de Bode"
+
+msgid ""
+"The results of each run are written in the `runs/` folder of the project, as JSON Lines, while "
+"the measurement runs. The calibrations of a network analyzer are kept in `calibrations/`."
+msgstr ""
+"Los resultados de cada ejecución se escriben en la carpeta `runs/` del proyecto, en formato JSON "
+"Lines, durante la medición. Las calibraciones de un analizador de redes se guardan en "
+"`calibrations/`."
+
+msgid "![The files in the folder of a project](images/project-folder.svg)"
+msgstr "![Los archivos de la carpeta de un proyecto](images/project-folder.svg)"
+
+msgid "The files in the folder of a project"
+msgstr "Los archivos de la carpeta de un proyecto"
+
+msgid "Definition files"
+msgstr "Archivos de definición"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "What it holds"
+msgstr "Qué contiene"
+
+msgid ""
+"the instruments of the project: name, library model, VISA address (or *manual*), channels, "
+"limits, timeout and, when they differ from the library, serial settings"
+msgstr ""
+"los instrumentos del proyecto: nombre, modelo de la biblioteca, dirección VISA (o *manual*), "
+"canales, límites, tiempo de espera y, si son distintos de los de la biblioteca, los ajustes serie"
+
+msgid ""
+"the oscilloscope settings (channels, time base, trigger), applied by the *Remote control of "
+"instruments* tab"
+msgstr ""
+"los ajustes del osciloscopio (canales, base de tiempos, disparo), que aplica la pestaña *Control "
+"remoto*"
+
+msgid ""
+"The instrument file editor checks every entry and shows a warning on the instrument that has a "
+"problem: a name used twice, a model that is not in the library, a limit above what the model can "
+"do, a sweep outside the model's range. A file that cannot be read is never overwritten."
+msgstr ""
+"El editor del archivo de instrumentos comprueba cada entrada y muestra un aviso en el instrumento"
+" que tiene un problema: un nombre usado dos veces, un modelo que no está en la biblioteca, un "
+"límite por encima de lo que puede el modelo, un barrido fuera del rango del modelo. Un archivo "
+"que no se puede leer nunca se sobrescribe."
+
+msgid ""
+"![The editor of the instruments: the list on the left, the address and the channels with their "
+"limits on the right](images/instruments.png)"
+msgstr ""
+"![El editor de los instrumentos: la lista a la izquierda, la dirección y los canales con sus "
+"límites a la derecha](images/instruments.png)"
+
+msgid ""
+"The editor of the instruments: the list on the left, the address and the channels with their "
+"limits on the right"
+msgstr ""
+"El editor de los instrumentos: la lista a la izquierda, la dirección y los canales con sus "
+"límites a la derecha"
+
+msgid "Renaming and using someone else's project"
+msgstr "Renombrar, y usar el proyecto de otra persona"
+
+msgid ""
+"Renaming an instrument updates every measurement that uses it, and nothing else "
+"(`role_bindings`). Old run files keep the name they had that day."
+msgstr ""
+"Renombrar un instrumento actualiza todas las mediciones que lo usan, y nada más "
+"(`role_bindings`). Los archivos de ejecuciones antiguas conservan el nombre que tenía ese día."
+
+msgid ""
+"Opening a project made by someone else, with instruments you do not have, offers the **role "
+"mapping** window: each role is bound to one of your instruments, and a warning says what your "
+"instrument can do less than the one used."
+msgstr ""
+"Al abrir un proyecto hecho por otra persona, con instrumentos que no tienes, se ofrece la ventana"
+" de **asignación de funciones**: cada función se asocia a uno de tus instrumentos, y un aviso "
+"dice qué puede hacer de menos tu instrumento respecto al que se usó."
+
+msgid "A calibration belongs to one apparatus (its serial number). It is never used with another VNA."
+msgstr "Una calibración pertenece a un solo aparato (a su número de serie). Nunca se usa con otro VNA."
+
+msgid "Instrument identity"
+msgstr "Identidad de los instrumentos"
+
+msgid ""
+"Each run keeps, for every instrument, its name, model, **serial number** and firmware (read with "
+"`*IDN?`, never typed), and the calibration applied. A saved measurement therefore stays linked to"
+" the apparatus that made it."
+msgstr ""
+"Cada ejecución guarda, para cada instrumento, su nombre, su modelo, su **número de serie** y su "
+"firmware (leídos con `*IDN?`, nunca escritos a mano), y la calibración aplicada. Así, una "
+"medición guardada queda ligada al aparato que la hizo."
+
+msgid "Manual instruments"
+msgstr "Instrumentos manuales"
+
+msgid ""
+"A manual instrument has no remote control. When a value must be set, a pop-up asks the operator "
+"to do it by hand; *Cancel* stops the measurement. A manual instrument is always one channel."
+msgstr ""
+"Un instrumento manual no tiene control remoto. Cuando hay que ajustar un valor, una ventana pide "
+"al operador que lo haga a mano; *Cancelar* detiene la medición. Un instrumento manual tiene "
+"siempre un solo canal."
+
+msgid "Devices under test and the registry"
+msgstr "Dispositivos bajo prueba y registro"
+
+msgid ""
+"A **DUT** (the thing being tested: an antenna, a filter, a converter) is kept apart from the "
+"**components** in the signal path (cables, attenuators, adapters). Both have a code and a card; "
+"see [Tools](tools.md) and the guides [Devices under test (DUT): the archive](duts.md) and [Cables"
+" and devices: codes, cards and labels](assets.md). A DUT is optional: a measurement can be made "
+"without naming one."
+msgstr ""
+"Un **DUT** (lo que se prueba: una antena, un filtro, un convertidor) está separado de los "
+"**componentes** en el camino de la señal (cables, atenuadores, adaptadores). Ambos tienen un "
+"código y una ficha; ver [Herramientas](tools.md) y las guías [Dispositivos bajo prueba (DUT): el "
+"archivo](duts.md) y [Cables y dispositivos: códigos, fichas y etiquetas](assets.md). Un DUT es "
+"opcional: se puede medir sin indicar ninguno."
+
+msgid "Connection"
+msgstr "Conexión"
+
+msgid "Connections stay open between runs. The address can be:"
+msgstr "Las conexiones quedan abiertas entre una ejecución y otra. La dirección puede ser:"
+
+msgid "LAN / LXI: `TCPIP0::<ip>::inst0::INSTR` (raw socket or VXI-11)"
+msgstr "LAN / LXI: `TCPIP0::<ip>::inst0::INSTR` (socket directo o VXI-11)"
+
+msgid "USB-TMC: `USB0::...::INSTR` through pyvisa"
+msgstr "USB-TMC: `USB0::...::INSTR` con pyvisa"
+
+msgid ""
+"GPIB: `GPIB0::<address>::INSTR`, or a Prologix-compatible adapter "
+"(`PROLOGIX::<port>::<address>::INSTR`)"
+msgstr ""
+"GPIB: `GPIB0::<address>::INSTR`, o un adaptador compatible con Prologix "
+"(`PROLOGIX::<port>::<address>::INSTR`)"
+
+msgid "Serial (RS-232): `ASRL<port>::INSTR`, with the settings of the library"
+msgstr "Serie (RS-232): `ASRL<port>::INSTR`, con los ajustes de la biblioteca"
+
+msgid "Analog Discovery: `DWF` (the first device) or `DWF::<serial number>`"
+msgstr "Analog Discovery: `DWF` (el primer dispositivo) o `DWF::<serial number>`"
+
+msgid ""
+"The adapters are in [GPIB adapters](gpib-adapters.md), the settings of each datalogger channel in"
+" [Datalogger channels](datalogger-channels.md). Errors at connection time carry a `TRN-` or "
+"`VISA-` code; see [Error codes](error-codes.md). Guide: [The engine: how a measurement "
+"runs](engine.md#connecting-the-instruments)."
+msgstr ""
+"Los adaptadores están en [Adaptadores GPIB](gpib-adapters.md), los ajustes de cada canal de un "
+"datalogger en [Canales del datalogger](datalogger-channels.md). Los errores de conexión llevan un"
+" código `TRN-` o `VISA-`; ver [Códigos de error](error-codes.md). Guía: [El motor: cómo se "
+"ejecuta una medición](engine.md#connecting-the-instruments)."
+
+msgid "Once connected, an instrument can be driven by hand in the *Remote control of instruments* tab:"
+msgstr "Una vez conectado, un instrumento se puede manejar a mano en la pestaña *Control remoto*:"
+
+msgid ""
+"![The Remote control tab: a power supply with two channels on, and their readings](images/remote-"
+"control.png)"
+msgstr ""
+"![La pestaña del control remoto: una fuente con dos canales encendidos, y sus lecturas](images"
+"/remote-control.png)"
+
+msgid "The Remote control tab: a power supply with two channels on, and their readings"
+msgstr "La pestaña del control remoto: una fuente con dos canales encendidos, y sus lecturas"

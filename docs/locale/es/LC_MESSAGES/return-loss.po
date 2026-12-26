@@ -1,0 +1,425 @@
+# Español: docs/return-loss.md
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Return loss / VSWR (`.rtl`)"
+msgstr "Pérdida de retorno / VSWR (`.rtl`)"
+
+msgid ""
+"Tells how well a device is matched to the line: its return loss, its VSWR, its impedance and the "
+"band where it can be used. For anything with one port: an antenna, a load, the input of an "
+"amplifier or of an attenuator."
+msgstr ""
+"Dice lo bien que un dispositivo está adaptado a la línea: su pérdida de retorno, su VSWR, su "
+"impedancia y la banda en la que se puede usar. Para todo lo que tiene un puerto: una antena, una "
+"carga, la entrada de un amplificador o de un atenuador."
+
+msgid "![How the instruments are connected](../ola/modules/return_loss/return_loss.svg)"
+msgstr "![Cómo se conectan los instrumentos](../ola/modules/return_loss/return_loss.svg)"
+
+msgid "How the instruments are connected"
+msgstr "Cómo se conectan los instrumentos"
+
+msgid "What you need"
+msgstr "Lo que necesitas"
+
+msgid "A **network analyzer (VNA)** in the project. One port is enough."
+msgstr "Un **analizador de redes (VNA)** en el proyecto. Basta un puerto."
+
+msgid "A **test lead**, and a calibration kit with an **open, a short and a load**."
+msgstr "Un **cable de prueba**, y un kit de calibración con un **abierto, un corto y una carga**."
+
+msgid ""
+"The device. If it can only be reached through a cable, see [below](#through-a-cable-the-vswr-of-"
+"the-antenna-alone)."
+msgstr ""
+"El dispositivo. Si solo se llega a él por un cable, ver [más abajo](#through-a-cable-the-vswr-of-"
+"the-antenna-alone)."
+
+msgid "How to measure"
+msgstr "Cómo medir"
+
+msgid ""
+"**Calibrate the VNA** with a one-port calibration at the end of the test lead, over the same "
+"frequencies and with the same points that you will use. You can do it on the analyzer or with "
+"*Calibrate VNA...* in the *Measurements* tab ([how](vna.md#calibrate-before-you-measure)). The "
+"measurement does not touch the calibration."
+msgstr ""
+"**Calibra el VNA** con una calibración de un puerto al final del cable de prueba, en las mismas "
+"frecuencias y con los mismos puntos que usarás. Puedes hacerlo en el analizador o con *Calibrar "
+"VNA...* en la pestaña *Mediciones* ([cómo](vna.md#calibrate-before-you-measure)). La medición no "
+"toca la calibración."
+
+msgid "**Create the measurement**: *New measurement...*, type *Return loss / VSWR*."
+msgstr "**Crea la medición**: *Nueva medición...*, tipo *Pérdida de retorno / VSWR*."
+
+msgid ""
+"**Fill in the editor**: the *VNA*, *Start frequency*, *Stop frequency* and *Points*. The rest can"
+" stay as it is."
+msgstr ""
+"**Rellena el editor**: el *VNA*, *Frecuencia inicial*, *Frecuencia final* y *Puntos*. Lo demás "
+"puede quedarse como está."
+
+msgid "![The editor of a return loss measurement](images/editor-return-loss.png)"
+msgstr "![El editor de una medición de pérdida de retorno](images/editor-return-loss.png)"
+
+msgid "The editor of a return loss measurement"
+msgstr "El editor de una medición de pérdida de retorno"
+
+msgid "**Connect the device** to port 1. The tab *Connections* shows how."
+msgstr "**Conecta el dispositivo** al puerto 1. La pestaña *Conexiones* muestra cómo."
+
+msgid ""
+"**Save** and press *Start measurement*. The program asks once whether the VNA is calibrated and "
+"the device connected."
+msgstr ""
+"**Guarda** y pulsa *Iniciar medición*. El programa pregunta una vez si el VNA está calibrado y el"
+" dispositivo conectado."
+
+msgid "**Read the results** in the window of the run."
+msgstr "**Lee los resultados** en la ventana de la ejecución."
+
+msgid "What you get"
+msgstr "Lo que obtienes"
+
+msgid ""
+"![The window of a run: the return loss of an antenna against the frequency](images/run-return-"
+"loss.png)"
+msgstr ""
+"![La ventana de una ejecución: la pérdida de retorno de una antena según la frecuencia](images"
+"/run-return-loss.png)"
+
+msgid "The window of a run: the return loss of an antenna against the frequency"
+msgstr "La ventana de una ejecución: la pérdida de retorno de una antena según la frecuencia"
+
+msgid "The figures are in the tab *Results*:"
+msgstr "Los valores están en la pestaña *Resultados*:"
+
+msgid "Figure"
+msgstr "Valor"
+
+msgid "What it says"
+msgstr "Qué dice"
+
+msgid "**return loss**, in dB"
+msgstr "**pérdida de retorno**, en dB"
+
+msgid ""
+"how much smaller the reflection is than the signal sent. Bigger is better: 10 dB is a common "
+"minimum, 0 dB is a total reflection"
+msgstr ""
+"cuánto más pequeña es la reflexión que la señal enviada. Cuanto mayor, mejor: 10 dB es un mínimo "
+"habitual, 0 dB es una reflexión total"
+
+msgid "**VSWR**"
+msgstr "**VSWR**"
+
+msgid "the same thing as a ratio, from 1 (perfect) upwards. A total reflection is shown as 100"
+msgstr "lo mismo como relación, desde 1 (perfecto) hacia arriba. Una reflexión total se muestra como 100"
+
+msgid "**best and worst match**"
+msgstr "**mejor y peor adaptación**"
+
+msgid ""
+"the return loss and the VSWR there, and the frequency; at the best match, also the **impedance** "
+"`R + jX`"
+msgstr ""
+"la pérdida de retorno y el VSWR ahí, y la frecuencia; en la mejor, también la **impedancia** `R +"
+" jX`"
+
+msgid "**usable bands**"
+msgstr "**bandas utilizables**"
+
+msgid ""
+"where the VSWR stays at or under the limit (2 by default): how many, the widest, and all of them "
+"as text. For an antenna this is its bandwidth"
+msgstr ""
+"donde el VSWR se queda en el límite o por debajo (2 por defecto): cuántas hay, la más ancha, y "
+"todas como texto. Para una antena es su ancho de banda"
+
+msgid "**at the frequencies you ask for**"
+msgstr "**en las frecuencias que pides**"
+
+msgid "the return loss and the VSWR"
+msgstr "la pérdida de retorno y el VSWR"
+
+msgid "**verdict**"
+msgstr "**veredicto**"
+
+msgid "`PASS` or `FAIL` against your limit, with the margin in dB"
+msgstr "`PASS` o `FAIL` frente a tu límite, con el margen en dB"
+
+msgid ""
+"![The power that goes to the antenna and the part that comes back; the return loss and the VSWR "
+"of four cases](images/return-loss.svg)"
+msgstr ""
+"![La potencia que va a la antena y la parte que vuelve; la pérdida de retorno y el VSWR de cuatro"
+" casos](images/return-loss.svg)"
+
+msgid ""
+"The power that goes to the antenna and the part that comes back; the return loss and the VSWR of "
+"four cases"
+msgstr ""
+"La potencia que va a la antena y la parte que vuelve; la pérdida de retorno y el VSWR de cuatro "
+"casos"
+
+msgid ""
+"The tab *Curves* has the return loss, with the **limit dashed in red**; the VSWR and the "
+"reflection `S11`, on the **Smith chart** too, can be chosen there. The curves are exported as CSV"
+" or as a Touchstone file (`.s1p`)."
+msgstr ""
+"La pestaña *Curvas* tiene la pérdida de retorno, con el **límite en rojo a trazos**; ahí se "
+"pueden elegir el VSWR y la reflexión `S11`, también en la **carta de Smith**. Las curvas se "
+"exportan como CSV o como archivo Touchstone (`.s1p`)."
+
+msgid ""
+"A device that fails its limit is a **result**, not an error: the run ends as *finished*, with "
+"`FAIL` and a warning in the log."
+msgstr ""
+"Un dispositivo que no cumple su límite es un **resultado**, no un error: la ejecución acaba como "
+"*terminada*, con `FAIL` y un aviso en el registro."
+
+msgid "If something is not right"
+msgstr "Si algo no va bien"
+
+msgid "What you see"
+msgstr "Lo que ves"
+
+msgid "What to do"
+msgstr "Qué hacer"
+
+msgid "*the VSWR is above 2 everywhere in the sweep*"
+msgstr "*el VSWR está por encima de 2 en todo el barrido*"
+
+msgid ""
+"the device is not matched in this range: there are no usable bands. Look at the best match, and "
+"widen the sweep if it is at one end"
+msgstr ""
+"el dispositivo no está adaptado en este rango: no hay bandas utilizables. Mira la mejor "
+"adaptación, y amplía el barrido si está en un extremo"
+
+msgid "an antenna looks better than you expect"
+msgstr "una antena parece mejor de lo que esperabas"
+
+msgid ""
+"it is measured through a cable: the loss of the cable hides the reflection ([below](#through-a"
+"-cable-the-vswr-of-the-antenna-alone))"
+msgstr ""
+"se mide a través de un cable: la pérdida del cable esconde la reflexión ([más abajo](#through-a"
+"-cable-the-vswr-of-the-antenna-alone))"
+
+msgid "the return loss of the open connector is not about 0 dB"
+msgstr "la pérdida de retorno del conector abierto no es de unos 0 dB"
+
+msgid "the calibration is not good, or it was made at another place: make it again"
+msgstr "la calibración no es buena, o se hizo en otro sitio: hazla de nuevo"
+
+msgid "a message about the calibration"
+msgstr "un mensaje sobre la calibración"
+
+msgid "see [Measuring with a VNA](vna.md#if-something-is-not-right)"
+msgstr "ver [Medir con un VNA](vna.md#if-something-is-not-right)"
+
+msgid "All the settings"
+msgstr "Todos los ajustes"
+
+msgid "In the editor"
+msgstr "En el editor"
+
+msgid "In the file"
+msgstr "En el archivo"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "*Device name*"
+msgstr "*Nombre del dispositivo*"
+
+msgid "identifies the device; it is saved with every run"
+msgstr "identifica el dispositivo; se guarda con cada ejecución"
+
+msgid "*Device under test (DUT archive)*, *Version of the DUT*, *Variant of this run*"
+msgstr "*Dispositivo bajo prueba (archivo DUT)*, *Versión del DUT*, *Variante de esta medición*"
+
+msgid "the device as a [DUT](duts.md) of the archive, its version and what you changed for this run"
+msgstr ""
+"el dispositivo como [DUT](duts.md) del archivo, su versión y lo que has cambiado para esta "
+"ejecución"
+
+msgid "*Usable where the VSWR is at most*"
+msgstr "*Utilizable donde el ROE es como máximo*"
+
+msgid "the limit of the usable bands (2 by default, above 1)"
+msgstr "el límite de las bandas utilizables (2 por defecto, mayor que 1)"
+
+msgid "*Report the return loss at*"
+msgstr "*Informar la pérdida de retorno en*"
+
+msgid "the return loss and the VSWR at these frequencies, inside the sweep"
+msgstr "la pérdida de retorno y el VSWR en estas frecuencias, dentro del barrido"
+
+msgid "*Matching network at*"
+msgstr "*Red de adaptación en*"
+
+msgid ""
+"the two-component networks that match the device at these frequencies ([how](antenna.md#matching-"
+"the-antenna-l-networks))"
+msgstr ""
+"las redes de dos componentes que adaptan el dispositivo en estas frecuencias ([cómo](antenna.md"
+"#matching-the-antenna-l-networks))"
+
+msgid "*Limit on the return loss (dB)*"
+msgstr "*Límite de la pérdida de retorno (dB)*"
+
+msgid "the limit of the verdict, normally a minimum: `min: 10`. Constants, lines and bands can be mixed"
+msgstr ""
+"el límite del veredicto, normalmente un mínimo: `min: 10`. Se pueden mezclar constantes, rectas y"
+" bandas"
+
+msgid "*Golden sample*, *Tolerances against the golden sample*"
+msgstr "*Muestra de referencia*, *Tolerancias frente a la muestra*"
+
+msgid ""
+"check the result against a good unit of the same kind ([golden samples](golden.md#as-a-step-"
+"of-a-measurement))"
+msgstr ""
+"compara el resultado con una buena unidad del mismo tipo ([muestras de referencia](golden.md#as-a"
+"-step-of-a-measurement))"
+
+msgid ""
+"The sweep, the averages, the reference impedance and the questions are the same in every "
+"measurement with a VNA: [Measuring with a VNA](vna.md#common-parameters-of-the-vna-measurements)."
+" A frequency can be written as `868M` or `2.4 GHz`."
+msgstr ""
+"El barrido, los promedios, la impedancia de referencia y las preguntas son los mismos en todas "
+"las mediciones con un VNA: [Medir con un VNA](vna.md#common-parameters-of-the-vna-measurements). "
+"Una frecuencia se puede escribir como `868M` o `2.4 GHz`."
+
+msgid "Special cases"
+msgstr "Casos especiales"
+
+msgid "Through a cable: the VSWR of the antenna alone"
+msgstr "A través de un cable: el VSWR de la antena sola"
+
+msgid ""
+"An antenna measured at the end of a cable looks **better matched than it is**: the reflection "
+"goes down the cable and back, and the loss of the cable weakens it twice. Behind a cable of 3 dB,"
+" a return loss of 6 dB looks like 12 dB, and a VSWR of 3 like 1.6."
+msgstr ""
+"Una antena medida al final de un cable parece **mejor adaptada de lo que está**: la reflexión "
+"recorre el cable de ida y vuelta, y la pérdida del cable la debilita dos veces. Detrás de un "
+"cable de 3 dB, una pérdida de retorno de 6 dB parece de 12 dB, y un VSWR de 3 parece 1.6."
+
+msgid "If you have [measured the cable](cable.md), the program can take it out:"
+msgstr "Si has [medido el cable](cable.md), el programa puede quitarlo:"
+
+msgid "Calibrate at the end of the **test lead, without the cable**."
+msgstr "Calibra al final del **cable de prueba, sin el cable**."
+
+msgid ""
+"In the section *Correct for a cable* of the editor, give the code of the cable in the registry "
+"(*Cable from the registry*), or a run file or a Touchstone file of it. With a code, the program "
+"takes the newest finished measurement of that cable."
+msgstr ""
+"En la sección *Corrección de un cable* del editor da el código del cable en el registro (*Cable "
+"del registro*), o un archivo de ejecución o un archivo Touchstone del cable. Con un código, el "
+"programa toma la medición terminada más reciente de ese cable."
+
+msgid "Connect the **same cable** that was measured, bent in the same way, and the device at its end."
+msgstr ""
+"Conecta el **mismo cable** que se midió, doblado de la misma forma, y el dispositivo en su "
+"extremo."
+
+msgid ""
+"![The measured cable goes between the calibration plane and the "
+"device](../ola/modules/return_loss/return_loss_with_cable.svg)"
+msgstr ""
+"![El cable medido va entre el plano de la calibración y el "
+"dispositivo](../ola/modules/return_loss/return_loss_with_cable.svg)"
+
+msgid "The measured cable goes between the calibration plane and the device"
+msgstr "El cable medido va entre el plano de la calibración y el dispositivo"
+
+msgid ""
+"The return loss and the VSWR are then of the device alone. The measurement as it came stays as "
+"`return_loss_raw_db`, `vswr_raw` and `S11_raw`, and the summary gives the loss of the cable and "
+"the figures before the correction (`raw_min_vswr`). What the cable must be like, the two models "
+"and the messages are in [De-embedding](deembedding.md#one-port)."
+msgstr ""
+"La pérdida de retorno y el VSWR son entonces solo del dispositivo. La medición tal como vino "
+"queda como `return_loss_raw_db`, `vswr_raw` y `S11_raw`, y el resumen da la pérdida del cable y "
+"los valores antes de la corrección (`raw_min_vswr`). Cómo debe ser el cable, los dos modelos y "
+"los mensajes están en [De-embedding](deembedding.md#one-port)."
+
+msgid "A device with two ports"
+msgstr "Un dispositivo de dos puertos"
+
+msgid ""
+"With a cable or a pad on both sides of the device use the measurement of the [filter](filter.md),"
+" of the [attenuator](attenuator.md) or of the [amplifier](amplifier.md): they take out a fixture "
+"on each port ([De-embedding](deembedding.md))."
+msgstr ""
+"Con un cable o un atenuador a los dos lados del dispositivo usa la medición del "
+"[filtro](filter.md), del [atenuador](attenuator.md) o del [amplificador](amplifier.md): quitan un"
+" accesorio en cada puerto ([De-embedding](deembedding.md))."
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "You do not need this to measure: it is for who writes the file by hand, or adds an instrument."
+msgstr "No lo necesitas para medir: es para quien escribe el archivo a mano, o añade un instrumento."
+
+msgid "The file"
+msgstr "El archivo"
+
+msgid ""
+"The correction for a cable names it with **one** of `asset_id`, `run` (a `.jsonl` file of a cable"
+" measurement) or `touchstone` (a `.s1p` or `.s2p` file):"
+msgstr ""
+"La corrección de un cable lo nombra con **uno** de `asset_id`, `run` (un archivo `.jsonl` de una "
+"medición de cable) o `touchstone` (un archivo `.s1p` o `.s2p`):"
+
+msgid "How it is computed"
+msgstr "Cómo se calcula"
+
+msgid ""
+"The return loss is `-20 log10 |S11|`, the VSWR `(1 + |S11|) / (1 - |S11|)`. The format of the "
+"limit is in [`ola/limits.py`](api/generated/ola.limits.rst)."
+msgstr ""
+"La pérdida de retorno es `-20 log10 |S11|`, el VSWR `(1 + |S11|) / (1 - |S11|)`. El formato del "
+"límite está en [`ola/limits.py`](api/generated/ola.limits.rst)."
+
+msgid "The tables of a run"
+msgstr "Las tablas de una ejecución"
+
+msgid ""
+"`points` has one row with the figures above; `sweep` has a row for each frequency, with the "
+"return loss, the VSWR, `R` and `X`. With a cable taken out, `sweep` has the `*_raw` columns too."
+msgstr ""
+"`points` tiene una fila con los valores de arriba; `sweep` tiene una fila por cada frecuencia, "
+"con la pérdida de retorno, el VSWR, `R` y `X`. Si se quita un cable, `sweep` tiene también las "
+"columnas `*_raw`."
+
+msgid "What the VNA must provide"
+msgstr "Lo que debe ofrecer el VNA"
+
+msgid ""
+"The calls of the network analyzer category: `set_frequency_sweep`, `run_sweep` and "
+"`read_sparameters` (`S11` here), described in [`vna-calls.md`](vna-calls.md). `ola/sim_vna.py` "
+"(`SimVna(termination=\"antenna\")`) is a simulated VNA with a resonant antenna on port 1, used by"
+" the tests (`termination=\"antenna_via_cable\"` puts the same antenna at the end of the cable: a "
+"test checks that the correction recovers the VSWR of the antenna alone)."
+msgstr ""
+"Las llamadas de la categoría de analizadores de redes: `set_frequency_sweep`, `run_sweep` y "
+"`read_sparameters` (aquí `S11`), descritas en [`vna-calls.md`](vna-calls.md). `ola/sim_vna.py` "
+"(`SimVna(termination=\"antenna\")`) es un VNA simulado con una antena resonante en el puerto 1, "
+"que usan las pruebas (`termination=\"antenna_via_cable\"` pone la misma antena al final del "
+"cable: una prueba comprueba que la corrección recupera el VSWR de la antena sola)."
+
+msgid "Not done yet"
+msgstr "Aún no hecho"
+
+msgid "Tried only with the simulated VNA; no real instrument has been used yet, not even a LiteVNA."
+msgstr ""
+"Probado solo con el VNA simulado; aún no se ha usado ningún instrumento real, ni siquiera un "
+"LiteVNA."
