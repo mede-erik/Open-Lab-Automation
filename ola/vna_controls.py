@@ -22,6 +22,7 @@ from . import rf
 from .vna_common import (
     _library_sweep,
     points_note,
+    range_note,
     set_sweep,
     sweep_frequencies,
     uses_library_calls,
@@ -217,9 +218,7 @@ def run_one_sweep(
     if not uses_library_calls(handle):
         raise ValueError("this VNA has no run_sweep / read_sparameters calls")
     freq, values, calibrated = _library_sweep(handle, list(sparameters), sweep_frequencies(sweep))
-    short = points_note(sweep, freq)
-    if short:
-        notes.append(short)
+    notes += [n for n in (range_note(sweep, freq), points_note(sweep, freq)) if n]
     if not calibrated:
         notes.append("not_calibrated")
     return freq, values, notes

@@ -871,13 +871,13 @@ for _load in ("EL_Siglent_SDL1030X_E", "EL_Chroma_6330A", "EL_Keysight_EL4913A")
 
 @scenario("pulse_load", "the optional edges left out")
 def pulse_edges(lab):
-    converter_lab(lab, meter=None)
+    converter_lab(lab, load="EL_Chroma_6330A", meter=None)
     supply = lab.rack.devices["PSU1"].outputs[1]
     supply.volts, supply.on = 12.0, True
     params = pulse_params()
     del params["rise_time_us"], params["fall_time_us"]
     result = lab.run("pulse_load", params, {"load": ["LOAD1"]})
-    # the library does not say how fast this load is: the times must be entered
+    # how fast this load is depends on its modules, the library does not say it: enter the times
     lab.told(result, "rise_time_us", "fall_time_us", "slew rate", state=("failed",))
     lab.expect(not lab.rack.devices["LOAD1"].input_on, "the load was switched on")
 
@@ -1528,6 +1528,23 @@ def sparameters_points(lab):
     if lab.expect(result.state == "finished", f"{result.state}: {result.error}"):
         lab.expect(result.logged("measured 201 points, not the 5001 asked", "warning"),
                    "fewer points than asked, and nothing says it")  # fmt: skip
+
+
+@on_every_vna("sparameters", "a frequency above those the analyzer takes")
+def sparameters_stop(lab, model):
+    result = measure(lab, "sparameters", model, SimVna(), options={"band": (9e3, 3e9)},
+                     sweep={"start_hz": 1e6, "stop_hz": 8e9})  # fmt: skip
+    lab.told(result, "from 1 MHz to 3 GHz, not from 1 MHz to 8 GHz", state=("failed",))
+
+
+@on_every_vna("cable", "a limit up to a frequency the analyzer does not take")
+def cable_band(lab, model):
+    limits = {"bands": [{"from": 1e6, "to": 8e9, "max": 3.0}]}
+    result = measure(lab, "cable", model, SimVna(length_m=0.5), options={"band": (9e3, 3e9)},
+                     cable={"label": "a", "length_m": 0.5}, limits=limits,
+                     sweep={"start_hz": 1e6, "stop_hz": 8e9})  # fmt: skip
+    lab.told(result, "3 GHz", "8 GHz", state=("failed",))
+    lab.expect(not result.points, "a verdict on a part of the band only")
 
 
 @scenario("sparameters", "an analyzer that is not calibrated")

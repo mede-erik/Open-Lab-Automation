@@ -477,6 +477,7 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
     - [ ] matching networks of an antenna (`match_frequencies_hz`): the L network built and measured again
   - [ ] more points than the analyzer takes: a warning says how many were measured
   - [ ] a required calibration (`require_calibration`) stops the run when the VNA says the data are not corrected
+  - [ ] a frequency that the VNA does not take stops the run and says the band measured (R&S ZVx: the library has no limits)
   - [ ] S-parameters (`.spm`) with the common sweep block, averaging and the set-up question; a file of the old form still opens
   - [ ] cable with de-embedding of cables and pads
     - [ ] one-port de-embedding of a pad or an adapter with the full model (return loss, antenna)
