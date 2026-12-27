@@ -130,7 +130,8 @@ def test_the_slew_rate_comes_from_the_library():
     keysight = load_limits(library, "EL_Keysight_EL4913A")
     assert keysight[SLEW_RATE] == pytest.approx(0.01)  # 10 A/ms
     assert keysight["max_current"] == 40 and keysight["max_power"] == 2000
-    assert SLEW_RATE not in load_limits(library, "EL_Chroma_6330A")
+    assert load_limits(library, "EL_Siglent_SDL1030X_E")[SLEW_RATE] == pytest.approx(2.5)
+    assert SLEW_RATE not in load_limits(library, "EL_Chroma_6330A")  # it depends on the module
     assert load_limits(library, "nothing") == {} and load_limits(None, "x") == {}
 
     class Handle:
