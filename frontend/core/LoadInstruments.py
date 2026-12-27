@@ -337,6 +337,8 @@ class LoadInstruments:
             cout = channel.get('current_output') or {}
             limits['max_current'] = cout.get('max', limits['max_current'])
             limits['max_voltage'] = vout.get('max', limits['max_voltage'])
+            if (vout.get('min') or 0) < 0 and not limits['max_voltage']:
+                limits['max_voltage'] = vout['min']  # a negative output, from -25 V to 0 V: -25
         return limits
 
     def find_instrument(self, type_name=None, series_id=None, model_id=None):

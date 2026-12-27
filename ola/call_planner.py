@@ -28,7 +28,7 @@ from .call_errors import (
     ResponseNotRecognisedError,
     ValueNotHandledError,
 )
-from .library import Library
+from .library import Library, output_voltage_range
 from .parsers import get_parser
 from .steps import Step
 
@@ -412,6 +412,11 @@ def plan_call(
             n: {"type": p.get("type", "string")}
             for n, p in (definition.get("parameters") or {}).items()
         }
+    if call == "set_voltage" and "value" in schema_args:
+        span = output_voltage_range(ref.model.get("capabilities"), args.get("channel_number"))
+        if span and span[0] < 0:  # a negative output: its own range, not "0 or more"
+            value_spec = {**schema_args["value"], "min": span[0], "max": span[1]}
+            schema_args = {**schema_args, "value": value_spec}
     kind = spec["kind"] if spec else None
     if kind == "query" or readback or (spec is None and not definition.get("set")):
         half_name = "query"

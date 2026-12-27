@@ -87,6 +87,47 @@ def test_the_limits_of_a_supply_or_load_are_needed_and_checked_against_the_model
     assert inst.check_entry(over) == []  # no model limit known: nothing to compare with
 
 
+NEGATIVE = {
+    "channels": [
+        {"voltage_output": {"min": 0, "max": 6}},
+        {"voltage_output": {"min": -25, "max": 0}},
+    ]
+}
+
+
+@pytest.mark.parametrize("limit,above", [(0, False), (-25, False), (-12, False), (-30, True)])
+def test_a_negative_output_has_no_missing_limit(limit, above):
+    first = {"enabled": True, "name": "P6V", "max_voltage": 6, "max_current": 5}
+    third = {"enabled": True, "name": "N25V", "max_voltage": limit, "max_current": 1}
+    found = inst.check_entry(supply(channels=[first, third]), caps=NEGATIVE)
+    wanted = {"channel": "N25V", "limit": "max_voltage", "model": -25}
+    assert found == ([("limit_above_model", wanted)] if above else [])
+    third["max_current"] = first["max_voltage"] = 0  # the other limits are needed as before
+    found = inst.check_entry(supply(channels=[first, third]), caps=NEGATIVE)
+    missing = [(v["channel"], v["limit"]) for code, v in found if code == "limit_missing"]
+    assert missing == [("P6V", "max_voltage"), ("N25V", "max_current")]
+
+
+def test_the_voltages_an_output_can_be_set_to():
+    assert inst.voltage_limits(6.0) == inst.voltage_limits(6.0, (0, 30)) == (0, 6)
+    assert inst.voltage_limits(None) == inst.voltage_limits(0, (0, 30)) == (0, 0)
+    span = (-25.0, 0.0)
+    assert inst.voltage_limits(0, span) == inst.voltage_limits(None, span) == span
+    assert inst.voltage_limits(-25, span) == inst.voltage_limits(-40, span) == span
+    # a limit counts by its size: never more than the user wrote
+    assert inst.voltage_limits(-12, span) == inst.voltage_limits(12, span) == (-12, 0)
+    assert inst.voltage_limits(5, (-10, 10)) == (-5, 5)
+
+
+def test_the_number_of_a_channel_is_its_place_in_the_entry():
+    entry = supply(channels=[{"name": "same"}, {"name": "same"}, {"name": "x", "channel_id": "7"}])
+    first, second, third = entry["channels"]
+    assert [inst.channel_number(entry, c) for c in (first, second)] == [1, 2]
+    assert inst.channel_number(entry, third) == 7  # written in the file: it wins
+    assert inst.channel_number(entry, {"name": "same"}) is None
+    assert inst.channel_number({}, first) is None
+
+
 def test_serial_settings_and_timeout():
     assert inst.check_entry(supply(serial={"baud": 9600, "parity": "N", "stop_bits": 1})) == []
     bad = supply(serial={"baud": -1, "parity": "X", "speed": 1})

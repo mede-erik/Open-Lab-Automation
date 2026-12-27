@@ -19,12 +19,15 @@ logger = logging.getLogger('frontend.ui.RemoteControlTab')
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QGroupBox, QLineEdit, QPushButton, QHBoxLayout, QCheckBox, QSlider, QScrollArea, QFrame
 from frontend.ui.layout_utils import FlowLayout
 from PyQt6.QtCore import QEvent, QTimer, Qt
-from frontend.core.errorhandler import ErrorHandler
+from frontend.core.errorhandler import ErrorCode, ErrorHandler
 from ola.call_errors import CallNotSupportedError, InstrumentNotConnectedError, StepFailedError
 from ola.call_errors import ManualActionCancelledError
 from ola.datalogger_setup import datalogger_calls, scan_order
 from ola.manual_instrument import manual_handle_from_inst
 from ola.datalogger_setup import signature as datalogger_signature
+from ola.inst_file import channel_number, voltage_limits
+from ola.inst_file import number as typed_number
+from ola.library import output_voltage_range
 from ola.multimeter_setup import accepts_from, measured_channel, multimeter_calls
 from ola.multimeter_setup import signature as multimeter_signature
 from ola.overload import is_overload
@@ -449,12 +452,6 @@ class RemoteControlTab(QWidget):
                 self._scope_note("error", "rc_scope_failed", name=name_of, error=exc)
                 return None
         return failed
-
-    @staticmethod
-    def _extract_channel_number(ch_ref):
-        """Channel number of 'CH1', 'CHAN1', 'C1', '1' (None if absent)."""
-        from ola.was_calls import extract_channel_number
-        return extract_channel_number(ch_ref)
 
     def _ensure_visa_initialized(self):
         """
@@ -1685,14 +1682,15 @@ class RemoteControlTab(QWidget):
 
         # Voltage set with limits
         hbox_v = QHBoxLayout()
-        max_voltage = ch.get('max_voltage', 30.0)  # Valore di default
-        voltage_label = QLabel(self._t("rc_voltage_range", max=max_voltage))
+        low, high = self._voltage_limits(inst, ch)
+        allowed = f"{low:g} … {high:g}" if low < 0 else f"0-{high}"
+        voltage_label = QLabel(self._t("rc_voltage_range", range=allowed))
         hbox_v.addWidget(voltage_label)
         v_edit = QLineEdit()
-        v_edit.setPlaceholderText(self._t("rc_max", value=f"{max_voltage}V"))
+        v_edit.setPlaceholderText(self._t("rc_max", value=f"{low:g}V" if low < 0 else f"{high}V"))
         # Validazione input voltaggio
         from PyQt6.QtGui import QDoubleValidator
-        v_validator = QDoubleValidator(0.0, max_voltage, 3)
+        v_validator = QDoubleValidator(low, high, 3)
         v_edit.setValidator(v_validator)
         set_v_btn = QPushButton(self._t("rc_set"))
         set_v_btn.clicked.connect(lambda _, i=inst, c=ch, e=v_edit: self.set_voltage(i, c, e))
@@ -1761,7 +1759,7 @@ class RemoteControlTab(QWidget):
         The planner translates it into the commands of the model, the executor sends them.
         Args:
             inst: Instrument instance data (.inst entry).
-            ch: Channel data (its 'channel_id' gives the channel the call acts on) or None.
+            ch: Channel data (the call acts on this channel of the instrument) or None.
             call: Logical call name, e.g. 'set_voltage'.
             **args: Logical arguments of the call.
         Returns:
@@ -1792,8 +1790,8 @@ class RemoteControlTab(QWidget):
         if ch is not None and 'channel_number' not in args:
             # as an argument or, for a call that has none (the switch of an output), by selecting
             # the channel first
-            number = self._extract_channel_number(ch.get('channel_id'))
-            calls = channel_calls(call, args, number, call_arguments(library, model_id, call),
+            calls = channel_calls(call, args, channel_number(inst, ch),
+                                  call_arguments(library, model_id, call),
                                   SELECT in (library.commands(model_id) or {}))
         self._set_remote_once(library, model_id, visa_addr, executor)
         result = None
@@ -1908,101 +1906,44 @@ class RemoteControlTab(QWidget):
             self._open_error = e  # why it is not connected: see _connected
             return None
 
+    def _voltage_limits(self, inst, ch):
+        """The lowest and the highest voltage of a channel: up to the limit of the instrument file,
+        and below 0 only for an output that is negative in the library (E36311A, output 3)."""
+        span = None
+        library = self.instruments_manager.get_library() if self.instruments_manager else None
+        if library is not None and not inst.get('is_manual', False) and not self._is_load(inst):
+            model_id = library.resolve_model_id(inst.get('model_id', inst.get('model', '')))
+            ref = library.find_model(model_id) if model_id else None
+            if ref is not None:
+                span = output_voltage_range(ref.model.get('capabilities'), channel_number(inst, ch))
+        return voltage_limits(ch.get('max_voltage', 30.0), span)
+
     def set_voltage(self, inst, ch, edit):
-        """
-        Set the voltage for the given instrument and channel using the SCPI command.
-        :param inst: Instrument instance data.
-        :param ch: Channel data.
-        :param edit: QLineEdit widget containing the voltage value.
-        """
-        print(f"[DEBUG] set_voltage for {inst.get('instance_name', 'N/A')}")
-
-        value_str = edit.text().strip()
-        if not value_str:
-            print("[RemoteControlTab] empty voltage value")
-            return
-
-        try:
-            value_float = float(value_str)
-            max_voltage = ch.get('max_voltage', 30.0)
-
-            # Validazione limiti
-            if value_float < 0:
-                print(f"[RemoteControlTab] negative voltage refused: {value_float}V")
-                return
-            elif value_float > max_voltage:
-                print(f"[RemoteControlTab] voltage {value_float}V above the limit of {max_voltage}V")
-                return
-
-        except ValueError:
-            print(f"[RemoteControlTab] invalid voltage value: '{value_str}'")
-            return
-
-        print(f"[DEBUG] value checked: {value_float}V")
-
-        # A manual instrument asks the operator (popup) and continues after OK
-        if inst.get('is_manual', False):
-            try:
-                self.run_call(inst, ch, self._setpoint_call(inst, 'voltage'), value=value_float)
-            except ManualActionCancelledError as exc:
-                print(f"[ManualInstrument] {exc}")
-            except Exception as exc:
-                self._report_call_error(exc)
-            return
-
-        try:
-            self.run_call(inst, ch, self._setpoint_call(inst, 'voltage'), value=value_float)
-            print(f"[RemoteControlTab] voltage set: {value_float}V on {inst.get('instance_name', 'N/A')}")
-        except Exception as e:
-            self._report_call_error(e)
+        """Set the voltage typed in ``edit`` on a channel (an output of a supply, a load)."""
+        self._set_point(inst, ch, edit, 'voltage', self._voltage_limits(inst, ch), 'V')
 
     def set_current(self, inst, ch, edit):
-        """
-        Set the current for the given instrument and channel using the SCPI command.
-        :param inst: Instrument instance data.
-        :param ch: Channel data.
-        :param edit: QLineEdit widget containing the current value.
-        """
-        print(f"[DEBUG] set_current for {inst.get('instance_name', 'N/A')}")
+        """Set the current typed in ``edit`` on a channel (an output of a supply, a load)."""
+        self._set_point(inst, ch, edit, 'current', (0.0, ch.get('max_current', 10.0)), 'A')
 
-        value_str = edit.text().strip()
-        if not value_str:
-            print("[RemoteControlTab] empty current value")
+    def _set_point(self, inst, ch, edit, quantity, limits, unit):
+        """Send the value typed in ``edit`` if it is between the two ``limits``; otherwise say in a
+        box which values are allowed. A comma is accepted as the decimal point."""
+        text = edit.text().strip()
+        value = typed_number(text)
+        if value is None or not limits[0] <= value <= limits[1]:
+            code = ErrorCode.VALID_INVALID_FORMAT if value is None else ErrorCode.VALID_OUT_OF_RANGE
+            show_problem(self, self._t("rc_value_refused_title"),
+                         self._t("rc_value_refused", low=f"{limits[0]:g}", high=f"{limits[1]:g}",
+                                 unit=unit), code=code)
             return
-
         try:
-            value_float = float(value_str)
-            max_current = ch.get('max_current', 10.0)
-
-            # Validazione limiti
-            if value_float < 0:
-                print(f"[RemoteControlTab] negative current refused: {value_float}A")
-                return
-            elif value_float > max_current:
-                print(f"[RemoteControlTab] current {value_float}A above the limit of {max_current}A")
-                return
-
-        except ValueError:
-            print(f"[RemoteControlTab] invalid current value: '{value_str}'")
-            return
-
-        print(f"[DEBUG] value checked: {value_float}A")
-
-        # A manual instrument asks the operator (popup) and continues after OK
-        if inst.get('is_manual', False):
-            try:
-                self.run_call(inst, ch, self._setpoint_call(inst, 'current'), value=value_float)
-            except ManualActionCancelledError as exc:
-                print(f"[ManualInstrument] {exc}")
-            except Exception as exc:
-                self._report_call_error(exc)
-            return
-
-        try:
-            self.run_call(inst, ch, self._setpoint_call(inst, 'current'), value=value_float)
-            print(f"[RemoteControlTab] current set: {value_float}A on {inst.get('instance_name', 'N/A')}")
-        except Exception as e:
-            self._report_call_error(e)
+            self.run_call(inst, ch, self._setpoint_call(inst, quantity), value=value)
+            print(f"[RemoteControlTab] {quantity} set: {value}{unit} on {inst.get('instance_name', 'N/A')}")
+        except ManualActionCancelledError as exc:  # the operator said no: not an error
+            print(f"[ManualInstrument] {exc}")
+        except Exception as exc:
+            self._report_call_error(exc)
 
     def toggle_output(self, inst, ch, button, checked):
         """

@@ -140,27 +140,97 @@ def test_the_output_button_switches_and_asks_the_output_of_its_channel(
     tab.close()
 
 
+def supply_as_the_editor_writes_it(library, model, series):
+    """The entry of a supply with its channels from the library: they have no ``channel_id``."""
+    from ola.inst_complete import complete_entry
+
+    entry = {**PSU, "series": series, "model_id": model}
+    complete_entry(library, entry)
+    assert len(entry["channels"]) == 3 and "channel_id" not in entry["channels"][0]
+    return entry
+
+
+@needs_library
+@pytest.mark.parametrize(
+    "model,series,volts,commands",
+    [
+        ("PSU_Keysight_E36311A", "Keysight_E36300_Series", "-5",
+         ["INST:SEL CH3", "VOLT -5", "INST:SEL CH3", "CURR 0.5", "INST:SEL CH3", "OUTP ON",
+          "INST:SEL CH3", "OUTP?", "MEAS:VOLT? CH3", "MEAS:CURR? CH3"]),
+        ("PSU_OWON_ODP3033", "OWON_ODP_Series", "5",
+         ["INST:NSEL 3", "VOLT 5", "INST:NSEL 3", "CURR 0.5", "INST:NSEL 3", "OUTP ON",
+          "INST:NSEL 3", "OUTP?", "INST:NSEL 3", "MEAS:VOLT?", "INST:NSEL 3", "MEAS:CURR?"]),
+    ],
+)  # fmt: skip
+def test_every_control_acts_on_its_output_with_the_file_of_the_editor(
+    app, library, popups, now, monkeypatch, model, series, volts, commands
+):
+    from frontend.ui.RemoteControlTab import RemoteControlTab
+    from ola.instrument import Instrument
+    from ola.sim import SimTransport
+
+    wire = SimTransport(lambda cmd: "1" if cmd.endswith("?") or "? " in cmd else None)
+    executor = Instrument("PSU", wire)
+    tab = RemoteControlTab(library)
+    monkeypatch.setattr(tab, "_connected", lambda inst, call=None: object())
+    monkeypatch.setattr(tab, "_get_instrument_executor", lambda *args: executor)
+    entry = supply_as_the_editor_writes_it(library, model, series)
+    third, b = entry["channels"][2], button(True)
+    tab.set_voltage(entry, third, edit_with(volts))
+    tab.set_current(entry, third, edit_with("0.5"))
+    tab.toggle_output(entry, third, b, True)
+    tab.read_actual(entry, third, QLabel())
+    assert wire.log == commands and popups == []
+    tab.close()
+
+
+@needs_library
+def test_a_negative_output_shows_and_takes_its_own_range(tab, library, popups):
+    entry = supply_as_the_editor_writes_it(
+        library, "PSU_Keysight_E36311A", "Keysight_E36300_Series"
+    )
+    third = entry["channels"][2]
+    box = tab._create_channel_widget(entry, third)
+    assert "Voltage (V) [-25 … 0]:" in [label.text() for label in box.findChildren(QLabel)]
+    field = box.findChildren(QLineEdit)[0]
+    assert field.placeholderText() == "Max: -25V"
+    assert (field.validator().bottom(), field.validator().top()) == (-25, 0)
+    for text in ("5", "-25.1"):
+        tab.set_voltage(entry, third, edit_with(text))
+    assert tab.run_call.sent == []
+    assert [p[1] for p in popups] == ["Enter a value from -25 to 0 V."] * 2
+    third["max_voltage"] = -12.0  # a lower limit written by the user
+    tab.set_voltage(entry, third, edit_with("-13"))
+    assert tab.run_call.sent == [] and "from -12 to 0 V" in popups[-1][1]
+    tab.set_voltage(entry, third, edit_with("-12"))
+    assert tab.run_call.sent == [("PSU", "set_voltage", {"value": -12.0})]
+
+
 # ----- the set-points --------------------------------------------------------------------------
 @needs_library
 @pytest.mark.parametrize("text", ["", "  ", "abc", "-1", "6.1", "7"])
-def test_a_voltage_that_is_empty_wrong_or_over_the_limit_sends_nothing(tab, text):
+def test_a_voltage_that_is_empty_wrong_or_over_the_limit_is_told_and_not_sent(tab, popups, text):
     tab.set_voltage(PSU, CH, edit_with(text))
     assert tab.run_call.sent == []
+    assert [p[:2] for p in popups] == [("Value not set", "Enter a value from 0 to 6 V.")]
 
 
 @needs_library
 @pytest.mark.parametrize("text", ["", "x", "-0.5", "5.5"])
-def test_a_current_that_is_empty_wrong_or_over_the_limit_sends_nothing(tab, text):
+def test_a_current_that_is_empty_wrong_or_over_the_limit_is_told_and_not_sent(tab, popups, text):
     tab.set_current(PSU, CH, edit_with(text))
     assert tab.run_call.sent == []
+    assert [p[:2] for p in popups] == [("Value not set", "Enter a value from 0 to 5 A.")]
 
 
 @needs_library
 def test_a_good_voltage_and_current_are_sent_to_a_supply(tab):
     tab.set_voltage(PSU, CH, edit_with("5.5"))
     tab.set_current(PSU, CH, edit_with(" 2 "))
+    tab.set_voltage(PSU, CH, edit_with("3,3"))  # the decimal comma of an Italian keyboard
     assert tab.run_call.sent == [
-        ("PSU", "set_voltage", {"value": 5.5}), ("PSU", "set_current", {"value": 2.0})
+        ("PSU", "set_voltage", {"value": 5.5}), ("PSU", "set_current", {"value": 2.0}),
+        ("PSU", "set_voltage", {"value": 3.3}),
     ]
 
 

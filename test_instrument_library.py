@@ -128,12 +128,11 @@ def test_trigger_slope_in_library(lib):
 
 def test_was_applier_parsing():
     """Helper del WAS applier: numeri canale e valori V/div."""
-    from frontend.ui.RemoteControlTab import RemoteControlTab
-    assert RemoteControlTab._extract_channel_number('CH1') == 1
-    assert RemoteControlTab._extract_channel_number('C4') == 4
-    assert RemoteControlTab._extract_channel_number('3') == 3
-    assert RemoteControlTab._extract_channel_number(None) is None
-    from ola.was_calls import parse_voltage_value
+    from ola.was_calls import extract_channel_number, parse_voltage_value
+    assert extract_channel_number('CH1') == 1
+    assert extract_channel_number('C4') == 4
+    assert extract_channel_number('3') == 3
+    assert extract_channel_number(None) is None
     assert parse_voltage_value('2V') == 2.0
     assert parse_voltage_value('100mV') == 0.1
     assert parse_voltage_value('0.5') == 0.5

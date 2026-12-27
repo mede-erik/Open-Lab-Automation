@@ -8,8 +8,9 @@ import os
 
 import pytest
 
+from ola.call_errors import InvalidArgumentError
 from ola.call_planner import plan_call
-from ola.library import Library
+from ola.library import Library, output_voltage_range
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANDIDATES = [
@@ -36,6 +37,35 @@ def texts(model, call, args=None):
 )
 def test_set_voltage_selects_the_channel(model, expected):
     assert texts(model, "set_voltage", {"channel_number": 2, "value": 5}) == expected
+
+
+@pytest.mark.parametrize(
+    "model,expected",
+    [
+        ("PSU_Keysight_E36311A", ["INST:SEL CH3", "VOLT -5"]),
+        ("PSU_HP_E3631A", ["INSTrument:NSELect 3", "VOLTage -5"]),
+    ],
+)
+def test_a_negative_output_takes_the_voltages_of_its_own_range(model, expected):
+    assert texts(model, "set_voltage", {"channel_number": 3, "value": -5}) == expected
+    for value in (0, -25):
+        assert texts(model, "set_voltage", {"channel_number": 3, "value": value})
+    for number, value in ((3, 5), (3, -25.1), (1, -5), (2, -5), (None, -5)):
+        with pytest.raises(InvalidArgumentError):
+            texts(model, "set_voltage", {"channel_number": number, "value": value})
+    # the schema, shared by every model, is as it was
+    with pytest.raises(InvalidArgumentError):
+        texts("PSU_Keysight_E36312A", "set_voltage", {"channel_number": 3, "value": -5})
+
+
+def test_the_range_of_an_output_is_the_one_of_the_library():
+    caps = Library.load(LIB).find_model("PSU_Keysight_E36311A").model["capabilities"]
+    ranges = [output_voltage_range(caps, n) for n in (1, 2, 3, "3")]
+    assert ranges == [(0, 6), (0, 25), (-25, 0), (-25, 0)]
+    for wrong in (0, 4, -1, None, "x"):
+        assert output_voltage_range(caps, wrong) is None
+    for nothing in (None, {}, {"channels": 3}, {"channels": [{}]}, {"channels": [None]}):
+        assert output_voltage_range(nothing, 1) is None
 
 
 @pytest.mark.parametrize(

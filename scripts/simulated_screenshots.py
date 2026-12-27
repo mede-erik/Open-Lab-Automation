@@ -156,8 +156,6 @@ def bench(scenarios):
     lab.add("DMM1", "MTR_Agilent_34401A", source=converter.vout)
     scope.signals[1] = converter.ripple
     lab.rack.enable_channels()
-    for number, channel in enumerate(lab.rack.entry("PSU1")["channels"], start=1):
-        channel["channel_id"] = f"CH{number}"  # as the program writes it
     for channel in lab.rack.entry("PSU1")["channels"][1:]:  # the program gives those of CH1
         channel.update(max_voltage=25.0, max_current=1.0)
     lab.rack.entry("PSU1")["channels"][2]["enabled"] = False
