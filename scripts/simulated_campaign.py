@@ -906,6 +906,20 @@ def pulse_edges(lab):
     lab.expect(not lab.rack.devices["LOAD1"].input_on, "the load was switched on")
 
 
+@scenario("pulse_load", "the optional edges left out, the fastest of the load are drawn")
+def pulse_fastest_edges(lab):
+    converter_lab(lab, load="EL_Siglent_SDL1030X_E", meter=None)
+    supply = lab.rack.devices["PSU1"].outputs[1]
+    supply.volts, supply.on = 12.0, True
+    params = pulse_params()
+    del params["rise_time_us"], params["fall_time_us"]
+    result = lab.run("pulse_load", params, {"load": ["LOAD1"]})
+    if lab.finished(result):  # 1.5 A at 2.5 A/us
+        lab.expect(result.logged("rise 0.6 us, fall 0.6 us"),
+                   "the edges are not the ones of the slew rate of the load")  # fmt: skip
+    lab.expect(not lab.rack.devices["LOAD1"].input_on, "the load was left on")
+
+
 @scenario("pulse_load", "more power than the load takes")
 def pulse_power(lab):
     converter_lab(lab, meter=None)
