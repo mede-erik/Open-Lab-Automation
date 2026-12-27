@@ -56,10 +56,19 @@ class FakeDll:
         self.functions = sum(1 << n for n in (0, 1, 2, 3, 4, 5, 6))  # DC .. noise
         self.amplitude = (0.0, 5.0)
         self.offset = (-5.0, 5.0)
+        self.settings = {n: {"enable": 0} for n in range(channels)}  # of the generator
+        self.output = {}  # what comes out of a channel that runs
+        self.starts = 0
 
     def _ok(self, name, *args):
         self.calls.append((name,) + tuple(getattr(a, "value", a) for a in args))
         return 0 if self.fail == name else 1
+
+    def _set(self, name, channel, node, value):
+        """A setting of the generator: the instrument is "reconfigured and stopped" (manual)."""
+        self.settings[channel.value][name] = value.value
+        self.output.pop(channel.value, None)
+        return self._ok(name, channel, node, value)
 
     def FDwfGetLastErrorMsg(self, buffer):
         buffer.value = self.error
@@ -89,29 +98,36 @@ class FakeDll:
         return 1
 
     def FDwfAnalogOutReset(self, handle, channel):
+        self.output.clear()
         return self._ok("reset", channel)
 
     def FDwfAnalogOutConfigure(self, handle, channel, start):
+        self.starts += start.value
+        for n in self.settings if channel.value == -1 else (channel.value,):
+            self.output.pop(n, None)
+            if start.value and self.settings[n]["enable"]:
+                values = {k: v for k, v in self.settings[n].items() if k != "enable"}
+                self.output[n] = {**values, "start": self.starts}  # the same start: in phase
         return self._ok("configure", channel, start)
 
     def FDwfAnalogOutNodeEnableSet(self, handle, channel, node, enable):
-        return self._ok("enable", channel, node, enable)
+        return self._set("enable", channel, node, enable)
 
     def FDwfAnalogOutNodeFunctionSet(self, handle, channel, node, func):
-        return self._ok("function", channel, node, func)
+        return self._set("function", channel, node, func)
 
     def FDwfAnalogOutNodeFunctionInfo(self, handle, channel, node, bits):
         put(bits, self.functions)
         return 1
 
     def FDwfAnalogOutNodeFrequencySet(self, handle, channel, node, hz):
-        return self._ok("frequency", channel, node, hz)
+        return self._set("frequency", channel, node, hz)
 
     def FDwfAnalogOutNodeAmplitudeSet(self, handle, channel, node, volts):
-        return self._ok("amplitude", channel, node, volts)
+        return self._set("amplitude", channel, node, volts)
 
     def FDwfAnalogOutNodeOffsetSet(self, handle, channel, node, volts):
-        return self._ok("offset", channel, node, volts)
+        return self._set("offset", channel, node, volts)
 
     def FDwfAnalogOutNodeAmplitudeInfo(self, handle, channel, node, low, high):
         put(low, self.amplitude[0])
@@ -358,6 +374,89 @@ def test_without_a_channel_and_nothing_configured_the_first_channel_is_used():
     drv, dll = driver()
     drv.call("set_output_state", {"state": True})
     assert dll.sent("enable") == [(0, 0, 1)] and dll.sent("configure") == [(-1, 1)]
+
+
+@pytest.mark.parametrize(
+    "call, args, name, value",
+    [
+        ("set_frequency", {"value": 2000.0}, "frequency", 2000.0),
+        ("set_amplitude", {"value": 3.0}, "amplitude", 1.5),
+        ("set_offset", {"value": 0.5}, "offset", 0.5),
+        ("set_waveform_shape", {"shape": "SQUARE"}, "function", 2),
+    ],
+)
+def test_a_setting_reaches_an_output_that_is_already_on(call, args, name, value):
+    drv, dll = driver()
+    drv.call("set_frequency", {"channel_number": 2, "value": 1000.0})
+    drv.call("set_output_state", {"channel_number": 2, "state": True})
+    drv.call(call, {"channel_number": 2, **args})
+    assert list(dll.output) == [1] and dll.output[1][name] == value
+    # with the output off it waits for the start
+    drv.call("set_output_state", {"channel_number": 2, "state": False})
+    drv.call(call, {"channel_number": 2, **args})
+    assert dll.output == {}
+
+
+def test_every_frequency_of_a_sweep_reaches_the_output():
+    """What a Bode plot does: the output on once, then a frequency after the other."""
+    drv, dll = driver()
+    drv.call("set_output_state", {"channel_number": 1, "state": True})
+    seen = []
+    for hertz in (10.0, 100.0, 1000.0):
+        drv.call("set_frequency", {"channel_number": 1, "value": hertz})
+        seen.append(dll.output[0]["frequency"])
+    assert seen == [10.0, 100.0, 1000.0]
+
+
+def test_two_channels_started_together_stay_in_phase_after_a_setting():
+    drv, dll = driver()
+    for number in (1, 2):
+        drv.call("set_frequency", {"channel_number": number, "value": 1000.0})
+    drv.call("set_output_state", {"state": True})
+    drv.call("set_amplitude", {"channel_number": 1, "value": 2.0})
+    assert dll.output[0]["amplitude"] == 1.0
+    assert dll.output[0]["start"] == dll.output[1]["start"]
+
+
+def test_a_setting_of_a_channel_started_alone_leaves_the_other_one_running():
+    drv, dll = driver()
+    for number in (1, 2):
+        drv.call("set_output_state", {"channel_number": number, "state": True})
+    other = dict(dll.output[1])
+    drv.call("set_amplitude", {"channel_number": 1, "value": 2.0})
+    assert dll.output[0]["amplitude"] == 1.0 and dll.output[1] == other
+
+
+def test_a_channel_that_was_switched_off_is_not_started_by_a_setting():
+    drv, dll = driver()
+    for number in (1, 2):
+        drv.call("set_frequency", {"channel_number": number, "value": 1000.0})
+    drv.call("set_output_state", {"state": True})
+    drv.call("set_output_state", {"channel_number": 1, "state": False})
+    drv.call("set_amplitude", {"channel_number": 1, "value": 2.0})
+    drv.call("set_amplitude", {"channel_number": 2, "value": 2.0})
+    assert list(dll.output) == [1]
+    drv.call("reset", {})
+    drv.call("set_amplitude", {"channel_number": 2, "value": 2.0})
+    assert dll.output == {}
+
+
+def test_a_value_that_is_refused_does_not_touch_a_running_output():
+    drv, dll = driver()
+    drv.call("set_output_state", {"channel_number": 1, "state": True})
+    before = dict(dll.output[0])
+    with pytest.raises(ValueNotHandledError):
+        drv.call("set_amplitude", {"channel_number": 1, "value": 12.0})
+    assert dll.output[0] == before
+
+
+def test_an_output_switched_on_by_another_connection_gets_the_setting_too():
+    """The remote control tab and a measurement have a connection each on the same device."""
+    drv, dll = driver()
+    drv.call("set_output_state", {"channel_number": 1, "state": True})
+    other = WaveformsDriver(open_dwf("DWF", loader=lambda: dll))
+    other.call("set_frequency", {"channel_number": 1, "value": 50.0})
+    assert dll.output[0]["frequency"] == 50.0
 
 
 def test_a_channel_the_device_does_not_have_is_an_invalid_argument():

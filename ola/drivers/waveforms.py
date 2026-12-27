@@ -20,6 +20,9 @@ This module has three parts:
   ``stop_acquisition``, ``read_waveform``, the trigger calls...). Which of them a library model
   exposes is decided by the model. Channel numbers are 1-based in the logical calls and 0-based in
   the SDK.
+* A new setting does not reach a generator output that is already on (seen on an Analog
+  Discovery 2; the manual says that a ``Set`` function stops the instrument), so the driver starts
+  the channel again after it.
 * A device is opened **once**: a generator and an oscilloscope of the same address (two instruments
   of the project) share the open device, and it is closed when the last one is closed.
 
@@ -604,11 +607,13 @@ class DwfApi:
 
 
 class _Shared:
-    """An open device and how many connections use it."""
+    """An open device, how many connections use it and which of its outputs are on."""
 
     def __init__(self, api: DwfApi, handle: int, name: str, serial: str):
         self.api, self.handle, self.name, self.serial = api, handle, name, serial
         self.refs = 0
+        self.outputs_on: set = set()  # AnalogOut channel indexes that were started
+        self.in_phase = False  # they were started together, with one start
 
 
 _OPEN: Dict[tuple, _Shared] = {}  # (library, serial number) -> the open device
@@ -689,6 +694,7 @@ class WaveformsDriver:
         self.device = transport
         self.api, self.handle = transport.api, transport.handle
         self._channels: Optional[int] = None
+        self._shared = transport._shared  # what is on is of the device, not of this connection
         self._configured: set = set()  # AnalogOut channel indexes given a setting by this driver
         # oscilloscope
         self._in_channels: Optional[int] = None
@@ -754,6 +760,14 @@ class WaveformsDriver:
             )
         return number - 1
 
+    def _start_again(self, channel: int) -> None:
+        """Give a new setting to the output of ``channel`` if it is on. Channels that were started
+        together are started together again, or they would no longer be in phase. The output is
+        interrupted for a moment."""
+        shared = self._shared
+        if channel in shared.outputs_on:
+            self.api.configure(self.handle, -1 if shared.in_phase else channel, True)
+
     # ----- logical calls ------------------------------------------------------------------
     def fn_identification_query(self) -> str:
         """``Digilent,<device name>,<serial number>,`` (the library gives no firmware version)."""
@@ -762,6 +776,7 @@ class WaveformsDriver:
     def fn_reset(self) -> None:
         """Default parameters on all the channels (this also stops them)."""
         self.api.reset(self.handle, -1)
+        self._shared.outputs_on.clear()
 
     def fn_set_output_state(self, state: bool, channel_number: Optional[int] = None) -> None:
         """On: enable the carrier and start the channel. Off: stop the channel and disable the
@@ -773,6 +788,7 @@ class WaveformsDriver:
         between them (measured on a real Analog Discovery 2: about 300 degrees of spread, against
         0.5 degrees when started together). A channel that was never configured is left alone, and
         with none configured the first channel is used."""
+        on = self._shared.outputs_on
         if channel_number is None:
             if not self._configured:
                 self._channel(None, "set_output_state")  # checks that the device has a channel
@@ -781,8 +797,11 @@ class WaveformsDriver:
                 for channel in channels:
                     self.api.node_enable(self.handle, channel, True)
                 self.api.configure(self.handle, -1, True)
+                on.update(channels)
+                self._shared.in_phase = True
             else:
                 self.api.configure(self.handle, -1, False)
+                on.clear()
                 for channel in channels:
                     self.api.node_enable(self.handle, channel, False)
             return
@@ -790,8 +809,11 @@ class WaveformsDriver:
         if state:
             self.api.node_enable(self.handle, channel, True)
             self.api.configure(self.handle, channel, True)
+            on.add(channel)
+            self._shared.in_phase = False
         else:
             self.api.configure(self.handle, channel, False)
+            on.discard(channel)
             self.api.node_enable(self.handle, channel, False)
 
     def fn_set_frequency(self, value: float, channel_number: Optional[int] = None) -> None:
@@ -800,6 +822,7 @@ class WaveformsDriver:
         channel = self._channel(channel_number, "set_frequency")
         self.api.set_frequency(self.handle, channel, float(value))
         self._configured.add(channel)
+        self._start_again(channel)
 
     def fn_set_amplitude(self, value: float, channel_number: Optional[int] = None) -> None:
         """The peak-to-peak amplitude (see ``PEAK_PER_VPP``); a value the device cannot give is
@@ -815,6 +838,7 @@ class WaveformsDriver:
             )
         self.api.set_amplitude(self.handle, channel, volts)
         self._configured.add(channel)
+        self._start_again(channel)
 
     def fn_set_offset(self, value: float, channel_number: Optional[int] = None) -> None:
         """The offset in volts; a value the device cannot give is not handled by this model."""
@@ -828,6 +852,7 @@ class WaveformsDriver:
             )
         self.api.set_offset(self.handle, channel, float(value))
         self._configured.add(channel)
+        self._start_again(channel)
 
     def fn_set_waveform_shape(self, shape: str, channel_number: Optional[int] = None) -> None:
         """The waveform. PULSE and ARBITRARY are not handled; neither is a shape the device does not
@@ -846,6 +871,7 @@ class WaveformsDriver:
             )
         self.api.set_function(self.handle, channel, func)
         self._configured.add(channel)
+        self._start_again(channel)
 
     # ================================================================ oscilloscope (AnalogIn)
     def _in_channel(self, channel_number: Optional[int], call: str) -> int:
