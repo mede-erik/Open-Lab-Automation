@@ -72,3 +72,5 @@ The adapters are in [GPIB adapters](gpib-adapters.md), the settings of each data
 Once connected, an instrument can be driven by hand in the *Remote control of instruments* tab:
 
 ![The Remote control tab: a power supply with two channels on, and their readings](images/remote-control.png)
+
+The voltage of an output goes from 0 to the limit of its channel in the instrument editor. On a negative output (output 3 of the Keysight E36311A and of the HP E3631A) it goes from the limit, -25 V if it is not changed, to 0 V. A value outside is not sent, and a message says which ones are allowed.

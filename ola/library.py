@@ -77,6 +77,23 @@ def load_schemas(schema_dir: str) -> Dict[str, Dict[str, Any]]:
     return schemas
 
 
+def output_voltage_range(
+    capabilities: Optional[Dict[str, Any]], number: Any
+) -> Optional[Tuple[float, float]]:
+    """The lowest and the highest voltage of output ``number`` (1-based) of a supply, as the library
+    gives them (``channels[].voltage_output``); None if it does not. The lowest is below 0 for a
+    negative output (HP E3631A, output 3: -25 V to 0 V)."""
+    channels = (capabilities or {}).get("channels")
+    try:
+        index = int(number) - 1
+        if index < 0 or not isinstance(channels, list):
+            return None
+        span = channels[index].get("voltage_output") or {}
+        return float(span["min"]), float(span["max"])
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return None
+
+
 @dataclass(frozen=True)
 class ModelRef:
     """A model found in the library, with the category and the series it belongs to."""

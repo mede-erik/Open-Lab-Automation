@@ -431,6 +431,8 @@ all of them are. Software only: the status of the library is in `Instruments_LIB
 
 - [ ] Power supply and electronic load control
   - [ ] output button of one channel of a supply with several outputs (the other outputs stay as they are)
+  - [ ] voltage, current and readings of each output of a supply with several outputs
+  - [ ] negative output (Keysight E36311A, HP E3631A: output 3, from -25 V to 0 V)
 - [ ] Oscilloscope settings from a `.was` file
 - [ ] Waveforms during an efficiency measurement (the scope settings files that are on, one after another; binary files next to the run; trigger forced when it does not arrive)
   - [ ] two oscilloscopes at once, each file for its oscilloscope

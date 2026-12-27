@@ -85,6 +85,12 @@ msgstr ""
 "Ausgangsknopf eines einzelnen Kanals eines Netzgeräts mit mehreren Ausgängen (die anderen "
 "Ausgänge bleiben, wie sie sind)"
 
+msgid "voltage, current and readings of each output of a supply with several outputs"
+msgstr "Spannung, Strom und Messwerte jedes Ausgangs eines Netzgeräts mit mehreren Ausgängen"
+
+msgid "negative output (Keysight E36311A, HP E3631A: output 3, from -25 V to 0 V)"
+msgstr "negativer Ausgang (Keysight E36311A, HP E3631A: Ausgang 3, von -25 V bis 0 V)"
+
 msgid "Oscilloscope settings from a `.was` file"
 msgstr "Oszilloskop-Einstellungen aus einer `.was`-Datei"
 

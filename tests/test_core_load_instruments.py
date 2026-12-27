@@ -105,6 +105,9 @@ def test_names_and_connections_of_every_model(li):
         assert found is not None, model_id
 
 
+NEGATIVE_OUTPUTS = {("PSU_Keysight_E36311A", "3"), ("PSU_HP_E3631A", "3")}
+
+
 @needs_library
 def test_channels_and_limits_of_sources_and_loads(li):
     for type_name, series_id, model in _gui_models(li):
@@ -116,8 +119,10 @@ def test_channels_and_limits_of_sources_and_loads(li):
         assert len(ids) == len(set(ids)), f"{model_id}: duplicated channel ids {ids}"
         for channel_id in ids:
             limits = li.get_channel_limits(type_name, series_id, model_id, channel_id)
-            # max_voltage may be 0 for a negative output (E3631A -25 V: range -25..0)
-            assert limits["max_voltage"] is None or limits["max_voltage"] >= 0, model_id
+            # below 0 only for a negative output (E3631A, output 3: -25 V to 0 V)
+            negative = (model_id, channel_id) in NEGATIVE_OUTPUTS
+            limit = limits["max_voltage"]
+            assert limit is None or (limit == -25 if negative else limit > 0), model_id
             current = limits["max_current"]
             assert current is None or current > 0, f"{model_id} {channel_id} max_current"
         if type_name == "power_supply":

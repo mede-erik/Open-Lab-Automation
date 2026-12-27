@@ -10,10 +10,11 @@ a unique ``instance_name`` (the name measurements use), and either a ``model_id`
 the values by hand). Besides that an entry may carry:
 
 * ``channels`` (and ``slots`` with channels for a datalogger): ``enabled``, ``name`` and the
-  limits ``max_voltage``, ``max_current`` and ``max_power`` of a supply or a load; for a datalogger
-  also, each left out when it is the default, ``range`` (a fixed one), ``nplc`` (the integration
-  time in power line cycles), ``zero`` (zero the offset with the inputs shorted, before the
-  measurement) and ``impedance`` (``auto`` or ``10M``), see ``ola.channel_setup``;
+  limits ``max_voltage``, ``max_current`` and ``max_power`` of a supply or a load (the
+  ``max_voltage`` of a negative output is its farthest value from 0, for instance -25); for a
+  datalogger also, each left out when it is the default, ``range`` (a fixed one), ``nplc`` (the
+  integration time in power line cycles), ``zero`` (zero the offset with the inputs shorted, before
+  the measurement) and ``impedance`` (``auto`` or ``10M``), see ``ola.channel_setup``;
 * ``serial``: the RS-232 settings that differ from the ones of the library (``baud``,
   ``data_bits``, ``parity``, ``stop_bits``, ``flow_control``), for an ``ASRL`` address;
 * ``timeout_ms``: how long to wait for an answer;
@@ -33,6 +34,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .fileio import atomic_write_json
+from .library import output_voltage_range
+from .was_calls import extract_channel_number
 
 Problem = Tuple[str, Dict[str, Any]]
 
@@ -146,6 +149,30 @@ def enabled_channels(entry: Dict[str, Any]) -> List[Dict[str, Any]]:
         if isinstance(slot, dict):
             channels += list(slot.get("channels") or [])
     return [c for c in channels if isinstance(c, dict) and c.get("enabled")]
+
+
+def channel_number(entry: Dict[str, Any], channel: Dict[str, Any]) -> Optional[int]:
+    """The number of a channel of a supply or a load, for the calls: the one of its ``channel_id``
+    or, since the editor does not write it, its place in the entry (the channels are in the order
+    of the library). None if it cannot be told."""
+    written = extract_channel_number(channel.get("channel_id"))
+    if written is not None:
+        return written
+    channels = entry.get("channels") or []
+    return next((n for n, c in enumerate(channels, start=1) if c is channel), None)
+
+
+def voltage_limits(
+    limit: Optional[float], span: Optional[Tuple[float, float]] = None
+) -> Tuple[float, float]:
+    """The lowest and the highest voltage an output can be set to: from 0 to ``limit``, the
+    ``max_voltage`` of the instrument file. ``span``: the range the library gives for the output
+    (``ola.library.output_voltage_range``); if it goes below 0 the limit counts by its size (-12 on
+    an output from -25 V to 0 V: from -12 V to 0 V) and 0 or None is the whole range."""
+    if span is None or span[0] >= 0:
+        return 0.0, limit or 0.0
+    size = abs(limit) if limit else float("inf")
+    return max(span[0], -size), min(span[1], size)
 
 
 def number(text: Any, default: Optional[float] = None) -> Optional[float]:
@@ -297,12 +324,17 @@ def check_entry(
             problems.append(("no_channel", {}))
         for ch in enabled:
             label = ch.get("name", "?")
+            span = None if manual else output_voltage_range(caps, channel_number(entry, ch))
+            negative = span is not None and span[0] < 0  # 0 is the whole range of the output
             for key in ("max_voltage", "max_current"):
                 value = number(ch.get(key), 0.0)
-                if not value or value <= 0:
+                if (not value or value <= 0) and not (negative and key == "max_voltage"):
                     problems.append(("limit_missing", {"channel": label, "limit": key}))
             if manual or not caps:
                 continue
+            if negative and abs(number(ch.get("max_voltage"), 0.0)) > max(map(abs, span)):
+                above = {"channel": label, "limit": "max_voltage", "model": span[0]}
+                problems.append(("limit_above_model", above))
             for key, cap_key in (
                 ("max_voltage", "max_voltage_v"),
                 ("max_current", "max_current_a"),
