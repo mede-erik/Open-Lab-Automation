@@ -144,6 +144,16 @@ msgstr "RTD en PT100 et PT1000 (résistance nominale)"
 msgid "guided zero with shorted inputs (before a measurement starts)"
 msgstr "mise à zéro guidée avec les entrées court-circuitées (avant le démarrage d'une mesure)"
 
+msgid "Function generator panel"
+msgstr "Panneau du générateur de fonctions"
+
+msgid ""
+"Analog Discovery 2: frequency, amplitude, offset and waveform changed with the output on (the two"
+" outputs started together stay in phase)"
+msgstr ""
+"Analog Discovery 2 : fréquence, amplitude, offset et forme d'onde modifiés avec la sortie active "
+"(les deux sorties démarrées ensemble restent en phase)"
+
 msgid "RF signal generator panel (AM, FM, PM and pulse modulation)"
 msgstr "Panneau du générateur de signaux RF (modulation AM, FM, PM et par impulsions)"
 
@@ -393,6 +403,9 @@ msgid "Bode plot with a generator and a scope (bandwidth, phase and gain margin)
 msgstr ""
 "Diagramme de Bode avec un générateur et un oscilloscope (bande passante, marges de phase et de "
 "gain)"
+
+msgid "Analog Discovery 2 as the generator: every frequency of the sweep reaches the output"
+msgstr "Analog Discovery 2 comme générateur : chaque fréquence du balayage arrive à la sortie"
 
 msgid "a sweep that starts at some hertz: the record holds the whole screen at every frequency"
 msgstr ""
