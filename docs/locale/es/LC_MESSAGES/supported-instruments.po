@@ -117,6 +117,13 @@ msgstr ""
 "archivos `.was`)."
 
 msgid ""
+"On the WeAct Logic Analyzer V2 an input threshold below 1.2 V is not reliable: on the real "
+"instrument the input still switches at 1.1 to 1.2 V."
+msgstr ""
+"En el WeAct Logic Analyzer V2 un umbral de entrada inferior a 1,2 V no es fiable: en el "
+"instrumento real la entrada conmuta igualmente entre 1,1 y 1,2 V."
+
+msgid ""
 "The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on other "
 "instruments are welcome: see [Contributing](contributing.md)."
 msgstr ""

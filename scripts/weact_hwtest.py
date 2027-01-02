@@ -13,12 +13,16 @@ Run on the computer the device is plugged into, from the repository root::
     python scripts/weact_hwtest.py throughput --seconds 1
     python scripts/weact_hwtest.py trigger --channel 1 --condition RISING --position 1000
     python scripts/weact_hwtest.py threshold --channel 1
+    python scripts/weact_hwtest.py switching-level --channel 1
     python scripts/weact_hwtest.py stop-restart
 
 Every command prints plain text to copy into the test report (TESTING.md, section 6). The
 device is opened through ``ola.drivers.weact_la``, as the application does, so the numbers are
 those of the real driver. Needs the native module (``ola_native`` built with the ``python``
 feature).
+
+``switching-level`` also needs an Analog Discovery on the same computer, with its output W1 on the
+input and the two grounds together: it makes the test signal by itself, in less than a minute.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ import numpy as np
 from ola.drivers.weact_la import WeactLaDriver, open_weact
 
 MAX_SAMPLES = 200_000_000  # the largest record the native engine keeps
+INPUT_MAX = 3.3  # volts: the highest level given to an input
 
 
 def open_driver(address: str) -> WeactLaDriver:
@@ -237,6 +242,88 @@ def cmd_threshold(drv: WeactLaDriver, args) -> int:
     return 0
 
 
+class TriangleSource:
+    """The output W1 of an Analog Discovery: a triangle between two levels."""
+
+    def __init__(self, address: str, loader=None):
+        from ola.drivers.waveforms import WaveformsDriver, open_dwf
+
+        self._device = open_dwf(address, loader)
+        self._driver = WaveformsDriver(self._device)
+
+    def start(self, low: float, high: float, freq: float) -> None:
+        """The triangle from ``low`` to ``high`` volts."""
+        self._driver.fn_set_waveform_shape("TRIANGLE", 1)
+        self._driver.fn_set_frequency(freq, 1)
+        self._driver.fn_set_amplitude(high - low, 1)
+        self._driver.fn_set_offset((high + low) / 2, 1)
+        self._driver.fn_set_output_state(True, 1)
+
+    def close(self) -> None:
+        """Output off, device closed."""
+        try:
+            self._driver.fn_set_output_state(False, 1)
+        finally:
+            self._device.close()
+
+
+def level_from_share(share: float, low: float, high: float) -> Optional[float]:
+    """The voltage at which the input switches, from the ``share`` of the time (0 to 1) it reads 1
+    with a triangle from ``low`` to ``high``: the triangle spends the same time at every voltage.
+    With a hysteresis it is the middle of the two levels. None: the input does not switch."""
+    if not 0.002 < share < 0.998:
+        return None
+    return high - share * (high - low)
+
+
+def cmd_switching_level(drv: WeactLaDriver, args, open_source=TriangleSource) -> int:
+    """D.4 / issue 175: the voltage at which an input really switches, for every threshold.
+    Connect W1 of an Analog Discovery to the input, and the two grounds together."""
+    if not 0 <= args.low < args.high <= INPUT_MAX:
+        print(f"the levels must be from 0 to {INPUT_MAX} V")
+        return 2
+    drv.fn_reset()
+    drv.fn_set_sample_rate(args.rate)
+    period = drv.fn_query_sample_rate() / args.freq
+    samples = int(max(1, args.samples // period) * period)  # whole periods
+
+    def measure(setting: float, wait: float) -> Optional[float]:
+        drv.fn_set_threshold(setting)
+        if wait:
+            capture(drv, samples)  # the threshold is sent when a capture starts
+            time.sleep(wait)
+        words = capture(drv, samples)
+        share = float(((words >> (args.channel - 1)) & 1).mean())
+        return level_from_share(share, args.low, args.high)
+
+    def text(level: Optional[float]) -> str:
+        return "no switching" if level is None else f"{level:.3f}"
+
+    values = sorted(float(item) for item in args.values.split(","))
+    source = open_source(args.source)
+    try:
+        source.start(args.low, args.high, args.freq)
+        time.sleep(0.2)
+        print(f"W1: triangle {args.low:g} to {args.high:g} V, {args.freq:g} Hz")
+        measure(values[-1], args.settle)
+        at_once = measure(values[0], 0)
+        later = measure(values[0], args.long_wait)
+        print(f"{values[0]:.2f} V right after {values[-1]:.2f} V: switches at {text(at_once)}")
+        print(f"{values[0]:.2f} V after {args.long_wait:g} s: switches at {text(later)}")
+        print("threshold[V]  switches at[V]  difference[V]")
+        wrong = []
+        for setting in values:
+            level = measure(setting, args.settle)
+            off = None if level is None else level - setting
+            if off is None or abs(off) > args.tolerance:
+                wrong.append(setting)
+            print(f"{setting:12.2f} {text(level):>15} {'-' if off is None else f'{off:+.3f}':>14}")
+    finally:
+        source.close()
+    print(f"difference above {args.tolerance:g} V:", ", ".join(f"{v:.2f}" for v in wrong) or "none")
+    return 1 if wrong else 0
+
+
 def cmd_stop_restart(drv: WeactLaDriver, args) -> int:
     """D.6: stop a long capture, then start another right away; then the state must be DONE."""
     drv.fn_reset()
@@ -298,6 +385,17 @@ def build_parser() -> argparse.ArgumentParser:
     item.add_argument("--channel", type=int, default=1)
     item.add_argument("--values", default="0.60,0.80,1.00,1.20,1.40,1.50")
     item.add_argument("--wait", type=float, default=0.0)
+    item = add("switching-level", cmd_switching_level, rate=4e6, samples=400_000)
+    item.add_argument("--channel", type=int, default=1)
+    item.add_argument("--source", default="DWF", help="DWF or DWF::<serial number>")
+    steps = ",".join(f"{0.6 + 0.05 * n:.2f}" for n in range(19))
+    item.add_argument("--values", default=steps, help="comma separated list; default 0.60 to 1.50")
+    item.add_argument("--low", type=float, default=0.0, help="lowest level of W1 [V]")
+    item.add_argument("--high", type=float, default=3.0, help="highest level of W1 [V]")
+    item.add_argument("--freq", type=float, default=100.0, help="frequency of W1 [Hz]")
+    item.add_argument("--settle", type=float, default=0.3, help="wait after every threshold [s]")
+    item.add_argument("--long-wait", type=float, default=5.0, help="the long wait [s]")
+    item.add_argument("--tolerance", type=float, default=0.1, help="accepted difference [V]")
     add("stop-restart", cmd_stop_restart, rate=1e6, samples=100_000_000)
     return parser
 
