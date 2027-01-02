@@ -22,6 +22,8 @@ No measurement uses the last three categories yet. The RF signal generators have
 
 A model is **experimental** until its commands have been run on a real instrument. The library's README says exactly which models are not experimental and how each was tested; the rule for changing the flag is in its `TESTING.md`. The README of the application says which instruments the software itself was tried with: the Agilent 34970A over RS-232 and the Siglent SDS824X HD over LAN (readings, settings, 8- and 16-bit waveforms, whole-memory transfers, `.was` files).
 
+On the WeAct Logic Analyzer V2 an input threshold below 1.2 V is not reliable: on the real instrument the input still switches at 1.1 to 1.2 V.
+
 The Analog Discovery 2 needs the Digilent WaveForms runtime. Reports of tests on other instruments are welcome: see [Contributing](contributing.md).
 
 ## Adapters

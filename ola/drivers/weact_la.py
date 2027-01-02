@@ -265,7 +265,9 @@ class WeactLaDriver:
         self._enabled = enabled
 
     def fn_set_threshold(self, value: float) -> None:
-        """Call ``set_threshold``: the input threshold in volts at the pin."""
+        """Call ``set_threshold``: the input threshold in volts at the pin. On the real device the
+        settings from 0.6 to 1.0 V all switch at 1.1 to 1.2 V, so the low end is not reliable
+        (issue 175; ``scripts/weact_hwtest.py switching-level`` measures it)."""
         volts = float(value)
         low, high = THRESHOLD_RANGE
         if not low - 1e-9 <= volts <= high + 1e-9:
